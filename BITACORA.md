@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 2 de 12** (repo con gitleaks y `ssh homelab` sin contraseña por la red de casa). Siguiente: **Bloque 1 · Paso 3 de 12** — comprobador de conexión, Lynis «antes», nombre `homelab` y tapa cerrada.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 3 de 12** (comprobador de conexión, Lynis «antes» = 60, servidor `homelab`, tapa cerrada). Siguiente: **Bloque 1 · Paso 4 de 12** — cuentas blindadas y repo en GitHub.
 
-**Qué debe hacer Arin:** estar delante del portátil-servidor (encendido, con pantalla y teclado). Tener la contraseña de `sudo` del Mint-Arin a mano, la frase de paso de la llave a mano (cargarla con `ssh-add ~/.ssh/homelab_ed25519` si el Mint se reinició) y cerrar la tapa 10 minutos al final del paso. Instalar antes en el Mint: `sudo apt install shellcheck bats` (si no se hizo).
+**Qué debe hacer Arin:** todo este paso es con sus manos, de una en una, con Claude guiando. Tener papel y bolígrafo (códigos de recuperación), el móvil a mano y decidir si el repo es público (recomendado) o privado. Tener instalado `gh` (si no: `sudo apt install gh`). No hace falta el servidor.
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 3 de 12: comprobador de conexión, Lynis «antes», nombre y tapa cerrada.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos», «Archivos del bloque» y «Paso 3 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 4 de 12: cuentas blindadas y repo en GitHub.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 4 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 3. Estoy delante del portátil-servidor. Las contraseñas y la frase de paso las escribo yo; tú nunca las pides ni las ves. Dime en cada orden quién la teclea: [Portátil], [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
-Al terminar: comprueba bats en verde, checklist L en PASS tras reiniciar y conexión viva con la tapa cerrada; entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 4 y cierre corto estilo WhatsApp.
+Haz solo el Paso 4. Las contraseñas, passkeys y códigos los manejo yo; tú nunca los pides ni los ves. Guíame de una en una en las cuentas (Google primero) y dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 5 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 3: comprobador, Lynis «antes», nombre y tapa cerrada
+- **Hecho:** `check-connection.sh` (C1–C6: llave, conexión, usuario, Tailscale, calor, batería), `lib.sh`, `checklist.sh` (grupo L), `CHECKLIST.md`, `03-baseline.sh`, `local.env` en el servidor (fuera del repo) y apartado del Paso 3 en `docs/seguridad/blindaje.md`.
+- **Lynis «antes»: 60/100.** Un aviso (paquetes vulnerables, arreglado con la actualización de 41 paquetes). Sin firewall, SSH sin endurecer y sin fail2ban: se tratan en los Pasos 7, 8 y 10.
+- **Cómo se verificó:** bats 12/12 (primero fallaron, luego pasaron); shellcheck -x sin avisos; checklist L: antes FAIL en L2, después de reiniciar PASS L1–L3; con la tapa cerrada conecta a los 2, 5 y 10 minutos (27 °C); batería 62 % cargando, salud 100 %.
+- **Decidido:** el plan esperaba FAIL en L1–L3, pero L1 y L3 ya pasaban de antes; no cambia nada (el script los deja fijos igualmente). `check-connection.sh` usa `ssh -T` para no sacar el aviso de terminal. C4 sigue en AVISO hasta el Paso 7.
+- **Pendiente visto:** el servidor sigue saliendo por wifi (`wlo1`); se revisa en el Paso 10.
 
 ### 2026-11-29 — Bloque 1 · Paso 1: plan detallado del blindaje
 - **Hecho:** plan del Bloque 1 en `docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md` (skill writing-plans), 12 pasos: plan · repo + llave · comprobador + Lynis antes + tapa · cuentas + GitHub · Tailscale · Tailnet Lock · SSH endurecido · sistema · Docker · firewall · BIOS + router + emergencia · comprobación final. Cada paso dice quién teclea cada orden y cómo se comprueba.
