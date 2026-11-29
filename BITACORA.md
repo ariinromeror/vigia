@@ -18,7 +18,7 @@ Modelo: Sonnet, esfuerzo medio.
 Proyecto HomeLab / Vigía. Bloque 1 · Paso 7 de 12: SSH endurecido (solo llave, sin root, solo por Tailscale).
 Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 7 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 7. Antes de empezar, pregúntame si las reglas de Tailscale se guardaron sin errores (T5) y anótalo con fecha en CHECKLIST.md, y Este paso puede dejarme fuera: usa la vuelta atrás automática de 10 minutos y deja abierta una sesión ssh homelab todo el rato; tengo el portátil delante. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
+Haz solo el Paso 7. Antes de empezar, pregúntame si las reglas de Tailscale se guardaron sin errores (T5) y anótalo con fecha en CHECKLIST.md. Este paso puede dejarme fuera: usa la vuelta atrás automática de 10 minutos y deja abierta una sesión ssh homelab todo el rato; tengo el portátil delante. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
 Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 8 y cierre corto estilo WhatsApp.
 ```
 
