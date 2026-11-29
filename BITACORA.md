@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 3 de 12** (comprobador de conexión, Lynis «antes» = 60, servidor `homelab`, tapa cerrada). Siguiente: **Bloque 1 · Paso 4 de 12** — cuentas blindadas y repo en GitHub.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 4 de 12** (cuentas blindadas y repo público en GitHub). Siguiente: **Bloque 1 · Paso 5 de 12** — Tailscale en servidor, Mint e iPhone, con reglas.
 
-**Qué debe hacer Arin:** todo este paso es con sus manos, de una en una, con Claude guiando. Tener papel y bolígrafo (códigos de recuperación), el móvil a mano y decidir si el repo es público (recomendado) o privado. Tener instalado `gh` (si no: `sudo apt install gh`). No hace falta el servidor.
+**Qué debe hacer Arin:** tener el portátil-servidor delante y encendido, el iPhone a mano (para instalar la app de Tailscale) y su contraseña de sudo. Teclea él los comandos con sudo y aprueba los aparatos en la web de Tailscale. La cuenta de Tailscale ya existe (entró con GitHub).
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 4 de 12: cuentas blindadas y repo en GitHub.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 4 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 5 de 12: Tailscale en servidor, Mint e iPhone, con reglas.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 5 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 4. Las contraseñas, passkeys y códigos los manejo yo; tú nunca los pides ni los ves. Guíame de una en una en las cuentas (Google primero) y dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 5 y cierre corto estilo WhatsApp.
+Haz solo el Paso 5. La cuenta de Tailscale ya existe (entré con GitHub). Las contraseñas y la frase de paso las manejo yo; tú nunca las pides ni las ves. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 6 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 4: cuentas blindadas y repo en GitHub
+- **Hecho:** Google, GitHub, Cloudflare y Tailscale con segundo paso sin SMS (Google: SMS quitado como segundo paso), códigos de recuperación en papel, sesiones de Google revisadas. Repo público `vigia` en GitHub, correo `noreply` en todos los commits (los 2 antiguos reescritos antes del primer push), `main` sin push forzado ni borrado, escaneo de secretos, bloqueo de push con secretos y avisos de Dependabot. Apartado «Cuentas» en `docs/seguridad/blindaje.md` y puntos MANUAL A1–A6 en `CHECKLIST.md`.
+- **Cómo se verificó:** `gitleaks git` sobre todo el historial: sin fugas; búsqueda de IPs, correo, usuario y teléfono: solo una IP de ejemplo en una prueba; `gh repo view`: público; API de protección de `main`: force pushes y borrado en `false`; escaneo de secretos y push protection `enabled`; alertas de Dependabot activas (204); Arin confirmó cada cuenta con capturas.
+- **No verificado:** la prueba de «push forzado a `main` rechazado» no se ejecutó (el sistema bloqueó el intento de forzar un push). La protección está confirmada por la API, no por el rechazo real.
+- **Decidido por Arin:** Google conserva el SMS al principio y luego lo quitó; repo público; Tailscale con GitHub en vez de Google (más fácil que rehacerlo). Groq no ofrece segundo paso: queda protegida por su login con GitHub.
+- **Decidido por Claude:** la protección de rama no exige pull requests (un solo mantenedor). `gh` ya estaba iniciado en el Mint.
 
 ### 2026-11-29 — Bloque 1 · Paso 3: comprobador, Lynis «antes», nombre y tapa cerrada
 - **Hecho:** `check-connection.sh` (C1–C6: llave, conexión, usuario, Tailscale, calor, batería), `lib.sh`, `checklist.sh` (grupo L), `CHECKLIST.md`, `03-baseline.sh`, `local.env` en el servidor (fuera del repo) y apartado del Paso 3 en `docs/seguridad/blindaje.md`.
