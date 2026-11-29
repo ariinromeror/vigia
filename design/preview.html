@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · sistema de diseño</title>
+<script>
+  // Start in the system theme before first paint.
+  document.documentElement.dataset.theme =
+    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* Preview-only component styles. Every value comes from tokens.css. */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-body);
+  }
+  h1, h2, h3, p, figure, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  h1 { font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-semibold); }
+  h2 { font-size: var(--text-xl); line-height: var(--leading-heading); font-weight: var(--weight-semibold); }
+  h3 { font-size: var(--text-lg); line-height: var(--leading-heading); font-weight: var(--weight-semibold); }
+  a { color: var(--color-accent); text-underline-offset: 2px; }
+  a:hover { color: var(--color-accent-hover); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+  .muted { color: var(--color-text-muted); }
+  .small { font-size: var(--text-sm); }
+  .meta { font-size: var(--text-xs); line-height: var(--leading-meta); color: var(--color-text-muted); }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .icon {
+    width: var(--size-icon); height: var(--size-icon); flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .icon-sm { width: var(--size-icon-sm); height: var(--size-icon-sm); }
+
+  /* ---------- Page frame (container queries so the 375 px view works) ---------- */
+  .pv-frame { container: page / inline-size; margin-inline: auto; min-height: 100vh; }
+  body.is-narrow .pv-frame {
+    max-width: 375px;
+    border-inline: 1px solid var(--color-border);
+  }
+
+  .pv-header {
+    position: relative; z-index: var(--z-sticky);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .pv-header-inner {
+    max-width: var(--content-max); margin-inline: auto;
+    padding: var(--space-3) var(--space-4);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+  .brand { display: flex; align-items: baseline; gap: var(--space-2); }
+  .brand-name { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+  .pv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+  .control-group { display: flex; align-items: center; gap: var(--space-2); }
+  .control-label { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  .pv-main {
+    max-width: var(--content-max); margin-inline: auto;
+    padding: var(--space-6) var(--space-4) var(--space-8);
+    display: grid; gap: var(--space-7);
+  }
+  .pv-intro { display: grid; gap: var(--space-2); }
+  .prose { max-width: var(--prose-max); }
+
+  .pv-section { display: grid; gap: var(--space-4); min-width: 0; }
+  .pv-section-head { display: grid; gap: var(--space-1); }
+  .pv-section-head p { font-size: var(--text-sm); color: var(--color-text-muted); max-width: var(--prose-max); }
+
+  @container page (min-width: 768px) {
+    .pv-header { position: sticky; top: 0; }
+    .pv-header-inner { padding-inline: var(--space-6); }
+    .pv-main { padding-inline: var(--space-6); }
+  }
+
+  /* ---------- Layout helpers ---------- */
+  .panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-1);
+    padding: var(--space-4);
+    min-width: 0;
+  }
+  @container page (min-width: 768px) { .panel { padding: var(--space-5); } }
+  .panel--flush { padding: 0; overflow: hidden; }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  @container page (min-width: 768px) { .panel-head { padding: var(--space-4) var(--space-5); } }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+  .stack { display: grid; align-content: start; gap: var(--space-3); }
+  .stack-lg { display: grid; align-content: start; gap: var(--space-5); }
+  .grid-auto {
+    display: grid; gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .grid-2 { display: grid; gap: var(--space-7) var(--space-5); }
+  @container page (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .label-row { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+  /* ---------- Traffic light ---------- */
+  .signal {
+    --status: var(--color-ok); --status-soft: var(--color-ok-soft);
+    display: flex; align-items: flex-start; gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--status-soft);
+    border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
+    border-radius: var(--radius-lg);
+  }
+  .signal--warn { --status: var(--color-warn); --status-soft: var(--color-warn-soft); }
+  .signal--bad { --status: var(--color-bad); --status-soft: var(--color-bad-soft); }
+  .signal-icon { width: 40px; height: 40px; flex: none; color: var(--status); --glyph: var(--status-soft); }
+  .signal-body { display: grid; gap: var(--space-1); min-width: 0; }
+  .signal-word {
+    font-size: var(--text-2xl); line-height: var(--leading-tight);
+    font-weight: var(--weight-semibold); color: var(--status);
+  }
+
+  /* ---------- Swatches ---------- */
+  .swatch { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .swatch-chip {
+    width: 48px; height: 48px; flex: none;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--c);
+  }
+  .swatch-body { display: grid; gap: 2px; min-width: 0; }
+  .swatch-role { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .swatch .meta { overflow-wrap: anywhere; }
+
+  /* ---------- Type and spacing samples ---------- */
+  .type-row {
+    display: grid; gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .type-row:last-child { border-bottom: 0; }
+  @container page (min-width: 768px) {
+    .type-row { grid-template-columns: 240px 1fr; align-items: baseline; gap: var(--space-4); }
+  }
+  .t-xs { font-size: var(--text-xs); line-height: var(--leading-meta); }
+  .t-sm { font-size: var(--text-sm); }
+  .t-md { font-size: var(--text-md); }
+  .t-lg { font-size: var(--text-lg); line-height: var(--leading-heading); font-weight: var(--weight-semibold); }
+  .t-xl { font-size: var(--text-xl); line-height: var(--leading-heading); font-weight: var(--weight-semibold); }
+  .t-2xl { font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-semibold); }
+
+  .space-row { display: flex; align-items: center; gap: var(--space-3); min-height: 24px; }
+  .space-row .mono { width: 120px; flex: none; }
+  .space-bar { height: 16px; width: var(--w); background: var(--color-text-muted); border-radius: 2px; }
+  .shape-box {
+    height: 80px; display: grid; place-items: center;
+    background: var(--color-surface); border: 1px solid var(--color-border);
+    font-size: var(--text-sm); color: var(--color-text-muted);
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--size-control);
+    padding: 0 var(--space-4);
+    border: 1px solid transparent; border-radius: var(--radius-md);
+    font: inherit; font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 1.2;
+    text-decoration: none; cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard),
+                border-color var(--duration-fast) var(--ease-standard);
+  }
+  .btn-primary { background: var(--color-accent); color: var(--color-accent-contrast); }
+  .btn-primary:hover, .btn-primary.is-hover { background: var(--color-accent-hover); color: var(--color-accent-contrast); }
+  .btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+  .btn-secondary:hover, .btn-secondary.is-hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); color: var(--color-text); }
+  .btn-quiet { background: transparent; color: var(--color-accent); }
+  .btn-quiet:hover, .btn-quiet.is-hover { background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); color: var(--color-accent); }
+  .btn-danger { background: var(--color-bad); color: var(--color-accent-contrast); }
+  .btn-danger:hover, .btn-danger.is-hover { background: color-mix(in srgb, var(--color-bad) 85%, var(--color-text)); color: var(--color-accent-contrast); }
+  .btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .btn:disabled, .btn[aria-disabled="true"] {
+    background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+    color: var(--color-text-muted); border-color: transparent; cursor: not-allowed;
+  }
+  .btn-icon { width: var(--size-control); padding: 0; color: var(--color-text); }
+  .btn-icon.btn-quiet:hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); color: var(--color-text); }
+  .btn-block { width: 100%; }
+
+  .spinner {
+    width: var(--size-icon-sm); height: var(--size-icon-sm); flex: none;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: spin 800ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2400ms; }
+  }
+
+  /* ---------- Fields ---------- */
+  .field { display: grid; align-content: start; gap: var(--space-1); }
+  .field-label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .input {
+    display: block; width: 100%; min-height: var(--size-control);
+    padding: 0 var(--space-3);
+    background: var(--color-surface); color: var(--color-text);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    font: inherit; font-size: var(--text-md);
+  }
+  .input:hover { border-color: var(--color-text-muted); }
+  .input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+  .input[aria-invalid="true"] { border-color: var(--color-bad); }
+  .input:disabled { background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface)); color: var(--color-text-muted); cursor: not-allowed; }
+  .input-wrap { position: relative; }
+  .input-wrap .input { padding-right: var(--size-control); }
+  .input-wrap .btn-icon { position: absolute; top: 0; right: 0; color: var(--color-text-muted); }
+  .field-hint { font-size: var(--text-xs); line-height: var(--leading-meta); color: var(--color-text-muted); }
+  .field-error { display: flex; align-items: flex-start; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-bad); }
+  .field-error .icon { margin-top: 2px; }
+
+  /* ---------- Switch ---------- */
+  .list { display: grid; }
+  .list > * { border-bottom: 1px solid var(--color-border); }
+  .list > *:last-child { border-bottom: 0; }
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+    min-height: 56px; padding-block: var(--space-2);
+  }
+  .switch-text { display: grid; gap: 2px; }
+  .switch-label { font-weight: var(--weight-medium); cursor: pointer; }
+  .switch {
+    position: relative; flex: none;
+    width: 44px; height: 24px; padding: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-full);
+    font: inherit; cursor: pointer;
+    transition: background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard);
+  }
+  .switch::before { content: ""; position: absolute; inset: -11px 0; } /* 44 px tall touch target */
+  .switch-thumb {
+    position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: var(--radius-full);
+    background: var(--color-text-muted);
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  .switch[aria-checked="true"] { background: var(--color-accent); border-color: var(--color-accent); }
+  .switch[aria-checked="true"] .switch-thumb { transform: translateX(20px); background: var(--color-accent-contrast); }
+  .switch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* ---------- Segmented control ---------- */
+  .segmented {
+    display: inline-flex; max-width: 100%; justify-self: start;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .segmented--fill { display: flex; width: 100%; }
+  .segmented--fill > button { flex: 1 1 0; min-width: 0; padding-inline: var(--space-2); }
+  .segmented > button {
+    min-height: calc(var(--size-control) - 2px);
+    padding: 0 var(--space-3);
+    background: transparent; color: var(--color-text);
+    border: 0; border-left: 1px solid var(--color-border);
+    font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium);
+    white-space: nowrap; cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  .segmented > button:first-child { border-left: 0; }
+  .segmented > button:hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); }
+  .segmented > button[aria-checked="true"] { background: var(--color-accent); color: var(--color-accent-contrast); }
+  .segmented > button:focus-visible { outline-offset: -3px; }
+
+  /* ---------- Stepper ---------- */
+  .stepper { display: grid; gap: var(--space-4); }
+  .stepper-list { display: flex; }
+  .step { position: relative; flex: 1 1 0; display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+  .step::before {
+    content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px;
+    background: var(--color-border-strong);
+  }
+  .step:first-child::before { display: none; }
+  .step.is-done::before, .step.is-current::before { background: var(--color-accent); }
+  .step-dot {
+    position: relative; z-index: 1;
+    width: 32px; height: 32px; display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--color-surface); color: var(--color-text-muted);
+    border: 2px solid var(--color-border-strong);
+    font-size: var(--text-sm); font-weight: var(--weight-semibold);
+  }
+  .step.is-done .step-dot { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); }
+  .step.is-current .step-dot { border-color: var(--color-accent); color: var(--color-accent); }
+  .step-label { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .step.is-current .step-label { color: var(--color-text); font-weight: var(--weight-medium); }
+  .stepper-compact { display: none; font-size: var(--text-sm); }
+  @container page (max-width: 559px) {
+    .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .stepper-compact { display: block; }
+  }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    --status: var(--color-text-muted); --status-soft: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+    display: inline-flex; align-items: center; gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    background: var(--status-soft); color: var(--status);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 20px;
+    white-space: nowrap;
+  }
+  .badge--ok { --status: var(--color-ok); --status-soft: var(--color-ok-soft); }
+  .badge--warn { --status: var(--color-warn); --status-soft: var(--color-warn-soft); }
+  .badge--bad { --status: var(--color-bad); --status-soft: var(--color-bad-soft); }
+  .badge--info { --status: var(--color-info); --status-soft: var(--color-info-soft); }
+
+  /* ---------- Table ---------- */
+  .table-wrap { overflow-x: auto; }
+  .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .table th {
+    text-align: left; font-weight: var(--weight-medium); color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-text) 3%, var(--color-surface));
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+  .table tbody tr:last-child td { border-bottom: 0; }
+  .table tbody tr:hover { background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)); }
+  .table .num { text-align: right; }
+  .cell-main { font-size: var(--text-md); font-weight: var(--weight-medium); }
+  @container page (max-width: 559px) {
+    .col-opt { display: none; }
+    .table th, .table td { padding-inline: var(--space-3); }
+  }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    --status: var(--color-ok);
+    display: flex; align-items: flex-start; gap: var(--space-3);
+    width: 100%; max-width: 400px;
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-2);
+  }
+  .toast > .icon { color: var(--status); margin-top: 2px; }
+  .toast--bad { --status: var(--color-bad); }
+  .toast--info { --status: var(--color-info); }
+  .toast-body { flex: 1; display: grid; gap: 2px; padding-top: 0; min-width: 0; }
+  .toast-title { font-weight: var(--weight-medium); }
+  .toast .btn-icon { margin-top: calc(var(--space-2) * -1); width: 40px; min-height: 40px; }
+  .toast-region {
+    position: fixed; z-index: var(--z-toast);
+    right: var(--space-4); bottom: var(--space-4); left: var(--space-4);
+    display: grid; justify-items: end; gap: var(--space-2);
+    pointer-events: none;
+  }
+  .toast-region .toast { pointer-events: auto; animation: toast-in var(--duration-base) var(--ease-standard); }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+  @media (max-width: 559px) { .toast-region { justify-items: stretch; } .toast-region .toast { max-width: none; } }
+  @media (prefers-reduced-motion: reduce) { .toast-region .toast { animation-name: fade-in; } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  /* ---------- States ---------- */
+  .state { display: grid; align-content: start; justify-items: start; gap: var(--space-3); }
+  .state > .icon { width: 24px; height: 24px; color: var(--color-text-muted); }
+  .state--error > .icon { color: var(--color-bad); }
+  .state p { max-width: var(--prose-max); }
+  .skeleton {
+    height: 16px; border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+    animation: pulse 1600ms ease-in-out infinite;
+  }
+  .skeleton--title { height: 24px; width: 40%; }
+  .skeleton--short { width: 70%; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+  /* ---------- App shell demo (hamburger < 768 px, sidebar ≥ 768 px) ---------- */
+  .shell-demos { display: grid; gap: var(--space-5); }
+  .shell-figure { display: grid; gap: var(--space-2); min-width: 0; }
+  .shell-figure--mobile { max-width: 375px; }
+  .shell {
+    container: shell / inline-size;
+    position: relative; overflow: hidden;
+    height: 520px;
+    display: grid; grid-template-rows: auto 1fr;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  }
+  .shell-top {
+    display: flex; align-items: center; gap: var(--space-2);
+    height: 56px; padding: 0 var(--space-2) 0 var(--space-2);
+    background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+  }
+  .shell-brand { font-weight: var(--weight-semibold); padding-left: var(--space-2); }
+  .shell-top .badge { margin-left: auto; margin-right: var(--space-2); }
+  .shell-body { display: grid; min-height: 0; }
+  .shell-nav {
+    position: absolute; z-index: var(--z-drawer); inset: 0 auto 0 0;
+    width: min(280px, 85%);
+    display: grid; grid-template-rows: auto 1fr; min-height: 0;
+    background: var(--color-surface-raised);
+    border-right: 1px solid var(--color-border);
+    box-shadow: var(--shadow-2);
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform var(--duration-base) var(--ease-standard), visibility 0s linear var(--duration-base);
+  }
+  .shell.is-open .shell-nav { transform: none; visibility: visible; transition-delay: 0s; }
+  .shell-nav-head {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; padding: 0 var(--space-2) 0 var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    font-weight: var(--weight-semibold);
+  }
+  .shell-nav ul { display: grid; align-content: start; gap: 2px; padding: var(--space-2); overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: var(--space-3);
+    min-height: var(--size-control); padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text); text-decoration: none;
+    font-size: var(--text-sm); font-weight: var(--weight-medium);
+  }
+  .nav-item .icon { color: var(--color-text-muted); }
+  .nav-item:hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); color: var(--color-text); }
+  .nav-item[aria-current="page"] { background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); color: var(--color-accent); }
+  .nav-item[aria-current="page"] .icon { color: var(--color-accent); }
+  .shell-scrim {
+    position: absolute; inset: 0; z-index: calc(var(--z-drawer) - 1);
+    background: var(--color-scrim);
+    opacity: 0; visibility: hidden;
+    transition: opacity var(--duration-base) var(--ease-standard), visibility 0s linear var(--duration-base);
+  }
+  .shell.is-open .shell-scrim { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .shell-main { padding: var(--space-4); overflow-y: auto; display: grid; align-content: start; gap: var(--space-4); }
+  .shell-main .signal { padding: var(--space-4); }
+  .shell-main .signal-icon { width: 32px; height: 32px; }
+  .shell-main .signal-word { font-size: var(--text-xl); }
+
+  @container shell (min-width: 768px) {
+    .shell-body { grid-template-columns: var(--size-sidebar) 1fr; }
+    .shell-nav {
+      position: static; width: auto; transform: none; visibility: visible;
+      box-shadow: none; background: var(--color-surface);
+    }
+    .shell-nav-head, .shell-menu-btn, .shell-scrim { display: none; }
+    .shell-nav { grid-template-rows: 1fr; }
+    .shell-main { padding: var(--space-6); }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Traffic-light marks: solid shape + knocked-out glyph (glyph uses --glyph). -->
+    <symbol id="s-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" style="fill:currentColor;stroke:none"/><path d="m7.5 12.5 3 3 6-6.5" style="fill:none;stroke:var(--glyph);stroke-width:2.25"/></symbol>
+    <symbol id="s-warn" viewBox="0 0 24 24"><path d="M10.27 2.9a2 2 0 0 1 3.46 0l9.5 16.6A2 2 0 0 1 21.5 22.5h-19a2 2 0 0 1-1.73-3z" style="fill:currentColor;stroke:none"/><path d="M12 9v5" style="fill:none;stroke:var(--glyph);stroke-width:2.25"/><path d="M12 18h.01" style="fill:none;stroke:var(--glyph);stroke-width:2.75"/></symbol>
+    <symbol id="s-bad" viewBox="0 0 24 24"><path d="M7.4 1h9.2L23 7.4v9.2L16.6 23H7.4L1 16.6V7.4z" style="fill:currentColor;stroke:none"/><path d="m8.5 8.5 7 7m0-7-7 7" style="fill:none;stroke:var(--glyph);stroke-width:2.25"/></symbol>
+    <!-- Line icons (Lucide-style, 24 grid, 2 px stroke). -->
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-bad" viewBox="0 0 24 24"><path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 7h.01M7 17h.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  </defs>
+</svg>
+
+<div class="pv-frame">
+  <header class="pv-header">
+    <div class="pv-header-inner">
+      <div class="brand">
+        <span class="brand-name">Vigía</span>
+        <span class="meta">Sistema de diseño · v1</span>
+      </div>
+      <div class="pv-controls">
+        <div class="control-group">
+          <span class="control-label" id="lbl-theme">Tema</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lbl-theme" data-action="theme">
+            <button type="button" role="radio" aria-checked="true" data-value="light">Claro</button>
+            <button type="button" role="radio" aria-checked="false" data-value="dark">Oscuro</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-label" id="lbl-width">Ancho</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lbl-width" data-action="width">
+            <button type="button" role="radio" aria-checked="true" data-value="full">Completo</button>
+            <button type="button" role="radio" aria-checked="false" data-value="narrow">Móvil 375 px</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pv-main">
+    <section class="pv-intro">
+      <h1>Así se verá el panel</h1>
+      <p class="prose muted">Tranquilo y fácil de leer, también a las 3 de la mañana con una alerta en el móvil. Un solo color para las acciones; el verde, el ámbar y el rojo quedan solo para el estado. Cambia arriba entre claro y oscuro y prueba la vista de móvil.</p>
+    </section>
+
+    <!-- 1. Traffic light -->
+    <section class="pv-section" aria-labelledby="h-signal">
+      <div class="pv-section-head">
+        <h2 id="h-signal">Semáforo</h2>
+        <p>Lo primero que se ve en Inicio. Cada estado tiene forma, palabra y color propios: se entiende aunque no se distingan los colores.</p>
+      </div>
+      <div class="grid-auto">
+        <div class="signal">
+          <svg class="signal-icon" aria-hidden="true"><use href="#s-ok"/></svg>
+          <div class="signal-body">
+            <p class="signal-word">Todo bien</p>
+            <p>4 apps funcionando y ningún problema abierto.</p>
+            <p class="meta">Comprobado hace 1 min</p>
+          </div>
+        </div>
+        <div class="signal signal--warn">
+          <svg class="signal-icon" aria-hidden="true"><use href="#s-warn"/></svg>
+          <div class="signal-body">
+            <p class="signal-word">Atención</p>
+            <p>El disco está al 86 %. Aún hay margen, pero conviene mirarlo.</p>
+            <p class="meta">Comprobado hace 1 min</p>
+          </div>
+        </div>
+        <div class="signal signal--bad">
+          <svg class="signal-icon" aria-hidden="true"><use href="#s-bad"/></svg>
+          <div class="signal-body">
+            <p class="signal-word">Problema</p>
+            <p>La app «fotos» no responde desde las 03:12.</p>
+            <p class="meta">Comprobado hace 1 min</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Colors -->
+    <section class="pv-section" aria-labelledby="h-color">
+      <div class="pv-section-head">
+        <h2 id="h-color">Colores</h2>
+        <p>Cada color tiene una sola función. Las cifras son el contraste del color sobre la tarjeta (mínimo 4,5 para texto y 3 para bordes de controles), en claro y en oscuro.</p>
+      </div>
+      <div class="panel">
+        <div class="grid-auto">
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-bg)"></span><div class="swatch-body"><p class="swatch-role">Fondo</p><p class="meta">Lienzo de la página</p><p class="meta mono">--color-bg</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-surface)"></span><div class="swatch-body"><p class="swatch-role">Superficie</p><p class="meta">Tarjetas, listas, menú lateral</p><p class="meta mono">--color-surface</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-surface-raised)"></span><div class="swatch-body"><p class="swatch-role">Superficie elevada</p><p class="meta">Menús, avisos, ventanas</p><p class="meta mono">--color-surface-raised</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-border)"></span><div class="swatch-body"><p class="swatch-role">Borde</p><p class="meta">Separadores y bordes de tarjeta</p><p class="meta mono">--color-border</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-border-strong)"></span><div class="swatch-body"><p class="swatch-role">Borde fuerte</p><p class="meta">Campos e interruptores · 3,60 / 3,69</p><p class="meta mono">--color-border-strong</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-text)"></span><div class="swatch-body"><p class="swatch-role">Texto</p><p class="meta">Texto principal · 17,31 / 14,08</p><p class="meta mono">--color-text</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-text-muted)"></span><div class="swatch-body"><p class="swatch-role">Texto secundario</p><p class="meta">Ayudas, fechas · 6,30 / 6,92</p><p class="meta mono">--color-text-muted</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-accent)"></span><div class="swatch-body"><p class="swatch-role">Acento</p><p class="meta">Botón principal, enlaces, selección · 6,75 / 7,10</p><p class="meta mono">--color-accent</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-focus)"></span><div class="swatch-body"><p class="swatch-role">Foco</p><p class="meta">Anillo del teclado · 6,75 / 8,69</p><p class="meta mono">--color-focus</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-ok)"></span><div class="swatch-body"><p class="swatch-role">Bien</p><p class="meta">Solo estado · 6,15 / 7,85</p><p class="meta mono">--color-ok</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-warn)"></span><div class="swatch-body"><p class="swatch-role">Atención</p><p class="meta">Solo estado · 6,56 / 8,02</p><p class="meta mono">--color-warn</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-bad)"></span><div class="swatch-body"><p class="swatch-role">Problema</p><p class="meta">Estado y acciones que borran · 6,54 / 6,48</p><p class="meta mono">--color-bad</p></div></div>
+          <div class="swatch"><span class="swatch-chip" style="--c: var(--color-info)"></span><div class="swatch-body"><p class="swatch-role">Información</p><p class="meta">Avisos neutros · 6,72 / 7,33</p><p class="meta mono">--color-info</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Type -->
+    <section class="pv-section" aria-labelledby="h-type">
+      <div class="pv-section-head">
+        <h2 id="h-type">Letras</h2>
+        <p>La letra del sistema (la del iPhone en el móvil, la del Mint en el portátil): no se descarga nada. Seis tamaños y tres grosores. Las cifras y los registros usan letra de ancho fijo.</p>
+      </div>
+      <div class="panel">
+        <div class="type-row"><span class="meta mono">--text-2xl · 26 px · 600</span><span class="t-2xl">Todo bien</span></div>
+        <div class="type-row"><span class="meta mono">--text-xl · 20 px · 600</span><span class="t-xl">Apps del servidor</span></div>
+        <div class="type-row"><span class="meta mono">--text-lg · 18 px · 600</span><span class="t-lg">Memoria en las últimas 24 h</span></div>
+        <div class="type-row"><span class="meta mono">--text-md · 16 px · 400</span><span class="t-md">La app «fotos» se reinició sola a las 03:14 y vuelve a funcionar.</span></div>
+        <div class="type-row"><span class="meta mono">--text-sm · 14 px · 400</span><span class="t-sm">Celdas de tabla, etiquetas de campos y texto de apoyo.</span></div>
+        <div class="type-row"><span class="meta mono">--text-xs · 12 px · 400</span><span class="t-xs muted">Solo fechas, ayudas y notas legales · hace 3 min</span></div>
+        <div class="type-row"><span class="meta mono">--font-mono · 14 px</span><span class="mono t-sm">CPU 37 % · RAM 1,24 GB · 2026-11-29 03:12:44</span></div>
+      </div>
+    </section>
+
+    <!-- 4. Spacing, radius, shadows -->
+    <section class="pv-section" aria-labelledby="h-space">
+      <div class="pv-section-head">
+        <h2 id="h-space">Espacios, esquinas y sombras</h2>
+        <p>Todo encaja en una rejilla de 4 y 8 px. Las esquinas son suaves y las sombras casi no se ven: la separación la marca el borde.</p>
+      </div>
+      <div class="grid-auto">
+        <div class="panel stack">
+          <div class="space-row"><span class="meta mono">--space-1 · 4</span><span class="space-bar" style="--w: var(--space-1)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-2 · 8</span><span class="space-bar" style="--w: var(--space-2)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-3 · 12</span><span class="space-bar" style="--w: var(--space-3)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-4 · 16</span><span class="space-bar" style="--w: var(--space-4)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-5 · 24</span><span class="space-bar" style="--w: var(--space-5)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-6 · 32</span><span class="space-bar" style="--w: var(--space-6)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-7 · 48</span><span class="space-bar" style="--w: var(--space-7)"></span></div>
+          <div class="space-row"><span class="meta mono">--space-8 · 64</span><span class="space-bar" style="--w: var(--space-8)"></span></div>
+        </div>
+        <div class="stack">
+          <div class="shape-box" style="border-radius: var(--radius-sm)">--radius-sm · 4 px · insignias</div>
+          <div class="shape-box" style="border-radius: var(--radius-md)">--radius-md · 8 px · botones y campos</div>
+          <div class="shape-box" style="border-radius: var(--radius-lg)">--radius-lg · 12 px · tarjetas</div>
+        </div>
+        <div class="stack">
+          <div class="shape-box" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-1)">--shadow-1 · tarjetas</div>
+          <div class="shape-box" style="border-radius: var(--radius-lg); box-shadow: var(--shadow-2); background: var(--color-surface-raised)">--shadow-2 · menús, avisos, ventanas</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Buttons -->
+    <section class="pv-section" aria-labelledby="h-btn">
+      <div class="pv-section-head">
+        <h2 id="h-btn">Botones</h2>
+        <p>Uno principal por pantalla. Todos miden al menos 44 px de alto para el dedo. El rojo solo para acciones que borran o paran algo, y siempre piden confirmar.</p>
+      </div>
+      <div class="panel stack-lg">
+        <div class="row">
+          <button type="button" class="btn btn-primary">Reiniciar app</button>
+          <button type="button" class="btn btn-secondary">Ver registro</button>
+          <button type="button" class="btn btn-quiet">Cancelar</button>
+          <button type="button" class="btn btn-danger">Parar app</button>
+          <button type="button" class="btn btn-icon btn-quiet" aria-label="Actualizar"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="stack">
+          <p class="label-row">Estados del botón principal: normal · encima · foco de teclado · desactivado · trabajando</p>
+          <div class="row">
+            <button type="button" class="btn btn-primary">Reiniciar app</button>
+            <button type="button" class="btn btn-primary is-hover">Reiniciar app</button>
+            <button type="button" class="btn btn-primary is-focus">Reiniciar app</button>
+            <button type="button" class="btn btn-primary" disabled>Reiniciar app</button>
+            <button type="button" class="btn btn-primary" aria-disabled="true" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Reiniciando…</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Fields -->
+    <section class="pv-section" aria-labelledby="h-field">
+      <div class="pv-section-head">
+        <h2 id="h-field">Campos</h2>
+        <p>La etiqueta siempre visible encima. El error aparece al salir del campo, explica qué hacer y no culpa a nadie. Sin iconos de adorno dentro.</p>
+      </div>
+      <div class="panel">
+        <div class="grid-auto">
+          <div class="field">
+            <label class="field-label" for="f-user">Usuario</label>
+            <input class="input" id="f-user" autocomplete="username" value="arin" aria-describedby="f-user-hint">
+            <p class="field-hint" id="f-user-hint">En minúsculas y sin espacios.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-pass">Contraseña</label>
+            <div class="input-wrap">
+              <input class="input" id="f-pass" type="password" autocomplete="current-password" value="contraseña-larga">
+              <button type="button" class="btn btn-icon btn-quiet" aria-label="Mostrar contraseña" aria-pressed="false" data-reveal="f-pass"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-code">Código de 6 cifras</label>
+            <input class="input mono" id="f-code" inputmode="numeric" autocomplete="one-time-code" value="12345" aria-invalid="true" aria-describedby="f-code-err">
+            <p class="field-error" id="f-code-err"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"/></svg>Faltan cifras. Escribe las 6 que muestra tu app de códigos.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="f-off">Servidor</label>
+            <input class="input" id="f-off" value="homelab" disabled>
+            <p class="field-hint">Se cambia en Ajustes → Mantenimiento.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Switch + 8. Segmented -->
+    <div class="grid-2">
+      <section class="pv-section" aria-labelledby="h-switch">
+        <div class="pv-section-head">
+          <h2 id="h-switch">Interruptor</h2>
+          <p>Para algo que se enciende o se apaga al momento, sin botón de guardar.</p>
+        </div>
+        <div class="panel list">
+          <div class="switch-row">
+            <span class="switch-text"><span class="switch-label" id="sw1">Avisos al móvil</span><span class="meta">Te llegan aunque el panel esté cerrado.</span></span>
+            <button type="button" class="switch" role="switch" aria-checked="true" aria-labelledby="sw1"><span class="switch-thumb"></span></button>
+          </div>
+          <div class="switch-row">
+            <span class="switch-text"><span class="switch-label" id="sw2">Silencio de noche</span><span class="meta">De 00:00 a 07:00 solo avisa si hay un problema.</span></span>
+            <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="sw2"><span class="switch-thumb"></span></button>
+          </div>
+          <div class="switch-row">
+            <span class="switch-text"><span class="switch-label" id="sw3">Acciones desde el móvil</span><span class="meta">Desactivado mientras no haya segundo factor.</span></span>
+            <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="sw3" disabled><span class="switch-thumb"></span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="pv-section" aria-labelledby="h-seg">
+        <div class="pv-section-head">
+          <h2 id="h-seg">Control segmentado</h2>
+          <p>Para elegir una opción entre pocas que se ven todas a la vez. Se maneja con las flechas del teclado.</p>
+        </div>
+        <div class="panel stack-lg">
+          <div class="stack">
+            <p class="label-row" id="lbl-range">Periodo de las gráficas</p>
+            <div class="segmented segmented--fill" role="radiogroup" aria-labelledby="lbl-range">
+              <button type="button" role="radio" aria-checked="false">1 h</button>
+              <button type="button" role="radio" aria-checked="true">24 h</button>
+              <button type="button" role="radio" aria-checked="false">7 d</button>
+              <button type="button" role="radio" aria-checked="false">30 d</button>
+              <button type="button" role="radio" aria-checked="false">1 año</button>
+            </div>
+          </div>
+          <div class="stack">
+            <p class="label-row" id="lbl-lang">Idioma</p>
+            <div class="segmented" role="radiogroup" aria-labelledby="lbl-lang">
+              <button type="button" role="radio" aria-checked="true" lang="es">Español</button>
+              <button type="button" role="radio" aria-checked="false" lang="en">English</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 9. Stepper -->
+    <section class="pv-section" aria-labelledby="h-step">
+      <div class="pv-section-head">
+        <h2 id="h-step">Pasos guiados</h2>
+        <p>Para el asistente de primera vez. En el móvil se ven los puntos y, debajo, «Paso 2 de 4» con el nombre del paso.</p>
+      </div>
+      <div class="panel stepper" data-stepper data-current="2">
+        <ol class="stepper-list">
+          <li class="step"><span class="step-dot"></span><span class="step-label">Cuenta</span></li>
+          <li class="step"><span class="step-dot"></span><span class="step-label">Código</span></li>
+          <li class="step"><span class="step-dot"></span><span class="step-label">Servidor</span></li>
+          <li class="step"><span class="step-dot"></span><span class="step-label">Listo</span></li>
+        </ol>
+        <p class="stepper-compact" aria-hidden="true"></p>
+        <div class="row">
+          <button type="button" class="btn btn-secondary" data-step="-1">Atrás</button>
+          <button type="button" class="btn btn-primary" data-step="1">Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Badges + 11. Table -->
+    <section class="pv-section" aria-labelledby="h-table">
+      <div class="pv-section-head">
+        <h2 id="h-table">Insignias, tarjeta y tabla</h2>
+        <p>La insignia de estado lleva siempre icono y palabra. Las tablas viven en una tarjeta con líneas finas entre filas; en el móvil se esconden las columnas menos importantes.</p>
+      </div>
+      <div class="row">
+        <span class="badge badge--ok"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Funciona</span>
+        <span class="badge badge--warn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"/></svg>Memoria alta</span>
+        <span class="badge badge--bad"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bad"/></svg>Caída</span>
+        <span class="badge badge--info"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>Actualizando</span>
+        <span class="badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-stop"/></svg>Parada</span>
+      </div>
+      <div class="panel panel--flush">
+        <div class="panel-head">
+          <h3>Apps</h3>
+          <p class="meta">Actualizado hace 30 s</p>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">App</th><th scope="col">Estado</th><th scope="col" class="num">CPU</th><th scope="col" class="num col-opt">RAM</th><th scope="col" class="col-opt">Último cambio</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-main">fotos</td><td><span class="badge badge--bad"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bad"/></svg>Caída</span></td><td class="num mono">0 %</td><td class="num mono col-opt">0 MB</td><td class="col-opt meta">hoy, 03:12</td></tr>
+              <tr><td class="cell-main">nube</td><td><span class="badge badge--warn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"/></svg>Memoria alta</span></td><td class="num mono">12 %</td><td class="num mono col-opt">1,1 GB</td><td class="col-opt meta">ayer, 22:40</td></tr>
+              <tr><td class="cell-main">web</td><td><span class="badge badge--ok"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Funciona</span></td><td class="num mono">3 %</td><td class="num mono col-opt">96 MB</td><td class="col-opt meta">hace 2 días</td></tr>
+              <tr><td class="cell-main">copias</td><td><span class="badge"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-stop"/></svg>Parada</span></td><td class="num mono">0 %</td><td class="num mono col-opt">0 MB</td><td class="col-opt meta">hace 5 días</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Toasts -->
+    <section class="pv-section" aria-labelledby="h-toast">
+      <div class="pv-section-head">
+        <h2 id="h-toast">Avisos</h2>
+        <p>Aparecen abajo a la derecha (abajo del todo en el móvil), dicen qué pasó en una frase y se van solos a los 6 segundos. Los de error se quedan hasta cerrarlos.</p>
+      </div>
+      <div class="grid-auto">
+        <div class="toast" role="presentation">
+          <svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <div class="toast-body"><p class="toast-title">App reiniciada</p><p class="meta">«fotos» vuelve a funcionar.</p></div>
+          <button type="button" class="btn btn-icon btn-quiet" aria-label="Cerrar aviso"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="toast toast--bad" role="presentation">
+          <svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg>
+          <div class="toast-body"><p class="toast-title">No se pudo reiniciar</p><p class="meta">El servidor no respondió. Prueba otra vez en un minuto.</p></div>
+          <button type="button" class="btn btn-icon btn-quiet" aria-label="Cerrar aviso"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="row"><button type="button" class="btn btn-secondary" data-toast>Mostrar un aviso</button></div>
+    </section>
+
+    <!-- 13. States -->
+    <section class="pv-section" aria-labelledby="h-states">
+      <div class="pv-section-head">
+        <h2 id="h-states">Vacío, cargando y error</h2>
+        <p>Una pantalla nunca se queda en blanco: si no hay nada, dice qué hacer; si tarda más de un segundo, muestra la forma de lo que viene; si falla, da una salida.</p>
+      </div>
+      <div class="grid-auto">
+        <div class="panel state">
+          <svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>
+          <h3>Sin problemas abiertos</h3>
+          <p class="small muted">Cuando algo falle aparecerá aquí, explicado en palabras sencillas.</p>
+          <button type="button" class="btn btn-secondary">Ver línea de tiempo</button>
+        </div>
+        <div class="panel state" aria-busy="true" aria-label="Cargando apps">
+          <div class="skeleton skeleton--title" style="width: 40%"></div>
+          <div class="skeleton" style="width: 100%"></div>
+          <div class="skeleton skeleton--short"></div>
+          <div class="skeleton" style="width: 85%"></div>
+        </div>
+        <div class="panel state state--error">
+          <svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg>
+          <h3>No se pudieron cargar las apps</h3>
+          <p class="small muted">El servidor tardó demasiado en responder. Tus datos no se han tocado.</p>
+          <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Reintentar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Navigation -->
+    <section class="pv-section" aria-labelledby="h-nav">
+      <div class="pv-section-head">
+        <h2 id="h-nav">Menú</h2>
+        <p>Por debajo de 768 px, menú hamburguesa que abre un panel lateral (se cierra con la X, tocando fuera o con Esc). Desde 768 px, barra lateral fija. Pulsa el menú del móvil para probarlo.</p>
+      </div>
+      <div class="shell-demos">
+        <figure class="shell-figure shell-figure--mobile">
+          <figcaption class="meta">Móvil</figcaption>
+          <div class="shell" data-shell></div>
+        </figure>
+        <figure class="shell-figure">
+          <figcaption class="meta">Escritorio</figcaption>
+          <div class="shell" data-shell></div>
+        </figure>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+<template id="shell-tpl">
+  <header class="shell-top">
+    <button type="button" class="btn btn-icon btn-quiet shell-menu-btn" aria-label="Abrir menú" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <span class="shell-brand">Vigía</span>
+    <span class="badge badge--ok"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Todo bien</span>
+  </header>
+  <div class="shell-body">
+    <nav class="shell-nav" aria-label="Principal">
+      <div class="shell-nav-head">
+        <span>Menú</span>
+        <button type="button" class="btn btn-icon btn-quiet shell-close-btn" aria-label="Cerrar menú"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <ul>
+        <li><a class="nav-item" href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Inicio</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>Servidor</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>Apps</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg>Problemas</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Línea de tiempo</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Alertas y reglas</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg>Copias</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Auditoría</a></li>
+        <li><a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Ajustes</a></li>
+      </ul>
+    </nav>
+    <div class="shell-main">
+      <h3>Inicio</h3>
+      <div class="signal">
+        <svg class="signal-icon" aria-hidden="true"><use href="#s-ok"/></svg>
+        <div class="signal-body">
+          <p class="signal-word">Todo bien</p>
+          <p class="small">4 apps funcionando.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="shell-scrim"></div>
+</template>
+
+<script>
+(() => {
+  const root = document.documentElement;
+
+  // Segmented controls: radiogroup with roving tabindex and arrow keys.
+  const actions = {
+    theme: (v) => { root.dataset.theme = v; },
+    width: (v) => { document.body.classList.toggle('is-narrow', v === 'narrow'); },
+  };
+  document.querySelectorAll('.segmented[role="radiogroup"]').forEach((group) => {
+    const radios = [...group.querySelectorAll('[role="radio"]')];
+    const select = (r, focus) => {
+      radios.forEach((x) => { x.setAttribute('aria-checked', String(x === r)); x.tabIndex = x === r ? 0 : -1; });
+      if (focus) r.focus();
+      const act = actions[group.dataset.action];
+      if (act) act(r.dataset.value);
+    };
+    if (group.dataset.action === 'theme') {
+      const cur = radios.find((r) => r.dataset.value === root.dataset.theme);
+      if (cur) select(cur, false);
+    } else {
+      radios.forEach((x) => { x.tabIndex = x.getAttribute('aria-checked') === 'true' ? 0 : -1; });
+    }
+    group.addEventListener('click', (e) => { const r = e.target.closest('[role="radio"]'); if (r) select(r, false); });
+    group.addEventListener('keydown', (e) => {
+      const i = radios.indexOf(document.activeElement);
+      if (i < 0) return;
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      select(radios[(i + step + radios.length) % radios.length], true);
+    });
+  });
+
+  // Switches.
+  document.querySelectorAll('[role="switch"]').forEach((sw) => {
+    sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));
+    const label = document.getElementById(sw.getAttribute('aria-labelledby'));
+    if (label) label.addEventListener('click', () => { if (!sw.disabled) sw.click(); });
+  });
+
+  // Password reveal.
+  document.querySelectorAll('[data-reveal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.reveal);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(show));
+      btn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+  });
+
+  // Stepper.
+  document.querySelectorAll('[data-stepper]').forEach((st) => {
+    const steps = [...st.querySelectorAll('.step')];
+    const compact = st.querySelector('.stepper-compact');
+    const render = () => {
+      const cur = Number(st.dataset.current);
+      steps.forEach((li, i) => {
+        const n = i + 1;
+        li.classList.toggle('is-done', n < cur);
+        li.classList.toggle('is-current', n === cur);
+        if (n === cur) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+        li.querySelector('.step-dot').innerHTML = n < cur
+          ? '<svg class="icon icon-sm" aria-hidden="true"><use href="#i-check"/></svg><span class="sr-only">Hecho:</span>'
+          : String(n);
+      });
+      compact.textContent = `Paso ${cur} de ${steps.length} · ${steps[cur - 1].querySelector('.step-label').textContent}`;
+      st.querySelector('[data-step="-1"]').disabled = cur === 1;
+      st.querySelector('[data-step="1"]').disabled = cur === steps.length;
+    };
+    st.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-step]');
+      if (!b) return;
+      st.dataset.current = String(Math.min(steps.length, Math.max(1, Number(st.dataset.current) + Number(b.dataset.step))));
+      render();
+    });
+    render();
+  });
+
+  // Toasts.
+  const region = document.querySelector('.toast-region');
+  document.querySelectorAll('[data-toast]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>' +
+        '<div class="toast-body"><p class="toast-title">Ajustes guardados</p><p class="meta">Los cambios ya se aplican.</p></div>' +
+        '<button type="button" class="btn btn-icon btn-quiet" aria-label="Cerrar aviso"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>';
+      t.querySelector('button').addEventListener('click', () => t.remove());
+      region.appendChild(t);
+      setTimeout(() => t.remove(), 6000);
+    });
+  });
+
+  // App shell demos.
+  const tpl = document.getElementById('shell-tpl');
+  document.querySelectorAll('[data-shell]').forEach((shell, idx) => {
+    shell.appendChild(tpl.content.cloneNode(true));
+    const nav = shell.querySelector('.shell-nav');
+    const openBtn = shell.querySelector('.shell-menu-btn');
+    nav.id = `shell-nav-${idx}`;
+    openBtn.setAttribute('aria-controls', nav.id);
+    const setOpen = (open) => {
+      shell.classList.toggle('is-open', open);
+      openBtn.setAttribute('aria-expanded', String(open));
+      if (open) nav.querySelector('.nav-item').focus(); else openBtn.focus();
+    };
+    openBtn.addEventListener('click', () => setOpen(true));
+    shell.querySelector('.shell-close-btn').addEventListener('click', () => setOpen(false));
+    shell.querySelector('.shell-scrim').addEventListener('click', () => setOpen(false));
+    shell.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shell.classList.contains('is-open')) setOpen(false); });
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  });
+})();
+</script>
+</body>
+</html>

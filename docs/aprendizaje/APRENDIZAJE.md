@@ -110,3 +110,11 @@
 1. **¿Por qué diseñar todas las pantallas antes de programar?** Porque cambiar un dibujo cuesta minutos y cambiar código cuesta horas. Con los bocetos aprobados, el código sigue un modelo fijo y la interfaz queda coherente.
 2. **¿Por qué ningún contenedor publica puertos?** Porque Docker se salta el firewall cuando publica. Caddy usa la red del propio servidor y escucha solo en la dirección de Tailscale; la API y la base de datos solo se alcanzan desde dentro de Docker. Menos puertas, y ninguna hacia la red de casa.
 3. **¿Cómo evitas que roben una sesión o adivinen la contraseña?** Contraseña guardada con argon2id, código TOTP que no se puede usar dos veces, cookie que JavaScript no puede leer y que no viaja a otras webs, caducidad a los 30 min sin uso o a las 12 h, token CSRF y bloqueo que crece con cada fallo.
+
+## Bloque 2 · Paso 2 — Sistema de diseño
+
+**Qué y por qué:** antes de dibujar pantallas se decidió el «idioma visual» del panel: colores con una sola función cada uno, tamaños de letra, espacios, esquinas, sombras y cómo son los botones, campos, interruptores, menús y avisos. Todo queda en `DESIGN.md` y en un archivo de variables (`tokens.css`) que la web usará tal cual, así ninguna pantalla inventa un color o un tamaño. El contraste de cada color se calculó con la fórmula oficial (WCAG) y la página de muestra se comprobó en móvil y portátil, en claro y oscuro. Arin la aprobó en el navegador.
+
+1. **¿Para qué sirven los «design tokens»?** Son variables con nombre (`--color-accent`, `--space-4`) que guardan cada decisión de diseño una sola vez. Las pantallas usan el nombre, nunca el valor: cambiar el tema oscuro o el color principal es tocar un archivo, no cien.
+2. **¿Cómo te aseguras de que el semáforo sirve a alguien que no distingue colores?** Cada estado tiene tres señales: forma propia (círculo, triángulo, octógono), palabra («Todo bien», «Atención», «Problema») y color. Y el texto cumple un contraste mínimo de 4,5:1 sobre su fondo, calculado y apuntado en `DESIGN.md`.
+3. **¿Por qué usar la letra del sistema en vez de una fuente web?** No hay nada que descargar (más rápido y menos peso en un servidor pequeño), encaja con una política de seguridad que solo permite recursos propios y en el iPhone se ve con su letra nativa. La personalidad la dan el color, el espacio y la letra de ancho fijo para los números.

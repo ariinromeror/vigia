@@ -1,0 +1,143 @@
+/*
+ * Vigía design tokens. Source of truth: design/DESIGN.md.
+ * The web app imports this file as is. Pages use these names, never raw values.
+ * The app always sets data-theme on <html> ("light" or "dark"); bare :root falls back to light.
+ * No external resources: system font stacks only (CSP allows 'self' only).
+ */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces: L0 canvas, L1 cards/lists/sidebar, L2–L3 menus/drawers/dialogs */
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-border: #e2e5e9;
+  --color-border-strong: #7f8892;
+  --color-scrim: rgb(15 18 21 / 0.48);
+
+  /* Text */
+  --color-text: #161b21;
+  --color-text-muted: #57616c;
+
+  /* Single accent: actions, links, active nav, selection */
+  --color-accent: #0b6479;
+  --color-accent-hover: #09515f;
+  --color-accent-contrast: #ffffff;
+  --color-focus: #0b6479;
+
+  /* Status (traffic light + info). *-soft = tinted background for that status */
+  --color-ok: #15703c;
+  --color-ok-soft: #e6f4eb;
+  --color-warn: #8a4f00;
+  --color-warn-soft: #fcf0dc;
+  --color-bad: #b3261e;
+  --color-bad-soft: #fcebe9;
+  --color-info: #2a5aa8;
+  --color-info-soft: #e9f0fb;
+
+  /* Depth: border first, shadow optional and soft (alpha < 0.08) */
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-2: 0 8px 24px rgb(16 24 40 / 0.07);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0f1215;
+  --color-surface: #171b1f;
+  --color-surface-raised: #1e2328;
+  --color-border: #2b3137;
+  --color-border-strong: #6b7580;
+  --color-scrim: rgb(0 0 0 / 0.6);
+
+  --color-text: #e5e8eb;
+  --color-text-muted: #9ba5af;
+
+  --color-accent: #4fb3c8;
+  --color-accent-hover: #6fc4d6;
+  --color-accent-contrast: #0a1d22;
+  --color-focus: #6fc4d6;
+
+  --color-ok: #5cc286;
+  --color-ok-soft: #132a1d;
+  --color-warn: #e3a541;
+  --color-warn-soft: #2e2312;
+  --color-bad: #f17c72;
+  --color-bad-soft: #331a18;
+  --color-info: #82aaea;
+  --color-info-soft: #16233a;
+
+  /* Dark: edge light instead of drop shadows */
+  --shadow-1: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --shadow-2: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+:root {
+  /* Type: system fonts, no downloads */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans",
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Mono", "Roboto Mono",
+    "DejaVu Sans Mono", Menlo, Consolas, monospace;
+
+  /* Major Second scale (1.125), base 16px. xs = meta only */
+  --text-xs: 0.75rem;   /* 12px: timestamps, helper text, legal */
+  --text-sm: 0.875rem;  /* 14px: secondary text, table cells, labels */
+  --text-md: 1rem;      /* 16px: body, inputs */
+  --text-lg: 1.125rem;  /* 18px: card titles, subheadings */
+  --text-xl: 1.27rem;   /* ~20px: section headings (H2) */
+  --text-2xl: 1.6rem;   /* ~26px: page title (H1), traffic-light word */
+
+  --leading-tight: 1.2;
+  --leading-heading: 1.25;
+  --leading-body: 1.55;
+  --leading-meta: 1.4;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing: 4px for small gaps, 8px grid for layout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px; /* switch track and thumb only */
+
+  /* Sizes */
+  --size-control: 44px;  /* minimum touch target and control height */
+  --size-icon: 20px;
+  --size-icon-sm: 16px;
+  --size-sidebar: 240px;
+  --content-max: 1200px;
+  --prose-max: 70ch;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layers */
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
