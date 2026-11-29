@@ -27,3 +27,10 @@
 1. **¿Por qué una llave SSH es mejor que una contraseña?** La contraseña viaja al servidor y se puede adivinar o interceptar; con la llave solo se demuestra que se tiene el archivo privado, que nunca sale del ordenador, y se puede desactivar la contraseña del servidor.
 2. **¿Para qué sirve la frase de paso si ya hay llave?** Cifra el archivo privado: si te lo roban, sin la frase no se puede usar.
 3. **¿Cómo evitas subir un secreto por error a Git?** Un hook `pre-commit` ejecuta gitleaks sobre lo que se va a commitear y bloquea el commit si encuentra algo con forma de clave; lo probé con un token falso.
+
+## Bloque 1 · Paso 3: comprobador de conexión, Lynis «antes», nombre y tapa cerrada
+**Qué y por qué:** se midió la seguridad de partida con Lynis (60 sobre 100) para poder demostrar la mejora al final. Un script en el Mint dice en una pantalla si la llave, la conexión, el calor y la batería están bien, y se probó con pruebas automáticas (bats) escritas antes que el código. El servidor se llama `homelab` y no se duerme al cerrar la tapa, para funcionar como servidor de verdad.
+
+1. **¿Por qué escribir la prueba antes que el código?** Si la prueba nunca falló, no sabes si prueba algo. Verla fallar y luego pasar demuestra que el cambio la arregló.
+2. **¿Por qué medir con Lynis antes de cambiar nada?** Sin punto de partida no se puede demostrar mejora; el «antes» y el «después» son la evidencia del trabajo.
+3. **¿Cómo haces que un script de shell sea fácil de probar?** Pones la lógica en funciones pequeñas y haces que el script solo ejecute `main` si no se carga con `source`; así bats carga las funciones y las prueba sin tocar el servidor.
