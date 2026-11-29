@@ -7,25 +7,32 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 10 de 12** (firewall). Siguiente: **Bloque 1 · Paso 11 de 12** — BIOS, router y hoja de emergencia.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 11 de 12** (cable, radios apagadas, hoja de emergencia). Siguiente: **Bloque 1 · Paso 12 de 12** — comprobación final, Lynis «después» y reinicio completo.
 
-**Qué debe hacer Arin:** (1) estar delante del servidor (la BIOS se toca con teclado y pantalla) y con acceso al router. (2) Pendiente del Paso 8: el cable está enchufado al servidor (`eno1` con luz) pero **no tiene dirección** y el servidor sigue saliendo por wifi, así que Y6 e Y7 siguen en FAIL. Claude lo arregla al inicio de este paso con un script (cable por DHCP, y luego apagar wifi/Bluetooth).
+**Qué debe hacer Arin:** (1) Pendiente, sin prisa: BIOS (B1–B3) y router Digi (R1–R7), apuntados como `PENDING` en `infra/blindaje/CHECKLIST.md`. (2) Decir dónde guarda los papeles (solo el sitio) para ponerlo en `docs/seguridad/emergencia.md`. (3) El Paso 12 necesita estar delante del servidor (cerrar tapa 2 horas, quitar cargador 5 minutos): Claude hace antes todo lo que se puede por SSH y avisa cuándo hace falta ir. Es buen momento para hacer ahí también la BIOS.
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 11 de 12: BIOS, router y hoja de emergencia.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 11 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 12 de 12: comprobación final, Lynis «después» y reinicio completo.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 12 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 11. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale.
-Antes de empezar (pendiente del Paso 8): el servidor tiene el cable enchufado pero eno1 no tiene IP y sale por wifi (wlo1). Haz un script que ponga eno1 por DHCP (netplan, con vuelta atrás de 10 minutos como en el firewall), comprueba que sale por cable y que el firewall del Paso 10 sigue en PASS (checklist F), apaga wifi y Bluetooth y repite checklist Y (Y6 e Y7). Ojo: el firewall bloquea la red de casa salvo DNS/DHCP del router.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 12 y cierre corto estilo WhatsApp.
+Haz solo el Paso 12. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale.
+Contexto: en el Paso 11 quedaron PENDIENTES por mi parte la BIOS (B1–B3) y el router Digi (R1–R7); están en infra/blindaje/CHECKLIST.md. Primero haz todo lo que se pueda por SSH (Lynis, checklist completo, nmap). Pregúntame cuándo voy a poder estar delante del servidor para lo físico (tapa 2 horas, cargador, reinicio) y, si voy, guíame también en la BIOS. Si no puedo, cierra el bloque dejando esos puntos como pendientes explícitos en bitácora y README. Apunta el sitio de los papeles en docs/seguridad/emergencia.md si te lo digo.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 1 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 11: cable, emergencia, BIOS y router pendientes
+- **Hecho:** `eno1` por DHCP con vuelta atrás de 10 min (`11-cable.sh`, `11-confirm.sh`), wifi y Bluetooth apagados con `rfkill`; `11-ufw-sysctl.sh` (ufw volvía a poner `log_martians=0`); `docs/seguridad/emergencia.md` con 6 casos; apartado «Step 11» en `blindaje.md` (incluye riesgo aceptado: disco sin cifrar); B1–B3 y R1–R7 en `CHECKLIST.md`.
+- **Verificado:** `check-connection.sh --require-tailscale` C1–C6 PASS con el cable; tras confirmar, `checklist.sh F` PASS F1–F6 y `Y` PASS Y1–Y7 (Y6 e Y7 por fin). shellcheck sin avisos.
+- **Decidido (Arin):** BIOS y router quedan **PENDIENTES** porque no está delante del servidor ni del router (router Digi, opciones limitadas según modelo). Sin reinicio tras la BIOS, el chequeo «SSH sigue tras el reinicio de la BIOS» queda para cuando se haga.
+- **Decidido (Claude):** el sitio de los papeles queda como hueco en `emergencia.md` hasta que Arin lo diga.
+- **Pendiente:** B1–B3, R1–R7, sitio de los papeles.
 
 ### 2026-11-29 — Bloque 1 · Paso 10: Firewall
 - **Hecho:** `ufw` (entra solo por `tailscale0`, sale todo menos la red de casa), servidor y contenedores sin acceso a otros aparatos de casa salvo DNS/DHCP del router (cadena `DOCKER-USER` en `after.rules`). Scripts `10-firewall.sh` y `10-confirm.sh`, grupo `F` (F1–F6) en `checklist.sh` y `CHECKLIST.md`, apartado «Step 10» en `blindaje.md`. Se instaló `iputils-ping` (faltaba).

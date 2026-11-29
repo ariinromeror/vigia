@@ -33,8 +33,8 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | Y3 | Unneeded services off | `systemctl is-active` | none of multipathd, open-iscsi, iscsid, apport, lxd-installer.socket active |
 | Y4 | AppArmor on | `aa-status` | enabled, profiles in enforce |
 | Y5 | Network hardening values | `sysctl -n` | rp_filter 2, no redirects/source route, log_martians 1, syncookies 1; no `ip_forward=0` from Vigía |
-| Y6 | Wifi and Bluetooth blocked | `rfkill list` | all soft-blocked (pending: needs cable, see Y7) |
-| Y7 | Default route by cable | `ip route show default` | device `en*`/`eth*` (pending: server still on wifi) |
+| Y6 | Wifi and Bluetooth blocked | `rfkill list` | all soft-blocked (done 2026-11-29, step 11) |
+| Y7 | Default route by cable | `ip route show default` | device `en*`/`eth*` (done 2026-11-29, step 11: `eno1` by DHCP, `/etc/netplan/60-vigia-cable.yaml`) |
 | D1 | Docker installed and answering | `docker version` | server and client versions |
 | D2 | Admin user not in `docker` group | `id -nG` | no `docker` |
 | D3 | Docker defaults safe | `/etc/docker/daemon.json` | `"ip": "127.0.0.1"`, log `max-size`/`max-file` |
@@ -46,3 +46,13 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | F4 | Containers cannot talk to the house | `iptables -S DOCKER-USER` | RELATED/ESTABLISHED accept; router 53 accept; DROP to and from `LAN_CIDR` |
 | F5 | Host: house blocked, internet works | `ping`, `getent hosts` | router ping fails; 1.1.1.1 and github.com work |
 | F6 | Container: house blocked, DNS works | `docker run busybox` | ping to router fails; `nslookup github.com` works |
+| B1 | MANUAL: BIOS administrator password set (kept on paper) | Server keyboard and screen, BIOS setup | Setup asks for the password. **PENDING** (decided 2026-11-29: Arin is not at the server; do it when next in front of it) |
+| B2 | MANUAL: boot from USB and network off; internal disk first | BIOS, Boot menu | Only the internal disk boots. **PENDING** (same reason) |
+| B3 | MANUAL: Secure Boot on, if the BIOS has it | BIOS, Security/Boot menu | Secure Boot: Enabled, and Ubuntu still boots. **PENDING** (same reason) |
+| R1 | MANUAL: router admin password changed (kept on paper or manager) | Router admin page | Default password no longer works. **PENDING** (Arin is not at the router; Digi router, options vary by model) |
+| R2 | MANUAL: UPnP off | Router admin page | No UPnP option enabled, or "not possible in this model". **PENDING** |
+| R3 | MANUAL: WPS off | Router admin page | WPS disabled. **PENDING** |
+| R4 | MANUAL: no port forwarding and no DMZ | Router admin page | Both lists empty. **PENDING** |
+| R5 | MANUAL: wifi WPA2/WPA3 with a long password | Router admin page | Security mode WPA2 or WPA3. **PENDING** |
+| R6 | MANUAL: remote management off | Router admin page | Option off, or "not possible in this model". **PENDING** |
+| R7 | MANUAL: firmware up to date; guest network for TV, plugs and visitors if the model has it | Router admin page | Latest firmware; guest network exists or "not possible". **PENDING** |

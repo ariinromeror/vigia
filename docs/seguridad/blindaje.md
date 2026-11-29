@@ -82,3 +82,11 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - Side effect: Tailscale cannot use a direct path through the home network any more, so traffic may go through a relay. That is normal and still encrypted.
 - Remaining risk: IPv6 link-local addresses (`fe80::`) are not blocked, because the router network needs them. Nothing listens on them.
 - Checks: group `F` (F1–F6) PASS.
+
+## Step 11 — Cable, physical and router
+
+- **Cable (done):** `eno1` gets its address by DHCP from `/etc/netplan/60-vigia-cable.yaml` (a separate file, the installer file with the wifi is untouched). The default route now leaves by cable (metric 100) and `11-confirm.sh` turned wifi and Bluetooth off with `rfkill`. Checks Y6 and Y7 PASS. The script has a 10-minute rollback like the firewall.
+- **Fix found on the way:** ufw re-applies `/etc/ufw/sysctl.conf` after `sysctl.d` and put `log_martians` back to 0, undoing Step 8 (Y5 FAIL). `11-ufw-sysctl.sh` sets it to 1 in the ufw file too. Y5 PASS.
+- **Emergency sheet:** `emergencia.md` covers six cases (phone lost, server stolen, leaked key, account taken, unknown access warning, locked out), each as cut access / change keys / check.
+- **Accepted risk: disk not encrypted.** Encryption would need someone to type a passphrase at every reboot, and the server must come back alone after a power cut. If the laptop is stolen, assume the disk is readable and follow case 2 of the emergency sheet.
+- **PENDING (decided 2026-11-29, Arin is not at the server or router):** BIOS (B1–B3: admin password, no USB/network boot, Secure Boot) and router (R1–R7). They are in `CHECKLIST.md` as `MANUAL … PENDING`. Until then the server is protected by the firewall, Tailscale and SSH keys, but someone with physical access could boot from USB, and the router may still have UPnP or WPS on.
