@@ -32,6 +32,7 @@
 - `sudo` en el servidor lo escribe Arin: Claude prepara el script en el repo, lo copia con `scp`, Arin lo lanza con `ssh -t homelab "sudo bash ..."`, y Claude comprueba después sin `sudo`.
 - Cambios en DNS de `mimbri.com`: primero se listan los registros actuales; **Arin aprueba y hace** cualquier cambio.
 - Nada nuevo a mitad de camino: ideas a `docs/IDEAS.md`.
+- **Ley de código fácil de depurar (`CLAUDE.md`):** una cosa por archivo, carpetas por tema, ideal 100–150 líneas y tope 200 (también pruebas, estilos y bocetos). Añadida por Arin el 2026-11-30.
 
 ## Review Focus
 
@@ -98,7 +99,7 @@ Hecho al escribir este archivo. Skill: `superpowers:writing-plans`.
 **Skill:** `vectorlab-ux-skills:page-patterns` (una plantilla fija por pantalla, nombrada antes de dibujar) + `frontend-design:frontend-design`; revisar con `vectorlab-ux-skills:viewports` y `vectorlab-ux-skills:empty-states`. **Modelo:** Opus, esfuerzo alto.
 
 **Files:**
-- Create: `design/mockups/index.html`, `design/mockups/_shell.css` (carcasa común: cabecera, menú hamburguesa, barra lateral), `login.html`, `setup.html`, `home.html`, `server.html`, `apps.html`, `app-detail.html`
+- Create: `design/mockups/index.html`, `design/mockups/styles/` (carcasa común partida por tema: base, cabecera, menú hamburguesa, barra lateral, tarjetas, formularios, tablas, estados…; cada archivo ≤ 200 líneas) — sustituye al antiguo `_shell.css`; cada boceto `.html` ≤ 200 líneas (si se pasa, su CSS propio va a `styles/` o se parte la pantalla en secciones con sentido), `login.html`, `setup.html`, `home.html`, `server.html`, `apps.html`, `app-detail.html`
 
 **Interfaces:**
 - Consumes: `design/tokens.css` y los componentes de `DESIGN.md` (Paso 2).
@@ -131,7 +132,7 @@ Hecho al escribir este archivo. Skill: `superpowers:writing-plans`.
 **Skill:** `superpowers:test-driven-development`, `superpowers:verification-before-completion`. **Modelo:** Opus orquesta, `programador` escribe.
 
 **Files:**
-- Create: `package.json` (raíz, `"private": true`, `"packageManager": "pnpm@<10.x exacta>"`, `engines.node`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `.nvmrc`, `tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`), `eslint.config.js` (typescript-eslint `strictTypeChecked`), `.prettierrc`, `vitest.workspace.ts`
+- Create: `package.json` (raíz, `"private": true`, `"packageManager": "pnpm@<10.x exacta>"`, `engines.node`), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `.nvmrc`, `tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`), `eslint.config.js` (typescript-eslint `strictTypeChecked` + `max-lines` 200 sin contar líneas en blanco ni comentarios, error, en código y pruebas), `.prettierrc`, `vitest.workspace.ts`
 - Create: `apps/{api,web,gatekeeper,worker}/package.json` + `tsconfig.json` + `src/index.ts` (`export {};` en gatekeeper y worker), `packages/shared/{package.json,tsconfig.json,src/index.ts}`
 - Create: `.github/workflows/ci.yml`, `.github/dependabot.yml`, `docs/adr/0001-monorepo-typescript.md`
 - Modify: `.gitignore` (`node_modules/`, `dist/`, `coverage/`, `.data/`, `playwright-report/`, `test-results/`)
