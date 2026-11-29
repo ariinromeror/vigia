@@ -17,6 +17,14 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | T2 | Own Tailscale address | `tailscale ip -4` | Inside `100.64.0.0/10` |
 | T3 | Nothing published with serve or funnel | `tailscale serve status`, `tailscale funnel status` | Both say "No serve config" |
 | T4 | Tailscale SSH is off (plain OpenSSH is used) | `tailscale debug prefs` | `"RunSSH": false` |
-| T5 | MANUAL: access rules pasted in the Tailscale console (Access controls) and its tests pass | `infra/tailscale/policy.hujson` | Console saves without errors |
+| T5 | MANUAL: access rules pasted in the Tailscale console (Access controls) and its tests pass | `infra/tailscale/policy.hujson` | Console saves without errors. Confirmed by Arin 2026-11-29 |
 | T6 | MANUAL: key expiry on for Mint and iPhone; server tagged `tag:homelab` (no expiry) | Tailscale console, Machines | Server shows tag; others show expiry date (confirmed 2026-11-29, console screenshot: homelab "Expiry disabled" + tag, Mint and iPhone without that badge) |
 | T7 | Tailnet Lock enabled; this node is a trusted signer (Mint and server are the trusted signers) | `tailscale lock status` | "Tailnet Lock is ENABLED" and a key marked `(self)` |
+| S1 | SSH password login off | `sshd -T` | `passwordauthentication no` |
+| S2 | SSH keyboard-interactive login off | `sshd -T` | `kbdinteractiveauthentication no` |
+| S3 | SSH root login off | `sshd -T` | `permitrootlogin no` |
+| S4 | Only the admin user may log in | `sshd -T` | one `allowusers` line = `ADMIN_USER` |
+| S5 | SSH key login on | `sshd -T` | `pubkeyauthentication yes` |
+| S6 | SSH forwarding off, few tries, short grace | `sshd -T` | `x11forwarding`, `allowagentforwarding`, `allowtcpforwarding` = `no`; `maxauthtries 3`; `logingracetime 30` |
+| S7 | Port 22 only on the Tailscale address | `ss -tln` | only `TS_IP:22` |
+| S8 | No passwordless sudo | `grep NOPASSWD /etc/sudoers /etc/sudoers.d/` | no match |

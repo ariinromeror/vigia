@@ -7,24 +7,30 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 6 de 12** (Tailnet Lock activo). Siguiente: **Bloque 1 · Paso 7 de 12** — SSH endurecido (solo llave, sin root, solo por Tailscale).
+**Dónde estamos:** terminado el **Bloque 1 · Paso 7 de 12** (SSH endurecido). Siguiente: **Bloque 1 · Paso 8 de 12** — Sistema: actualizaciones automáticas, fail2ban, servicios de sobra, red, wifi y Bluetooth apagados.
 
-**Qué debe hacer Arin:** (1) decir si las reglas de Tailscale se guardaron sin errores (T5, aún sin confirmar). (2) Ir con el papel de las 3 claves del candado guardado en sitio seguro. (3) Tener el portátil-servidor delante, encendido, y su contraseña de sudo.
+**Qué debe hacer Arin:** (1) tener el portátil-servidor delante, encendido, y su contraseña de sudo. (2) Decir sí o no a la lista de servicios que Claude propondrá apagar. (3) Ojo: desde el Paso 7 ya no hay entrada por la red de casa; si algo falla, la salida es el teclado del portátil.
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 7 de 12: SSH endurecido (solo llave, sin root, solo por Tailscale).
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 7 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 8 de 12: Sistema (actualizaciones, fail2ban, servicios, AppArmor, red, wifi y Bluetooth).
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 8 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 7. Antes de empezar, pregúntame si las reglas de Tailscale se guardaron sin errores (T5) y anótalo con fecha en CHECKLIST.md. Este paso puede dejarme fuera: usa la vuelta atrás automática de 10 minutos y deja abierta una sesión ssh homelab todo el rato; tengo el portátil delante. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 8 y cierre corto estilo WhatsApp.
+Haz solo el Paso 8. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. Antes de apagar servicios, enséñame la lista y yo digo cuáles. check-connection.sh se lanza ya con --require-tailscale. Tengo el portátil delante.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 9 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 7: SSH endurecido
+- **Hecho:** SSH solo con llave, solo el usuario de Arin, sin root, sin reenvíos, 3 intentos y 30 s; escucha solo en la IP de Tailscale (también tras reiniciar). Scripts `07-ssh.sh` y `07-confirm.sh` con vuelta atrás de 10 minutos; grupo `S` (S1–S8) en `checklist.sh` y `CHECKLIST.md`; apartado «Step 7» en `blindaje.md`. T5 anotado como confirmado por Arin (2026-11-29); el iPhone sigue viendo `homelab`.
+- **Verificado:** «antes»: FAIL en S1, S3, S4, S6, S7 (S2, S5, S8 ya pasaban). Con sesiones nuevas antes de confirmar: `ssh homelab whoami` entra; sin llave → `Permission denied (publickey)`; root → rechazado; por la red de casa → conexión rechazada. Tras confirmar: PASS S1–S8. Tras `reboot` sin tocar el portátil: `check-connection.sh --require-tailscale` C1–C6 PASS y el puerto 22 solo en la IP de Tailscale. shellcheck sin avisos.
+- **Decidido (Claude):** el plan decía solo `FreeBind=yes` en el socket; con `ssh.socket` el `ListenAddress` se ignora, así que el socket lleva también `ListenStream=` vacío + la IP de Tailscale, y el script reinicia además `ssh` para soltar los puertos viejos. Riesgo si me equivoco: SSH escucharía en todo; S7 lo comprueba y salió bien.
+- **Ojo:** la entrada por la red de casa (`homelab-lan`) ya no funciona. La salida de emergencia es el teclado del portátil.
 
 ### 2026-11-29 — Bloque 1 · Paso 6: Tailnet Lock
 - **Hecho:** candado de Tailscale activo con Mint y servidor como únicos aparatos de confianza; el iPhone y demás quedaron firmados al activarlo. 3 claves de desactivación a papel (lanzado por Arin, sin log, nunca en chat ni repo). Punto `T7` en `checklist.sh`/`CHECKLIST.md`; T6 anotado con fecha (captura de la consola). Apartado «Step 6» en `blindaje.md` y borrador `docs/seguridad/emergencia.md` (dónde está el papel; sin secretos).
