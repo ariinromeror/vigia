@@ -102,3 +102,11 @@
 1. **¿Por qué medir con Lynis antes y después?** Porque sin una cifra de partida no puedes demostrar que el trabajo sirvió; la nota «antes» y «después» convierte «lo he endurecido» en un resultado comprobable.
 2. **¿Por qué probar un reinicio completo al final?** Porque muchos cambios (SSH atado a una IP, red por cable) funcionan «en caliente» pero fallan al arrancar; el reinicio demuestra que el servidor vuelve solo tras un corte de luz.
 3. **¿Qué haces cuando una prueba no se puede hacer?** Lo dejas escrito como pendiente, con el motivo y el riesgo, en vez de marcarlo como hecho. Un registro honesto vale más que un 100 % falso.
+
+## Bloque 2 · Paso 1 — Plan del diseño y del esqueleto del panel
+
+**Qué y por qué:** se escribió el plan del Bloque 2 en 11 pasos. Primero se decide cómo se ve el panel (sistema de diseño y 13 bocetos que Arin aprueba) y solo después se programa: así no se rehacen pantallas. Luego nace el proyecto de código con pruebas desde el principio, el login con contraseña y código del móvil, y el primer despliegue en el servidor. El plan fija nombres, archivos y pruebas para que cada paso quepa en una ventana sin tener que volver a pensar lo ya decidido.
+
+1. **¿Por qué diseñar todas las pantallas antes de programar?** Porque cambiar un dibujo cuesta minutos y cambiar código cuesta horas. Con los bocetos aprobados, el código sigue un modelo fijo y la interfaz queda coherente.
+2. **¿Por qué ningún contenedor publica puertos?** Porque Docker se salta el firewall cuando publica. Caddy usa la red del propio servidor y escucha solo en la dirección de Tailscale; la API y la base de datos solo se alcanzan desde dentro de Docker. Menos puertas, y ninguna hacia la red de casa.
+3. **¿Cómo evitas que roben una sesión o adivinen la contraseña?** Contraseña guardada con argon2id, código TOTP que no se puede usar dos veces, cookie que JavaScript no puede leer y que no viaja a otras webs, caducidad a los 30 min sin uso o a las 12 h, token CSRF y bloqueo que crece con cada fallo.
