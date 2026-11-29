@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** **Bloque 2 · Paso 1 de 11** hecho (plan detallado en `docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md`). Siguiente: **Bloque 2 · Paso 2 de 11** — sistema de diseño (`design/DESIGN.md`, `tokens.css`, `preview.html`).
+**Dónde estamos:** **Bloque 2 · Paso 2 de 11** hecho (sistema de diseño aprobado: `design/DESIGN.md`, `tokens.css`, `preview.html`). Siguiente: **Bloque 2 · Paso 3 de 11** — bocetos, tanda 1 (6 pantallas: entrar, asistente, inicio, servidor, apps, detalle de app).
 
-**Qué debe hacer Arin:** (1) En este paso: abrir `design/preview.html` en el navegador del Mint cuando Claude lo diga y responder «me gusta» o «cámbialo». (2) Sigue pendiente, cuando estés delante del servidor: BIOS (B1–B3), router (R1–R7) y P1–P3 de `infra/blindaje/CHECKLIST.md`. Hasta P3, **no reinicies el servidor** (ni por SSH). Ojo: las actualizaciones automáticas pueden reiniciarlo solas a las 04:30 si alguna lo pide (hoy no hay ninguna pendiente). (3) Decir dónde guardas los papeles (solo el sitio).
+**Qué debe hacer Arin:** (1) En este paso: abrir `design/mockups/index.html` en el navegador del Mint cuando Claude lo diga y aprobar o pedir cambios. (2) Sigue pendiente, cuando estés delante del servidor: BIOS (B1–B3), router (R1–R7) y P1–P3 de `infra/blindaje/CHECKLIST.md`. Hasta P3, **no reinicies el servidor** (ni por SSH). Ojo: las actualizaciones automáticas pueden reiniciarlo solas a las 04:30 si alguna lo pide. (3) Decir dónde guardas los papeles (solo el sitio).
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Opus, esfuerzo alto.
-Proyecto HomeLab / Vigía. Bloque 2 · Paso 2 de 11: sistema de diseño.
-Usa la skill website-design:web-design-system y revisa con vectorlab-ux-skills:colour-palette, typography, spacing y anti-slop. Lee CLAUDE.md, «Global Constraints» y el «Bloque 2 · Paso 2 de 11» del plan docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md, y F14 del PRD (docs/superpowers/specs/2026-11-29-panel-homelab-design.md). No leas otros pasos ni el plan del Bloque 1.
-Crea design/DESIGN.md, design/tokens.css (con los nombres de variables que fija el plan) y design/preview.html. Sin fuentes ni recursos externos (la CSP solo permite 'self'). Comprueba preview.html con Playwright a 375 px y 1280 px, claro y oscuro, sin desbordamiento. No escribas código de la app.
+Proyecto HomeLab / Vigía. Bloque 2 · Paso 3 de 11: bocetos, tanda 1 (6 pantallas).
+Usa la skill vectorlab-ux-skills:page-patterns (nombra la plantilla de cada pantalla antes de dibujar) y frontend-design:frontend-design; revisa con vectorlab-ux-skills:viewports y vectorlab-ux-skills:empty-states. Lee CLAUDE.md, «Global Constraints» y el «Bloque 2 · Paso 3 de 11» del plan docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md, y design/DESIGN.md (aprobado). Abre design/preview.html solo si necesitas copiar un componente. No leas otros pasos ni el plan del Bloque 1.
+Crea design/mockups/index.html (visor: cada pantalla en 375×812 y 1280×800, botón claro/oscuro), design/mockups/_shell.css y las 6 pantallas: login, setup, home, server, apps, app-detail. Solo tokens.css y lo que fija DESIGN.md; sin recursos externos. Incluye un estado vacío y uno de error en apps y en servidor. No escribas código de la app.
+Comprueba cada boceto con Playwright a 375 px y 1280 px, claro y oscuro, sin desbordamiento. Playwright no abre file://: sirve design/ con python3 -m http.server en 127.0.0.1; las capturas se guardan en .playwright-mcp (ignorada por git): muévelas al scratchpad al acabar.
 Arin aprueba en el navegador; itera aquí hasta su OK y anótalo en la bitácora con fecha.
-Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 3 de 11 y cierre corto estilo WhatsApp.
+Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 4 de 11 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 2 · Paso 2 de 11: sistema de diseño
+- **Hecho:** `design/DESIGN.md` (dirección, colores con su función y contraste, semáforo, letras, espacios, esquinas, sombras, iconos, movimiento, 10 componentes, estados vacío/cargando/error, reglas técnicas), `design/tokens.css` (todas las variables que fija el plan, más extras: `-soft` de cada estado, `border-strong`, `accent-hover`, alturas, capas, duraciones) y `design/preview.html` (muestrario con selector claro/oscuro y vista 375 px). `.playwright-mcp/` añadido a `.gitignore`.
+- **Verificado:** contraste calculado con la fórmula WCAG para 38 pares por tema: texto ≥ 4,5 y bordes de controles y foco ≥ 3 en claro y oscuro (cifras en `DESIGN.md`). Playwright a 375 px y 1280 px, claro y oscuro: sin desbordamiento horizontal, letra mínima 12 px, solo 3 grosores (400/500/600), sombras en claro < 0,08, el menú del móvil abre y cierra, la barra lateral aparece desde 768 px. Capturas en el scratchpad. Se corrigieron en el camino: selector de periodo cortado, cabecera fija demasiado alta en el móvil y campos desalineados.
+- **Decidido (Claude):** letra del sistema (nada que descargar, encaja con la CSP); un solo color de acción (azul petróleo) y verde/ámbar/rojo solo para estado; semáforo con forma propia (círculo, triángulo, octógono) + palabra; un único corte a 768 px; iconos estilo Lucide (`lucide-react` empaquetado). La dirección no se comparó con webs reales (UXKIN no está conectado).
+- **DESIGN.md aprobado por Arin (2026-11-29).**
 
 ### 2026-11-29 — Bloque 2 · Paso 1 de 11: plan detallado del Bloque 2
 - **Hecho:** `docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md` con 11 pasos: plan · `DESIGN.md` · bocetos en dos tandas (6 + 7) · monorepo y CI · base de datos y usuario por comando · login y sesiones · web con idiomas, tema y pantalla de entrar · imágenes y Compose · primer despliegue · comprobación final. Cada paso con su skill, sus archivos, sus nombres y sus pruebas.

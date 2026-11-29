@@ -1,0 +1,207 @@
+# Vigía — Design system
+
+The look and behaviour of every Vigía screen. Values live in [`tokens.css`](tokens.css) and the
+web app imports that file as is: pages use token names, never raw values. A live sample of
+every token and component is in [`preview.html`](preview.html).
+
+## 1. Direction
+
+**Calm technical panel.** The person reading it may have just been woken up by an alert on their
+phone. So: neutral greys, one accent colour for actions, and green/amber/red used **only** for
+status. No gradients, no glass, no glow, no illustrations. Hierarchy comes from size, spacing and
+a 1 px border, not from colour or heavy shadows. Dense where data lives (tables), roomy where
+decisions are made (the traffic light, confirmations).
+
+The direction comes from the PRD (F14) and the visual-taste rules installed in Claude Code
+(`vectorlab-ux-skills`). It was not benchmarked against reference sites.
+
+## 2. Colour
+
+Every colour has one job. Light and dark values are in `tokens.css`. Contrast was computed with
+the WCAG 2 formula; minimums are 4.5:1 for text and 3:1 for control borders and the focus ring.
+
+| Token | Role | Light | Dark | Contrast (light / dark) |
+|---|---|---|---|---|
+| `--color-bg` | Page canvas (L0), ~60 % of the screen | `#f5f6f8` | `#0f1215` | — |
+| `--color-surface` | Cards, lists, tables, sidebar (L1) | `#ffffff` | `#171b1f` | — |
+| `--color-surface-raised` | Menus, drawers, toasts, dialogs (L2–L3) | `#ffffff` | `#1e2328` | — |
+| `--color-border` | Card edges, hairline dividers | `#e2e5e9` | `#2b3137` | decorative |
+| `--color-border-strong` | Input, switch and segmented-control borders | `#7f8892` | `#6b7580` | 3.60 / 3.69 on surface |
+| `--color-text` | Main text | `#161b21` | `#e5e8eb` | 17.31 / 14.08 on surface |
+| `--color-text-muted` | Hints, timestamps, table headers | `#57616c` | `#9ba5af` | 6.30 / 6.92 on surface |
+| `--color-accent` | Primary button, links, active nav, selected option | `#0b6479` | `#4fb3c8` | 6.75 / 7.10 on surface |
+| `--color-accent-hover` | Hover of accent fills and links | `#09515f` | `#6fc4d6` | — |
+| `--color-accent-contrast` | Text and icons on any filled colour (accent, danger) | `#ffffff` | `#0a1d22` | 6.75 / 7.11 on accent; 6.54 / 6.49 on bad |
+| `--color-focus` | Keyboard focus ring (2 px, 2 px offset) | `#0b6479` | `#6fc4d6` | 6.75 / 8.69 on surface |
+| `--color-ok` | Status: all good | `#15703c` | `#5cc286` | 6.15 / 7.85 on surface |
+| `--color-warn` | Status: needs attention | `#8a4f00` | `#e3a541` | 6.56 / 8.02 on surface |
+| `--color-bad` | Status: problem; destructive actions | `#b3261e` | `#f17c72` | 6.54 / 6.48 on surface |
+| `--color-info` | Neutral notices, "updating" | `#2a5aa8` | `#82aaea` | 6.72 / 7.33 on surface |
+| `--color-{ok,warn,bad,info}-soft` | Tinted background for that status | see `tokens.css` | | status on its soft: ok 5.42 / 6.91, warn 5.83 / 7.12, bad 5.66 / 6.04, info 5.86 / 6.65 |
+| `--color-scrim` | Behind drawers and dialogs | 48 % ink | 60 % black | — |
+
+Also checked: muted text on every soft background (≥ 5.46), accent on the active-nav tint
+(5.61 / 5.83), muted text on the disabled and neutral-badge fill (5.37 / 5.70).
+
+**60-30-10:** canvas ~60 %, surfaces (cards, sidebar, tables) ~30 %, accent ≤ 10 % (buttons,
+active nav, links, focus). Accent never fills large areas. Status colours never mean "click here".
+
+## 3. Traffic light (semáforo)
+
+The first thing on Home. Readable without colour: each state has its own **shape, word and
+colour**.
+
+| State | Mark | ES | EN | Colours |
+|---|---|---|---|---|
+| `ok` | ✓ in a filled circle | Todo bien | All good | `--color-ok` on `--color-ok-soft` |
+| `warn` | ! in a filled triangle | Atención | Needs attention | `--color-warn` on `--color-warn-soft` |
+| `bad` | ✕ in a filled octagon | Problema | Problem | `--color-bad` on `--color-bad-soft` |
+
+Anatomy: 40 px mark · word at `--text-2xl` 600 in the status colour · one plain sentence in
+`--color-text` saying what is going on · "Checked 1 min ago" as meta. Padding `--space-5`,
+`--radius-lg`, 1 px border at 35 % of the status colour. The glyph inside the mark is cut out in
+the soft colour. Small version (top bar, tables) = status badge.
+
+## 4. Typography
+
+- **Families:** system fonts only, nothing is downloaded. `--font-sans` (San Francisco on iPhone,
+  Ubuntu/Noto on Linux Mint, Segoe on Windows). `--font-mono` for numbers that are compared
+  (CPU, RAM, sizes), timestamps in logs, codes and tokens, always with
+  `font-variant-numeric: tabular-nums`.
+- **Weights:** 400 regular, 500 medium (labels, buttons, nav), 600 semibold (headings, the
+  traffic-light word). Nothing above 600.
+- **Scale** (Major Second 1.125, base 16 px):
+
+| Token | Size | Use | Line height |
+|---|---|---|---|
+| `--text-xs` | 12 px | Meta only: timestamps, helper text, legal. Never table content | 1.4 |
+| `--text-sm` | 14 px | Secondary text, table cells, labels, nav items | 1.55 |
+| `--text-md` | 16 px | Body, inputs (16 px stops iOS zoom), buttons | 1.55 |
+| `--text-lg` | 18 px | Card titles, H3 | 1.25 |
+| `--text-xl` | ~20 px | Section titles, H2 | 1.25 |
+| `--text-2xl` | ~26 px | Page title H1, traffic-light word | 1.2 |
+
+Prose is capped at `--prose-max` (70ch). Max 5 sizes on one screen.
+
+## 5. Spacing and layout
+
+- **Grid:** 8 px for layout, 4 px for small gaps. Tokens are steps, not multiples:
+  `--space-1` 4 · `--space-2` 8 · `--space-3` 12 · `--space-4` 16 · `--space-5` 24 ·
+  `--space-6` 32 · `--space-7` 48 · `--space-8` 64.
+- Inside a component 4–12 px; between components 16–24 px; between page sections 48 px.
+- **Breakpoint:** one, at **768 px**. Below: top bar (56 px) + hamburger menu + single column,
+  page padding 16 px. From 768 px: fixed sidebar (`--size-sidebar` 240 px), page padding 32 px.
+  Content max width `--content-max` (1200 px).
+- Mobile starts at **375 px** with no horizontal scroll. Tables hide low-priority columns below
+  560 px instead of scrolling.
+- **Touch targets:** at least `--size-control` (44 × 44 px) for anything tappable.
+
+## 6. Shape and depth
+
+- **Radius:** `--radius-sm` 4 px (badges, skeleton lines) · `--radius-md` 8 px (buttons, inputs,
+  segmented control, toasts) · `--radius-lg` 12 px (cards, traffic light, shells).
+  `--radius-full` only for the switch track and thumb. No pill shapes on static text.
+- **Elevation:** border first, shadow second.
+
+| Level | What | Surface | Border | Shadow |
+|---|---|---|---|---|
+| L0 | Page canvas | `--color-bg` | none | none |
+| L1 | Cards, tables, sidebar | `--color-surface` | 1 px `--color-border` | `--shadow-1` |
+| L2 | Dropdowns, toasts | `--color-surface-raised` | 1 px `--color-border` | `--shadow-2` |
+| L3 | Drawer, dialogs (with scrim) | `--color-surface-raised` | 1 px `--color-border` | `--shadow-2` |
+
+`--shadow-1`/`--shadow-2` stay below 0.08 alpha in light mode. In dark mode they become a
+1 px top inner highlight (edge light), plus a diffuse shadow for L2–L3. No glow, no hard shadows.
+- **Layers:** `--z-sticky` 10 · `--z-dropdown` 100 · `--z-drawer` 200 · `--z-modal` 300 ·
+  `--z-toast` 400.
+
+## 7. Icons
+
+Line icons in the Lucide style: 24 × 24 grid, 2 px stroke, round caps, `currentColor`. Sizes
+`--size-icon` (20 px) and `--size-icon-sm` (16 px). In the web app they come from `lucide-react`
+(bundled at build time, no network). The three traffic-light marks are our own filled SVGs.
+Icons always sit next to a text label, except icon-only buttons, which need an `aria-label`
+(and a tooltip on desktop). No emoji as icons, no illustrations of people.
+
+## 8. Motion
+
+- `--duration-fast` 120 ms (hover, colour changes) · `--duration-base` 200 ms (drawer, switch,
+  toast) · easing `--ease-standard`.
+- Only `opacity`, `transform`, `background-color` and `border-color` animate.
+- `prefers-reduced-motion: reduce` sets both durations to 0. The drawer and toasts then appear
+  instantly (toasts only fade); skeletons stop pulsing; spinners slow down.
+
+## 9. Components
+
+All interactive components: visible focus ring (`--color-focus`, 2 px, 2 px offset), at least
+44 px tall, disabled state with muted text on a light grey fill and `cursor: not-allowed`.
+
+- **Button.** Height 44 px, padding 0 16 px, `--text-md` 500, `--radius-md`, icon 20 px with 8 px
+  gap. Variants: *primary* (accent fill, one per screen), *secondary* (surface + strong border),
+  *quiet* (no fill, accent text), *danger* (bad fill, for actions that stop or delete; always
+  followed by a confirmation that names the thing). States: hover (accent-hover / 6 % ink tint),
+  focus ring, disabled, working (16 px spinner + "Restarting…", `aria-busy`). Labels start with a
+  verb ("Restart app", never "OK" or "Submit"). Icon-only button: 44 × 44 px with `aria-label`.
+- **Text field.** Visible label above (`--text-sm` 500), input 44 px, `--text-md`, 1 px strong
+  border, `--radius-md`. Optional hint below as meta. Error: border `--color-bad` +
+  `aria-invalid`, message below in `--color-bad` with a 16 px warning icon, shown on blur and
+  cleared as soon as the value is valid. Messages say what to do and never blame the user.
+  No decorative icons inside inputs; allowed: show/hide password.
+- **Switch.** For settings that apply instantly (no save button). `button role="switch"` with
+  `aria-checked`. Track 44 × 24 px, thumb 16 px; off = surface + strong border + muted thumb;
+  on = accent track + contrast thumb moved right (state readable by position, not only colour).
+  Hit area extended to 44 px tall; the label text also toggles it. Rows are 56 px with hairlines.
+- **Segmented control.** For one choice among 2–5 options that all fit: chart range
+  (1 h / 24 h / 7 d / 30 d / 1 año), language (Español / English), theme (Claro / Oscuro).
+  `role="radiogroup"` with `role="radio"` buttons, roving tab stop, arrow keys move and select.
+  44 px tall, 1 px strong border, 1 px dividers, selected = accent fill + contrast text.
+  Full-width variant on mobile when it is the main control.
+- **Stepper.** For the first-run wizard. Numbered 32 px dots joined by 2 px lines: done = accent
+  fill + check, current = accent ring + accent number (`aria-current="step"`), next = strong
+  border + muted number. From 560 px each dot has its label below; narrower, labels are hidden
+  visually and a line "Paso 2 de 4 · Código" sits under the dots. Back (secondary) + Next
+  (primary) underneath; Back is disabled on step 1.
+- **Menu (navigation).** Below 768 px: hamburger button (44 px, `aria-expanded`,
+  `aria-controls`) in the top bar opens a left drawer (L3, max 280 px / 85 % width) over a scrim;
+  it closes with its X button, a tap on the scrim, or Esc, and focus goes back to the hamburger.
+  From 768 px: the same list as a fixed 240 px sidebar. Items: 44 px, icon + label, `--text-sm`
+  500; active item (`aria-current="page"`) = 12 % accent tint + accent text and icon. Order:
+  Inicio, Servidor, Apps, Problemas, Línea de tiempo, Alertas y reglas, Copias, Auditoría,
+  Ajustes. The top bar also shows the small traffic-light badge.
+- **Toast.** L2 surface, `--radius-md`, max 400 px, status icon + title (500) + one meta line +
+  close button. Bottom-right on desktop, full width at the bottom on mobile. Success and info
+  disappear after 6 s (`role="status"`); errors stay until closed (`role="alert"`).
+- **Card.** L1: surface, 1 px border, `--radius-lg`, `--shadow-1`, padding 16 px (mobile) /
+  24 px (desktop). Optional header row: title (`--text-lg` 600) + meta on the right, divided by
+  a hairline.
+- **Table / list.** Always inside a card (never bare on the canvas). Header row on a 3 % ink tint,
+  `--text-sm` 500 muted. Cells `--text-sm`, main column `--text-md` 500, padding 12 × 16 px,
+  rows ≥ 48 px with hairline dividers, 4 % ink tint on hover. Numbers right-aligned in mono.
+  Below 560 px, columns marked optional are hidden.
+- **Status badge.** Icon 16 px + word, `--text-sm` 500, padding 4 × 8 px, `--radius-sm`, status
+  colour on its soft background. Variants: ok "Funciona", warn, bad "Caída", info "Actualizando",
+  neutral "Parada" (muted on a light grey). Never colour alone.
+
+## 10. Empty, loading and error states
+
+A screen is never blank.
+
+- **Empty:** 24 px muted icon, title saying what is (not) there, one sentence about when it will
+  fill up, and one action button.
+- **Loading:** nothing under 100 ms; inline spinner up to 1 s; beyond that, a skeleton shaped
+  like the content (grey bars, gentle pulse, still with reduced motion). Space is reserved so
+  nothing jumps when data arrives.
+- **Error:** icon in `--color-bad`, a title saying what failed, a sentence saying what it means
+  for the user (e.g. "your data was not touched") and a way out ("Retry").
+
+## 11. Technical rules
+
+- **No external resources.** The panel's Content Security Policy only allows `'self'`: no web
+  fonts from CDNs, no icon fonts, no remote images or scripts. Fonts are the system stacks above;
+  if a custom font is ever added it must be self-hosted (`@fontsource/*` bundled by Vite).
+- No inline `<script>` or `style=""` in the app (the CSP would block them). `preview.html` and
+  the mockups are design files opened from disk and may use them.
+- Theme: `<html data-theme="light|dark">`, set by the app from the saved choice or, if none, the
+  system preference. All colours switch through tokens; components never test the theme.
+- Every visible text lives in the translation files (es, en). Dates and numbers use the
+  locale's format (`1,24 GB` in Spanish, `1.24 GB` in English).
