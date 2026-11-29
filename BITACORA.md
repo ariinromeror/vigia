@@ -9,7 +9,7 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 **Dónde estamos:** terminado el **Bloque 1 · Paso 6 de 12** (Tailnet Lock activo). Siguiente: **Bloque 1 · Paso 7 de 12** — SSH endurecido (solo llave, sin root, solo por Tailscale).
 
-**Qué debe hacer Arin:** (1) decir si las reglas de Tailscale se guardaron sin errores (T5, aún sin confirmar) y si el iPhone sigue viendo `homelab`. (2) Ir con el papel de las 3 claves del candado guardado en sitio seguro. (3) Tener el portátil-servidor delante, encendido, y su contraseña de sudo.
+**Qué debe hacer Arin:** (1) decir si las reglas de Tailscale se guardaron sin errores (T5, aún sin confirmar). (2) Ir con el papel de las 3 claves del candado guardado en sitio seguro. (3) Tener el portátil-servidor delante, encendido, y su contraseña de sudo.
 
 **Prompt para pegar en la ventana nueva:**
 
@@ -18,7 +18,7 @@ Modelo: Sonnet, esfuerzo medio.
 Proyecto HomeLab / Vigía. Bloque 1 · Paso 7 de 12: SSH endurecido (solo llave, sin root, solo por Tailscale).
 Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 7 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 7. Antes de empezar, pregúntame (1) si las reglas de Tailscale se guardaron sin errores (T5) y anótalo con fecha en CHECKLIST.md, y (2) si el iPhone sigue viendo homelab. Este paso puede dejarme fuera: usa la vuelta atrás automática de 10 minutos y deja abierta una sesión ssh homelab todo el rato; tengo el portátil delante. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
+Haz solo el Paso 7. Antes de empezar, pregúntame si las reglas de Tailscale se guardaron sin errores (T5) y anótalo con fecha en CHECKLIST.md, y Este paso puede dejarme fuera: usa la vuelta atrás automática de 10 minutos y deja abierta una sesión ssh homelab todo el rato; tengo el portátil delante. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
 Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 8 y cierre corto estilo WhatsApp.
 ```
 
@@ -30,7 +30,7 @@ Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendiza
 - **Hecho:** candado de Tailscale activo con Mint y servidor como únicos aparatos de confianza; el iPhone y demás quedaron firmados al activarlo. 3 claves de desactivación a papel (lanzado por Arin, sin log, nunca en chat ni repo). Punto `T7` en `checklist.sh`/`CHECKLIST.md`; T6 anotado con fecha (captura de la consola). Apartado «Step 6» en `blindaje.md` y borrador `docs/seguridad/emergencia.md` (dónde está el papel; sin secretos).
 - **Verificado:** `tailscale lock status` = ENABLED con las 2 claves de confianza; `PASS T7` en el servidor; `check-connection.sh` todo PASS (C1–C6).
 - **Decidido:** no se activa la aprobación manual de aparatos de la consola: Tailscale no deja usarla junto al candado y el candado ya cubre ese riesgo. Los avisos de aparato nuevo quedan para Vigía (Bloque 5). El número de claves de desactivación se fijó en 3.
-- **Pendiente:** T5 (reglas guardadas) sin confirmar por Arin; iPhone viendo `homelab` sin confirmar.
+- **Pendiente:** T5 (reglas guardadas) sin confirmar por Arin. El iPhone sigue viendo `homelab` en verde (confirmado por Arin).
 
 ### 2026-11-29 — Bloque 1 · Paso 5: Tailscale en servidor, Mint e iPhone
 - **Hecho:** Tailscale instalado en el servidor con el repositorio oficial (`05-tailscale.sh`), conectado con etiqueta `tag:homelab` y sin Tailscale SSH; Mint e iPhone en la misma red. `ssh homelab` va ya por la IP de Tailscale (el SSH por la red de casa sigue como salida de emergencia, `homelab-lan`). Reglas en `infra/tailscale/policy.hujson` (solo 22 y 443, el servidor no inicia conexiones, sin Funnel). Grupo `T` en `checklist.sh`.
