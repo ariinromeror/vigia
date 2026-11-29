@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · nube (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="apps">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <nav class="crumbs" aria-label="Ruta"><a href="apps.html">Apps</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span aria-current="page">nube</span></nav>
+        <div class="title-row">
+          <h1>nube</h1>
+          <span class="badge badge--warn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"/></svg>Memoria alta</span>
+        </div>
+      </div>
+      <div class="page-actions">
+        <a class="btn btn-primary" href="?state=confirm"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Reiniciar</a>
+        <button type="button" class="btn btn-danger"><svg class="icon" aria-hidden="true"><use href="#i-square"/></svg>Parar</button>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div class="fact-wide"><dt>Imagen</dt><dd class="mono">nextcloud:29-apache</dd></div>
+      <div><dt>Encendida</dt><dd>hace 12 días</dd></div>
+      <div><dt>Reinicios en 7 días</dt><dd>0</dd></div>
+      <div><dt>Funcionando, 30 días</dt><dd>99,8 %</dd></div>
+    </dl>
+
+    <div class="tabs" role="tablist" aria-label="Secciones de nube" data-view="default confirm">
+      <a class="tab" role="tab" aria-selected="true" href="?">Resumen</a>
+      <a class="tab" role="tab" aria-selected="false" href="?state=logs">Registros</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Problemas <span class="tab-count">1</span></a>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Secciones de nube" data-view="logs">
+      <a class="tab" role="tab" aria-selected="false" href="?">Resumen</a>
+      <a class="tab" role="tab" aria-selected="true" href="?state=logs">Registros</a>
+      <a class="tab" role="tab" aria-selected="false" href="#">Problemas <span class="tab-count">1</span></a>
+    </div>
+
+    <!-- Tab: Resumen -->
+    <div class="charts" data-view="default confirm">
+      <section class="card chart" aria-labelledby="h-amem">
+        <div class="chart-head">
+          <h2 class="chart-title" id="h-amem">Memoria, 24 h</h2>
+          <p class="chart-now">Ahora <strong>1,1&nbsp;GB</strong></p>
+        </div>
+        <div class="plot-wrap">
+          <div class="y-axis" aria-hidden="true"><span style="top:0%">2 GB</span><span style="top:50%">1 GB</span><span style="top:100%">0</span></div>
+          <div class="plot" role="img" aria-label="Memoria de nube: estable en 0,6 GB hasta las 10:00; desde entonces sube a 1,1 GB. Su límite es 1,5 GB.">
+            <svg viewBox="0 0 288 100" preserveAspectRatio="none" aria-hidden="true">
+              <line class="grid-line" x1="0" x2="288" y1="0" y2="0"/>
+              <line class="grid-line" x1="0" x2="288" y1="50" y2="50"/>
+              <line class="grid-line" x1="0" x2="288" y1="100" y2="100"/>
+              <polyline class="series" points="0,68.8 3,68.4 6,69.0 9,69.4 12,69.4 15,68.3 18,68.7 21,69.3 24,69.7 27,69.0 30,68.7 33,69.1 36,69.4 39,68.7 42,68.4 45,69.4 48,69.7 51,69.2 54,69.1 57,68.7 60,69.5 63,68.6 66,68.6 69,69.0 72,69.4 75,68.3 78,69.3 81,68.5 84,69.4 87,69.4 90,68.6 93,69.3 96,68.3 99,69.0 102,69.5 105,69.4 108,69.1 111,68.8 114,68.3 117,69.5 120,69.2 123,69.4 126,68.3 129,69.5 132,69.7 135,69.7 138,69.2 141,68.4 144,68.4 147,68.7 150,68.3 153,68.4 156,69.3 159,69.5 162,68.3 165,68.6 168,69.7 171,68.8 174,69.2 177,69.2 180,69.3 183,69.5 186,69.7 189,69.3 192,69.2 195,68.3 198,69.6 201,68.3 204,69.4 207,69.2 210,68.5 213,68.5 216,69.1 219,69.7 222,69.0 225,69.2 228,68.4 231,69.5 234,69.2 237,68.4 240,69.7 243,69.1 246,68.5 249,68.6 252,69.7 255,69.7 258,69.7 261,68.4 264,69.4 267,68.6 270,68.4 273,69.2 276,69.3 279,61.0 282,54.5 285,49.0 288,45.0"/>
+            </svg>
+            <div class="threshold" style="top:25%"><span>Límite 1,5 GB</span></div>
+          </div>
+          <div class="x-axis" aria-hidden="true">
+            <span style="left:5.2%">12:00</span><span style="left:55.2%">00:00</span><span class="x-end" style="left:100%">Ahora</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card chart" aria-labelledby="h-acpu">
+        <div class="chart-head">
+          <h2 class="chart-title" id="h-acpu">Procesador, 24 h</h2>
+          <p class="chart-now">Ahora <strong>12&nbsp;%</strong></p>
+        </div>
+        <div class="plot-wrap">
+          <div class="y-axis" aria-hidden="true"><span style="top:0%">50 %</span><span style="top:50%">25 %</span><span style="top:100%">0</span></div>
+          <div class="plot" role="img" aria-label="Procesador de nube: en torno al 2 %, sube al 12 % desde las 10:00.">
+            <svg viewBox="0 0 288 100" preserveAspectRatio="none" aria-hidden="true">
+              <line class="grid-line" x1="0" x2="288" y1="0" y2="0"/>
+              <line class="grid-line" x1="0" x2="288" y1="50" y2="50"/>
+              <line class="grid-line" x1="0" x2="288" y1="100" y2="100"/>
+              <polyline class="series" points="0,96.6 3,96.7 6,97.6 9,95.2 12,94.7 15,95.6 18,94.6 21,97.5 24,96.9 27,96.1 30,94.5 33,94.5 36,96.4 39,96.8 42,96.2 45,96.0 48,94.6 51,97.0 54,95.0 57,95.2 60,95.0 63,95.1 66,95.7 69,96.6 72,96.6 75,96.4 78,95.1 81,97.3 84,97.0 87,95.2 90,96.8 93,97.4 96,97.5 99,95.8 102,96.6 105,94.5 108,94.8 111,94.4 114,96.8 117,97.3 120,97.3 123,96.0 126,95.3 129,96.2 132,96.9 135,96.3 138,95.6 141,95.4 144,95.2 147,94.9 150,95.5 153,97.2 156,94.9 159,96.7 162,95.8 165,96.4 168,95.2 171,97.0 174,96.8 177,96.8 180,97.1 183,94.8 186,95.7 189,96.6 192,96.3 195,94.4 198,96.0 201,96.9 204,95.0 207,88.0 210,90.0 213,97.3 216,96.1 219,95.0 222,94.9 225,94.7 228,97.5 231,96.7 234,97.2 237,97.0 240,94.5 243,95.7 246,94.6 249,96.4 252,94.8 255,96.2 258,96.8 261,95.1 264,94.6 267,97.3 270,95.7 273,95.6 276,96.9 279,82.0 282,78.0 285,80.0 288,76.0"/>
+            </svg>
+          </div>
+          <div class="x-axis" aria-hidden="true">
+            <span style="left:5.2%">12:00</span><span style="left:55.2%">00:00</span><span class="x-end" style="left:100%">Ahora</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="detail-sections" data-view="default confirm">
+      <section class="section" aria-labelledby="h-up">
+        <div class="section-head">
+          <h2 class="chart-title" id="h-up">Disponibilidad</h2>
+          <span class="meta">Últimos 30 días</span>
+        </div>
+        <p><span class="kpi-value">99,8&nbsp;%</span> <span class="muted">del tiempo funcionando</span></p>
+        <div class="uptime-strip" role="img" aria-label="29 días sin caídas y una caída el 14 de noviembre.">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span class="is-down" title="14 nov.: 1 h 26 min sin responder"></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="uptime-axis meta" aria-hidden="true"><span>31 oct.</span><span>Hoy</span></div>
+        <p class="small">Una caída: el 14 de noviembre estuvo 1&nbsp;h 26&nbsp;min sin responder.</p>
+        <p class="meta">Comprobación web: Vigía abre <span class="mono">/status.php</span> cada minuto. La última respondió en 240&nbsp;ms, hace 1 min.</p>
+      </section>
+
+      <section class="section" aria-labelledby="h-prob">
+        <div class="section-head">
+          <h2 class="chart-title" id="h-prob">Problema abierto</h2>
+          <span class="meta">Desde hoy a las 09:58</span>
+        </div>
+        <p><span class="badge badge--warn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"/></svg>Memoria alta</span></p>
+        <p class="prose">nube está creando vistas previas de muchas fotos nuevas y eso llena su memoria. Suele bajar sola cuando termina. Si llega al límite de 1,5&nbsp;GB, la app se reiniciará.</p>
+        <p class="meta">Explicado por la IA a partir de los registros.</p>
+        <p><a href="#">Ver el problema</a></p>
+      </section>
+    </div>
+
+    <script src="app-detail/logs.js"></script>
+  </main>
+</div>
+
+<script src="app-detail/restart-dialog.js"></script>
+</body>
+</html>

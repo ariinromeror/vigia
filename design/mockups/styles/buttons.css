@@ -1,0 +1,27 @@
+/* Vigía mockups: buttons (DESIGN.md §9 Button). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  font: inherit; font-size: var(--text-md); font-weight: var(--weight-medium); line-height: 1.2;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.btn-primary { background: var(--color-accent); color: var(--color-accent-contrast); }
+.btn-primary:hover { background: var(--color-accent-hover); color: var(--color-accent-contrast); }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); color: var(--color-text); }
+.btn-quiet { background: transparent; color: var(--color-accent); }
+.btn-quiet:hover { background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); color: var(--color-accent); }
+.btn-danger { background: var(--color-bad); color: var(--color-accent-contrast); }
+.btn-danger:hover { background: color-mix(in srgb, var(--color-bad) 85%, var(--color-text)); color: var(--color-accent-contrast); }
+.btn:disabled, .btn[aria-disabled="true"] {
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+  color: var(--color-text-muted); border-color: transparent; cursor: not-allowed;
+}
+.btn-icon { width: var(--size-control); padding: 0; color: var(--color-text); }
+.btn-icon.btn-quiet:hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); color: var(--color-text); }
+.btn-block { width: 100%; }

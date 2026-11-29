@@ -1,0 +1,19 @@
+/* Vigía mockups: every style file, in cascade order. Pages link only this file.
+   Breakpoints (media queries): 560 px for optional table columns and stepper labels, 768 px for the sidebar. */
+@import url("base.css");
+@import url("buttons.css");
+@import url("status.css");
+@import url("cards.css");
+@import url("forms.css");
+@import url("tables.css");
+@import url("states.css");
+@import url("charts.css");
+@import url("page.css");
+@import url("app-shell.css");
+@import url("sidebar.css");
+@import url("activity.css");
+@import url("detail.css");
+@import url("logs.css");
+@import url("dialog.css");
+@import url("auth.css");
+@import url("wizard.css");

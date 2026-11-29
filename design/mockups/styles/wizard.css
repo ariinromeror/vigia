@@ -1,0 +1,65 @@
+/* Vigía mockups: first-run wizard: stepper, QR code, sticky actions. Values come from design/tokens.css; see design/DESIGN.md. */
+
+.stepper { display: grid; gap: var(--space-3); }
+.stepper-list { display: flex; }
+.step { position: relative; flex: 1 1 0; display: grid; justify-items: center; gap: var(--space-2); text-align: center; min-width: 0; }
+.step::before {
+  content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px;
+  background: var(--color-border-strong);
+}
+.step:first-child::before { display: none; }
+.step.is-done::before, .step.is-current::before { background: var(--color-accent); }
+.step-dot {
+  position: relative; z-index: 1;
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface); color: var(--color-text-muted);
+  border: 2px solid var(--color-border-strong);
+  font-size: var(--text-sm); font-weight: var(--weight-semibold);
+}
+.step-dot .icon { width: 16px; height: 16px; stroke-width: 2.5; }
+.step.is-done .step-dot { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); }
+.step.is-current .step-dot { border-color: var(--color-accent); color: var(--color-accent); }
+.step-label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.step.is-current .step-label { color: var(--color-text); font-weight: var(--weight-medium); }
+.stepper-compact { display: none; font-size: var(--text-sm); text-align: center; }
+@media (max-width: 559px) {
+  .step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .stepper-compact { display: block; }
+}
+
+/* ---------- QR code ----------
+   A QR must stay dark on light in both themes or many phone cameras cannot read it.
+   This is the one place a component follows the theme on purpose (DESIGN.md §12). */
+.qr { display: block; width: 176px; height: 176px; padding: var(--space-2); border-radius: var(--radius-md);
+  background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+:root[data-theme="dark"] .qr { background: var(--color-text); color: var(--color-bg); }
+.qr svg { display: block; width: 100%; height: 100%; }
+.secret { font-family: var(--font-mono); font-size: var(--text-md); letter-spacing: 0.08em; overflow-wrap: anywhere; }
+
+.wizard-top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  height: 56px; padding: 0 var(--space-4);
+  background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+}
+.wizard { width: 100%; max-width: 640px; margin-inline: auto; padding: var(--space-5) var(--space-4) 0; display: grid; gap: var(--space-5); }
+@media (min-width: 768px) { .wizard { padding-top: var(--space-7); gap: var(--space-6); } }
+.wizard-step { display: grid; gap: var(--space-5); }
+.steps-text { list-style: decimal; padding-left: 1.25em; display: grid; gap: var(--space-2); max-width: var(--prose-max); }
+.secret-row { display: grid; gap: var(--space-1); }
+.secret-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.field--narrow { max-width: 240px; }
+.qr-block { display: grid; gap: var(--space-4); justify-items: start; }
+@media (min-width: 560px) { .qr-block { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-5); } }
+@media (max-width: 559px) { .qr-block .qr { justify-self: center; } } /* phone: QR centred, steps stay left-aligned */
+.wizard-actions {
+  position: sticky; bottom: 0; z-index: var(--z-sticky);
+  margin-top: var(--space-5);
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+}
+.wizard-actions-inner {
+  max-width: 640px; margin-inline: auto;
+  display: flex; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.wizard-actions .btn-primary { flex: 1 1 auto; max-width: 260px; }

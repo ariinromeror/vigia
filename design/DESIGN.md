@@ -205,3 +205,28 @@ A screen is never blank.
   system preference. All colours switch through tokens; components never test the theme.
 - Every visible text lives in the translation files (es, en). Dates and numbers use the
   locale's format (`1,24 GB` in Spanish, `1.24 GB` in English).
+
+## 12. Added while drawing the mockups (batch 1, approved 2026-11-30)
+
+Parts §9 names but did not draw, built only from existing tokens. Live versions in
+[`mockups/`](mockups/index.html), styles in `mockups/styles/<topic>.css`.
+
+- **Tabs** (Detail pages, 1–5 sections). 44 px tall, `--text-sm` 500, muted; selected = text
+  colour + 2 px accent underline (`aria-selected`). A count sits beside the label (warn on soft).
+- **KPI tile.** L1 card: label (`--text-sm` 500 muted), value (`--text-2xl` 600, proportional
+  figures, not mono: standalone numbers), unit (`--text-md` muted), one meta line. Max 5 per row.
+- **Line chart.** 2 px accent line; a second series is 1.5 px muted plus a legend. Gridlines are
+  solid 1 px `--color-border`; dashed lines mean a limit only ("Total 3,8 GB", "Aviso a 80 °C").
+  Axis labels `--text-xs` mono. Hover/tap shows a crosshair, a 10 px marker with a 2 px surface
+  ring and an L2 tooltip. Every chart has a table with the same numbers.
+- **Dialog.** L3 over the scrim, max 440 px, title + one sentence + field + actions on the right
+  (full width under 560 px). Used to ask for the 6-digit code before any app action.
+- **App actions.** Restart (primary) and Stop (danger) while running; Start takes Stop's place
+  when the app is stopped. All three ask for the 6-digit code first.
+- **Log viewer.** Mono `--text-sm`, time + level (word, plus icon for warning and error) +
+  message; long lines wrap, newest at the bottom, a Pause button next to "En directo".
+- **Narrow tables.** Below 560 px the most useful hidden value moves under the main cell as
+  meta (e.g. "1,1 GB de memoria"), so the row keeps name + status only.
+- **QR code.** Always dark on light, also in the dark theme (background `--color-text`, modules
+  `--color-bg`), because many phone cameras cannot read an inverted code. It is the only component
+  that follows the theme on purpose.

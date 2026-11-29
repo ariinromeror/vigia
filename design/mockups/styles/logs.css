@@ -1,0 +1,29 @@
+/* Vigía mockups: live log viewer. Values come from design/tokens.css; see design/DESIGN.md. */
+
+/* ---------- Log viewer (mockup composition) ---------- */
+.logs {
+  margin: 0; padding: var(--space-3) 0;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm); line-height: 1.6;
+  max-height: 520px; overflow-y: auto;
+}
+.log-line {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 var(--space-3);
+  padding: 2px var(--space-4);
+}
+@media (min-width: 768px) { .log-line { padding-inline: var(--space-5); } }
+.log-line:hover { background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)); }
+.log-time { color: var(--color-text-muted); }
+.log-level { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 4.5em; }
+.log-level .icon { width: 14px; height: 14px; }
+.log-level--warn { color: var(--color-warn); }
+.log-level--bad { color: var(--color-bad); }
+.log-level--info { color: var(--color-text-muted); }
+.log-msg { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 559px) {
+  .log-line { grid-template-columns: auto minmax(0, 1fr); }
+  .log-msg { grid-column: 1 / -1; }
+}
+.logs-live { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+.live { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-ok); }

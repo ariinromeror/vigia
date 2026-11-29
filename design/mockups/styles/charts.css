@@ -1,0 +1,69 @@
+/* Vigía mockups: line charts: plot, axes, thresholds, tooltip, legend. Values come from design/tokens.css; see design/DESIGN.md. */
+
+/* ---------- Chart (mockup composition) ----------
+   SVG plot with viewBox 0 0 288 100 stretched to the box; strokes stay 1–2 px through
+   vector-effect. Axis labels, thresholds, crosshair and tooltip are HTML so text never stretches. */
+.chart { display: grid; gap: var(--space-3); min-width: 0; }
+.chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.chart-title { font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-heading); }
+.chart-now { font-size: var(--text-sm); color: var(--color-text-muted); }
+.chart-now strong { color: var(--color-text); font-weight: var(--weight-semibold); }
+.plot-wrap {
+  --plot-h: 140px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: var(--plot-h) 20px;
+  column-gap: var(--space-2);
+}
+.plot-wrap--lg { --plot-h: 200px; }
+.y-axis { position: relative; grid-row: 1; grid-column: 1; min-width: 3.2em; }
+.y-axis span {
+  position: absolute; right: 0; transform: translateY(-50%);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs); line-height: 1; color: var(--color-text-muted); white-space: nowrap;
+}
+.plot { position: relative; grid-row: 1; grid-column: 2; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.grid-line { stroke: var(--color-border); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.series { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.series--quiet { stroke: var(--color-text-muted); stroke-width: 1.5; }
+.x-axis { position: relative; grid-row: 2; grid-column: 2; }
+.x-axis span {
+  position: absolute; top: 6px; transform: translateX(-50%);
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs); line-height: 1; color: var(--color-text-muted); white-space: nowrap;
+}
+.x-axis span.x-end { transform: translateX(-100%); }
+@media (max-width: 559px) { .x-axis .x-opt { display: none; } .tooltip { max-width: 150px; } }
+.threshold { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--color-text-muted); }
+.threshold span {
+  position: absolute; right: 0; bottom: 3px;
+  font-size: var(--text-xs); line-height: 1; color: var(--color-text-muted);
+  background: var(--color-surface); padding-left: var(--space-1);
+}
+.crosshair { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--color-text-muted); }
+.marker {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--color-accent); box-shadow: 0 0 0 2px var(--color-surface);
+  transform: translate(-50%, -50%);
+}
+.tooltip {
+  position: absolute; z-index: var(--z-dropdown);
+  display: grid; gap: 2px; width: max-content; max-width: 200px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+}
+.tooltip strong { font-weight: var(--weight-semibold); }
+.end-label {
+  position: absolute; right: 0; transform: translateY(-130%);
+  font-size: var(--text-xs); line-height: 1; color: var(--color-text);
+  font-weight: var(--weight-medium); background: var(--color-surface); padding-left: var(--space-1);
+}
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--color-accent); }
+.legend i.is-quiet { border-top: 1.5px solid var(--color-text-muted); }
+.chart-empty { display: grid; place-items: center; height: 100%; text-align: center; }
+.charts { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); } }

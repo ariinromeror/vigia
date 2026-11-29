@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Apps (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="apps">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Apps</h1>
+        <p>Los programas que corren en homelab. Entra en una para ver sus registros y reiniciarla.</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label class="search">
+        <span class="search-label">Buscar</span>
+        <input class="input" type="search" placeholder="Nombre o imagen" data-view="default error">
+        <input class="input" type="search" value="plex" data-view="empty">
+      </label>
+      <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filtros</button>
+    </div>
+
+    <section class="card card--flush" aria-labelledby="h-apps">
+      <h2 class="sr-only" id="h-apps">Lista de apps</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">App</th>
+              <th scope="col" aria-sort="descending"><span class="th-sort">Estado<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></span><span class="sr-only">, primero las que tienen problemas</span></th>
+              <th scope="col" class="col-opt">Comprobación</th>
+              <th scope="col" class="num col-opt">Procesador</th>
+              <th scope="col" class="num col-opt">Memoria</th>
+              <th scope="col" class="num col-opt">Reinicios 7 d</th>
+              <th scope="col" class="col-opt">Encendida</th>
+              <th scope="col" class="cell-go"><span class="sr-only">Abrir</span></th>
+            </tr>
+          </thead>
+
+          <script src="apps/app-rows.js"></script>
+
+          <!-- Empty: the search matches nothing. The table frame and header stay. -->
+          <tbody class="table-state" data-view="empty">
+            <tr><td colspan="8">
+              <div class="state">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <p class="state-title">Ninguna app coincide con «plex»</p>
+                <p>Busca por el nombre de la app o de su imagen, por ejemplo «nube» o «nginx».</p>
+                <button type="button" class="btn btn-secondary">Borrar la búsqueda</button>
+              </div>
+            </td></tr>
+          </tbody>
+
+          <!-- Error: Vigía cannot read the app list from Docker. -->
+          <tbody class="table-state" data-view="error">
+            <tr><td colspan="8">
+              <div class="state state--error" role="alert">
+                <svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg>
+                <p class="state-title">No se puede leer la lista de apps</p>
+                <p>Vigía no consigue hablar con Docker desde las 10:42. Tus apps siguen funcionando como estaban; solo falta verlas aquí.</p>
+                <div class="signal-foot">
+                  <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Reintentar</button>
+                  <span class="meta">Último intento hace 20 s</span>
+                </div>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">
+        <span class="meta" data-view="default">1–8 de 8 apps</span>
+        <span class="meta" data-view="empty">0 de 8 apps</span>
+        <span class="meta" data-view="error">Sin datos</span>
+        <div class="pager">
+          <button type="button" class="btn btn-secondary" disabled>Anterior</button>
+          <button type="button" class="btn btn-secondary" disabled>Siguiente</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

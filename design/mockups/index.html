@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · bocetos, tanda 1</title>
+<script>
+  // Viewer state lives in the address (#screen=…&state=…&theme=…) so a reload keeps it.
+  (function () {
+    var h = new URLSearchParams(location.hash.slice(1));
+    document.documentElement.dataset.theme = h.get('theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  })();
+</script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+<link rel="stylesheet" href="viewer/viewer.css">
+</head>
+<body>
+  <header class="vw-top">
+    <div class="brand"><span class="brand-name">Vigía</span><span class="brand-server">Bocetos, tanda 1 de 2</span></div>
+    <div class="pref">
+      <span class="pref-label" id="l-theme">Tema</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="l-theme" id="theme">
+        <button type="button" role="radio" data-theme-value="light">Claro</button>
+        <button type="button" role="radio" data-theme-value="dark">Oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="vw-main">
+    <section class="vw-intro">
+      <h1>Seis pantallas para revisar</h1>
+      <p class="prose muted">Cada pantalla se ve a la vez como en el iPhone (375 px de ancho) y como en el portátil (1280 px). Los datos son de ejemplo y cuentan la misma historia en todas: hoy a las 10:45 la app «nube» gasta mucha memoria, «fotos» se reinició sola de madrugada y «copias» está parada a propósito.</p>
+    </section>
+
+
+    <section class="vw-picker" aria-labelledby="h-pick">
+      <h2 id="h-pick">Elige pantalla</h2>
+      <div class="vw-screens" id="screens"></div>
+      <div class="vw-states">
+        <span class="pref-label" id="l-state">Estado</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="l-state" id="states"></div>
+      </div>
+      <p class="vw-note small" id="note"></p>
+    </section>
+
+    <section class="vw-frames" aria-label="Vista previa">
+      <figure class="vw-frame" id="f-phone">
+        <figcaption class="vw-cap"><span>iPhone, 375 × 812</span><a target="_blank" rel="noopener" data-open>Abrir sola</a></figcaption>
+        <div class="vw-box"><iframe width="375" height="812" title="Vista móvil"></iframe></div>
+      </figure>
+      <figure class="vw-frame" id="f-laptop">
+        <figcaption class="vw-cap"><span>Portátil, 1280 × 800 <span class="muted" data-scale></span></span><a target="_blank" rel="noopener" data-open>Abrir sola</a></figcaption>
+        <div class="vw-box"><iframe width="1280" height="800" title="Vista portátil"></iframe></div>
+      </figure>
+    </section>
+    <section class="card card--flush" aria-labelledby="h-patterns">
+      <div class="card-head"><h2 class="chart-title" id="h-patterns">Qué plantilla usa cada pantalla</h2></div>
+      <div class="table-wrap">
+        <table class="table vw-table">
+          <thead><tr><th scope="col">Pantalla</th><th scope="col">Plantilla</th><th scope="col" class="col-opt">Qué hace la persona aquí</th></tr></thead>
+          <tbody>
+            <tr><td>Entrar</td><td>Formulario (entrada)</td><td class="col-opt">Escribe usuario, contraseña y el código de 6 cifras. Elige idioma y tema.</td></tr>
+            <tr><td>Asistente de primera vez</td><td>Formulario con pasos</td><td class="col-opt">7 pasos: dominio, usuario, QR del código, clave de IA, móvil y notificación de prueba, vigilante externo y listo.</td></tr>
+            <tr><td>Inicio</td><td>Resumen</td><td class="col-opt">Mira el semáforo y su frase, cinco números y lo último que ha pasado. Para actuar, salta a otra pantalla.</td></tr>
+            <tr><td>Servidor</td><td>Análisis</td><td class="col-opt">Elige el periodo (1 h a 1 año) y lee procesador, carga, memoria, swap, disco, temperatura, red, encendido, batería y salud del disco.</td></tr>
+            <tr><td>Apps</td><td>Lista</td><td class="col-opt">Busca y revisa todas las apps: estado, comprobación, procesador, memoria, reinicios, tiempo encendida e imagen.</td></tr>
+            <tr><td>Detalle de app</td><td>Ficha</td><td class="col-opt">Ve una app: gráficas, disponibilidad, problema abierto y registros en directo. Reiniciar, parar y arrancar piden el código.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+<script src="viewer/viewer.js"></script>
+</body>
+</html>
