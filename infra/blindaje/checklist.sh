@@ -195,4 +195,50 @@ sys.exit(0 if d.get("ip")=="127.0.0.1" and o.get("max-size") and o.get("max-file
   fi
 fi
 
+# --- group F: firewall (ufw + DOCKER-USER) and house isolation ---
+if [[ -z "$PREFIX" || "$PREFIX" == F* ]]; then
+  load_local_env LAN_CIDR ROUTER_IP
+  if want F1; then
+    u="$(ufw status verbose 2>/dev/null)"
+    if grep -q '^Status: active' <<< "$u" && grep -Eq '^Default: deny \(incoming\), allow \(outgoing\), deny \(routed\)' <<< "$u"; then
+      pass F1 "ufw active: deny in, allow out, deny routed"
+    else fail F1 "ufw not active or default policies wrong"; fi
+  fi
+  if want F2; then
+    if ufw status 2>/dev/null | grep -Eq '^Anywhere on tailscale0[[:space:]]+ALLOW[[:space:]]+Anywhere'; then pass F2 "allow in on tailscale0"
+    else fail F2 "no allow-in rule for tailscale0"; fi
+  fi
+  if want F3; then
+    r="$(ufw status numbered 2>/dev/null | grep -E 'ALLOW OUT|DENY OUT' | sed -E 's/^\[ *[0-9]+\] *//')"
+    a53t="$(grep -nE "^${ROUTER_IP//./\\.}( 53/tcp| 53)? +ALLOW OUT" <<< "$r" | head -1 | cut -d: -f1 || true)"
+    a53u="$(grep -nE "^${ROUTER_IP//./\\.} 53/udp +ALLOW OUT" <<< "$r" | head -1 | cut -d: -f1 || true)"
+    a67="$(grep -nE "^${ROUTER_IP//./\\.} 67/udp +ALLOW OUT" <<< "$r" | head -1 | cut -d: -f1 || true)"
+    dl="$(grep -nE "^${LAN_CIDR//./\\.} +DENY OUT" <<< "$r" | head -1 | cut -d: -f1 || true)"
+    d6="$(grep -nE '^fd00::/8 +DENY OUT' <<< "$r" | head -1 | cut -d: -f1 || true)"
+    if [[ -n "$a53t$a53u" && -n "$a67" && -n "$dl" && -n "$d6" ]] \
+       && (( ${a53u:-0} < dl && a67 < dl && dl < d6 )) && (( ${a53t:-${a53u}} < dl )); then
+      pass F3 "router DNS/DHCP allowed out first, then LAN and fd00::/8 denied"
+    else fail F3 "outbound rules missing or in the wrong order"; fi
+  fi
+  if want F4; then
+    d="$(iptables -S DOCKER-USER 2>/dev/null)"
+    if grep -q -- '-m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT' <<< "$d" \
+       && grep -Eq -- "-d ${ROUTER_IP//./\\.}/32 -p udp .*--dport 53 -j ACCEPT" <<< "$d" \
+       && grep -Eq -- "-d ${ROUTER_IP//./\\.}/32 -p tcp .*--dport 53 -j ACCEPT" <<< "$d" \
+       && grep -Eq -- "-d ${LAN_CIDR//./\\.} -j DROP" <<< "$d" \
+       && grep -Eq -- "-s ${LAN_CIDR//./\\.} -j DROP" <<< "$d"; then pass F4 "DOCKER-USER has the 5 house-isolation rules"
+    else fail F4 "DOCKER-USER chain is missing rules"; fi
+  fi
+  if want F5; then
+    if ping -c2 -W2 "$ROUTER_IP" >/dev/null 2>&1; then fail F5 "server still reaches a house device ($ROUTER_IP)"
+    elif ping -c2 -W2 1.1.1.1 >/dev/null 2>&1 && getent hosts github.com >/dev/null 2>&1; then pass F5 "house device unreachable; internet and DNS work"
+    else fail F5 "house blocked but internet or DNS broke"; fi
+  fi
+  if want F6; then
+    if docker run --rm busybox ping -c2 -W2 "$ROUTER_IP" >/dev/null 2>&1; then fail F6 "a container still reaches a house device"
+    elif docker run --rm busybox nslookup github.com >/dev/null 2>&1; then pass F6 "container: house unreachable; DNS works"
+    else fail F6 "container: house blocked but DNS broke"; fi
+  fi
+fi
+
 exit "$EXIT_CODE"

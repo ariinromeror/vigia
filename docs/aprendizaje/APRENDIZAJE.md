@@ -77,3 +77,12 @@
 1. **¿Por qué estar en el grupo `docker` es peligroso?** Quien puede hablar con Docker puede montar todo el disco en un contenedor y leer o cambiar cualquier archivo como root; equivale a sudo sin contraseña.
 2. **¿Por qué el firewall normal no protege los puertos de Docker?** Docker añade sus propias reglas de red antes que las del firewall, así que un puerto publicado puede quedar abierto aunque el firewall lo «prohíba». Por eso se controla con la IP de publicación.
 3. **¿Cómo comprobaste que la configuración funciona de verdad?** Con un contenedor de prueba publicando un puerto y mirando con `ss` en qué dirección escucha realmente (127.0.0.1), no solo leyendo el archivo de configuración.
+
+## Bloque 1 · Paso 10 — Firewall y servidor aislado de la casa
+
+**Qué se hizo y por qué:** se activó `ufw` con «todo cerrado hacia dentro» y una única puerta de entrada: la interfaz de Tailscale. Además se prohibió que el servidor (y sus contenedores) hablen con el resto de aparatos de la casa, salvo con el router para DNS y DHCP. Así, si alguien entra en el servidor, no puede saltar al móvil, la tele o el PC de casa. Como Docker se salta `ufw`, las mismas reglas se pusieron también en la cadena `DOCKER-USER`. Antes de aplicar se programó una vuelta atrás de 10 minutos por si el firewall dejaba fuera a Arin.
+
+**Preguntas de entrevista:**
+1. **¿Por qué aislar el servidor de la red local si ya hay firewall de entrada?** Porque el firewall de entrada no frena lo que sale. Con el aislamiento, un servidor comprometido no puede explorar ni atacar los demás aparatos de la casa (movimiento lateral).
+2. **¿Por qué hace falta la cadena `DOCKER-USER`?** Docker escribe sus propias reglas de red antes que las de `ufw`, y los contenedores salen por la ruta de reenvío. `DOCKER-USER` es el sitio que Docker deja para reglas propias y se evalúa primero.
+3. **¿Cómo evitas quedarte fuera al tocar el firewall?** Programando antes de aplicar una orden que lo desactiva sola a los 10 minutos, y cancelándola solo cuando una sesión nueva demuestra que el acceso funciona.
