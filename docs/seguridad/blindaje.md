@@ -45,3 +45,12 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - Device approval in the console is NOT used: Tailscale does not allow it together with Tailnet Lock, and the lock already covers that risk. Alerts about new devices are left for Vigía (Block 5).
 - Checklist: `T7` (lock enabled and this node is a trusted signer).
 - Why: the account is the weak point of a private network; the lock moves trust from the account to two devices you hold.
+
+## Step 7 — SSH
+
+- SSH accepts only keys, only the admin user, no root, no forwarding, 3 tries and 30 s to log in (`/etc/ssh/sshd_config.d/10-vigia.conf`; the `10-` name is read before `50-cloud-init.conf`, and in SSH the first value wins).
+- SSH listens only on the Tailscale address. Ubuntu starts SSH through `ssh.socket`, so the address is set there (`ssh.socket.d/10-vigia.conf`: empty `ListenStream=` clears the defaults, then the Tailscale address, plus `FreeBind=yes` so it also starts at boot before Tailscale has its address). `ListenAddress` alone is ignored under socket activation.
+- Safety net: `07-ssh.sh` schedules an automatic rollback in 10 minutes; `07-confirm.sh` cancels it only after tests pass from a new session.
+- Result: the home-network route (`homelab-lan`) no longer answers. The emergency exit is now the laptop keyboard (and the 10-minute rollback while changing things).
+- Checks: group `S` (S1-S8) and `check-connection.sh --require-tailscale`, from now on always with that flag.
+- Why: a stolen password or an open port on the home network no longer gives a way in; only a device on the private network with the key.

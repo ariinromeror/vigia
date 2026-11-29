@@ -55,3 +55,10 @@
 1. **¿Qué problema resuelve Tailnet Lock?** Sin él, quien controle la cuenta de Tailscale puede añadir un aparato suyo a mi red. Con él, hace falta además una firma criptográfica de un aparato mío, que guarda su clave en el propio aparato y no en la cuenta.
 2. **¿Por qué las claves de desactivación van en papel y salen una sola vez?** Son la salida de emergencia si pierdo los aparatos de confianza; si estuvieran en un archivo o en un chat, quien lo robe podría apagar el candado. Se muestran una vez para que no queden guardadas en ningún sitio digital.
 3. **¿Por qué no usar a la vez candado y aprobación manual de aparatos?** Son dos formas de decidir quién entra y Tailscale no deja combinarlas; elegí el candado porque la decisión depende de claves en mis aparatos y no de la cuenta.
+
+## Bloque 1 · Paso 7: SSH endurecido
+**Qué y por qué:** al servidor solo se entra con llave, con mi usuario y por Tailscale; sin contraseña, sin root y sin responder en la red de casa. Antes de aplicar, el script programó una vuelta atrás de 10 minutos y solo la cancelé después de probar con sesiones nuevas. Probé también que tras reiniciar vuelve a escuchar solo por Tailscale.
+
+1. **¿Por qué desactivar la contraseña y el acceso de root por SSH?** Las contraseñas se adivinan por fuerza bruta y root es el usuario que todos atacan primero; con llave y un solo usuario permitido, el atacante necesita algo que no se puede adivinar.
+2. **¿Por qué una vuelta atrás automática al tocar SSH?** Un error en la configuración te deja fuera de un servidor al que no tienes acceso físico; el temporizador deshace el cambio solo si no confirmas, así que el fallo se corrige solo.
+3. **¿Por qué cambiar el socket de SSH y no solo `ListenAddress`?** En Ubuntu moderno systemd abre el puerto antes de arrancar SSH y le pasa el socket ya abierto, así que `ListenAddress` no sirve; hay que decir la dirección en el socket (y `FreeBind` para que arranque aunque Tailscale aún no tenga IP).
