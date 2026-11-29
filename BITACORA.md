@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 4 de 12** (cuentas blindadas y repo público en GitHub). Siguiente: **Bloque 1 · Paso 5 de 12** — Tailscale en servidor, Mint e iPhone, con reglas.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 5 de 12** (Tailscale en servidor, Mint e iPhone, con reglas). Siguiente: **Bloque 1 · Paso 6 de 12** — Tailnet Lock y avisos de aparatos nuevos.
 
-**Qué debe hacer Arin:** tener el portátil-servidor delante y encendido, el iPhone a mano (para instalar la app de Tailscale) y su contraseña de sudo. Teclea él los comandos con sudo y aprueba los aparatos en la web de Tailscale. La cuenta de Tailscale ya existe (entró con GitHub).
+**Qué debe hacer Arin:** (1) confirmar en la consola de Tailscale que las reglas se guardaron y que la caducidad de llave está activa en Mint e iPhone (puntos T5 y T6). (2) Tener a mano papel y boli: los comandos del candado dan claves que se apuntan en papel, nunca en el chat. (3) Servidor encendido, iPhone conectado y su contraseña de sudo.
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 5 de 12: Tailscale en servidor, Mint e iPhone, con reglas.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 5 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 6 de 12: Tailnet Lock y avisos de aparatos nuevos.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 6 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 5. La cuenta de Tailscale ya existe (entré con GitHub). Las contraseñas y la frase de paso las manejo yo; tú nunca las pides ni las ves. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 6 y cierre corto estilo WhatsApp.
+Haz solo el Paso 6. Aviso: en el repo T5 y T6 ya son puntos MANUAL del Paso 5; la comprobación del candado se llama T7. Antes de empezar, pregúntame si ya confirmé en la consola las reglas y la caducidad de llave (T5 y T6) y anótalo con fecha en CHECKLIST.md. Las claves de desactivación del candado van a papel, nunca al chat ni al repo; los comandos que las sacan los lanzo yo sin log. Las contraseñas y la frase de paso las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 7 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 5: Tailscale en servidor, Mint e iPhone
+- **Hecho:** Tailscale instalado en el servidor con el repositorio oficial (`05-tailscale.sh`), conectado con etiqueta `tag:homelab` y sin Tailscale SSH; Mint e iPhone en la misma red. `ssh homelab` va ya por la IP de Tailscale (el SSH por la red de casa sigue como salida de emergencia, `homelab-lan`). Reglas en `infra/tailscale/policy.hujson` (solo 22 y 443, el servidor no inicia conexiones, sin Funnel). Grupo `T` en `checklist.sh`.
+- **Cómo se verificó:** checklist T1–T4 en PASS en el servidor; `check-connection.sh` C1–C6 en PASS (C4 ya por Tailscale); desde el Mint el puerto 22 del servidor abre y el 80 da tiempo agotado; shellcheck sin avisos reales; el servidor resuelve nombres bien. El iPhone aparece en `tailscale status` con el servidor.
+- **No verificado:** que la consola aceptó las reglas y que la caducidad de llave está activa en Mint e iPhone (T5 y T6 son MANUAL: Arin no lo confirmó en el chat). El puerto 80 cerrado indica que las reglas actúan, pero no sustituye el visto bueno de la consola.
+- **Decidido:** el bloque `tests` de la consola lleva el login real, así que no va en el repo (queda comentado en el archivo). DNS del Mint fijado a 1.1.1.1 y 9.9.9.9 por el choque del DNS del router (100.x) con Tailscale; el del servidor funciona y se deja hasta apagar su wifi (Paso 8).
+- **Ojo para el Paso 6:** el plan llama `T5` a la comprobación del candado, pero `T5` y `T6` ya son MANUAL; la del candado será `T7`.
 
 ### 2026-11-29 — Bloque 1 · Paso 4: cuentas blindadas y repo en GitHub
 - **Hecho:** Google, GitHub, Cloudflare y Tailscale con segundo paso sin SMS (Google: SMS quitado como segundo paso), códigos de recuperación en papel, sesiones de Google revisadas. Repo público `vigia` en GitHub, correo `noreply` en todos los commits (los 2 antiguos reescritos antes del primer push), `main` sin push forzado ni borrado, escaneo de secretos, bloqueo de push con secretos y avisos de Dependabot. Apartado «Cuentas» en `docs/seguridad/blindaje.md` y puntos MANUAL A1–A6 en `CHECKLIST.md`.

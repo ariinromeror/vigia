@@ -41,3 +41,10 @@
 1. **¿Por qué el SMS es un segundo paso débil?** Se puede interceptar o robar cambiando la SIM a otro teléfono, y no protege contra páginas falsas; una app de códigos o una passkey no viaja por la red del operador.
 2. **¿Por qué revisar el historial antes del primer push a un repo público?** Lo que se sube queda copiado y visible aunque se borre luego; por eso se pasa gitleaks sobre todo el historial y se buscan datos personales antes de publicar.
 3. **¿Para qué sirve proteger la rama principal?** Evita que un error o una cuenta robada reescriba o borre el historial con un push forzado, que es la prueba de lo que se hizo.
+
+## Bloque 1 · Paso 5: Tailscale en servidor, Mint e iPhone, con reglas
+**Qué y por qué:** los tres aparatos forman una red privada (Tailscale) y el servidor solo se alcanza por ella. Las reglas dicen que solo mis aparatos llegan al servidor, y solo a los puertos 22 y 443; el servidor no puede abrir conexiones hacia mis aparatos. El servidor lleva una etiqueta (`tag:homelab`) para que sus permisos no dependan de una persona, y Tailscale SSH va apagado porque uso OpenSSH normal con llave. Las reglas se guardan en el repo como copia oficial.
+
+1. **¿Qué ventaja tiene una red privada tipo Tailscale frente a abrir puertos en el router?** El servidor no es visible desde internet: no hay puerto que escanear ni atacar, y solo entran aparatos autenticados de mi cuenta.
+2. **¿Por qué etiquetar el servidor en vez de asignarlo a un usuario?** Las reglas se escriben sobre el rol y no sobre una persona, y su llave no caduca, que es lo que quiero en un servidor sin nadie delante.
+3. **¿Por qué las reglas «deniegan por defecto» y por qué importa que el servidor no inicie conexiones?** Si alguien entra al servidor, no puede saltar a mi ordenador ni a mi móvil, porque ninguna regla le deja. Así un fallo en el servidor no se extiende.

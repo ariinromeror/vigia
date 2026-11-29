@@ -1,0 +1,33 @@
+// Tailscale access rules. Paste into the admin console (Access controls) and save.
+// This file is the official copy. No emails or tailnet names here on purpose.
+{
+  "tagOwners": {
+    "tag:homelab": ["autogroup:admin"],
+  },
+
+  // Only the people's own devices reach the server, and only on SSH and HTTPS.
+  // The server cannot open connections to any other device.
+  // No "nodeAttrs" with "funnel": Funnel stays forbidden.
+  "grants": [
+    {
+      "src": ["autogroup:member"],
+      "dst": ["tag:homelab"],
+      "ip":  ["tcp:22", "tcp:443"],
+    },
+  ],
+
+  // Tests: the console needs a real user as source, and the repo must not hold it.
+  // To test, add this block by hand in the console only, replacing YOUR_LOGIN with your
+  // Tailscale login, and never commit it:
+  //
+  // "tests": [
+  //   {
+  //     "src":    "YOUR_LOGIN",
+  //     "accept": ["tag:homelab:22", "tag:homelab:443"],
+  //     "deny":   ["tag:homelab:80"],
+  //   },
+  // ],
+  //
+  // The rule "server cannot reach the other devices" holds because grants deny by default
+  // and no grant has the server as source. It is checked from the Mint in Step 5.
+}

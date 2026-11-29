@@ -29,4 +29,25 @@ if want L3; then
   if [[ "$h" == "homelab" ]]; then pass L3 "hostname is homelab"; else fail L3 "hostname is '$h', want homelab"; fi
 fi
 
+# --- group T: Tailscale ---
+ts_ip="$(tailscale ip -4 2>/dev/null | head -n1)"
+if want T1; then
+  if command -v tailscale >/dev/null && tailscale status >/dev/null 2>&1; then pass T1 "tailscale connected"
+  else fail T1 "tailscale not installed or not connected"; fi
+fi
+if want T2; then
+  if [[ "$ts_ip" =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+$ ]]; then pass T2 "own address is inside 100.64.0.0/10"
+  else fail T2 "no Tailscale address in 100.64.0.0/10"; fi
+fi
+if want T3; then
+  if command -v tailscale >/dev/null \
+    && tailscale serve status 2>&1 | grep -qi "no serve config" \
+    && tailscale funnel status 2>&1 | grep -qi "no serve config"; then pass T3 "nothing published with serve or funnel"
+  else fail T3 "serve or funnel has something published (or tailscale missing)"; fi
+fi
+if want T4; then
+  if command -v tailscale >/dev/null && tailscale debug prefs 2>/dev/null | grep -Eq '"RunSSH": *false'; then pass T4 "Tailscale SSH is off"
+  else fail T4 "Tailscale SSH is on (or tailscale missing)"; fi
+fi
+
 exit "$EXIT_CODE"
