@@ -48,3 +48,10 @@
 1. **¿Qué ventaja tiene una red privada tipo Tailscale frente a abrir puertos en el router?** El servidor no es visible desde internet: no hay puerto que escanear ni atacar, y solo entran aparatos autenticados de mi cuenta.
 2. **¿Por qué etiquetar el servidor en vez de asignarlo a un usuario?** Las reglas se escriben sobre el rol y no sobre una persona, y su llave no caduca, que es lo que quiero en un servidor sin nadie delante.
 3. **¿Por qué las reglas «deniegan por defecto» y por qué importa que el servidor no inicie conexiones?** Si alguien entra al servidor, no puede saltar a mi ordenador ni a mi móvil, porque ninguna regla le deja. Así un fallo en el servidor no se extiende.
+
+## Bloque 1 · Paso 6: Tailnet Lock
+**Qué y por qué:** se activó el candado de Tailscale: ahora un aparato nuevo solo entra si lo firma uno de mis dos aparatos de confianza (Mint y servidor), aunque alguien robe mi cuenta. Se guardaron en papel 3 claves para desactivarlo en una emergencia, y no se usó la aprobación manual de la consola porque Tailscale no permite las dos a la vez.
+
+1. **¿Qué problema resuelve Tailnet Lock?** Sin él, quien controle la cuenta de Tailscale puede añadir un aparato suyo a mi red. Con él, hace falta además una firma criptográfica de un aparato mío, que guarda su clave en el propio aparato y no en la cuenta.
+2. **¿Por qué las claves de desactivación van en papel y salen una sola vez?** Son la salida de emergencia si pierdo los aparatos de confianza; si estuvieran en un archivo o en un chat, quien lo robe podría apagar el candado. Se muestran una vez para que no queden guardadas en ningún sitio digital.
+3. **¿Por qué no usar a la vez candado y aprobación manual de aparatos?** Son dos formas de decidir quién entra y Tailscale no deja combinarlas; elegí el candado porque la decisión depende de claves en mis aparatos y no de la cuenta.

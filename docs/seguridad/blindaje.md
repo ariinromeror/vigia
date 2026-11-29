@@ -37,3 +37,11 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - DNS: the home router hands out a DNS in `100.x`, which clashes with Tailscale. Fixed on the Mint with fixed public resolvers. The server still gets the router DNS on wifi but resolves fine; its wifi is turned off in Step 8.
 - Check: from the Mint, port 22 of the server opens and port 80 times out. SSH through the home network stays open as emergency exit until Step 7.
 - Why: a private network means the server needs no open port to the internet, and the rules make a stolen phone or a rogue device reach only what it needs.
+
+## Step 6 — Tailnet Lock
+
+- Tailnet Lock turned on with the Mint and the server as the only trusted signing devices. Existing devices (including the phone) were signed at init; any new device now needs a signature from one of those two, even if the account is stolen.
+- 3 disablement secrets were generated and written on paper (never in chat, repo or logs; `init` was run by hand with no log).
+- Device approval in the console is NOT used: Tailscale does not allow it together with Tailnet Lock, and the lock already covers that risk. Alerts about new devices are left for Vigía (Block 5).
+- Checklist: `T7` (lock enabled and this node is a trusted signer).
+- Why: the account is the weak point of a private network; the lock moves trust from the account to two devices you hold.
