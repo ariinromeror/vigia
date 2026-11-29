@@ -94,4 +94,62 @@ if [[ -z "$PREFIX" || "$PREFIX" == S* ]]; then
   fi
 fi
 
+# --- group Y: system (updates, fail2ban, services, AppArmor, network, radios) ---
+if [[ -z "$PREFIX" || "$PREFIX" == Y* ]]; then
+  if want Y1; then
+    ad="$(apt-config dump 2>/dev/null)"
+    if grep -q 'Unattended-Upgrade::Automatic-Reboot "true"' <<< "$ad" \
+      && grep -q 'Unattended-Upgrade::Automatic-Reboot-Time "04:30"' <<< "$ad" \
+      && grep -q 'APT::Periodic::Unattended-Upgrade "1"' <<< "$ad"; then pass Y1 "automatic updates on, reboot at 04:30"
+    else fail Y1 "automatic updates or reboot time not as expected"; fi
+  fi
+  if want Y2; then
+    if command -v fail2ban-client >/dev/null && fail2ban-client status sshd >/dev/null 2>&1; then pass Y2 "fail2ban sshd jail active"
+    else fail Y2 "fail2ban sshd jail not active"; fi
+  fi
+  if want Y3; then
+    bad=""
+    for u in multipathd.service open-iscsi.service iscsid.service iscsid.socket apport.service lxd-installer.socket; do
+      systemctl is-active --quiet "$u" && bad="$bad $u"
+    done
+    if [[ -z "$bad" ]]; then pass Y3 "approved services are off"; else fail Y3 "still active:$bad"; fi
+  fi
+  if want Y4; then
+    if aa-status --enabled 2>/dev/null && [[ "$(aa-status --enforced 2>/dev/null)" -gt 0 ]]; then pass Y4 "AppArmor on, profiles in enforce mode"
+    else fail Y4 "AppArmor off or no enforced profiles"; fi
+  fi
+  if want Y5; then
+    ok=1
+    while read -r k v; do
+      [[ "$(sysctl -n "$k" 2>/dev/null)" == "$v" ]] || { ok=0; echo "  $k is not $v"; }
+    done <<'KV'
+net.ipv4.conf.all.rp_filter 2
+net.ipv4.conf.all.accept_redirects 0
+net.ipv4.conf.default.accept_redirects 0
+net.ipv4.conf.all.secure_redirects 0
+net.ipv4.conf.default.secure_redirects 0
+net.ipv6.conf.all.accept_redirects 0
+net.ipv6.conf.default.accept_redirects 0
+net.ipv4.conf.all.send_redirects 0
+net.ipv4.conf.all.accept_source_route 0
+net.ipv6.conf.all.accept_source_route 0
+net.ipv4.conf.all.log_martians 1
+net.ipv4.icmp_echo_ignore_broadcasts 1
+net.ipv4.icmp_ignore_bogus_error_responses 1
+net.ipv4.tcp_syncookies 1
+KV
+    if grep -rEqs 'ip_forward *= *0' /etc/sysctl.d/90-vigia-net.conf; then ok=0; echo "  Vigia file sets ip_forward=0"; fi
+    if (( ok )); then pass Y5 "network sysctl values set"; else fail Y5 "network sysctl values wrong"; fi
+  fi
+  if want Y6; then
+    if command -v rfkill >/dev/null && ! rfkill list 2>/dev/null | grep -q 'Soft blocked: no' && rfkill list 2>/dev/null | grep -q 'Soft blocked: yes'; then pass Y6 "wifi and Bluetooth blocked"
+    else fail Y6 "wifi or Bluetooth not blocked"; fi
+  fi
+  if want Y7; then
+    dev="$(ip route show default 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="dev"){print $(i+1); exit}}')"
+    if [[ "$dev" =~ ^(en|eth) ]]; then pass Y7 "default route leaves by cable ($dev)"
+    else fail Y7 "default route leaves by '${dev:-none}', not by cable"; fi
+  fi
+fi
+
 exit "$EXIT_CODE"

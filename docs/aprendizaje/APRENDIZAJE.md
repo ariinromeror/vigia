@@ -62,3 +62,10 @@
 1. **¿Por qué desactivar la contraseña y el acceso de root por SSH?** Las contraseñas se adivinan por fuerza bruta y root es el usuario que todos atacan primero; con llave y un solo usuario permitido, el atacante necesita algo que no se puede adivinar.
 2. **¿Por qué una vuelta atrás automática al tocar SSH?** Un error en la configuración te deja fuera de un servidor al que no tienes acceso físico; el temporizador deshace el cambio solo si no confirmas, así que el fallo se corrige solo.
 3. **¿Por qué cambiar el socket de SSH y no solo `ListenAddress`?** En Ubuntu moderno systemd abre el puerto antes de arrancar SSH y le pasa el socket ya abierto, así que `ListenAddress` no sirve; hay que decir la dirección en el socket (y `FreeBind` para que arranque aunque Tailscale aún no tenga IP).
+
+## Bloque 1 · Paso 8: Sistema
+**Qué y por qué:** el servidor se actualiza solo (y se reinicia a las 04:30 si hace falta), castiga intentos repetidos con fail2ban, tiene menos servicios encendidos y ignora paquetes de red «raros» (redirecciones, rutas falsas). Dejé el wifi encendido porque el servidor aún no está por cable: apagarlo habría cortado la conexión.
+
+1. **¿Por qué actualizaciones automáticas en un servidor?** La mayoría de ataques usan fallos ya conocidos y parcheados; si nadie está delante, lo seguro es que se parchee solo.
+2. **¿Para qué sirve fail2ban si SSH ya exige llave?** Bloquea durante una hora a quien insiste, reduce ruido en los logs y protege si algún día se abre otra puerta de entrada.
+3. **¿Por qué reducir servicios activos?** Cada servicio es código que puede tener fallos y que hay que parchear; si no lo uso, apagarlo quita superficie de ataque gratis.
