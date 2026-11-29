@@ -94,3 +94,11 @@
 1. **¿Por qué apagar wifi y Bluetooth en un servidor?** Cada radio es una puerta de entrada más y el cable ya da la conexión. Apagarlas reduce la superficie de ataque sin coste.
 2. **¿Por qué un archivo de red nuevo en vez de editar el del instalador?** Para no tocar lo que ya funciona (y las claves del wifi) y poder deshacerlo borrando un solo archivo.
 3. **¿Por qué una hoja de emergencia con «cortar acceso» antes de «cambiar claves»?** Cambiar claves lleva tiempo y el atacante sigue dentro mientras tanto; primero se le echa, luego se limpia y se revisa.
+
+## Bloque 1 · Paso 12 — Comprobación final y Lynis «después»
+
+**Qué y por qué:** se midió otra vez la seguridad del servidor con la misma herramienta del principio (Lynis): sube de 60 a 70 y sin ningún aviso. El checklist entero da 34 aciertos y ningún fallo, y desde la red de casa no se ve ningún puerto abierto. Las pruebas físicas (tapa cerrada, quitar el cargador, reiniciar) y la BIOS y el router quedan apuntadas como pendientes porque Arin no estaba delante. El bloque se cierra diciendo claramente qué falta, no escondiéndolo.
+
+1. **¿Por qué medir con Lynis antes y después?** Porque sin una cifra de partida no puedes demostrar que el trabajo sirvió; la nota «antes» y «después» convierte «lo he endurecido» en un resultado comprobable.
+2. **¿Por qué probar un reinicio completo al final?** Porque muchos cambios (SSH atado a una IP, red por cable) funcionan «en caliente» pero fallan al arrancar; el reinicio demuestra que el servidor vuelve solo tras un corte de luz.
+3. **¿Qué haces cuando una prueba no se puede hacer?** Lo dejas escrito como pendiente, con el motivo y el riesgo, en vez de marcarlo como hecho. Un registro honesto vale más que un 100 % falso.
