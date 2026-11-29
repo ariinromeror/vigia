@@ -54,3 +54,13 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - Result: the home-network route (`homelab-lan`) no longer answers. The emergency exit is now the laptop keyboard (and the 10-minute rollback while changing things).
 - Checks: group `S` (S1-S8) and `check-connection.sh --require-tailscale`, from now on always with that flag.
 - Why: a stolen password or an open port on the home network no longer gives a way in; only a device on the private network with the key.
+
+## Step 8 — System
+
+- Automatic updates (`52vigia-unattended`, `20auto-upgrades`): security updates install by themselves; if a reboot is needed it happens at 04:30; old kernels are removed. Dry run passed.
+- fail2ban guards SSH (`jail.d/10-vigia.conf`): 5 failed tries, 1 hour ban. SSH already needs a key, so this mostly cuts log noise and slows scanners.
+- Services off: multipathd, open-iscsi/iscsid, apport, lxd-installer.socket (chosen by the owner; cups, avahi, ModemManager and bluetooth did not exist). Fewer services means fewer things to attack or patch.
+- Network sysctl (`90-vigia-net.conf`): no ICMP redirects, no source routing, reverse-path filtering, martian logging, SYN cookies. `ip_forward` is left alone because Docker needs it.
+- AppArmor was already on with enforced profiles; only checked (Y4).
+- Checks: group `Y`. Y1-Y5 PASS after a reboot.
+- PENDING: Y6 (wifi and Bluetooth blocked) and Y7 (route by cable). The server still leaves by wifi (`wlo1`), so the script skipped `rfkill` on purpose: blocking wifi would cut it off. Do it when the cable is connected (Step 10 or 11), then re-run `checklist.sh Y`.

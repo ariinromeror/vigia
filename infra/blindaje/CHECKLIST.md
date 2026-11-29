@@ -28,3 +28,10 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | S6 | SSH forwarding off, few tries, short grace | `sshd -T` | `x11forwarding`, `allowagentforwarding`, `allowtcpforwarding` = `no`; `maxauthtries 3`; `logingracetime 30` |
 | S7 | Port 22 only on the Tailscale address | `ss -tln` | only `TS_IP:22` |
 | S8 | No passwordless sudo | `grep NOPASSWD /etc/sudoers /etc/sudoers.d/` | no match |
+| Y1 | Automatic updates on, reboot at 04:30 | `apt-config dump` | `Automatic-Reboot "true"`, `Automatic-Reboot-Time "04:30"`, `Periodic::Unattended-Upgrade "1"` |
+| Y2 | fail2ban guards SSH | `fail2ban-client status sshd` | jail answers |
+| Y3 | Unneeded services off | `systemctl is-active` | none of multipathd, open-iscsi, iscsid, apport, lxd-installer.socket active |
+| Y4 | AppArmor on | `aa-status` | enabled, profiles in enforce |
+| Y5 | Network hardening values | `sysctl -n` | rp_filter 2, no redirects/source route, log_martians 1, syncookies 1; no `ip_forward=0` from Vigía |
+| Y6 | Wifi and Bluetooth blocked | `rfkill list` | all soft-blocked (pending: needs cable, see Y7) |
+| Y7 | Default route by cable | `ip route show default` | device `en*`/`eth*` (pending: server still on wifi) |

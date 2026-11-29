@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 7 de 12** (SSH endurecido). Siguiente: **Bloque 1 · Paso 8 de 12** — Sistema: actualizaciones automáticas, fail2ban, servicios de sobra, red, wifi y Bluetooth apagados.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 8 de 12** (Sistema). Siguiente: **Bloque 1 · Paso 9 de 12** — Docker oficial, sin grupo docker y sin publicar en 0.0.0.0.
 
-**Qué debe hacer Arin:** (1) tener el portátil-servidor delante, encendido, y su contraseña de sudo. (2) Decir sí o no a la lista de servicios que Claude propondrá apagar. (3) Ojo: desde el Paso 7 ya no hay entrada por la red de casa; si algo falla, la salida es el teclado del portátil.
+**Qué debe hacer Arin:** (1) tener el portátil-servidor encendido y su contraseña de sudo. (2) Lanzar los scripts que Claude le dé. (3) Pendiente para más adelante: conectar el cable de red al router y apagar el wifi (Y6 e Y7), en el Paso 10 u 11.
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 8 de 12: Sistema (actualizaciones, fail2ban, servicios, AppArmor, red, wifi y Bluetooth).
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 8 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 9 de 12: Docker oficial, sin grupo docker y sin publicar en 0.0.0.0.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 9 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 8. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. Antes de apagar servicios, enséñame la lista y yo digo cuáles. check-connection.sh se lanza ya con --require-tailscale. Tengo el portátil delante.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 9 y cierre corto estilo WhatsApp.
+Haz solo el Paso 9. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale. Tengo el portátil delante.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 10 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 8: Sistema
+- **Hecho:** actualizaciones automáticas (reinicio a las 04:30), fail2ban en SSH, apagados multipathd, open-iscsi/iscsid, apport y lxd-installer (elegidos por Arin), valores de red endurecidos (sin tocar `ip_forward`). Script `08-system.sh`, grupo `Y` (Y1–Y7) en `checklist.sh` y `CHECKLIST.md`, apartado «Step 8» en `blindaje.md`.
+- **Verificado:** «antes»: FAIL en Y1, Y2, Y3, Y5, Y6, Y7 (Y4 ya pasaba). Prueba seca `unattended-upgrade --dry-run` OK. Tras `reboot`: `check-connection.sh --require-tailscale` C1–C6 PASS y PASS Y1–Y5. shellcheck sin avisos.
+- **Decidido por Arin:** dejar el wifi encendido por ahora.
+- **Pendiente (Y6, Y7 en FAIL a propósito):** el servidor sale por wifi (`wlo1`), no por cable. El script salta `rfkill` en ese caso (el plan lo manda: solo si sale por cable). Hay que conectar el cable, apagar wifi/Bluetooth y repetir `checklist.sh Y` antes del Paso 12.
+- **Decidido (Claude):** se instaló también el paquete `rfkill` (no venía). `cups`, `avahi`, `ModemManager` y `bluetooth` no existían, no hubo nada que apagar.
 
 ### 2026-11-29 — Bloque 1 · Paso 7: SSH endurecido
 - **Hecho:** SSH solo con llave, solo el usuario de Arin, sin root, sin reenvíos, 3 intentos y 30 s; escucha solo en la IP de Tailscale (también tras reiniciar). Scripts `07-ssh.sh` y `07-confirm.sh` con vuelta atrás de 10 minutos; grupo `S` (S1–S8) en `checklist.sh` y `CHECKLIST.md`; apartado «Step 7» en `blindaje.md`. T5 anotado como confirmado por Arin (2026-11-29); el iPhone sigue viendo `homelab`.
