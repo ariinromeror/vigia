@@ -50,4 +50,10 @@ if want T4; then
   else fail T4 "Tailscale SSH is on (or tailscale missing)"; fi
 fi
 
+if want T7; then
+  if command -v tailscale >/dev/null && out=$(tailscale lock status 2>&1) \
+    && grep -q "Tailnet Lock is ENABLED" <<<"$out" && grep -q "(self)" <<<"$out"; then pass T7 "Tailnet Lock enabled and this node is a trusted signer"
+  else fail T7 "Tailnet Lock not enabled (or this node is not trusted)"; fi
+fi
+
 exit "$EXIT_CODE"

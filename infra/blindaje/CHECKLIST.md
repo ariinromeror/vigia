@@ -18,4 +18,5 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | T3 | Nothing published with serve or funnel | `tailscale serve status`, `tailscale funnel status` | Both say "No serve config" |
 | T4 | Tailscale SSH is off (plain OpenSSH is used) | `tailscale debug prefs` | `"RunSSH": false` |
 | T5 | MANUAL: access rules pasted in the Tailscale console (Access controls) and its tests pass | `infra/tailscale/policy.hujson` | Console saves without errors |
-| T6 | MANUAL: key expiry on for Mint and iPhone; server tagged `tag:homelab` (no expiry) | Tailscale console, Machines | Server shows tag; others show expiry date |
+| T6 | MANUAL: key expiry on for Mint and iPhone; server tagged `tag:homelab` (no expiry) | Tailscale console, Machines | Server shows tag; others show expiry date (confirmed 2026-11-29, console screenshot: homelab "Expiry disabled" + tag, Mint and iPhone without that badge) |
+| T7 | Tailnet Lock enabled; this node is a trusted signer (Mint and server are the trusted signers) | `tailscale lock status` | "Tailnet Lock is ENABLED" and a key marked `(self)` |
