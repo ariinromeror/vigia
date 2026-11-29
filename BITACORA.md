@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 (12 de 12)**, con puntos pendientes que piden estar delante: tapa 2 h, cargador, reinicio completo (P3) y BIOS/router. Siguiente: **Bloque 2 · Paso 1** — plan detallado del Bloque 2 (diseño y esqueleto del panel).
+**Dónde estamos:** **Bloque 2 · Paso 1 de 11** hecho (plan detallado en `docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md`). Siguiente: **Bloque 2 · Paso 2 de 11** — sistema de diseño (`design/DESIGN.md`, `tokens.css`, `preview.html`).
 
-**Qué debe hacer Arin:** (1) Cuando puedas estar delante del servidor: BIOS (B1–B3), router (R1–R7) y P1–P3 de `infra/blindaje/CHECKLIST.md`. El reinicio P3 es el más importante: la red por cable nunca se probó tras reiniciar y con el wifi apagado un fallo exige teclado. Hasta entonces, **no reinicies el servidor** (ni por SSH). (2) Decir dónde guardas los papeles (solo el sitio).
+**Qué debe hacer Arin:** (1) En este paso: abrir `design/preview.html` en el navegador del Mint cuando Claude lo diga y responder «me gusta» o «cámbialo». (2) Sigue pendiente, cuando estés delante del servidor: BIOS (B1–B3), router (R1–R7) y P1–P3 de `infra/blindaje/CHECKLIST.md`. Hasta P3, **no reinicies el servidor** (ni por SSH). Ojo: las actualizaciones automáticas pueden reiniciarlo solas a las 04:30 si alguna lo pide (hoy no hay ninguna pendiente). (3) Decir dónde guardas los papeles (solo el sitio).
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Opus, esfuerzo alto.
-Proyecto HomeLab / Vigía. Bloque 2 · Paso 1: escribir el plan detallado del Bloque 2 (diseño de pantallas y esqueleto del panel).
-Usa la skill superpowers:writing-plans. Lee CLAUDE.md, la sección «Bloque 2» del mapa docs/superpowers/plans/2026-11-29-vigia-v1-mapa.md, la sección correspondiente del PRD (docs/superpowers/specs/2026-11-29-panel-homelab-design.md) y el «CONTINUAR AQUÍ» y las últimas entradas de BITACORA.md. No leas el plan del Bloque 1.
-Guarda el plan en docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md, dividido en pasos que quepan en una ventana cada uno, numerados «Bloque 2 · Paso N de M», cada uno con su skill. No escribas código en este paso.
-Ojo: el servidor no se puede reiniciar hasta que Arin haga P3 (ver CHECKLIST.md); el despliegue del Bloque 2 debe tenerlo en cuenta.
-Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 2 y cierre corto estilo WhatsApp.
+Proyecto HomeLab / Vigía. Bloque 2 · Paso 2 de 11: sistema de diseño.
+Usa la skill website-design:web-design-system y revisa con vectorlab-ux-skills:colour-palette, typography, spacing y anti-slop. Lee CLAUDE.md, «Global Constraints» y el «Bloque 2 · Paso 2 de 11» del plan docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md, y F14 del PRD (docs/superpowers/specs/2026-11-29-panel-homelab-design.md). No leas otros pasos ni el plan del Bloque 1.
+Crea design/DESIGN.md, design/tokens.css (con los nombres de variables que fija el plan) y design/preview.html. Sin fuentes ni recursos externos (la CSP solo permite 'self'). Comprueba preview.html con Playwright a 375 px y 1280 px, claro y oscuro, sin desbordamiento. No escribas código de la app.
+Arin aprueba en el navegador; itera aquí hasta su OK y anótalo en la bitácora con fecha.
+Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 3 de 11 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 2 · Paso 1 de 11: plan detallado del Bloque 2
+- **Hecho:** `docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md` con 11 pasos: plan · `DESIGN.md` · bocetos en dos tandas (6 + 7) · monorepo y CI · base de datos y usuario por comando · login y sesiones · web con idiomas, tema y pantalla de entrar · imágenes y Compose · primer despliegue · comprobación final. Cada paso con su skill, sus archivos, sus nombres y sus pruebas.
+- **Verificado:** el plan cubre cada punto del «Bloque 2» del mapa y F1/F14 del PRD; repaso de nombres entre pasos (config, tablas, rutas, contrato compartido). `ssh homelab`: no hay reinicio pendiente (`/var/run/reboot-required` no existe).
+- **Decidido (Claude):** Caddy en la red del host atado a la IP de Tailscale y **ningún contenedor publica puertos** (la API se alcanza por la red interna de Docker): así, si Tailscale tarda en tener IP al arrancar, Caddy se reintenta solo. Pruebas de base de datos con PGlite (el Mint no tiene Docker; las imágenes se construyen en CI). Login en un solo formulario (usuario, contraseña y código). Bloqueo: desde el 5.º fallo, 1, 2, 4… hasta 60 min. Imágenes públicas en GHCR para no guardar tokens en el servidor. Secretos del servidor en `/opt/vigia/.env` (root, 600), cada contenedor ve solo los suyos.
+- **Decidido (Claude):** nada del Bloque 2 reinicia el servidor ni toca red, firewall o systemd; la prueba «el panel vuelve solo tras reinicio» queda como fila P4 del checklist, junto con P3.
+- **Riesgo anotado:** las actualizaciones automáticas pueden reiniciar el servidor a las 04:30 (Y1). Se comprueba antes del despliegue (Paso 10).
 
 ### 2026-11-29 — Bloque 1 · Paso 12: comprobación final (cerrado con pendientes)
 - **Hecho:** `12-lynis-after.sh`; Lynis «después», checklist completo, nmap desde el Mint, ping desde el servidor, `check-connection.sh`. Apartado «Step 12» en `blindaje.md`, README con estado, filas P1–P3 en `CHECKLIST.md`.
