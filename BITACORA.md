@@ -17,7 +17,9 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 Modelo: Opus, esfuerzo alto.
 Proyecto HomeLab / Vigía. Bloque 2 · Paso 3 de 11: bocetos, tanda 1 (6 pantallas).
 Usa la skill vectorlab-ux-skills:page-patterns (nombra la plantilla de cada pantalla antes de dibujar) y frontend-design:frontend-design; revisa con vectorlab-ux-skills:viewports y vectorlab-ux-skills:empty-states. Lee CLAUDE.md, «Global Constraints» y el «Bloque 2 · Paso 3 de 11» del plan docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md, y design/DESIGN.md (aprobado). Abre design/preview.html solo si necesitas copiar un componente. No leas otros pasos ni el plan del Bloque 1.
-Crea design/mockups/index.html (visor: cada pantalla en 375×812 y 1280×800, botón claro/oscuro), design/mockups/_shell.css y las 6 pantallas: login, setup, home, server, apps, app-detail. Solo tokens.css y lo que fija DESIGN.md; sin recursos externos. Incluye un estado vacío y uno de error en apps y en servidor. No escribas código de la app.
+Cumple la «LEY: código fácil de leer y de depurar» de CLAUDE.md: una cosa por archivo, carpetas por tema, ideal 100–150 líneas, tope 200 (también estilos y bocetos).
+Ya existe un intento sin commit en design/mockups/ (index.html, _shell.css de 604 líneas y las 6 pantallas; server, app-detail y apps pasan de 200): aprovéchalo, revísalo contra el plan y DESIGN.md, parte _shell.css en design/mockups/styles/ por tema (base, cabecera, menú, barra lateral, tarjetas, formularios, tablas, estados…) y deja cada boceto ≤ 200 líneas. Borra _shell.css al acabar.
+Crea o completa design/mockups/index.html (visor: cada pantalla en 375×812 y 1280×800, botón claro/oscuro), design/mockups/styles/ y las 6 pantallas: login, setup, home, server, apps, app-detail. Comprueba con wc -l que ningún archivo pasa de 200. Solo tokens.css y lo que fija DESIGN.md; sin recursos externos. Incluye un estado vacío y uno de error en apps y en servidor. No escribas código de la app.
 Comprueba cada boceto con Playwright a 375 px y 1280 px, claro y oscuro, sin desbordamiento. Playwright no abre file://: sirve design/ con python3 -m http.server en 127.0.0.1; las capturas se guardan en .playwright-mcp (ignorada por git): muévelas al scratchpad al acabar.
 Arin aprueba en el navegador; itera aquí hasta su OK y anótalo en la bitácora con fecha.
 Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 4 de 11 y cierre corto estilo WhatsApp.
@@ -26,6 +28,11 @@ Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTIN
 ---
 
 ## Historial
+
+### 2026-11-30 — Ley nueva: código fácil de depurar (antes del Paso 3)
+- **Hecho:** «LEY NO NEGOCIABLE: código fácil de leer y de depurar» en `CLAUDE.md`; línea en «Global Constraints» del plan del Bloque 2; Paso 3 usa `design/mockups/styles/` en vez de `_shell.css`; Paso 5 añade `max-lines` 200 en ESLint. Prompt del Paso 3 actualizado.
+- **Decidido (Arin):** lo importante es encontrar errores rápido; archivos de 100–150 líneas (tope 200), una cosa por archivo, carpetas por tema, sin dividir por dividir. Vale para front, back, pruebas, estilos y bocetos.
+- **Visto:** hay un intento sin commit del Paso 3 en `design/mockups/` (`_shell.css` 604 líneas; `server` 324, `app-detail` 288, `apps` 266). Se aprovecha y se ordena en el Paso 3.
 
 ### 2026-11-29 — Bloque 2 · Paso 2 de 11: sistema de diseño
 - **Hecho:** `design/DESIGN.md` (dirección, colores con su función y contraste, semáforo, letras, espacios, esquinas, sombras, iconos, movimiento, 10 componentes, estados vacío/cargando/error, reglas técnicas), `design/tokens.css` (todas las variables que fija el plan, más extras: `-soft` de cada estado, `border-strong`, `accent-hover`, alturas, capas, duraciones) y `design/preview.html` (muestrario con selector claro/oscuro y vista 375 px). `.playwright-mcp/` añadido a `.gitignore`.

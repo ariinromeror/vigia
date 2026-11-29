@@ -18,6 +18,20 @@
 8. **Los secretos nunca van en el chat ni en el repo.**
 9. **Nada nuevo a mitad de camino.** Durante la ejecución no se añaden funciones al plan. Si surge una idea (de Arin o de Claude), se apunta en `docs/IDEAS.md` y se sigue con el paso tal como estaba. Se revisa al terminar la v1.
 
+## LEY NO NEGOCIABLE: código fácil de leer y de depurar
+
+El objetivo es que cualquier error se encuentre rápido. Los archivos pequeños son el medio, no el fin.
+
+1. **Saber dónde mirar.** Por el nombre de la carpeta y del archivo se sabe dónde está cada cosa (ej.: el menú lateral está en `sidebar/`).
+2. **Una cosa por archivo.** Cada archivo tiene una sola tarea y un nombre que la dice (`sidebar`, `login-form`, `session-service`).
+3. **Carpetas por tema, no por tipo.** Todo lo de una función vive junto (componente, estilos, pruebas).
+4. **Tamaño:** ideal 100–150 líneas; tope 200. Si se pasa, se parte por tareas con sentido, nunca por cortar.
+5. **No dividir por dividir.** Si seguir un error obliga a saltar por muchos archivos, está mal organizado aunque cada uno sea corto.
+6. **Errores con nombre.** Cada fallo dice qué pasó y en qué parte.
+7. **Pruebas junto a lo que prueban**, mismo orden y mismo tope.
+8. **Vale para todo:** front, back, pruebas, estilos y bocetos. El lint avisa si un archivo pasa de 200 líneas.
+9. **No cuentan:** archivos generados, lockfiles, documentos (`.md`) y `design/preview.html` (muestrario ya aprobado).
+
 ## Agentes de ahorro (dentro de un paso, no cambian el método)
 
 - `lector` (Haiku, solo lectura): el orquestador lo usa para buscar/leer en el proyecto y recibir un resumen corto con rutas y líneas.
