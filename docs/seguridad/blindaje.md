@@ -27,3 +27,13 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - Repo `vigia` is public. `main` allows no force pushes and no deletions. Secret scanning, push protection and Dependabot alerts are on. Pull requests are not required (single maintainer).
 - Before publishing: `gitleaks` over the whole history found nothing; no home IPs, server user, personal email or phone appear in the repo.
 - Why: an attacker who takes one of these accounts can reach the repo, the DNS or the private network; a code sent by SMS can be intercepted, an authenticator app or passkey cannot.
+
+## Step 5 — Tailscale on server, Mint and phone, with rules
+
+- Tailscale installed from the official repository (`05-tailscale.sh`, no `curl | sh`). Server joined with `--advertise-tags=tag:homelab --ssh=false`: tagged (its key does not expire) and Tailscale SSH off, so plain OpenSSH is used.
+- Mint and phone joined with the same account. `ssh homelab` now goes through Tailscale (`HostName` is the Tailscale address, which does not depend on DNS).
+- Access rules live in `infra/tailscale/policy.hujson` (the repo holds the official copy, pasted by hand in the console): only the people's own devices reach the server, only on 22 and 443; the server cannot open connections to other devices; Funnel is not allowed. The console `tests` block needs a real login, so it is added by hand in the console and never committed.
+- Checklist group `T`: T1-T4 PASS on the server; T5 and T6 are MANUAL (rules saved in the console; key expiry on Mint and phone).
+- DNS: the home router hands out a DNS in `100.x`, which clashes with Tailscale. Fixed on the Mint with fixed public resolvers. The server still gets the router DNS on wifi but resolves fine; its wifi is turned off in Step 8.
+- Check: from the Mint, port 22 of the server opens and port 80 times out. SSH through the home network stays open as emergency exit until Step 7.
+- Why: a private network means the server needs no open port to the internet, and the rules make a stolen phone or a rogue device reach only what it needs.

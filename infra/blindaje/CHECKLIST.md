@@ -13,3 +13,9 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | A4 | MANUAL: Groq has no second step of its own; login is through GitHub (A2) | Groq console, sign-in page | Only "Continue with GitHub" is used. Done 2026-11-29 |
 | A5 | MANUAL: Tailscale account created by signing in with GitHub (A2), no password | Tailscale admin console | Tailnet name ends in `.github`. Done 2026-11-29 |
 | A6 | MANUAL: GitHub keeps the email private and blocks pushes that expose it; repo has secret scanning, push protection, Dependabot alerts and a protected `main` | `gh api repos/{owner}/vigia/branches/main/protection` | Force pushes and deletions disallowed. Done 2026-11-29 |
+| T1 | Tailscale installed and connected | `tailscale status` | Exit 0 |
+| T2 | Own Tailscale address | `tailscale ip -4` | Inside `100.64.0.0/10` |
+| T3 | Nothing published with serve or funnel | `tailscale serve status`, `tailscale funnel status` | Both say "No serve config" |
+| T4 | Tailscale SSH is off (plain OpenSSH is used) | `tailscale debug prefs` | `"RunSSH": false` |
+| T5 | MANUAL: access rules pasted in the Tailscale console (Access controls) and its tests pass | `infra/tailscale/policy.hujson` | Console saves without errors |
+| T6 | MANUAL: key expiry on for Mint and iPhone; server tagged `tag:homelab` (no expiry) | Tailscale console, Machines | Server shows tag; others show expiry date |
