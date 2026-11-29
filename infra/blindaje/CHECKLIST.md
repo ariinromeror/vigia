@@ -35,3 +35,8 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | Y5 | Network hardening values | `sysctl -n` | rp_filter 2, no redirects/source route, log_martians 1, syncookies 1; no `ip_forward=0` from Vigía |
 | Y6 | Wifi and Bluetooth blocked | `rfkill list` | all soft-blocked (pending: needs cable, see Y7) |
 | Y7 | Default route by cable | `ip route show default` | device `en*`/`eth*` (pending: server still on wifi) |
+| D1 | Docker installed and answering | `docker version` | server and client versions |
+| D2 | Admin user not in `docker` group | `id -nG` | no `docker` |
+| D3 | Docker defaults safe | `/etc/docker/daemon.json` | `"ip": "127.0.0.1"`, log `max-size`/`max-file` |
+| D4 | No port open to the whole network | `ss -tlnH` | only 127.x, ::1, Tailscale address |
+| D5 | Published port stays local | test container `-p 18080:80` | `127.0.0.1:18080` only |

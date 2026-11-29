@@ -7,24 +7,30 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 8 de 12** (Sistema). Siguiente: **Bloque 1 · Paso 9 de 12** — Docker oficial, sin grupo docker y sin publicar en 0.0.0.0.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 9 de 12** (Docker). Siguiente: **Bloque 1 · Paso 10 de 12** — Firewall: entrada solo por Tailscale y servidor aislado de la casa.
 
-**Qué debe hacer Arin:** (1) tener el portátil-servidor encendido y su contraseña de sudo. (2) Lanzar los scripts que Claude le dé. (3) Pendiente para más adelante: conectar el cable de red al router y apagar el wifi (Y6 e Y7), en el Paso 10 u 11.
+**Qué debe hacer Arin:** (1) portátil-servidor encendido, contraseña de sudo y el portátil delante (el firewall puede dejarte fuera; hay vuelta atrás de 10 minutos). (2) Lanzar los scripts que Claude le dé. (3) Pendiente: cable de red al router y apagar el wifi (Y6 e Y7), en este paso o el siguiente.
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 9 de 12: Docker oficial, sin grupo docker y sin publicar en 0.0.0.0.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 9 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 10 de 12: Firewall: entrada solo por Tailscale y el servidor aislado de la casa.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 10 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 9. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale. Tengo el portátil delante.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 10 y cierre corto estilo WhatsApp.
+Haz solo el Paso 10. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale. Tengo el portátil delante.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 11 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 9: Docker
+- **Hecho:** Docker oficial (repositorio de Docker), usuario de Arin fuera del grupo `docker`, `daemon.json` con publicación por defecto en `127.0.0.1` y logs con tope. Script `09-docker.sh`, grupo `D` (D1–D5) en `checklist.sh` y `CHECKLIST.md`, apartado «Step 9» en `blindaje.md`.
+- **Verificado:** «antes»: FAIL en D1, D3, D5 (D2 pasaba). Tras el script: `hello-world` corre y PASS D1–D5 (D5 con contenedor de prueba real). `check-connection.sh --require-tailscale` C1–C6 PASS. shellcheck sin avisos.
+- **Decidido (Claude):** D4 aceptaba mal la IP de Tailscale (viene como `IP%tailscale0`); corregido. Docker se usa con `sudo`, sin grupo.
+- **Pendiente:** Y6 e Y7 (cable y apagar wifi).
 
 ### 2026-11-29 — Bloque 1 · Paso 8: Sistema
 - **Hecho:** actualizaciones automáticas (reinicio a las 04:30), fail2ban en SSH, apagados multipathd, open-iscsi/iscsid, apport y lxd-installer (elegidos por Arin), valores de red endurecidos (sin tocar `ip_forward`). Script `08-system.sh`, grupo `Y` (Y1–Y7) en `checklist.sh` y `CHECKLIST.md`, apartado «Step 8» en `blindaje.md`.
