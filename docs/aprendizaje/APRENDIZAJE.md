@@ -1,0 +1,29 @@
+# Aprendizaje
+
+## Mapa de la v1 (10 bloques)
+**Qué y por qué:** antes de tocar nada se escribió un mapa con los 10 bloques: qué consigue cada uno, qué necesita del anterior, qué entrega al siguiente y cómo se sabe que está terminado. El detalle de cada bloque se escribe al empezarlo, porque entonces ya se sabe lo que salió de los anteriores. El servidor va primero porque todo lo demás corre encima; el diseño va antes del código para no programar pantallas dos veces. El código vive en el ordenador de trabajo y el servidor solo ejecuta: tiene 4 GB y se usan para las apps vigiladas.
+
+1. **¿Por qué no escribiste el plan detallado de todo el proyecto al principio?** Porque cada bloque depende de lo que salga del anterior; un plan detallado de 12 semanas se queda viejo enseguida. El mapa fija el orden y las entregas entre bloques, y el detalle se escribe justo antes, con información real.
+2. **¿Por qué blindar el servidor antes de escribir código?** Porque lo primero que se instale ya queda protegido, y porque cambiar SSH o el firewall con apps en marcha es más arriesgado. Además el orden (llaves, luego Tailscale, luego firewall) evita quedarse fuera del servidor.
+3. **¿Por qué no desarrollas dentro del servidor?** Tiene 2 núcleos y 4 GB, y esa memoria es para el panel y las apps que vigila. Programo y pruebo en mi ordenador; al servidor solo llega lo ya construido, y los comandos que lanzo allí van por SSH y los apruebo uno a uno.
+
+## Agentes que ahorran tokens
+**Qué y por qué:** el orquestador planifica; un agente barato (Haiku) lee y otro (Sonnet) programa pasos ya detallados. Así la ventana principal no se llena de archivos.
+
+1. **¿Por qué usar un agente lector?** Para que los archivos grandes no entren en el contexto principal; solo vuelve un resumen con rutas.
+2. **¿Cuándo NO compensa un subagente?** En tareas muy pequeñas: arrancar sin contexto cuesta más que hacerlas directamente.
+3. **¿Por qué el programador solo recibe pasos detallados?** Un modelo más pequeño rinde bien con instrucciones concretas y mal improvisando diseño.
+
+## Bloque 1 · Paso 1: plan del blindaje
+**Qué y por qué:** se escribió el plan del blindaje en 12 pasos. El orden (llaves, luego Tailscale, luego SSH cerrado, luego firewall) hace que siempre haya una puerta abierta mientras se cierra la siguiente. Cada punto tiene una comprobación escrita antes del cambio: primero falla, después pasa, y así se demuestra que el cambio hizo algo. Los cambios que pueden dejarme fuera se deshacen solos a los 10 minutos si no los confirmo. Los comandos con `sudo` van en scripts que lanzo yo escribiendo mi contraseña; Claude solo lee el resultado.
+
+1. **¿Cómo evitas quedarte fuera de un servidor al cambiar SSH o el firewall?** Cambio una cosa cada vez, pruebo con una sesión nueva sin cerrar la vieja, y antes de aplicar programo una vuelta atrás automática (`systemd-run` a 10 minutos) que solo cancelo si la prueba pasa. Además tengo acceso físico al teclado.
+2. **¿Por qué no basta con UFW si usas Docker?** Docker escribe sus propias reglas y los puertos publicados se saltan UFW; además el tráfico de los contenedores no pasa por la salida del servidor. Por eso Docker publica por defecto solo en 127.0.0.1 y pongo reglas en la cadena `DOCKER-USER` para que los contenedores no lleguen a la red de casa.
+3. **¿Cómo dejas que una IA trabaje en tu servidor sin darle tu contraseña de sudo?** Sin sudo puede mirar y comprobar. Lo que necesita sudo lo escribe como script en el repo, yo lo reviso y lo lanzo con `ssh -t` escribiendo mi contraseña, y el script deja un log que ella lee después. `sudo` sigue pidiendo contraseña siempre.
+
+## Bloque 1 · Paso 2: repo con gitleaks y llave SSH
+**Qué y por qué:** el repo nace con un candado (gitleaks) que rechaza cualquier commit con una clave o token, para que ningún secreto llegue nunca a GitHub. Para entrar al servidor se usa una llave SSH con frase de paso en vez de la contraseña: la llave no viaja por la red y, con frase, un archivo robado no sirve. Se comprobó la huella del servidor en su pantalla antes de aceptarlo, para no conectar con un impostor.
+
+1. **¿Por qué una llave SSH es mejor que una contraseña?** La contraseña viaja al servidor y se puede adivinar o interceptar; con la llave solo se demuestra que se tiene el archivo privado, que nunca sale del ordenador, y se puede desactivar la contraseña del servidor.
+2. **¿Para qué sirve la frase de paso si ya hay llave?** Cifra el archivo privado: si te lo roban, sin la frase no se puede usar.
+3. **¿Cómo evitas subir un secreto por error a Git?** Un hook `pre-commit` ejecuta gitleaks sobre lo que se va a commitear y bloquea el commit si encuentra algo con forma de clave; lo probé con un token falso.
