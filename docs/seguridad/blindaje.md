@@ -90,3 +90,11 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - **Emergency sheet:** `emergencia.md` covers six cases (phone lost, server stolen, leaked key, account taken, unknown access warning, locked out), each as cut access / change keys / check.
 - **Accepted risk: disk not encrypted.** Encryption would need someone to type a passphrase at every reboot, and the server must come back alone after a power cut. If the laptop is stolen, assume the disk is readable and follow case 2 of the emergency sheet.
 - **PENDING (decided 2026-11-29, Arin is not at the server or router):** BIOS (B1–B3: admin password, no USB/network boot, Secure Boot) and router (R1–R7). They are in `CHECKLIST.md` as `MANUAL … PENDING`. Until then the server is protected by the firewall, Tailscale and SSH keys, but someone with physical access could boot from USB, and the router may still have UPnP or WPS on.
+
+## Step 12 — Final check and Lynis "after"
+
+- **Lynis "after": hardening index 70** (before: 60). **No warnings** (before: 1). 42 suggestions remain, all minor: SSH extras (SSH-7408), password policy and expiry (AUTH-*), separate `/home` and `/var` partitions (FILE-6310), GRUB password (BOOT-5122), login banners (BANN-*), audit tools (ACCT-*), purge old packages (PKGS-7346). Accepted for a single-user server behind Tailscale; the real exposure is closed by firewall, key-only SSH and no open ports.
+- **Full checklist:** 34 PASS, 0 FAIL (`checklist.sh`, log `checklist.log`).
+- **From home network:** top-100 TCP ports on the server's home IP: all filtered, none open (the full 65535 scan passed in Step 10; it was too slow to repeat). On the server, listening sockets are only loopback, the Tailscale address (SSH) and the local DNS resolver. `ping` from the server to the router fails, as the isolation rule intends.
+- **`check-connection.sh --require-tailscale`:** C1–C6 PASS.
+- **PENDING (decided 2026-11-29, Arin is not at the server):** lid closed 2 hours (P1), charger unplugged 5 minutes (P2), full reboot with lid closed (P3), plus BIOS B1–B3 and router R1–R7. P3 matters most: the cable network file (Step 11) was never tested across a reboot, and wifi is off, so a failure would need the keyboard. Block 1 is therefore closed **with these points open**.

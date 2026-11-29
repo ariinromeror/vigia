@@ -7,25 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 11 de 12** (cable, radios apagadas, hoja de emergencia). Siguiente: **Bloque 1 · Paso 12 de 12** — comprobación final, Lynis «después» y reinicio completo.
+**Dónde estamos:** terminado el **Bloque 1 (12 de 12)**, con puntos pendientes que piden estar delante: tapa 2 h, cargador, reinicio completo (P3) y BIOS/router. Siguiente: **Bloque 2 · Paso 1** — plan detallado del Bloque 2 (diseño y esqueleto del panel).
 
-**Qué debe hacer Arin:** (1) Pendiente, sin prisa: BIOS (B1–B3) y router Digi (R1–R7), apuntados como `PENDING` en `infra/blindaje/CHECKLIST.md`. (2) Decir dónde guarda los papeles (solo el sitio) para ponerlo en `docs/seguridad/emergencia.md`. (3) El Paso 12 necesita estar delante del servidor (cerrar tapa 2 horas, quitar cargador 5 minutos): Claude hace antes todo lo que se puede por SSH y avisa cuándo hace falta ir. Es buen momento para hacer ahí también la BIOS.
+**Qué debe hacer Arin:** (1) Cuando puedas estar delante del servidor: BIOS (B1–B3), router (R1–R7) y P1–P3 de `infra/blindaje/CHECKLIST.md`. El reinicio P3 es el más importante: la red por cable nunca se probó tras reiniciar y con el wifi apagado un fallo exige teclado. Hasta entonces, **no reinicies el servidor** (ni por SSH). (2) Decir dónde guardas los papeles (solo el sitio).
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
-Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 12 de 12: comprobación final, Lynis «después» y reinicio completo.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 12 de 12». No leas los otros pasos.
-Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 12. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale.
-Contexto: en el Paso 11 quedaron PENDIENTES por mi parte la BIOS (B1–B3) y el router Digi (R1–R7); están en infra/blindaje/CHECKLIST.md. Primero haz todo lo que se pueda por SSH (Lynis, checklist completo, nmap). Pregúntame cuándo voy a poder estar delante del servidor para lo físico (tapa 2 horas, cargador, reinicio) y, si voy, guíame también en la BIOS. Si no puedo, cierra el bloque dejando esos puntos como pendientes explícitos en bitácora y README. Apunta el sitio de los papeles en docs/seguridad/emergencia.md si te lo digo.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 1 y cierre corto estilo WhatsApp.
+Modelo: Opus, esfuerzo alto.
+Proyecto HomeLab / Vigía. Bloque 2 · Paso 1: escribir el plan detallado del Bloque 2 (diseño de pantallas y esqueleto del panel).
+Usa la skill superpowers:writing-plans. Lee CLAUDE.md, la sección «Bloque 2» del mapa docs/superpowers/plans/2026-11-29-vigia-v1-mapa.md, la sección correspondiente del PRD (docs/superpowers/specs/2026-11-29-panel-homelab-design.md) y el «CONTINUAR AQUÍ» y las últimas entradas de BITACORA.md. No leas el plan del Bloque 1.
+Guarda el plan en docs/superpowers/plans/2026-11-29-bloque-2-diseno-esqueleto.md, dividido en pasos que quepan en una ventana cada uno, numerados «Bloque 2 · Paso N de M», cada uno con su skill. No escribas código en este paso.
+Ojo: el servidor no se puede reiniciar hasta que Arin haga P3 (ver CHECKLIST.md); el despliegue del Bloque 2 debe tenerlo en cuenta.
+Al terminar: entrada en BITACORA.md y APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Bloque 2 · Paso 2 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 12: comprobación final (cerrado con pendientes)
+- **Hecho:** `12-lynis-after.sh`; Lynis «después», checklist completo, nmap desde el Mint, ping desde el servidor, `check-connection.sh`. Apartado «Step 12» en `blindaje.md`, README con estado, filas P1–P3 en `CHECKLIST.md`.
+- **Verificado:** Lynis **70** (antes 60), 0 avisos (antes 1). `checklist.sh` completo: 34 PASS, 0 FAIL. `check-connection.sh --require-tailscale` C1–C6 PASS. nmap a la IP de casa: 100 puertos más usados, todos filtrados; el escaneo de los 65535 no se repitió (tardó más de 24 min; el del Paso 10 ya había dado 0 abiertos). Escuchando en el servidor: solo loopback, Tailscale (SSH) y DNS local. `ping` del servidor al router falla (aislamiento). shellcheck sin avisos.
+- **NO hecho (Arin no está delante, decidido 2026-11-29):** tapa cerrada 2 h (P1), cargador 5 min (P2), reinicio completo con tapa cerrada (P3), BIOS B1–B3, router R1–R7. Por tanto los puntos «tras reinicio completo» del «Terminado cuando» del Bloque 1 **no están demostrados**.
+- **Decidido (Claude):** no reiniciar por SSH aunque se pudiera: el último reinicio fue antes de crear el archivo de red del cable (Paso 11); con wifi apagado, un fallo dejaría el servidor inalcanzable sin nadie delante. Primer Lynis 70 y no más: las 42 sugerencias restantes son menores y quedan aceptadas.
+- **Pendiente:** P1–P3, B1–B3, R1–R7, sitio de los papeles.
 
 ### 2026-11-29 — Bloque 1 · Paso 11: cable, emergencia, BIOS y router pendientes
 - **Hecho:** `eno1` por DHCP con vuelta atrás de 10 min (`11-cable.sh`, `11-confirm.sh`), wifi y Bluetooth apagados con `rfkill`; `11-ufw-sysctl.sh` (ufw volvía a poner `log_martians=0`); `docs/seguridad/emergencia.md` con 6 casos; apartado «Step 11» en `blindaje.md` (incluye riesgo aceptado: disco sin cifrar); B1–B3 y R1–R7 en `CHECKLIST.md`.

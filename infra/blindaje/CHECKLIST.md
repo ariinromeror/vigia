@@ -56,3 +56,6 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | R5 | MANUAL: wifi WPA2/WPA3 with a long password | Router admin page | Security mode WPA2 or WPA3. **PENDING** |
 | R6 | MANUAL: remote management off | Router admin page | Option off, or "not possible in this model". **PENDING** |
 | R7 | MANUAL: firmware up to date; guest network for TV, plugs and visitors if the model has it | Router admin page | Latest firmware; guest network exists or "not possible". **PENDING** |
+| P1 | MANUAL: lid closed 2 hours, max temperature below 90 C | Server, then `~/blindaje/logs/tapa.log` | Never 90 C or more. **PENDING** (decided 2026-11-29: Arin is not at the server) |
+| P2 | MANUAL: charger unplugged 5 minutes with lid closed | Server; run `check-connection.sh --require-tailscale` | C6 WARN `Discharging`, back to PASS when plugged in. **PENDING** (same reason) |
+| P3 | MANUAL: full reboot with lid closed, SSH back without touching the laptop | `ssh -t homelab "sudo reboot"`, wait 3 min | `check-connection.sh --require-tailscale` all PASS, `checklist.sh` no FAIL. **PENDING** (same reason; also covers the cable netplan file, never tested across a reboot) |
