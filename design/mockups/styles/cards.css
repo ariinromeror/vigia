@@ -1,0 +1,44 @@
+/* Vigía mockups: cards and KPI tiles (L1 surfaces). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  padding: var(--space-4);
+  min-width: 0;
+}
+@media (min-width: 768px) { .card { padding: var(--space-5); } }
+.card--flush { padding: 0; overflow: hidden; }
+.card-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+@media (min-width: 768px) { .card-head { padding: var(--space-4) var(--space-5); } }
+.card-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 768px) { .card-foot { padding-inline: var(--space-5); } }
+
+/* ---------- KPI tile (mockup composition) ---------- */
+.kpis { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr)); }
+@media (max-width: 559px) { .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 768px) { .kpis { gap: var(--space-4); } }
+.kpi {
+  display: grid; align-content: start; gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  min-width: 0;
+}
+.kpi-label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+/* Standalone numbers keep proportional figures (dataviz rule); mono is for compared columns. */
+.kpi-value { font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-semibold); }
+.kpi-unit { font-size: var(--text-md); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.kpi-meta { font-size: var(--text-xs); line-height: var(--leading-meta); color: var(--color-text-muted); }

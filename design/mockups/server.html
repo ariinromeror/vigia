@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Servidor (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="server">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Servidor</h1>
+        <p>homelab: portátil con Ubuntu Server, procesador i3 de 2 núcleos y 4&nbsp;GB de memoria.</p>
+      </div>
+    </div>
+
+    <div class="segmented segmented--fill segmented--fill-narrow" role="radiogroup" aria-label="Periodo">
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">1 h</button>
+      <button type="button" role="radio" aria-checked="true">24 h</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">7 d</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">30 d</button>
+      <button type="button" role="radio" aria-checked="false" tabindex="-1">1 año</button>
+    </div>
+
+    <!-- Error: measurements stopped arriving. The charts keep what was already saved. -->
+    <section class="card state state--error" data-view="error" role="alert">
+      <svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg>
+      <h2 class="state-title">No llegan medidas del servidor</h2>
+      <p>La parte de Vigía que mide el servidor no responde desde las 10:42. Las gráficas muestran lo guardado hasta entonces; no se ha perdido nada.</p>
+      <div class="signal-foot">
+        <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Reintentar</button>
+        <span class="meta">Último intento hace 20 s</span>
+      </div>
+    </section>
+
+    <!-- Empty: Vigía was just installed and has not taken its first measurement yet. -->
+    <ul class="kpis" data-view="empty">
+      <li class="kpi"><span class="kpi-label">Procesador</span><span class="kpi-value muted">—</span><span class="kpi-meta">Sin medidas todavía</span></li>
+      <li class="kpi"><span class="kpi-label">Memoria</span><span class="kpi-value muted">—</span><span class="kpi-meta">Sin medidas todavía</span></li>
+      <li class="kpi"><span class="kpi-label">Disco</span><span class="kpi-value muted">—</span><span class="kpi-meta">Sin medidas todavía</span></li>
+      <li class="kpi"><span class="kpi-label">Temperatura</span><span class="kpi-value muted">—</span><span class="kpi-meta">Sin medidas todavía</span></li>
+      <li class="kpi"><span class="kpi-label">Encendido</span><span class="kpi-value muted">—</span><span class="kpi-meta">Sin medidas todavía</span></li>
+    </ul>
+    <section class="card chart" data-view="empty" aria-labelledby="h-cpu-empty">
+      <div class="chart-head"><h2 class="chart-title" id="h-cpu-empty">Procesador</h2></div>
+      <div class="state">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+        <p class="state-title">Aún no hay medidas</p>
+        <p>Vigía acaba de arrancar. Toma la primera medida en menos de un minuto y las gráficas se llenan solas a partir de ahí.</p>
+        <button type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Comprobar ahora</button>
+      </div>
+    </section>
+
+    <!-- Data (also shown under the error card, frozen at the last measurement). -->
+    <ul class="kpis" data-view="default error">
+      <li class="kpi">
+        <span class="kpi-label">Procesador</span>
+        <span class="kpi-value">14<span class="kpi-unit">&nbsp;%</span></span>
+        <span class="kpi-meta">Media 9&nbsp;%, máximo 58&nbsp;%</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi-label">Memoria</span>
+        <span class="kpi-value">2,9<span class="kpi-unit">&nbsp;GB</span></span>
+        <span class="kpi-meta">de 3,8&nbsp;GB</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi-label">Disco</span>
+        <span class="kpi-value">60<span class="kpi-unit">&nbsp;%</span></span>
+        <span class="kpi-meta">141 de 234&nbsp;GB</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi-label">Temperatura</span>
+        <span class="kpi-value">52<span class="kpi-unit">&nbsp;°C</span></span>
+        <span class="kpi-meta">Máximo 61&nbsp;°C a las 04:00</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi-label">Encendido</span>
+        <span class="kpi-value">21<span class="kpi-unit">&nbsp;días</span></span>
+        <span class="kpi-meta">Desde el 9 de noviembre</span>
+      </li>
+    </ul>
+
+    <section class="card chart" data-view="default error" aria-labelledby="h-cpu">
+      <div class="chart-head">
+        <h2 class="chart-title" id="h-cpu">Procesador</h2>
+        <p class="chart-now">Ahora <strong>14&nbsp;%</strong></p>
+      </div>
+      <div class="plot-wrap plot-wrap--lg">
+        <div class="y-axis" aria-hidden="true"><span style="top:0%">100 %</span><span style="top:50%">50 %</span><span style="top:100%">0</span></div>
+        <div class="plot" role="img" aria-label="Uso del procesador en las últimas 24 horas: casi siempre por debajo del 15 %, con un pico de 58 % a las 04:00 durante la copia de seguridad.">
+          <svg viewBox="0 0 288 100" preserveAspectRatio="none" aria-hidden="true">
+            <line class="grid-line" x1="0" x2="288" y1="0" y2="0"/>
+            <line class="grid-line" x1="0" x2="288" y1="50" y2="50"/>
+            <line class="grid-line" x1="0" x2="288" y1="100" y2="100"/>
+            <polyline class="series" points="0,91.6 3,92.1 6,90.5 9,92.4 12,90.9 15,91.4 18,92.4 21,91.0 24,92.5 27,91.2 30,92.4 33,92.3 36,91.2 39,90.0 42,92.2 45,91.9 48,90.6 51,89.6 54,90.8 57,91.3 60,89.5 63,92.5 66,89.9 69,91.7 72,92.1 75,92.2 78,91.6 81,90.0 84,92.0 87,90.7 90,90.6 93,91.4 96,90.8 99,92.4 102,92.4 105,84.8 108,83.0 111,86.3 114,86.6 117,90.7 120,91.1 123,91.6 126,90.1 129,90.4 132,91.8 135,90.8 138,90.9 141,89.8 144,90.3 147,91.7 150,89.5 153,95.2 156,94.3 159,93.2 162,95.1 165,94.0 168,95.5 171,93.5 174,93.2 177,93.8 180,92.8 183,94.6 186,93.4 189,93.7 192,93.7 195,94.1 198,69.0 201,92.6 204,94.1 207,42.0 210,49.0 213,87.0 216,93.5 219,92.4 222,93.0 225,94.7 228,94.4 231,93.5 234,95.5 237,94.1 240,95.1 243,95.2 246,95.4 249,93.1 252,95.2 255,94.8 258,94.3 261,89.8 264,92.3 267,91.2 270,90.8 273,89.8 276,90.0 279,89.0 282,87.0 285,88.0 288,86.0"/>
+          </svg>
+          <!-- Static sample of the hover/tap tooltip. -->
+          <div class="crosshair" style="left:71.875%" aria-hidden="true"></div>
+          <div class="marker" style="left:71.875%;top:42.0%" aria-hidden="true"></div>
+          <div class="tooltip" style="right:calc(28.125% + 12px);top:8px" aria-hidden="true">
+            <span class="meta">Hoy, 04:00</span>
+            <strong>58 %</strong>
+            <span class="small muted">Copia de seguridad</span>
+          </div>
+        </div>
+        <div class="x-axis" aria-hidden="true">
+          <span style="left:5.2%">12:00</span><span class="x-opt" style="left:30.2%">18:00</span><span style="left:55.2%">00:00</span><span class="x-opt" style="left:80.2%">06:00</span><span class="x-end" style="left:100%">Ahora</span>
+        </div>
+      </div>
+    </section>
+
+    <script src="server/more-charts.js"></script>
+
+    <script src="server/summary-table.js"></script>
+  </main>
+</div>
+</body>
+</html>

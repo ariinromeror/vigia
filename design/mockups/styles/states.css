@@ -1,0 +1,21 @@
+/* Vigía mockups: empty and error states, inline notices (DESIGN.md §10). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.state { display: grid; align-content: start; justify-items: start; gap: var(--space-3); }
+.state > .icon { width: 24px; height: 24px; color: var(--color-text-muted); }
+.state--error > .icon { color: var(--color-bad); }
+.state p { max-width: var(--prose-max); }
+.state-title { font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-heading); }
+
+/* Inline notice inside a form (mockup composition: status on its soft background). */
+.notice {
+  --status: var(--color-info); --status-soft: var(--color-info-soft);
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--status-soft);
+  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+.notice > .icon { color: var(--status); margin-top: 1px; }
+.notice--bad { --status: var(--color-bad); --status-soft: var(--color-bad-soft); }
+.notice-title { font-weight: var(--weight-medium); }

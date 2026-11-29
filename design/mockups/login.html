@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Entrar (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body>
+<script src="shared/icons.js"></script>
+  <main class="auth">
+    <div class="auth-col">
+      <div class="auth-brand">
+        <span class="brand-name">Vigía</span>
+        <span class="small muted">Panel de homelab</span>
+      </div>
+
+      <form class="card auth-card" action="#" novalidate>
+        <h1>Entrar</h1>
+
+        <div class="notice" role="status" data-view="expired">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <div>
+            <p class="notice-title">Tu sesión ha caducado</p>
+            <p>Se cierra sola tras 30 minutos sin uso. Entra de nuevo para seguir donde estabas.</p>
+          </div>
+        </div>
+        <div class="notice notice--bad" role="alert" data-view="error">
+          <svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg>
+          <div>
+            <p class="notice-title">No se ha podido entrar</p>
+            <p>Revisa el usuario, la contraseña y el código. El código cambia cada 30 segundos: escribe el que ves ahora.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-user">Usuario</label>
+          <input class="input" id="f-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" data-view="default expired">
+          <input class="input" id="f-user-err" name="username" autocomplete="username" value="arin" aria-label="Usuario" data-view="error">
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-pass">Contraseña</label>
+          <div class="input-wrap">
+            <input class="input" id="f-pass" name="password" type="password" autocomplete="current-password">
+            <button type="button" class="btn btn-icon btn-quiet" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-code">Código de 6 cifras</label>
+          <input class="input input--code" id="f-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+          <p class="field-hint">Míralo en tu app de códigos. Cambia cada 30 segundos.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+
+      <div class="auth-prefs">
+        <div class="pref">
+          <span class="pref-label" id="l-lang">Idioma</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="l-lang">
+            <button type="button" role="radio" aria-checked="true">Español</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" lang="en">English</button>
+          </div>
+        </div>
+        <div class="pref">
+          <span class="pref-label" id="l-theme">Tema</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="l-theme">
+            <button type="button" role="radio" aria-checked="true" data-theme-value="light">Claro</button>
+            <button type="button" role="radio" aria-checked="false" data-theme-value="dark">Oscuro</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="meta auth-help">¿Sin acceso a tu app de códigos? El acceso se puede restablecer desde el propio servidor.</p>
+    </div>
+  </main>
+</body>
+</html>

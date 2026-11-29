@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Inicio (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="home">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <h1 class="sr-only">Inicio</h1>
+
+    <section class="signal signal--warn" aria-labelledby="signal-word">
+      <svg class="signal-icon" aria-hidden="true"><use href="#s-warn"/></svg>
+      <div class="signal-body">
+        <p class="signal-word" id="signal-word">Atención</p>
+        <p class="signal-text">La app <strong>nube</strong> está usando mucha memoria: 1,1&nbsp;GB de su límite de 1,5&nbsp;GB. Lo demás va bien.</p>
+        <div class="signal-foot">
+          <a class="btn btn-secondary" href="app-detail.html">Ver la app nube</a>
+          <span class="meta">Comprobado hace 1 min</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-now">
+      <h2 class="sr-only" id="h-now">Ahora mismo</h2>
+      <ul class="kpis">
+        <li class="kpi">
+          <span class="kpi-label">Procesador</span>
+          <span class="kpi-value">14<span class="kpi-unit">&nbsp;%</span></span>
+          <span class="kpi-meta">Media en 24 h: 9&nbsp;%</span>
+        </li>
+        <li class="kpi">
+          <span class="kpi-label">Memoria</span>
+          <span class="kpi-value">2,9<span class="kpi-unit">&nbsp;GB</span></span>
+          <span class="kpi-meta">de 3,8&nbsp;GB</span>
+        </li>
+        <li class="kpi">
+          <span class="kpi-label">Disco</span>
+          <span class="kpi-value">60<span class="kpi-unit">&nbsp;%</span></span>
+          <span class="kpi-meta">Quedan 93&nbsp;GB libres</span>
+        </li>
+        <li class="kpi">
+          <span class="kpi-label">Temperatura</span>
+          <span class="kpi-value">52<span class="kpi-unit">&nbsp;°C</span></span>
+          <span class="kpi-meta">Normal, aviso a 80&nbsp;°C</span>
+        </li>
+        <li class="kpi">
+          <span class="kpi-label">Apps funcionando</span>
+          <span class="kpi-value">7<span class="kpi-unit">&nbsp;de 8</span></span>
+          <span class="kpi-meta">copias se para sola hasta las 04:00</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card chart" aria-labelledby="h-mem">
+      <div class="chart-head">
+        <h2 class="chart-title" id="h-mem">Memoria en las últimas 24 h</h2>
+        <p class="chart-now">Ahora <strong>2,9&nbsp;GB</strong> de 3,8&nbsp;GB</p>
+      </div>
+      <div class="plot-wrap plot-wrap--lg">
+        <div class="y-axis" aria-hidden="true"><span style="top:0%">4 GB</span><span style="top:50%">2 GB</span><span style="top:100%">0</span></div>
+        <div class="plot" role="img" aria-label="Memoria usada en las últimas 24 horas: estable en torno a 2,3 GB, baja un momento a las 03:15 y sube hasta 2,9 GB desde las 10:00.">
+          <svg viewBox="0 0 288 100" preserveAspectRatio="none" aria-hidden="true">
+            <line class="grid-line" x1="0" x2="288" y1="0" y2="0"/>
+            <line class="grid-line" x1="0" x2="288" y1="50" y2="50"/>
+            <line class="grid-line" x1="0" x2="288" y1="100" y2="100"/>
+            <polyline class="series" points="0,40.6 3,40.4 6,41.3 9,40.5 12,40.2 15,40.4 18,40.4 21,40.8 24,41.2 27,40.4 30,41.0 33,40.4 36,40.2 39,40.9 42,40.9 45,40.2 48,40.5 51,41.2 54,41.2 57,41.2 60,40.2 63,40.4 66,41.2 69,40.3 72,40.1 75,40.6 78,40.9 81,40.7 84,41.2 87,41.4 90,40.2 93,40.6 96,40.7 99,40.2 102,40.8 105,40.3 108,40.3 111,41.1 114,41.1 117,41.0 120,41.1 123,40.6 126,41.1 129,40.9 132,41.2 135,40.2 138,40.9 141,40.8 144,40.6 147,40.2 150,40.8 153,42.5 156,43.0 159,43.0 162,43.0 165,43.6 168,43.1 171,43.4 174,43.6 177,42.6 180,43.4 183,43.0 186,42.7 189,42.9 192,43.2 195,43.0 198,56.7 201,52.6 204,49.7 207,41.7 210,42.8 213,45.3 216,42.7 219,43.0 222,42.9 225,42.7 228,42.5 231,43.1 234,42.9 237,43.0 240,43.0 243,42.8 246,43.1 249,43.0 252,43.0 255,42.4 258,42.8 261,40.3 264,40.2 267,41.1 270,40.7 273,40.2 276,40.3 279,38.7 282,34.5 285,30.5 288,27.5"/>
+          </svg>
+          <div class="threshold" style="top:5%"><span>Total 3,8 GB</span></div>
+        </div>
+        <div class="x-axis" aria-hidden="true">
+          <span style="left:5.2%">12:00</span><span class="x-opt" style="left:30.2%">18:00</span><span style="left:55.2%">00:00</span><span class="x-opt" style="left:80.2%">06:00</span><span class="x-end" style="left:100%">Ahora</span>
+        </div>
+      </div>
+      <p class="meta">Los detalles de memoria, procesador, disco y red están en <a href="server.html">Servidor</a>.</p>
+    </section>
+
+    <section class="card card--flush" aria-labelledby="h-recent">
+      <div class="card-head">
+        <h2 class="chart-title" id="h-recent">Lo último</h2>
+        <a class="small" href="#">Ver la línea de tiempo</a>
+      </div>
+      <ol class="activity">
+        <li>
+          <span class="activity-time">09:58</span>
+          <svg class="icon icon-sm activity-warn" aria-hidden="true"><use href="#i-warn"/></svg>
+          <p>La app nube pasa de 1&nbsp;GB de memoria y sigue subiendo. Vigía ha abierto un problema.</p>
+        </li>
+        <li>
+          <span class="activity-time">04:21</span>
+          <svg class="icon icon-sm activity-ok" aria-hidden="true"><use href="#i-ok"/></svg>
+          <p>Copia de seguridad de anoche hecha: 3,2&nbsp;GB en 21 min.</p>
+        </li>
+        <li>
+          <span class="activity-time">03:14</span>
+          <svg class="icon icon-sm activity-info" aria-hidden="true"><use href="#i-refresh"/></svg>
+          <p>La app fotos se cayó a las 03:12 y volvió sola en 2 min.</p>
+        </li>
+        <li>
+          <span class="activity-time">ayer 22:10</span>
+          <svg class="icon icon-sm activity-info" aria-hidden="true"><use href="#i-info"/></svg>
+          <p>Actualizaciones de seguridad instaladas (3 paquetes). No hace falta reiniciar.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+</div>
+</body>
+</html>

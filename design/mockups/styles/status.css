@@ -1,0 +1,38 @@
+/* Vigía mockups: traffic light and status badges (DESIGN.md §3, §9 Status badge). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.signal {
+  --status: var(--color-ok); --status-soft: var(--color-ok-soft);
+  display: flex; align-items: flex-start; gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--status-soft);
+  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
+  border-radius: var(--radius-lg);
+}
+.signal--warn { --status: var(--color-warn); --status-soft: var(--color-warn-soft); }
+.signal--bad { --status: var(--color-bad); --status-soft: var(--color-bad-soft); }
+.signal-icon { width: 40px; height: 40px; flex: none; color: var(--status); --glyph: var(--status-soft); }
+.signal-body { display: grid; gap: var(--space-2); min-width: 0; }
+.signal-word { font-size: var(--text-2xl); line-height: var(--leading-tight); font-weight: var(--weight-semibold); color: var(--status); }
+.signal-text { max-width: var(--prose-max); }
+.signal-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+
+.badge {
+  --status: var(--color-text-muted); --status-soft: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: var(--status-soft); color: var(--status);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 20px;
+  white-space: nowrap;
+}
+.badge--ok { --status: var(--color-ok); --status-soft: var(--color-ok-soft); }
+.badge--warn { --status: var(--color-warn); --status-soft: var(--color-warn-soft); }
+.badge--bad { --status: var(--color-bad); --status-soft: var(--color-bad-soft); }
+.badge--info { --status: var(--color-info); --status-soft: var(--color-info-soft); }
+
+/* Plain status word with icon (no fill) for dense table cells. */
+.status-text { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.status-text--ok .icon { color: var(--color-ok); }
+.status-text--warn .icon { color: var(--color-warn); }
+.status-text--bad .icon { color: var(--color-bad); }
+.status-text--none .icon { color: var(--color-text-muted); }
