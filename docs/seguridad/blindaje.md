@@ -64,3 +64,11 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - AppArmor was already on with enforced profiles; only checked (Y4).
 - Checks: group `Y`. Y1-Y5 PASS after a reboot.
 - PENDING: Y6 (wifi and Bluetooth blocked) and Y7 (route by cable). The server still leaves by wifi (`wlo1`), so the script skipped `rfkill` on purpose: blocking wifi would cut it off. Do it when the cable is connected (Step 10 or 11), then re-run `checklist.sh Y`.
+
+## Step 9 — Docker
+
+- Installed from Docker's official apt repository (key in `/etc/apt/keyrings/`), not the Ubuntu package: it gets security fixes straight from Docker.
+- The admin user is NOT in the `docker` group. Anyone in that group can start a container that mounts the whole disk, so the group is the same as root without a password. Docker commands run with `sudo`.
+- `daemon.json`: `"ip": "127.0.0.1"` means `-p 8080:80` publishes only on localhost. Reaching a service from outside needs an explicit address (Tailscale), on purpose. Logs are capped (10 MB × 3) so they cannot fill the 256 GB disk.
+- Docker writes its own firewall rules and skips ufw/nftables rules for published ports. That is why the safe default is the bind address, not the firewall; Step 10 adds the firewall on top.
+- Checks: group `D` (D1–D5) PASS. D5 starts a test container and checks the real listening address.

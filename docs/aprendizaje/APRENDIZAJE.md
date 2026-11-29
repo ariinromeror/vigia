@@ -69,3 +69,11 @@
 1. **¿Por qué actualizaciones automáticas en un servidor?** La mayoría de ataques usan fallos ya conocidos y parcheados; si nadie está delante, lo seguro es que se parchee solo.
 2. **¿Para qué sirve fail2ban si SSH ya exige llave?** Bloquea durante una hora a quien insiste, reduce ruido en los logs y protege si algún día se abre otra puerta de entrada.
 3. **¿Por qué reducir servicios activos?** Cada servicio es código que puede tener fallos y que hay que parchear; si no lo uso, apagarlo quita superficie de ataque gratis.
+
+## Bloque 1 · Paso 9 — Docker oficial y seguro
+
+**Qué y por qué:** instalé Docker desde su repositorio oficial y lo dejé de modo seguro: mi usuario no está en el grupo `docker` (ese grupo equivale a ser root) y cualquier puerto que publique un contenedor sin decir IP queda solo en `127.0.0.1`, no abierto a toda la red. Además los logs tienen tope para que no llenen el disco.
+
+1. **¿Por qué estar en el grupo `docker` es peligroso?** Quien puede hablar con Docker puede montar todo el disco en un contenedor y leer o cambiar cualquier archivo como root; equivale a sudo sin contraseña.
+2. **¿Por qué el firewall normal no protege los puertos de Docker?** Docker añade sus propias reglas de red antes que las del firewall, así que un puerto publicado puede quedar abierto aunque el firewall lo «prohíba». Por eso se controla con la IP de publicación.
+3. **¿Cómo comprobaste que la configuración funciona de verdad?** Con un contenedor de prueba publicando un puerto y mirando con `ss` en qué dirección escucha realmente (127.0.0.1), no solo leyendo el archivo de configuración.

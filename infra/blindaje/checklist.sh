@@ -152,4 +152,47 @@ KV
   fi
 fi
 
+# --- group D: Docker ---
+if [[ -z "$PREFIX" || "$PREFIX" == D* ]]; then
+  load_local_env ADMIN_USER TS_IP
+  if want D1; then
+    if docker version --format '{{.Server.Version}} {{.Client.Version}}' >/dev/null 2>&1; then pass D1 "docker server and client answer"
+    else fail D1 "docker version does not answer (server or client missing)"; fi
+  fi
+  if want D2; then
+    if id -nG "$ADMIN_USER" | tr ' ' '\n' | grep -qx docker; then fail D2 "$ADMIN_USER is in the docker group (= root)"
+    else pass D2 "admin user is not in the docker group"; fi
+  fi
+  if want D3; then
+    dj=/etc/docker/daemon.json
+    if [[ -r "$dj" ]] && python3 -c '
+import json,sys
+d=json.load(open(sys.argv[1]))
+o=d.get("log-opts",{})
+sys.exit(0 if d.get("ip")=="127.0.0.1" and o.get("max-size") and o.get("max-file") else 1)' "$dj"; then pass D3 "daemon.json: default bind 127.0.0.1 and log limits"
+    else fail D3 "daemon.json missing ip=127.0.0.1 or log limits"; fi
+  fi
+  if want D4; then
+    bad=""
+    while read -r addr; do
+      [[ -z "$addr" ]] && continue
+      case "$addr" in
+        127.*|\[::1\]:*|"$TS_IP":*|"$TS_IP"%*|\[fd7a:115c:a1e0:*) ;;
+        *) bad="$bad $addr" ;;
+      esac
+    done < <(ss -tlnH | awk '{print $4}')
+    if [[ -z "$bad" ]]; then pass D4 "no TCP port listens on all addresses"; else fail D4 "listening beyond local/Tailscale:$bad"; fi
+  fi
+  if want D5; then
+    docker rm -f vigia-bindtest >/dev/null 2>&1 || true
+    if docker run -d --rm --name vigia-bindtest -p 18080:80 nginx:alpine >/dev/null 2>&1; then
+      sleep 2
+      l="$(ss -tlnH | awk '{print $4}' | grep ':18080$' || true)"
+      docker stop vigia-bindtest >/dev/null 2>&1 || true
+      if [[ "$l" == "127.0.0.1:18080" ]]; then pass D5 "published port is bound to 127.0.0.1 only"
+      else fail D5 "port 18080 listens on: ${l:-nothing}"; fi
+    else fail D5 "could not start the test container"; fi
+  fi
+fi
+
 exit "$EXIT_CODE"
