@@ -86,3 +86,11 @@
 1. **¿Por qué aislar el servidor de la red local si ya hay firewall de entrada?** Porque el firewall de entrada no frena lo que sale. Con el aislamiento, un servidor comprometido no puede explorar ni atacar los demás aparatos de la casa (movimiento lateral).
 2. **¿Por qué hace falta la cadena `DOCKER-USER`?** Docker escribe sus propias reglas de red antes que las de `ufw`, y los contenedores salen por la ruta de reenvío. `DOCKER-USER` es el sitio que Docker deja para reglas propias y se evalúa primero.
 3. **¿Cómo evitas quedarte fuera al tocar el firewall?** Programando antes de aplicar una orden que lo desactiva sola a los 10 minutos, y cancelándola solo cuando una sesión nueva demuestra que el acceso funciona.
+
+## Bloque 1 · Paso 11 — Cable, hoja de emergencia y puntos físicos
+
+**Qué y por qué:** el servidor ya sale por el cable y tiene wifi y Bluetooth apagados: menos formas de entrar. Se escribió la hoja de emergencia (qué hacer si pierden el móvil, roban el servidor, se filtra una clave…). La BIOS y el router quedan apuntados como pendientes porque exigen estar delante de ellos. Por el camino apareció un fallo: el firewall volvía a poner un ajuste de red a 0 y deshacía el del Paso 8; se corrigió y se comprobó.
+
+1. **¿Por qué apagar wifi y Bluetooth en un servidor?** Cada radio es una puerta de entrada más y el cable ya da la conexión. Apagarlas reduce la superficie de ataque sin coste.
+2. **¿Por qué un archivo de red nuevo en vez de editar el del instalador?** Para no tocar lo que ya funciona (y las claves del wifi) y poder deshacerlo borrando un solo archivo.
+3. **¿Por qué una hoja de emergencia con «cortar acceso» antes de «cambiar claves»?** Cambiar claves lleva tiempo y el atacante sigue dentro mientras tanto; primero se le echa, luego se limpia y se revisa.
