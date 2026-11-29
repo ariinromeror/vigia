@@ -1,0 +1,6 @@
+Host homelab
+  HostName HOME_IP          # in Step 5 this becomes the Tailscale IP
+  User USERNAME
+  IdentityFile ~/.ssh/homelab_ed25519
+  IdentitiesOnly yes
+  AddKeysToAgent yes
