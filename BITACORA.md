@@ -7,24 +7,31 @@ PRD: `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (atajo en `PRD.
 
 ## CONTINUAR AQUÍ
 
-**Dónde estamos:** terminado el **Bloque 1 · Paso 9 de 12** (Docker). Siguiente: **Bloque 1 · Paso 10 de 12** — Firewall: entrada solo por Tailscale y servidor aislado de la casa.
+**Dónde estamos:** terminado el **Bloque 1 · Paso 10 de 12** (firewall). Siguiente: **Bloque 1 · Paso 11 de 12** — BIOS, router y hoja de emergencia.
 
-**Qué debe hacer Arin:** (1) portátil-servidor encendido, contraseña de sudo y el portátil delante (el firewall puede dejarte fuera; hay vuelta atrás de 10 minutos). (2) Lanzar los scripts que Claude le dé. (3) Pendiente: cable de red al router y apagar el wifi (Y6 e Y7), en este paso o el siguiente.
+**Qué debe hacer Arin:** (1) estar delante del servidor (la BIOS se toca con teclado y pantalla) y con acceso al router. (2) Pendiente del Paso 8: el cable está enchufado al servidor (`eno1` con luz) pero **no tiene dirección** y el servidor sigue saliendo por wifi, así que Y6 e Y7 siguen en FAIL. Claude lo arregla al inicio de este paso con un script (cable por DHCP, y luego apagar wifi/Bluetooth).
 
 **Prompt para pegar en la ventana nueva:**
 
 ```
 Modelo: Sonnet, esfuerzo medio.
-Proyecto HomeLab / Vigía. Bloque 1 · Paso 10 de 12: Firewall: entrada solo por Tailscale y el servidor aislado de la casa.
-Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 10 de 12». No leas los otros pasos.
+Proyecto HomeLab / Vigía. Bloque 1 · Paso 11 de 12: BIOS, router y hoja de emergencia.
+Lee CLAUDE.md y, del plan docs/superpowers/plans/2026-11-29-bloque-1-blindaje.md, las secciones «Cómo se ejecutan los comandos con sudo», «Reglas de todos los pasos» y «Paso 11 de 12». No leas los otros pasos.
 Usa la skill superpowers:executing-plans y, para cerrar, superpowers:verification-before-completion.
-Haz solo el Paso 10. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale. Tengo el portátil delante.
-Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 11 y cierre corto estilo WhatsApp.
+Haz solo el Paso 11. Las contraseñas las manejo yo. Dime en cada orden quién la teclea: [Mint-Arin], [Manos] o tú. Yo no sé teclear mucho: dame cada orden en una sola línea lista para pegar. check-connection.sh se lanza con --require-tailscale.
+Antes de empezar (pendiente del Paso 8): el servidor tiene el cable enchufado pero eno1 no tiene IP y sale por wifi (wlo1). Haz un script que ponga eno1 por DHCP (netplan, con vuelta atrás de 10 minutos como en el firewall), comprueba que sale por cable y que el firewall del Paso 10 sigue en PASS (checklist F), apaga wifi y Bluetooth y repite checklist Y (Y6 e Y7). Ojo: el firewall bloquea la red de casa salvo DNS/DHCP del router.
+Al terminar: comprobaciones del paso, entrada en BITACORA.md y en docs/aprendizaje/APRENDIZAJE.md, commit, reescribe «CONTINUAR AQUÍ» con el prompt del Paso 12 y cierre corto estilo WhatsApp.
 ```
 
 ---
 
 ## Historial
+
+### 2026-11-29 — Bloque 1 · Paso 10: Firewall
+- **Hecho:** `ufw` (entra solo por `tailscale0`, sale todo menos la red de casa), servidor y contenedores sin acceso a otros aparatos de casa salvo DNS/DHCP del router (cadena `DOCKER-USER` en `after.rules`). Scripts `10-firewall.sh` y `10-confirm.sh`, grupo `F` (F1–F6) en `checklist.sh` y `CHECKLIST.md`, apartado «Step 10» en `blindaje.md`. Se instaló `iputils-ping` (faltaba).
+- **Verificado:** «antes»: FAIL F1–F6. Tras aplicar: `check-connection.sh --require-tailscale` C1–C6 PASS con sesión nueva, vuelta atrás cancelada, PASS F1–F6. `nmap` desde el Mint a la IP de casa del servidor: 65535 puertos `filtered`, ninguno abierto. Tras `reboot`: C1–C6 y F1–F6 PASS otra vez. shellcheck sin avisos.
+- **Decidido (Claude):** F5/F6 usan el router como «aparato de casa» (responde a ping y queda bloqueado por la regla). `tailscale ping` iba directo por la red de casa en ese momento; con el bloqueo puede pasar a relé, es normal.
+- **Pendiente:** Y6 e Y7. El cable está enchufado pero `eno1` no tiene IP (solo `wlo1` está configurada); se resuelve al inicio del Paso 11.
 
 ### 2026-11-29 — Bloque 1 · Paso 9: Docker
 - **Hecho:** Docker oficial (repositorio de Docker), usuario de Arin fuera del grupo `docker`, `daemon.json` con publicación por defecto en `127.0.0.1` y logs con tope. Script `09-docker.sh`, grupo `D` (D1–D5) en `checklist.sh` y `CHECKLIST.md`, apartado «Step 9» en `blindaje.md`.

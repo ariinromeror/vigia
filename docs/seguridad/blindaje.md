@@ -72,3 +72,13 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - `daemon.json`: `"ip": "127.0.0.1"` means `-p 8080:80` publishes only on localhost. Reaching a service from outside needs an explicit address (Tailscale), on purpose. Logs are capped (10 MB × 3) so they cannot fill the 256 GB disk.
 - Docker writes its own firewall rules and skips ufw/nftables rules for published ports. That is why the safe default is the bind address, not the firewall; Step 10 adds the firewall on top.
 - Checks: group `D` (D1–D5) PASS. D5 starts a test container and checks the real listening address.
+
+## Step 10 — Firewall
+
+- `ufw`: incoming denied, outgoing allowed, routed denied; the only way in is the `tailscale0` interface. From the home network nothing answers.
+- House isolation: the server may talk to the router only for DNS (53) and DHCP (67). Every other address of the home network (`LAN_CIDR`) and the IPv6 private range `fd00::/8` is denied outbound. If someone breaks into the server, they cannot reach the phones, TVs or PCs at home.
+- Containers: Docker skips ufw for its own traffic, so the same rules live in the `DOCKER-USER` chain, written into `/etc/ufw/after.rules` (block between `vigia-docker-user` markers). They survive reboots and `ufw reload`.
+- Safety net: the script schedules `ufw disable` in 10 minutes (`vigia-rollback-10`); `10-confirm.sh` cancels it only after a fresh SSH session passes.
+- Side effect: Tailscale cannot use a direct path through the home network any more, so traffic may go through a relay. That is normal and still encrypted.
+- Remaining risk: IPv6 link-local addresses (`fe80::`) are not blocked, because the router network needs them. Nothing listens on them.
+- Checks: group `F` (F1–F6) PASS.

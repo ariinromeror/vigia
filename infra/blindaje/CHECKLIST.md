@@ -40,3 +40,9 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | D3 | Docker defaults safe | `/etc/docker/daemon.json` | `"ip": "127.0.0.1"`, log `max-size`/`max-file` |
 | D4 | No port open to the whole network | `ss -tlnH` | only 127.x, ::1, Tailscale address |
 | D5 | Published port stays local | test container `-p 18080:80` | `127.0.0.1:18080` only |
+| F1 | Firewall on, safe defaults | `ufw status verbose` | active; deny (incoming), allow (outgoing), deny (routed) |
+| F2 | Entry only through Tailscale | `ufw status` | `allow in on tailscale0` |
+| F3 | Host cannot talk to the house | `ufw status numbered` | allow out to router 53/tcp, 53/udp, 67/udp first; then deny out to `LAN_CIDR` and `fd00::/8` |
+| F4 | Containers cannot talk to the house | `iptables -S DOCKER-USER` | RELATED/ESTABLISHED accept; router 53 accept; DROP to and from `LAN_CIDR` |
+| F5 | Host: house blocked, internet works | `ping`, `getent hosts` | router ping fails; 1.1.1.1 and github.com work |
+| F6 | Container: house blocked, DNS works | `docker run busybox` | ping to router fails; `nslookup github.com` works |
