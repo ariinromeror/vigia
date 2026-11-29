@@ -34,3 +34,10 @@
 1. **¿Por qué escribir la prueba antes que el código?** Si la prueba nunca falló, no sabes si prueba algo. Verla fallar y luego pasar demuestra que el cambio la arregló.
 2. **¿Por qué medir con Lynis antes de cambiar nada?** Sin punto de partida no se puede demostrar mejora; el «antes» y el «después» son la evidencia del trabajo.
 3. **¿Cómo haces que un script de shell sea fácil de probar?** Pones la lógica en funciones pequeñas y haces que el script solo ejecute `main` si no se carga con `source`; así bats carga las funciones y las prueba sin tocar el servidor.
+
+## Bloque 1 · Paso 4: cuentas blindadas y repo en GitHub
+**Qué y por qué:** las cuentas que controlan el proyecto (Google, GitHub, Cloudflare, Groq, Tailscale) usan app de códigos o passkey y no SMS, con códigos de recuperación en papel. Google va primero porque con ella se recuperan las demás. Después el repo se subió a GitHub con el correo privado de GitHub, tras revisar que no hubiera secretos ni datos de casa, y la rama principal quedó sin push forzado ni borrado, con escaneo de secretos y bloqueo de push con secretos.
+
+1. **¿Por qué el SMS es un segundo paso débil?** Se puede interceptar o robar cambiando la SIM a otro teléfono, y no protege contra páginas falsas; una app de códigos o una passkey no viaja por la red del operador.
+2. **¿Por qué revisar el historial antes del primer push a un repo público?** Lo que se sube queda copiado y visible aunque se borre luego; por eso se pasa gitleaks sobre todo el historial y se buscan datos personales antes de publicar.
+3. **¿Para qué sirve proteger la rama principal?** Evita que un error o una cuenta robada reescriba o borre el historial con un push forzado, que es la prueba de lo que se hizo.

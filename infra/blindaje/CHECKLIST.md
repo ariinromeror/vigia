@@ -7,3 +7,9 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | L1 | Closing the lid does not suspend | `systemd-analyze cat-config systemd/logind.conf` | `HandleLidSwitch`, `HandleLidSwitchExternalPower`, `HandleLidSwitchDocked` = `ignore` |
 | L2 | Screen turns off after 60 s | `cat /sys/module/kernel/parameters/consoleblank` | `60` |
 | L3 | Server name | `hostname` | `homelab` |
+| A1 | MANUAL: Google has passkey, authenticator app and paper backup codes; SMS removed as second step; devices reviewed | `https://myaccount.google.com/signinoptions/two-step-verification` | No phone number listed as second step. Done 2026-11-29 |
+| A2 | MANUAL: GitHub has authenticator app and GitHub Mobile, SMS not set, recovery codes on paper | `https://github.com/settings/security` | SMS shows "Add". Done 2026-11-29 |
+| A3 | MANUAL: Cloudflare two-factor active (authenticator app + email), no SMS, backup codes on paper | Cloudflare dashboard, Authentication page | Two-Factor Authentication: Active. Done 2026-11-29 |
+| A4 | MANUAL: Groq has no second step of its own; login is through GitHub (A2) | Groq console, sign-in page | Only "Continue with GitHub" is used. Done 2026-11-29 |
+| A5 | MANUAL: Tailscale account created by signing in with GitHub (A2), no password | Tailscale admin console | Tailnet name ends in `.github`. Done 2026-11-29 |
+| A6 | MANUAL: GitHub keeps the email private and blocks pushes that expose it; repo has secret scanning, push protection, Dependabot alerts and a protected `main` | `gh api repos/{owner}/vigia/branches/main/protection` | Force pushes and deletions disallowed. Done 2026-11-29 |
