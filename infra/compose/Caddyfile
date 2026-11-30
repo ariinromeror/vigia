@@ -1,0 +1,19 @@
+# Listens only on the Tailscale IP. HTTPS comes from the Cloudflare DNS challenge,
+# so nothing is opened on :80.
+{
+	admin off
+	auto_https disable_redirects
+	default_bind {$VIGIA_TS_IP}
+	email {$ACME_EMAIL}
+}
+
+{$VIGIA_DOMAIN} {
+	tls {
+		dns cloudflare {$CF_API_TOKEN}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 172.30.0.10:3000
+}

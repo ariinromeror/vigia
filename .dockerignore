@@ -1,0 +1,20 @@
+**/node_modules
+**/dist
+coverage
+playwright-report
+test-results
+.playwright-mcp
+.git
+.github
+.githooks
+.claude
+docs
+design
+# The web imports the design tokens at build time.
+!design/tokens.css
+e2e
+infra
+**/.env*
+**/*.md
+.data
+**/.data

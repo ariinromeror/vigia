@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Checks the hardening rules of the Vigía compose file. Runs in CI (the Mint has no Docker).
+# Usage: bash infra/compose/test-compose.sh
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+compose_file="$here/docker-compose.yml"
+env_file="$here/.env.example"
+
+die() { echo "test-compose: $1" >&2; exit 1; }
+
+[[ -f "$compose_file" ]] || die "docker-compose.yml not found in $here"
+[[ -f "$env_file" ]] || die ".env.example not found in $here"
+command -v jq >/dev/null 2>&1 || die "jq is not installed"
+docker compose version >/dev/null 2>&1 || die "docker compose is not installed"
+
+config="$(docker compose -f "$compose_file" --env-file "$env_file" config --format json)" \
+  || die "docker compose config failed"
+
+failures=0
+# $1: rule name. $2: jq filter that prints the services breaking the rule (nothing = ok).
+check() {
+  local bad
+  bad="$(jq -r "$2" <<<"$config" | tr '\n' ' ')"
+  if [[ -n "${bad// /}" ]]; then
+    echo "FAIL $1: $bad"
+    failures=$((failures + 1))
+  else
+    echo "ok   $1"
+  fi
+}
+
+# Every service except the one-shot migrate job lives long.
+long_lived='.services | to_entries[] | select(.key != "migrate")'
+
+check "expected services exist" \
+  '["db","migrate","api","caddy"] - (.services | keys) | .[]'
+check "no service publishes ports" \
+  '.services | to_entries[] | select(.value.ports != null) | .key'
+check "every service has mem_limit" \
+  '.services | to_entries[] | select(.value.mem_limit == null) | .key'
+check "no service uses env_file" \
+  '.services | to_entries[] | select(.value.env_file != null) | .key'
+check "every service drops ALL capabilities" \
+  '.services | to_entries[] | select((.value.cap_drop // []) | index("ALL") | not) | .key'
+check "every service has a read-only root filesystem" \
+  '.services | to_entries[] | select(.value.read_only != true) | .key'
+check "long-lived services restart unless-stopped" \
+  "$long_lived | select(.value.restart != \"unless-stopped\") | .key"
+check "migrate never restarts" \
+  '.services.migrate | select(.restart != "no") | "migrate"'
+# Caddy is the exception: Linux ignores file capabilities under no-new-privileges (ADR 0002).
+check "every service except caddy sets no-new-privileges" \
+  '.services | to_entries[] | select(.key != "caddy")
+   | select((.value.security_opt // []) | index("no-new-privileges:true") | not) | .key'
+check "only caddy uses the host network" \
+  '.services | to_entries[]
+   | select((.key == "caddy") != (.value.network_mode == "host")) | .key'
+check "caddy adds only NET_BIND_SERVICE" \
+  '.services.caddy | select((.cap_add // []) != ["NET_BIND_SERVICE"]) | "caddy"'
+check "caddy never sees the master key or the database password" \
+  '.services.caddy.environment // {} | keys[]
+   | select(. == "VIGIA_MASTER_KEY" or . == "POSTGRES_PASSWORD" or . == "DATABASE_URL")'
+check "api never sees the Cloudflare token" \
+  '.services.api.environment // {} | keys[] | select(. == "CF_API_TOKEN")'
+
+if ((failures > 0)); then
+  die "$failures rule(s) failed"
+fi
+echo "test-compose: all rules pass"

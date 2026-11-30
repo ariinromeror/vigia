@@ -1,4 +1,3 @@
-# The images job is added in step 9.
 name: CI
 
 on:
@@ -31,6 +30,12 @@ jobs:
       - run: pnpm lint
       - run: pnpm test:coverage
       - run: pnpm audit --audit-level high
+      - name: Check the compose file
+        run: docker compose -f infra/compose/docker-compose.yml --env-file infra/compose/.env.example config -q
+      - name: Check the compose hardening rules
+        run: bash infra/compose/test-compose.sh
+      - name: Lint the compose scripts
+        run: shellcheck infra/compose/*.sh
 
   gitleaks:
     runs-on: ubuntu-latest
@@ -76,3 +81,56 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  images:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, gitleaks, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TRIVY_VERSION: 0.76.2
+      TRIVY_SHA256: bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
+      REGISTRY: ghcr.io/ariinromeror
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Trivy
+        run: |
+          set -euo pipefail
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfL -o "$archive" \
+            "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${archive}"
+          echo "${TRIVY_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "$archive" trivy
+      - name: Build the images
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_SHA::7}"
+          docker build --platform linux/amd64 -f apps/api/Dockerfile \
+            -t "$REGISTRY/vigia-api:$tag" -t "$REGISTRY/vigia-api:main" .
+          docker build --platform linux/amd64 \
+            -t "$REGISTRY/vigia-caddy:$tag" -t "$REGISTRY/vigia-caddy:main" infra/compose/caddy
+      - name: Scan the images with Trivy before pushing
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_SHA::7}"
+          for image in vigia-api vigia-caddy; do
+            ./trivy image --no-progress --severity CRITICAL,HIGH --ignore-unfixed \
+              --exit-code 1 "$REGISTRY/$image:$tag"
+          done
+      - name: Push the images to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_SHA::7}"
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for image in vigia-api vigia-caddy; do
+            docker push "$REGISTRY/$image:$tag"
+            docker push "$REGISTRY/$image:main"
+          done
+          docker logout ghcr.io
