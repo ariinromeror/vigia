@@ -2,6 +2,25 @@
   "name": "@vigia/api",
   "private": true,
   "type": "module",
-  "scripts": { "typecheck": "tsc -p tsconfig.json" },
-  "dependencies": { "@vigia/shared": "workspace:*" }
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "create-user": "node src/cli/create-user.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@node-rs/argon2": "2.2.2",
+    "@vigia/shared": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@types/qrcode": "1.5.6",
+    "drizzle-kit": "0.31.11"
+  }
 }

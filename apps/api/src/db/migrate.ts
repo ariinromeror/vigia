@@ -1,0 +1,38 @@
+import { fileURLToPath } from 'node:url';
+import { migrate as migrateNodePg } from 'drizzle-orm/node-postgres/migrator';
+import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
+import { loadConfig } from '../config.ts';
+import { closeDb, createDb, isPglite } from './client.ts';
+import type { Db } from './client.ts';
+
+export class MigrationError extends Error {
+  override name = 'MigrationError';
+}
+
+const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
+
+export async function runMigrations(db: Db): Promise<void> {
+  try {
+    if (isPglite(db)) await migratePglite(db, { migrationsFolder });
+    else await migrateNodePg(db, { migrationsFolder });
+  } catch (cause) {
+    throw new MigrationError('db: migrations failed', { cause });
+  }
+}
+
+if (import.meta.main) {
+  let db: Db | undefined;
+  try {
+    db = await createDb(loadConfig(process.env));
+    await runMigrations(db);
+    console.log('db: migrations applied');
+  } catch (error) {
+    // Migration SQL and connection errors carry no secrets, so the cause is shown too.
+    const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : '';
+    const text = error instanceof Error ? error.message : 'db: unexpected error';
+    console.error(cause ? `${text}: ${cause}` : text);
+    process.exitCode = 1;
+  } finally {
+    if (db) await closeDb(db);
+  }
+}
