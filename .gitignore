@@ -6,3 +6,19 @@ local.env
 
 # Playwright MCP output (screenshots, snapshots)
 .playwright-mcp/
+
+# Personal files, only useful locally (not for GitHub)
+CLAUDE.md
+BITACORA.md
+docs/IDEAS.md
+docs/GUIA-ARIN.md
+docs/seguridad/emergencia.md
+.claude/agents/
+
+# Build and test output
+node_modules/
+dist/
+coverage/
+.data/
+playwright-report/
+test-results/
