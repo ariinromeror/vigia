@@ -189,13 +189,13 @@ Demo pública (aparte, sin conexión al servidor): build estática de la web con
 ### 7.6 Dominio: `mimbri.com` (de Arin, en Cloudflare; decisión de Arin: usarlo para todo)
 | Nombre | Para qué | Visible desde internet |
 |---|---|---|
-| `panel.mimbri.com` | Panel real (y origen de la PWA) | **No.** El registro DNS apunta a la IP de Tailscale del servidor (rango 100.x, no enrutable desde internet); solo abre dentro de la red privada |
+| `server.mimbri.com` | Panel real (y origen de la PWA) | **No.** El registro DNS apunta a la IP de Tailscale del servidor (rango 100.x, no enrutable desde internet); solo abre dentro de la red privada |
 | `vigia.mimbri.com` | Demo pública con datos simulados | Sí (Cloudflare Pages, sin conexión al servidor) |
 | `alertas@mimbri.com` | Destino del vigilante externo | Reenvío gratis de Cloudflare Email Routing al Gmail de Arin |
 | `*.mimbri.com` (v2) | Apps públicas opcionales vía Cloudflare Tunnel | Solo en v2, §20 |
 
 - **HTTPS sin abrir puertos:** Caddy obtiene el certificado de Let's Encrypt por desafío DNS, con un token de API de Cloudflare **limitado a editar DNS de la zona mimbri.com** (nada más). El token es un secreto (§9.3).
-- **Elegir el origen una vez:** la PWA y sus suscripciones push quedan atadas a `panel.mimbri.com`; cambiarlo después obliga a reinstalar la PWA. No se cambia.
+- **Elegir el origen una vez:** la PWA y sus suscripciones push quedan atadas a `server.mimbri.com`; cambiarlo después obliga a reinstalar la PWA. No se cambia. (2026-11-30: `panel` ya lo usa otro proyecto de Arin, así que el origen pasa a ser `server.mimbri.com` antes del primer despliegue.)
 - **No romper lo existente:** mimbri.com es la marca de negocio de Arin y puede tener ya web o correo. Antes de tocar DNS, el constructor **lista los registros actuales** (sobre todo MX: si ya hay correo en el dominio, Email Routing no puede activarse sin conflicto; en ese caso se usa un alias en el correo existente o un subdominio). Ningún registro existente se modifica sin que Arin lo apruebe.
 - El README explica la relación: Vigía es un proyecto de Arin, que también tiene el negocio Mimbri.
 - **El dominio no va escrito en el código.** mimbri.com es la configuración de la instalación de Arin. Otra persona que instale Vigía (F11) usa su propio dominio o, si no tiene, el nombre que Tailscale da al servidor (`<equipo>.<red>.ts.net`, con certificado de Tailscale). El asistente pregunta cuál.
