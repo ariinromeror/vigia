@@ -98,3 +98,12 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - **From home network:** top-100 TCP ports on the server's home IP: all filtered, none open (the full 65535 scan passed in Step 10; it was too slow to repeat). On the server, listening sockets are only loopback, the Tailscale address (SSH) and the local DNS resolver. `ping` from the server to the router fails, as the isolation rule intends.
 - **`check-connection.sh --require-tailscale`:** C1–C6 PASS.
 - **PENDING (decided 2026-11-29, Arin is not at the server):** lid closed 2 hours (P1), charger unplugged 5 minutes (P2), full reboot with lid closed (P3), plus BIOS B1–B3 and router R1–R7. P3 matters most: the cable network file (Step 11) was never tested across a reboot, and wifi is off, so a failure would need the keyboard. Block 1 is therefore closed **with these points open**.
+
+## Panel, first deployment (Block 2 Step 11, 2026-12-01)
+
+- **Memory at rest** (server up 1 day, nobody using the panel; read from each container's cgroup as `memory.current` minus `inactive_file`, the same figure `docker stats` shows): `vigia-api` 49 MiB of 256, `vigia-db` 29 MiB of 256, `vigia-caddy` 11 MiB of 64. **Total 89 MiB**, well under the 500 MB budget. `migrate` runs once per deployment and is not running.
+- **Full checklist:** 34 PASS, 0 FAIL (same as Block 1 Step 12). The panel did not change the host hardening.
+- **Session expiry:** covered by the automated tests (29 min alive, 31 min dead and row deleted, 12 h cap even when used every 20 min), green in CI. The 31-minute manual test on the real panel is left for the owner to do when convenient.
+- **`db` capabilities** left as they are (`CHOWN`, `SETUID`, `SETGID`, `FOWNER`, `DAC_READ_SEARCH` on top of `cap_drop: ALL`): the official entrypoint starts as root and drops to `postgres`. Trimming them needs several restarts of the live database with `sudo`; not worth the risk for this step.
+- **Dependabot alert 1** (moderate, esbuild <= 0.24.2): only inside `drizzle-kit` 0.31.11, a dev tool that never reaches the image (Trivy: 0 findings on the API image). The bug is in esbuild's dev server, which is not used. No stable `drizzle-kit` without it yet; revisit with `drizzle-kit` 1.0.
+- **PENDING:** P4 (panel comes back by itself after a reboot) is done together with P3.

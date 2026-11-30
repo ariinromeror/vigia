@@ -4,6 +4,8 @@ Home server project (HomeLab): a hardened laptop-server watched by Vigía.
 
 Status: Block 1 done with pending points (hardening). Lynis hardening index 60 -> 70, no warnings, full checklist 34 PASS / 0 FAIL. Still open, need physical access: lid-closed test, charger test, full reboot test (P1-P3), BIOS (B1-B3) and router (R1-R7). See `infra/blindaje/CHECKLIST.md`.
 
+Block 2 done: the panel runs on the server behind Tailscale (sign-in with password + authenticator code, Spanish/English, light/dark). Memory at rest: API 49 MiB, database 29 MiB, Caddy 11 MiB, **89 MiB in total** (budget 500 MB). Still open: P4, the panel coming back by itself after a reboot, done together with P3.
+
 
 ## Deploying
 
