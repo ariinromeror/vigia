@@ -28,4 +28,10 @@
 .uptime-strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; height: 28px; align-items: end; }
 .uptime-strip span { height: 100%; border-radius: 2px; background: var(--color-ok); }
 .uptime-strip span.is-down { height: 55%; background: var(--color-bad); }
+.uptime-strip span.is-warn { height: 55%; background: var(--color-warn); }
 .uptime-axis { display: flex; justify-content: space-between; }
+/* Strip legend: small squares in the strip colours, each with its word. */
+.legend i.legend-ok, .legend i.legend-warn, .legend i.legend-bad { width: 10px; height: 10px; border: 0; border-radius: 2px; }
+.legend i.legend-ok { background: var(--color-ok); }
+.legend i.legend-warn { background: var(--color-warn); }
+.legend i.legend-bad { background: var(--color-bad); }

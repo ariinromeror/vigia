@@ -42,4 +42,8 @@ html[data-state="empty"] [data-view]:not([data-view~="empty"]),
 html[data-state="error"] [data-view]:not([data-view~="error"]),
 html[data-state="expired"] [data-view]:not([data-view~="expired"]),
 html[data-state="logs"] [data-view]:not([data-view~="logs"]),
-html[data-state="confirm"] [data-view]:not([data-view~="confirm"]) { display: none !important; }
+html[data-state="confirm"] [data-view]:not([data-view~="confirm"]),
+html[data-state="technical"] [data-view]:not([data-view~="technical"]),
+html[data-state="history"] [data-view]:not([data-view~="history"]),
+html[data-state="maintenance"] [data-view]:not([data-view~="maintenance"]),
+html[data-state="sent"] [data-view]:not([data-view~="sent"]) { display: none !important; }

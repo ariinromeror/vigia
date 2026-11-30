@@ -230,3 +230,32 @@ Parts §9 names but did not draw, built only from existing tokens. Live versions
 - **QR code.** Always dark on light, also in the dark theme (background `--color-text`, modules
   `--color-bg`), because many phone cameras cannot read an inverted code. It is the only component
   that follows the theme on purpose.
+
+## 13. Added while drawing the mockups (batch 2, approved 2026-11-30)
+
+Built only from existing tokens; batch 1 did not change (pixel-compared). Styles in
+`mockups/styles/<topic>.css`.
+
+- **Filter chips** (List pages). Under the toolbar: "Filtros activos:" + one chip per active value
+  (key muted, value medium, X to remove; 32 px tall, 44 px hit area) + quiet "Quitar todos".
+  All filters live behind the single Filtros button.
+- **Filtered empty state.** Inside the table frame, header kept: what is (not) there, one sentence,
+  secondary "Quitar los filtros" + one quiet action for the likely next step.
+- **Day groups** (Línea de tiempo). A header row per day on the 3 % tint, newest first. Each event:
+  time (sans, tabular figures), type icon in its colour + sentence + meta; the type also in words
+  in its own column (hidden below 560 px).
+- **Settings layout.** One section at a time (decided by Arin: no scrolling down one long page).
+  The section nav switches the section in place, marks its item (`aria-current`) and keeps it in
+  the address (`?section=…`). Nav: a stacked list on top below 1280 px (the viewports "wide" token,
+  no new breakpoint), a sticky 200 px rail beside the section from 1280 px. Each section: title,
+  one sentence, one card of 56 px rows divided by hairlines. Switches save at once; numbers are
+  saved with the section's "Guardar cambios" (disabled until a number changes).
+- **Rule row.** Switch row + its numbers below (label above, 44 px mono input, unit after it).
+  A rule that is off hides its numbers.
+- **AI explanation + note.** Segmented control "Explícamelo simple / Versión técnica" in the card
+  head. The person's note sits beside it from 768 px (under it on the phone) in a card with no
+  shadow, with the notice "Tu nota no se envía a la IA".
+- **Log excerpt.** Mono `--text-sm` block on a 4 % tint with a hairline, wraps long lines.
+- **Backup strip.** The uptime strip reused for nights: ok full height, warn and bad at 55 %,
+  with a square legend.
+- **Toast** drawn as §9 says: bottom, full width on the phone, 400 px bottom-right from 768 px.

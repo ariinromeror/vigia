@@ -1,0 +1,32 @@
+/* Vigía mockups: problem record: the AI explanation with its simple/technical switch, and the
+   person's own note beside it. Values come from design/tokens.css; see design/DESIGN.md. */
+
+/* Explanation first and wider; the note sits on its right from 768 px, under it on the phone. */
+.problem-split { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 768px) { .problem-split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-5); } }
+
+.explain { display: grid; gap: var(--space-4); }
+.explain-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.explain-body { display: grid; gap: var(--space-3); max-width: var(--prose-max); }
+.explain-body h3 { font-size: var(--text-md); font-weight: var(--weight-semibold); margin-top: var(--space-2); }
+.explain-steps { list-style: decimal; padding-left: 1.4em; display: grid; gap: var(--space-2); }
+.explain-steps li::marker { color: var(--color-text-muted); }
+.explain code, .note code {
+  font-family: var(--font-mono); font-size: 0.875em;
+  padding: 1px 4px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+  overflow-wrap: anywhere;
+}
+.log-excerpt {
+  margin: 0; padding: var(--space-3);
+  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6;
+  background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+
+/* The note is the person's text, so it gets a quieter frame than the AI answer: no shadow. */
+.note { display: grid; gap: var(--space-3); box-shadow: none; }
+.note-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.note-text { white-space: pre-line; overflow-wrap: anywhere; }
+.note .notice { align-items: center; }

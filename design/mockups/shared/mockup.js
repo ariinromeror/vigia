@@ -14,6 +14,15 @@
         opts.forEach(function (o) { o.setAttribute('aria-checked', String(o === b)); });
       });
     });
+    // [data-goto-state="x"] buttons (e.g. a segmented control) reload the page in state x.
+    document.querySelectorAll('[data-goto-state]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var u = new URL(location.href), s = b.dataset.gotoState;
+        if (s === 'default') u.searchParams.delete('state'); else u.searchParams.set('state', s);
+        u.searchParams.set('theme', root.dataset.theme);
+        location.href = u.href;
+      });
+    });
     document.querySelectorAll('a[href]').forEach(function (a) {
       var h = a.getAttribute('href');
       if (h.charAt(0) === '#' || /^[a-z]+:/i.test(h)) return;

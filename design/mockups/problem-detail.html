@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Memoria alta en nube (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="problems">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <nav class="crumbs" aria-label="Ruta"><a href="problems.html">Problemas</a><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span aria-current="page">Memoria alta en nube</span></nav>
+        <div class="title-row">
+          <h1>Memoria alta en nube</h1>
+          <span class="badge badge--warn"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-warn"/></svg>Abierto</span>
+        </div>
+        <p>Ha vuelto hoy a las 09:58. Lo habías marcado como resuelto el 14 de noviembre.</p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Marcar como resuelto</button>
+        <button type="button" class="btn btn-secondary">Ignorar</button>
+      </div>
+    </div>
+
+    <dl class="facts">
+      <div><dt>Veces</dt><dd>2</dd></div>
+      <div><dt>Primera vez</dt><dd>14 nov., 21:40</dd></div>
+      <div><dt>Última vez</dt><dd>hoy, 10:44</dd></div>
+      <div><dt>App</dt><dd><a href="app-detail.html">nube</a></dd></div>
+      <div><dt>Fuente</dt><dd>Registros de la app</dd></div>
+    </dl>
+
+    <div class="problem-split">
+      <script src="problem-detail/explanation.js"></script>
+      <script src="problem-detail/note.js"></script>
+    </div>
+
+    <section class="card card--flush" aria-labelledby="h-times">
+      <div class="card-head">
+        <h2 class="chart-title" id="h-times">Veces que ha pasado</h2>
+        <span class="meta">La más reciente arriba</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Cuándo</th>
+              <th scope="col">Qué pasó</th>
+              <th scope="col" class="num col-opt">Sin responder</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-time">hoy 09:58</td>
+              <td><div class="what what--warn"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><span class="what-text"><span>La memoria empieza a subir mientras crea vistas previas. Ahora usa 1,1&nbsp;GB de su límite de 1,5&nbsp;GB.</span><span class="meta">Sigue abierto. Sin caídas.</span></span></div></td>
+              <td class="num mono col-opt">0 min</td>
+            </tr>
+            <tr>
+              <td class="cell-time">14 nov. 21:40</td>
+              <td><div class="what what--bad"><svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg><span class="what-text"><span>Llegó al límite y el sistema reinició nube.</span><span class="meta">Lo marcaste como resuelto a las 23:05.</span></span></div></td>
+              <td class="num mono col-opt">1 h 26 min</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
