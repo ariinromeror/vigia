@@ -107,11 +107,11 @@ Lo mismo con la **frase de paso** de la llave: Arin la escribe una vez por sesi�
 - **PostgreSQL + Drizzle** con migraciones; datos con `server_id` desde el principio.
 - **Esqueleto API + web** con español e inglés (archivos de traducción, idioma del navegador, selector) y tema claro/oscuro.
 - **Login:** usuario creado por comando, contraseña argon2id, TOTP obligatorio, sesiones, CSRF, bloqueo progresivo.
-- **Primer despliegue en el servidor:** Docker Compose con límites de memoria y arranque solo tras reinicio (`restart: unless-stopped`, comprobaciones de salud), Caddy **solo en la IP de Tailscale** con cabeceras estrictas (CSP, HSTS, sin incrustar), `panel.mimbri.com` apuntando a la IP de Tailscale, certificado por desafío DNS con token limitado a la zona. **Antes de tocar DNS se listan los registros actuales de mimbri.com y Arin aprueba cualquier cambio.** (Decisión de Claude: desplegar ya aquí para que cada bloque siguiente se compruebe en el servidor real.)
+- **Primer despliegue en el servidor:** Docker Compose con límites de memoria y arranque solo tras reinicio (`restart: unless-stopped`, comprobaciones de salud), Caddy **solo en la IP de Tailscale** con cabeceras estrictas (CSP, HSTS, sin incrustar), `server.mimbri.com` apuntando a la IP de Tailscale, certificado por desafío DNS con token limitado a la zona. **Antes de tocar DNS se listan los registros actuales de mimbri.com y Arin aprueba cualquier cambio.** (Decisión de Claude: desplegar ya aquí para que cada bloque siguiente se compruebe en el servidor real.)
 
 **Necesita del anterior:** servidor blindado con Docker, `ssh homelab`, Tailscale en Mint e iPhone, repo en GitHub, cuenta de Cloudflare protegida.
 
-**Entrega al siguiente:** `DESIGN.md` y bocetos aprobados; monorepo con CI en verde; base de datos con migraciones; login con TOTP funcionando en `panel.mimbri.com` desde el móvil por Tailscale; forma de desplegar repetible.
+**Entrega al siguiente:** `DESIGN.md` y bocetos aprobados; monorepo con CI en verde; base de datos con migraciones; login con TOTP funcionando en `server.mimbri.com` desde el móvil por Tailscale; forma de desplegar repetible.
 
 **Pasos aprox.:** 11 (plan · `DESIGN.md` · bocetos en dos tandas · código · despliegue · comprobación).
 
@@ -122,7 +122,7 @@ Lo mismo con la **frase de paso** de la llave: Arin la escribe una vez por sesi�
 **Terminado cuando:**
 - `DESIGN.md` y las 13 pantallas están aprobados por Arin (anotado en la bitácora).
 - CI en verde en GitHub.
-- Desde el iPhone con Tailscale se entra en `panel.mimbri.com` con contraseña + TOTP, en los dos idiomas; sin Tailscale no abre.
+- Desde el iPhone con Tailscale se entra en `server.mimbri.com` con contraseña + TOTP, en los dos idiomas; sin Tailscale no abre.
 - Pruebas de sesión: caduca a los 30 min sin uso y a las 12 h; CSRF y bloqueo de intentos probados.
 - `ux-audit` hecho sobre la pantalla de entrar.
 
@@ -198,7 +198,7 @@ Lo mismo con la **frase de paso** de la llave: Arin la escribe una vez por sesi�
 **Qué consigue:** el iPhone avisa cuando algo va mal, aunque el servidor muera (por email), sin avisos repetidos de más.
 
 **Contenido:**
-- **PWA instalable** desde `panel.mimbri.com` + **Web Push** con claves VAPID; notificación sin secretos (semáforo + frase corta); botón «Enviar notificación de prueba».
+- **PWA instalable** desde `server.mimbri.com` + **Web Push** con claves VAPID; notificación sin secretos (semáforo + frase corta); botón «Enviar notificación de prueba».
 - **Reglas por defecto (F5):** corte de luz (pasa a batería) y batería baja, app caída o en bucle, problema nuevo, RAM > 90 % 5 min, disco > 85 %, temperatura alta, login en el panel, acción ejecutada, SSH fallidos y **cada SSH correcto**, login fallido repetido, aparato nuevo en Tailscale (si se puede detectar), el portero caído y el propio panel gastando de más (auto-vigilancia, §10). Anti-ruido con silencio mínimo por regla. Editables en el panel.
 - **Vigilante externo** (tipo Healthchecks.io): latido cada minuto; 3 min sin latido → email a `alertas@mimbri.com` (Cloudflare Email Routing; antes se miran los registros MX de mimbri.com y Arin aprueba).
 - **F13 · 4:** modo mantenimiento con fin automático, en auditoría y en el semáforo.
