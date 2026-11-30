@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Copias (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="backups">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <div class="title-row">
+          <h1>Copias</h1>
+          <span class="badge badge--ok" data-view="default history"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Al día</span>
+          <span class="badge badge--bad" data-view="error"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bad"/></svg>Falló anoche</span>
+        </div>
+        <p>Cada noche a las 04:00 se guarda una copia cifrada de los datos de tus apps y de Vigía. Las últimas 14 se quedan en el servidor y cada una sube también fuera de casa.</p>
+      </div>
+    </div>
+
+    <div class="notice notice--bad" role="alert" data-view="error">
+      <svg class="icon" aria-hidden="true"><use href="#i-bad"/></svg>
+      <div>
+        <p class="notice-title">La copia de anoche no se hizo</p>
+        <p>A las 04:00 vigia-db no respondía y no se pudo leer la base de datos. Tus datos no se han tocado y la copia de ayer sigue guardada dentro y fuera del servidor. Se vuelve a intentar hoy a las 11:00. <a href="problems.html">Ver el problema</a></p>
+      </div>
+    </div>
+
+    <dl class="facts" data-view="default history">
+      <div><dt>Última copia</dt><dd>hoy, 04:00 (21 min)</dd></div>
+      <div><dt>Tamaño</dt><dd>3,2&nbsp;GB</dd></div>
+      <div><dt>Fuera del servidor</dt><dd><span class="status-text status-text--ok"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Sí, cifrada</span></dd></div>
+      <div><dt>Prueba de restauración</dt><dd>2 nov. (hace 28 días)</dd></div>
+      <div><dt>Próxima copia</dt><dd>esta noche, 04:00</dd></div>
+    </dl>
+    <dl class="facts" data-view="error">
+      <div><dt>Última copia buena</dt><dd>ayer, 04:00 (20 min)</dd></div>
+      <div><dt>Tamaño</dt><dd>3,2&nbsp;GB</dd></div>
+      <div><dt>Fuera del servidor</dt><dd><span class="status-text status-text--ok"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Sí, la de ayer</span></dd></div>
+      <div><dt>Prueba de restauración</dt><dd>2 nov. (hace 28 días)</dd></div>
+      <div><dt>Próximo intento</dt><dd>hoy, 11:00</dd></div>
+    </dl>
+
+    <div class="tabs" role="tablist" aria-label="Secciones de copias" data-view="default error">
+      <a class="tab" role="tab" aria-selected="true" href="?">Resumen</a>
+      <a class="tab" role="tab" aria-selected="false" href="?state=history">Historial</a>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Secciones de copias" data-view="history">
+      <a class="tab" role="tab" aria-selected="false" href="?">Resumen</a>
+      <a class="tab" role="tab" aria-selected="true" href="?state=history">Historial</a>
+    </div>
+
+    <script src="backups/nights.js"></script>
+    <script src="backups/history.js"></script>
+  </main>
+</div>
+</body>
+</html>

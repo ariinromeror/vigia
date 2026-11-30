@@ -1,0 +1,23 @@
+/* Vigía mockups: lists grouped by day (Línea de tiempo) and dated log tables (Auditoría).
+   Values come from design/tokens.css; see design/DESIGN.md. */
+
+/* Day header row inside the table: same tint as the column header, text in the main colour. */
+.table .row-day th {
+  padding-block: var(--space-2);
+  background: color-mix(in srgb, var(--color-text) 3%, var(--color-surface));
+  color: var(--color-text); font-weight: var(--weight-semibold);
+  border-bottom: 1px solid var(--color-border);
+}
+.table tbody + tbody .row-day th { border-top: 1px solid var(--color-border); }
+.table .row-day:hover { background: none; }
+/* Times mix words and numbers ("hoy 09:58"), so they stay in the sans face with tabular figures. */
+.table .cell-time { width: 1%; white-space: nowrap; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+/* What happened: type icon + sentence. The icon colour repeats the type; the Tipo column says it in words. */
+.what { display: flex; align-items: flex-start; gap: var(--space-2); }
+.what > .icon { width: 16px; height: 16px; margin-top: 2px; flex: none; color: var(--color-text-muted); }
+.what--bad > .icon { color: var(--color-bad); }
+.what--warn > .icon { color: var(--color-warn); }
+.what--info > .icon { color: var(--color-info); }
+.what--ok > .icon { color: var(--color-ok); }
+.what-text { display: grid; gap: 2px; min-width: 0; }

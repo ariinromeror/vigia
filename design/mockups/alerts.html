@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Alertas y reglas (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="alerts">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Alertas y reglas</h1>
+        <p>Cuándo te avisa Vigía al móvil. Los interruptores se guardan al momento; los números, con «Guardar cambios». «No repetir en» evita que el mismo aviso te llegue una y otra vez.</p>
+      </div>
+    </div>
+
+    <div class="settings">
+      <nav class="card settings-nav" aria-label="Secciones de la página">
+        <ul>
+          <li><a href="?section=power" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg>Luz y batería</a></li>
+          <li><a href="?section=apps"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>Apps</a></li>
+          <li><a href="?section=server"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>Servidor</a></li>
+          <li><a href="?section=security"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Seguridad</a></li>
+        </ul>
+      </nav>
+
+      <div class="settings-body">
+        <script src="alerts/rule-sections.js"></script>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="shared/section-nav.js"></script>
+</body>
+</html>

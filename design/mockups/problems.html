@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Problemas (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="problems">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Problemas</h1>
+        <p>Los errores de tus apps y del sistema, agrupados: si el mismo fallo se repite, suma una vez más en lugar de abrir otro.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="toolbar">
+        <label class="search">
+          <span class="search-label">Buscar</span>
+          <input class="input" type="search" placeholder="Texto del error o nombre de la app">
+        </label>
+        <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filtros</button>
+      </div>
+      <div class="chips" data-view="default">
+        <span class="chips-label">Filtros activos:</span>
+        <button type="button" class="chip"><span class="chip-key">Fecha:</span> últimos 30 días<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+      </div>
+      <div class="chips" data-view="empty">
+        <span class="chips-label">Filtros activos:</span>
+        <button type="button" class="chip"><span class="chip-key">App:</span> fotos<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+        <button type="button" class="chip"><span class="chip-key">Estado:</span> abiertos<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+        <button type="button" class="btn btn-quiet">Quitar todos</button>
+      </div>
+    </div>
+
+    <section class="card card--flush" aria-labelledby="h-problems">
+      <h2 class="sr-only" id="h-problems">Lista de problemas</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Problema</th>
+              <th scope="col">Estado</th>
+              <th scope="col" class="num col-opt">Veces</th>
+              <th scope="col" class="col-opt" aria-sort="descending"><span class="th-sort">Última vez<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></span><span class="sr-only">, primero lo más reciente</span></th>
+              <th scope="col" class="col-opt">Primera vez</th>
+              <th scope="col" class="col-opt">Fuente</th>
+              <th scope="col" class="cell-go"><span class="sr-only">Abrir</span></th>
+            </tr>
+          </thead>
+
+          <script src="problems/problem-rows.js"></script>
+
+          <!-- Empty: the filters leave nothing. The table frame and header stay. -->
+          <tbody class="table-state" data-view="empty">
+            <tr><td colspan="7">
+              <div class="state">
+                <svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>
+                <p class="state-title">fotos no tiene problemas abiertos</p>
+                <p>Su último problema, «El sistema cerró fotos por falta de memoria», lo marcaste como resuelto hoy a las 08:30. Si vuelve a pasar, se abrirá solo y te llegará un aviso.</p>
+                <div class="signal-foot"><button type="button" class="btn btn-secondary">Quitar los filtros</button><button type="button" class="btn btn-quiet">Ver los resueltos de fotos</button></div>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">
+        <span class="meta" data-view="default">1–6 de 6 problemas</span>
+        <span class="meta" data-view="empty">0 de 6 problemas</span>
+        <div class="pager">
+          <button type="button" class="btn btn-secondary" disabled>Anterior</button>
+          <button type="button" class="btn btn-secondary" disabled>Siguiente</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

@@ -12,7 +12,21 @@ var SCREENS = [
   { id: 'apps', name: 'Apps', states: [['default', 'Con datos'], ['empty', 'Búsqueda sin resultados'], ['error', 'Error']],
     note: 'Ordenada con los problemas primero. En el móvil solo quedan nombre y estado; la memoria pasa debajo del nombre.' },
   { id: 'app-detail', name: 'Detalle de app', states: [['default', 'Resumen'], ['logs', 'Registros'], ['confirm', 'Pedir código']],
-    note: 'Reiniciar, parar y arrancar piden el código de 6 cifras antes de hacer nada. «Arrancar» sale en lugar de «Parar» cuando la app está parada.' }
+    note: 'Reiniciar, parar y arrancar piden el código de 6 cifras antes de hacer nada. «Arrancar» sale en lugar de «Parar» cuando la app está parada.' },
+  { id: 'problems', name: 'Problemas', states: [['default', 'Con datos'], ['empty', 'Filtro sin resultados']],
+    note: 'Lo más reciente arriba. Un solo botón de Filtros; lo que filtras sale debajo como etiquetas que se quitan con la X. En el móvil, la app y las veces pasan debajo del nombre.' },
+  { id: 'problem-detail', name: 'Detalle de problema', states: [['default', 'Explícamelo simple'], ['technical', 'Versión técnica']],
+    note: 'Es el problema de nube, que ha vuelto hoy. Los dos botones cambian la explicación de la IA (aquí funcionan). Tu nota va al lado y nunca se envía a la IA.' },
+  { id: 'timeline', name: 'Línea de tiempo', states: [['default', 'Con datos'], ['empty', 'Filtro sin resultados']],
+    note: 'Por días, lo más reciente arriba. Cada suceso lleva su icono y, en el portátil, su tipo escrito. El corte de internet de las 02:05 deja ver que no falló ninguna app.' },
+  { id: 'alerts', name: 'Alertas y reglas', states: [['default', 'Reglas por defecto']],
+    note: 'Los interruptores se guardan solos; los números, con «Guardar cambios» de cada grupo. «Acción hecha» está apagada para que veas cómo queda. Cada grupo se ve por separado: pulsa en el índice para cambiar (funciona). En el móvil el índice va arriba.' },
+  { id: 'backups', name: 'Copias', states: [['default', 'Resumen'], ['history', 'Historial'], ['error', 'Falló anoche']],
+    note: 'Solo mira y avisa: desde aquí no se lanza ninguna copia. «Falló anoche» enseña cómo se vería si la copia de esta noche no se hubiera hecho.' },
+  { id: 'audit', name: 'Auditoría', states: [['default', 'Con datos'], ['empty', 'Filtro sin resultados']],
+    note: 'Solo lectura: no hay nada que cambiar ni borrar. «Desde» es el nombre del equipo, nunca su dirección IP.' },
+  { id: 'settings', name: 'Ajustes', states: [['default', 'Normal'], ['maintenance', 'En mantenimiento'], ['sent', 'Prueba enviada']],
+    note: 'Cada sección se ve por separado: pulsa en el índice para cambiar. El tema funciona, y «Enviar notificación de prueba» y «Empezar el mantenimiento» también: llevan a lo que verías después.' }
 ];
 
 var root = document.documentElement;

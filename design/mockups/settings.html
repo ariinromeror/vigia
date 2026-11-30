@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Ajustes (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="settings">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Ajustes</h1>
+        <p>Tu cuenta, las claves de otros servicios, los avisos al móvil, el idioma y el modo mantenimiento.</p>
+      </div>
+    </div>
+
+    <div class="settings">
+      <nav class="card settings-nav" aria-label="Secciones de la página">
+        <ul>
+          <li><a href="?section=account" aria-current="true"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Cuenta</a></li>
+          <li><a href="?section=connections"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>Conexiones</a></li>
+          <li><a href="?section=notifications"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Notificaciones</a></li>
+          <li><a href="?section=language"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Idioma y tema</a></li>
+          <li><a href="?section=maintenance"><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>Mantenimiento</a></li>
+        </ul>
+      </nav>
+
+      <div class="settings-body">
+        <script src="settings/account.js"></script>
+        <script src="settings/connections.js"></script>
+        <script src="settings/notifications.js"></script>
+
+        <section class="set-section" id="language" aria-labelledby="h-language">
+          <h2 class="chart-title" id="h-language">Idioma y tema</h2>
+          <p>Se guardan al momento. Las explicaciones de la IA también salen en el idioma elegido.</p>
+          <div class="card set-list">
+            <div class="set-row">
+              <span class="set-row-text"><span class="set-row-title" id="l-lang">Idioma</span></span>
+              <div class="segmented" role="radiogroup" aria-labelledby="l-lang">
+                <button type="button" role="radio" aria-checked="true">Español</button>
+                <button type="button" role="radio" aria-checked="false">English</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <span class="set-row-text"><span class="set-row-title" id="l-theme">Tema</span></span>
+              <div class="segmented" role="radiogroup" aria-labelledby="l-theme">
+                <button type="button" role="radio" data-theme-value="light">Claro</button>
+                <button type="button" role="radio" data-theme-value="dark">Oscuro</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <script src="settings/maintenance.js"></script>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" role="status" data-view="sent">
+  <svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>
+  <div class="toast-body">
+    <p class="toast-title">Notificación de prueba enviada</p>
+    <p class="meta">Debería llegar a iphone en unos segundos. Si no llega, mira que la app del panel tenga permiso para avisar.</p>
+  </div>
+  <button type="button" class="btn btn-icon btn-quiet" aria-label="Cerrar el aviso"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+<script src="shared/section-nav.js"></script>
+</body>
+</html>

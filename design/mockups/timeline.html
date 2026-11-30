@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Línea de tiempo (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="timeline">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Línea de tiempo</h1>
+        <p>Qué ha pasado y cuándo, por días: caídas, problemas nuevos, acciones, cortes de internet y mantenimientos. Sirve para saber si falló una app o falló la conexión de casa.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="toolbar">
+        <label class="search">
+          <span class="search-label">Buscar</span>
+          <input class="input" type="search" placeholder="App o palabra">
+        </label>
+        <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filtros</button>
+      </div>
+      <div class="chips" data-view="default">
+        <span class="chips-label">Filtros activos:</span>
+        <button type="button" class="chip"><span class="chip-key">Fecha:</span> últimos 7 días<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+      </div>
+      <div class="chips" data-view="empty">
+        <span class="chips-label">Filtros activos:</span>
+        <button type="button" class="chip"><span class="chip-key">App:</span> web<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+        <button type="button" class="chip"><span class="chip-key">Tipo:</span> caídas<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+        <button type="button" class="chip"><span class="chip-key">Fecha:</span> últimos 30 días<svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Quitar el filtro</span></button>
+        <button type="button" class="btn btn-quiet">Quitar todos</button>
+      </div>
+    </div>
+
+    <section class="card card--flush" aria-labelledby="h-events">
+      <h2 class="sr-only" id="h-events">Sucesos por día</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="descending"><span class="th-sort">Hora<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></span><span class="sr-only">, primero lo más reciente</span></th>
+              <th scope="col">Qué pasó</th>
+              <th scope="col" class="col-opt">Tipo</th>
+              <th scope="col" class="num col-opt">Duró</th>
+            </tr>
+          </thead>
+
+          <script src="timeline/day-groups.js"></script>
+
+          <!-- Empty: nothing matches the filters. The table frame and header stay. -->
+          <tbody class="table-state" data-view="empty">
+            <tr><td colspan="4">
+              <div class="state">
+                <svg class="icon" aria-hidden="true"><use href="#i-ok"/></svg>
+                <p class="state-title">web no se ha caído en los últimos 30 días</p>
+                <p>Si deja de responder, la caída saldrá aquí con su hora y lo que duró, y te llegará un aviso al móvil.</p>
+                <div class="signal-foot"><button type="button" class="btn btn-secondary">Quitar los filtros</button><button type="button" class="btn btn-quiet">Ver todo lo de web</button></div>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-foot">
+        <span class="meta" data-view="default">8 sucesos en 3 días con algo que contar</span>
+        <span class="meta" data-view="empty">0 sucesos</span>
+        <div class="pager">
+          <button type="button" class="btn btn-secondary" disabled>Más recientes</button>
+          <button type="button" class="btn btn-secondary" data-view="default">Más antiguos</button>
+          <button type="button" class="btn btn-secondary" disabled data-view="empty">Más antiguos</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

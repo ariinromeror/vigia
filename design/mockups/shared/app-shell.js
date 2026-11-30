@@ -1,17 +1,17 @@
-// Top bar and side menu shared by every app screen (Inicio, Servidor, Apps, Detalle de app).
-// The page names its menu item with <body data-nav="home|server|apps">; that item is marked current.
+// Top bar and side menu shared by every app screen (all but Entrar and Asistente).
+// The page names its menu item with <body data-nav="home|server|apps|problems|…">; that item is marked current.
 // Mockup include: puts this markup where its <script> tag sits (works from file://).
 (function () {
   var MENU = [
     ['home', 'home.html', 'i-home', 'Inicio', ''],
     ['server', 'server.html', 'i-server', 'Servidor', ''],
     ['apps', 'apps.html', 'i-box', 'Apps', ''],
-    ['problems', '#', 'i-warn', 'Problemas', '<span class="nav-count">1 abierto</span>'],
-    ['timeline', '#', 'i-clock', 'Línea de tiempo', ''],
-    ['alerts', '#', 'i-bell', 'Alertas y reglas', ''],
-    ['backups', '#', 'i-archive', 'Copias', ''],
-    ['audit', '#', 'i-list', 'Auditoría', ''],
-    ['settings', '#', 'i-sliders', 'Ajustes', '']
+    ['problems', 'problems.html', 'i-warn', 'Problemas', '<span class="nav-count">1 abierto</span>'],
+    ['timeline', 'timeline.html', 'i-clock', 'Línea de tiempo', ''],
+    ['alerts', 'alerts.html', 'i-bell', 'Alertas y reglas', ''],
+    ['backups', 'backups.html', 'i-archive', 'Copias', ''],
+    ['audit', 'audit.html', 'i-list', 'Auditoría', ''],
+    ['settings', 'settings.html', 'i-sliders', 'Ajustes', '']
   ];
   var active = document.body.dataset.nav;
   if (!MENU.some(function (m) { return m[0] === active; })) {

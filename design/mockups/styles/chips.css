@@ -1,0 +1,18 @@
+/* Vigía mockups: active filter chips under a list toolbar (page-patterns List: one Filters control,
+   its active values shown as chips). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.chips-label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  min-height: 32px; padding: 0 var(--space-1) 0 var(--space-3);
+  background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+  font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium);
+  cursor: pointer; position: relative;
+}
+.chip::before { content: ""; position: absolute; inset: -6px 0; } /* 44 px tall touch target */
+.chip:hover { background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface)); }
+.chip .icon { width: 16px; height: 16px; color: var(--color-text-muted); margin-left: var(--space-1); }
+.chip-key { color: var(--color-text-muted); font-weight: var(--weight-regular); }
+.chips .btn-quiet { min-height: 32px; padding-inline: var(--space-2); font-size: var(--text-sm); }

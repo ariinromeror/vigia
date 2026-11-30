@@ -120,10 +120,10 @@ Hecho al escribir este archivo. Skill: `superpowers:writing-plans`.
 **Files:**
 - Create: `design/mockups/problems.html`, `problem-detail.html`, `timeline.html`, `alerts.html`, `backups.html`, `audit.html`, `settings.html`; Modify: `design/mockups/index.html`
 
-- [ ] **Paso 4.1:** plantillas: problemas = list con filtros (app, fuente, fecha, estado abierto/resuelto/ignorado) y búsqueda; detalle de problema = detail (contador, primera/última vez, apps, «Explícamelo simple» / «Versión técnica», nota de Arin al lado, aviso «la nota no se envía a la IA»); línea de tiempo = list agrupada por días (caídas, problemas nuevos, acciones, cortes de internet, mantenimientos); alertas y reglas = settings con interruptores y umbrales (reglas por defecto de F5) y silencio mínimo; copias = detail (última copia, tamaño, fuera del servidor sí/no, última prueba de restauración); auditoría = list de solo lectura; ajustes = settings con secciones cuenta, conexiones (clave con solo sus últimos 4 caracteres y botón «Probar»), notificaciones (botón «Enviar notificación de prueba»), idioma, mantenimiento (con duración y fin automático).
-- [ ] **Paso 4.2:** dibujar, comprobar con Playwright igual que 3.3.
-- [ ] **Paso 4.3:** Arin aprueba (se itera aquí). Bitácora: «13 pantallas aprobadas por Arin (fecha)». **Sin este OK no empieza el Paso 5.**
-- [ ] **Paso 4.4:** commit `docs: mockups batch 2 (block 2 step 4)`.
+- [x] **Paso 4.1:** plantillas: problemas = list con filtros (app, fuente, fecha, estado abierto/resuelto/ignorado) y búsqueda; detalle de problema = detail (contador, primera/última vez, apps, «Explícamelo simple» / «Versión técnica», nota de Arin al lado, aviso «la nota no se envía a la IA»); línea de tiempo = list agrupada por días (caídas, problemas nuevos, acciones, cortes de internet, mantenimientos); alertas y reglas = settings con interruptores y umbrales (reglas por defecto de F5) y silencio mínimo; copias = detail (última copia, tamaño, fuera del servidor sí/no, última prueba de restauración); auditoría = list de solo lectura; ajustes = settings con secciones cuenta, conexiones (clave con solo sus últimos 4 caracteres y botón «Probar»), notificaciones (botón «Enviar notificación de prueba»), idioma, mantenimiento (con duración y fin automático).
+- [x] **Paso 4.2:** dibujar, comprobar con Playwright igual que 3.3.
+- [x] **Paso 4.3:** Arin aprueba (se itera aquí). Bitácora: «13 pantallas aprobadas por Arin (fecha)». **Sin este OK no empieza el Paso 5.**
+- [x] **Paso 4.4:** commit `docs: mockups batch 2 (block 2 step 4)`.
 
 ---
 
