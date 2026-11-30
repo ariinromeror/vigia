@@ -1,0 +1,162 @@
+/* Vigía web: text fields, segmented control, search toolbar. Values come from design/tokens.css; see design/DESIGN.md. */
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+.field-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.input {
+  display: block;
+  width: 100%;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--text-md);
+}
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+.input:hover {
+  border-color: var(--color-text-muted);
+}
+.input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  border-color: var(--color-focus);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--color-bad);
+}
+.input:disabled {
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.input--code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+}
+.input-wrap {
+  position: relative;
+}
+.input-wrap .input {
+  padding-right: var(--size-control);
+}
+.input-wrap .btn-icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--color-text-muted);
+}
+.field-hint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-meta);
+  color: var(--color-text-muted);
+}
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-bad);
+}
+.field-error .icon {
+  margin-top: 2px;
+}
+
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  justify-self: start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.segmented--fill {
+  display: flex;
+  width: 100%;
+}
+.segmented--fill > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+.segmented > button {
+  min-height: calc(var(--size-control) - 2px);
+  padding: 0 var(--space-3);
+  background: transparent;
+  color: var(--color-text);
+  border: 0;
+  border-left: 1px solid var(--color-border);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.segmented > button:first-child {
+  border-left: 0;
+}
+.segmented > button:hover {
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+}
+.segmented > button[aria-checked='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+.segmented > button:focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 768px) {
+  .segmented--fill-narrow {
+    display: inline-flex;
+    width: auto;
+  }
+  .segmented--fill-narrow > button {
+    flex: none;
+    padding-inline: var(--space-4);
+  }
+}
+
+/* ---------- Toolbar (list pages) ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.search-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+@media (max-width: 559px) {
+  .search {
+    max-width: none;
+  }
+  .search-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

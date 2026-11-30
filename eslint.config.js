@@ -1,4 +1,5 @@
 import eslint from '@eslint/js';
+import i18next from 'eslint-plugin-i18next';
 import tseslint from 'typescript-eslint';
 
 const maxLines = ['error', { max: 200, skipBlankLines: true, skipComments: true }];
@@ -17,7 +18,7 @@ export default tseslint.config(
     ],
   },
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.tsx'],
     extends: [eslint.configs.recommended, tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: {
@@ -26,6 +27,12 @@ export default tseslint.config(
       },
     },
     rules: { 'max-lines': maxLines },
+  },
+  {
+    // No text written in the code: every visible string comes from the translation files.
+    files: ['apps/web/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    extends: [i18next.configs['flat/recommended']],
   },
   {
     files: ['eslint.config.js'],

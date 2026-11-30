@@ -1,0 +1,77 @@
+import { ApiError } from '@vigia/shared';
+
+/** A request that failed. status 0 means the server could not be reached. */
+export class ApiRequestError extends Error {
+  readonly status: number;
+  readonly code: string | undefined;
+  readonly retryAfterSeconds: number | undefined;
+
+  constructor(status: number, code?: string, retryAfterSeconds?: number) {
+    super(`ApiRequestError: request failed with status ${String(status)}`);
+    this.name = 'ApiRequestError';
+    this.status = status;
+    this.code = code;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+interface ApiHooks {
+  navigate: (to: string) => void;
+  clearSession: () => void;
+}
+
+// Module-level state on purpose: apiFetch is called from anywhere, and a single
+// browser tab has a single session. SessionProvider sets both pieces.
+let hooks: ApiHooks = { navigate: () => undefined, clearSession: () => undefined };
+let csrfToken: string | null = null;
+
+export function configureApi(next: ApiHooks): void {
+  hooks = next;
+}
+
+export function setCsrfToken(token: string | null): void {
+  csrfToken = token;
+}
+
+const LOGIN_PATH = '/api/auth/login';
+const SAFE_METHODS = ['GET', 'HEAD'];
+
+function buildInit(init: RequestInit): RequestInit {
+  const method = (init.method ?? 'GET').toUpperCase();
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && init.body !== null)
+    headers.set('content-type', 'application/json');
+  if (csrfToken !== null && !SAFE_METHODS.includes(method)) headers.set('x-csrf-token', csrfToken);
+  return { ...init, headers, credentials: 'same-origin' };
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return undefined;
+  }
+}
+
+async function toRequestError(response: Response): Promise<ApiRequestError> {
+  const parsed = ApiError.safeParse(await readJson(response));
+  if (!parsed.success) return new ApiRequestError(response.status);
+  return new ApiRequestError(response.status, parsed.data.error, parsed.data.retryAfterSeconds);
+}
+
+/** Calls the API once (no retries). Resolves the JSON body, or undefined for 204. */
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(path, buildInit(init));
+  } catch {
+    throw new ApiRequestError(0, 'network_error');
+  }
+  if (response.ok) return response.status === 204 ? undefined : readJson(response);
+  if (response.status === 401 && csrfToken !== null && path !== LOGIN_PATH) {
+    csrfToken = null;
+    hooks.navigate('/login?expired=1');
+    hooks.clearSession();
+  }
+  throw await toRequestError(response);
+}
