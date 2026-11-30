@@ -1,0 +1,55 @@
+import { LoginRequest } from '@vigia/shared';
+import type { SessionInfo } from '@vigia/shared';
+import type { FastifyInstance } from 'fastify';
+import type { Config } from '../config.ts';
+import type { Db } from '../db/client.ts';
+import { attemptLogin } from './login.ts';
+import { createSession, deleteSession } from './sessions.ts';
+import type { SessionContext } from './sessions.ts';
+
+const COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const;
+
+function toInfo(s: Pick<SessionContext, 'username' | 'csrfToken' | 'expiresAt'>): SessionInfo {
+  return { username: s.username, csrfToken: s.csrfToken, expiresAt: s.expiresAt.toISOString() };
+}
+
+export function registerAuthRoutes(
+  app: FastifyInstance,
+  deps: { db: Db; config: Config; clock: () => number },
+): void {
+  const { db, config, clock } = deps;
+
+  app.post(
+    '/api/auth/login',
+    { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
+    async (request, reply) => {
+      const body = LoginRequest.safeParse(request.body);
+      if (!body.success) return reply.code(400).send({ error: 'bad_request' });
+      const now = clock();
+      const result = await attemptLogin({ db, masterKey: config.masterKey, now }, body.data);
+      if (!result.ok && result.reason === 'locked') {
+        return reply
+          .code(429)
+          .send({ error: 'locked', retryAfterSeconds: result.retryAfterSeconds });
+      }
+      if (!result.ok) return reply.code(401).send({ error: 'invalid_credentials' });
+      const session = await createSession(db, result.userId, now, {
+        ip: request.ip,
+        userAgent: request.headers['user-agent'] ?? null,
+      });
+      reply.setCookie(config.sessionCookieName, session.token, COOKIE_OPTIONS);
+      return reply.code(200).send(toInfo({ username: result.username, ...session }));
+    },
+  );
+
+  app.post('/api/auth/logout', async (request, reply) => {
+    if (request.session) await deleteSession(db, request.session.tokenHash);
+    reply.clearCookie(config.sessionCookieName, COOKIE_OPTIONS);
+    return reply.code(204).send();
+  });
+
+  app.get('/api/session', async (request, reply) => {
+    if (!request.session) return reply.code(401).send({ error: 'unauthorized' });
+    return reply.code(200).send(toInfo(request.session));
+  });
+}
