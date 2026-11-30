@@ -1,0 +1,73 @@
+{
+  "app": { "name": "Vigía", "server": "homelab" },
+  "session": { "checking": "Comprobando tu sesión" },
+  "menu": {
+    "open": "Abrir menú",
+    "close": "Cerrar menú",
+    "label": "Menú principal",
+    "items": {
+      "home": "Inicio",
+      "server": "Servidor",
+      "apps": "Apps",
+      "problems": "Problemas",
+      "timeline": "Línea de tiempo",
+      "alerts": "Alertas y reglas",
+      "backups": "Copias",
+      "audit": "Auditoría",
+      "settings": "Ajustes"
+    }
+  },
+  "shell": { "signOut": "Salir" },
+  "home": {
+    "title": "Inicio",
+    "greeting": "Hola, {{username}}",
+    "emptyTitle": "Aún no hay datos del servidor",
+    "emptyText": "Aquí verás el estado de tu servidor en cuanto esté conectado."
+  },
+  "preferences": {
+    "language": "Idioma",
+    "theme": "Tema",
+    "languages": { "es": "Español", "en": "English" },
+    "themes": { "light": "Claro", "dark": "Oscuro" }
+  },
+  "login": {
+    "title": "Entrar",
+    "tagline": "Panel de homelab",
+    "submit": "Entrar",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "code": "Código de 6 cifras",
+    "codeHint": "Míralo en tu app de códigos. Cambia cada 30 segundos.",
+    "help": "¿Sin acceso a tu app de códigos? El acceso se puede restablecer desde el propio servidor.",
+    "expired": {
+      "title": "Tu sesión ha caducado",
+      "body": "Se cierra sola tras 30 minutos sin uso. Entra de nuevo para seguir donde estabas."
+    },
+    "errors": {
+      "usernameRequired": "Escribe tu usuario.",
+      "passwordRequired": "Escribe tu contraseña.",
+      "codeInvalid": "Escribe el código de 6 cifras."
+    },
+    "failure": {
+      "invalid": {
+        "title": "No se ha podido entrar",
+        "body": "Revisa el usuario, la contraseña y el código. El código cambia cada 30 segundos: escribe el que ves ahora."
+      },
+      "locked": {
+        "title": "Acceso bloqueado un rato",
+        "body_one": "Ha habido demasiados fallos seguidos. Vuelve a probar dentro de {{count}} minuto.",
+        "body_other": "Ha habido demasiados fallos seguidos. Vuelve a probar dentro de {{count}} minutos."
+      },
+      "rateLimited": {
+        "title": "Demasiados intentos",
+        "body": "Espera un momento y vuelve a probar."
+      },
+      "generic": {
+        "title": "No se ha podido entrar",
+        "body": "Algo ha fallado al conectar con el servidor. Vuelve a probar en un momento."
+      }
+    }
+  }
+}

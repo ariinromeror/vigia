@@ -1,0 +1,73 @@
+{
+  "app": { "name": "Vigía", "server": "homelab" },
+  "session": { "checking": "Checking your session" },
+  "menu": {
+    "open": "Open menu",
+    "close": "Close menu",
+    "label": "Main menu",
+    "items": {
+      "home": "Home",
+      "server": "Server",
+      "apps": "Apps",
+      "problems": "Problems",
+      "timeline": "Timeline",
+      "alerts": "Alerts and rules",
+      "backups": "Backups",
+      "audit": "Audit",
+      "settings": "Settings"
+    }
+  },
+  "shell": { "signOut": "Sign out" },
+  "home": {
+    "title": "Home",
+    "greeting": "Hello, {{username}}",
+    "emptyTitle": "No server data yet",
+    "emptyText": "You will see your server's status here as soon as it is connected."
+  },
+  "preferences": {
+    "language": "Language",
+    "theme": "Theme",
+    "languages": { "es": "Español", "en": "English" },
+    "themes": { "light": "Light", "dark": "Dark" }
+  },
+  "login": {
+    "title": "Sign in",
+    "tagline": "Homelab dashboard",
+    "submit": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "code": "6-digit code",
+    "codeHint": "Find it in your authenticator app. It changes every 30 seconds.",
+    "help": "No access to your authenticator app? Access can be reset from the server itself.",
+    "expired": {
+      "title": "Your session has expired",
+      "body": "Signed out after 30 minutes without use. Sign in again to carry on where you left off."
+    },
+    "errors": {
+      "usernameRequired": "Enter your username.",
+      "passwordRequired": "Enter your password.",
+      "codeInvalid": "Enter the 6-digit code."
+    },
+    "failure": {
+      "invalid": {
+        "title": "Could not sign in",
+        "body": "Check your username, password and code. The code changes every 30 seconds: enter the one you see now."
+      },
+      "locked": {
+        "title": "Sign-in blocked for a while",
+        "body_one": "Too many failed attempts in a row. Try again in {{count}} minute.",
+        "body_other": "Too many failed attempts in a row. Try again in {{count}} minutes."
+      },
+      "rateLimited": {
+        "title": "Too many attempts",
+        "body": "Wait a moment and try again."
+      },
+      "generic": {
+        "title": "Could not sign in",
+        "body": "Something went wrong while contacting the server. Try again in a moment."
+      }
+    }
+  }
+}
