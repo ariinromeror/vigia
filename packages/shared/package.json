@@ -6,7 +6,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./signing": "./src/signing/index.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
