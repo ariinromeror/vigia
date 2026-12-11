@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
-import { sessions } from '../db/schema.ts';
+import { sessions } from '@vigia/db';
 import { hashToken, isSessionAlive } from './sessions.ts';
 
 const MIN = 60_000;

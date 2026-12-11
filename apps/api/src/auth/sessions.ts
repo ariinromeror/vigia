@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import type { Db } from '../db/client.ts';
-import { sessions, users } from '../db/schema.ts';
+import { sessions, users } from '@vigia/db';
+import type { Db } from '@vigia/db';
 
 export const IDLE_MS = 30 * 60_000;
 export const MAX_MS = 12 * 3_600_000;

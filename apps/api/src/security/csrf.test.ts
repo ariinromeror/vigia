@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ORIGIN, buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { loadConfig } from '../config.ts';
-import { sessions } from '../db/schema.ts';
+import { sessions } from '@vigia/db';
 import { testEnv } from '../../test/env.ts';
 import { allowedOrigins, safeEqual } from './csrf.ts';
 

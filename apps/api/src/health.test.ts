@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { buildTestApp } from '../test/app.ts';
 import type { TestApp } from '../test/app.ts';
-import { closeDb } from './db/client.ts';
+import { closeDb } from '@vigia/db';
 
 let t: TestApp;
 beforeEach(async () => {

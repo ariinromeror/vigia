@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
-import type { Db } from './db/client.ts';
+import type { Db } from '@vigia/db';
 
 export function registerHealth(app: FastifyInstance, db: Db): void {
   app.get('/api/health', async (_request, reply) => {

@@ -1,8 +1,8 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { loadConfig } from '../src/config.ts';
 import type { Config } from '../src/config.ts';
-import { closeDb } from '../src/db/client.ts';
-import type { Db } from '../src/db/client.ts';
+import { closeDb } from '@vigia/db';
+import type { Db } from '@vigia/db';
 import { buildServer } from '../src/server.ts';
 import { createTestDb } from './db.ts';
 import { testEnv } from './env.ts';

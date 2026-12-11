@@ -1,8 +1,14 @@
 import { afterEach, describe, it, expect } from 'vitest';
-import { createTestDb } from '../../test/db.ts';
-import { closeDb } from './client.ts';
-import type { Db } from './client.ts';
-import { servers, users } from './schema.ts';
+import { closeDb, createDb } from '../client.ts';
+import type { Db } from '../client.ts';
+import { runMigrations } from '../migrate.ts';
+import { servers, users } from './auth.ts';
+
+async function createTestDb(): Promise<Db> {
+  const db = await createDb({ nodeEnv: 'test' });
+  await runMigrations(db);
+  return db;
+}
 
 let db: Db | undefined;
 

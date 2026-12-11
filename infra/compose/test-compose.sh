@@ -63,6 +63,8 @@ check "caddy never sees the master key or the database password" \
    | select(. == "VIGIA_MASTER_KEY" or . == "POSTGRES_PASSWORD" or . == "DATABASE_URL")'
 check "api never sees the Cloudflare token" \
   '.services.api.environment // {} | keys[] | select(. == "CF_API_TOKEN")'
+check "api has the three gatekeeper variables" \
+  '["VIGIA_GATEKEEPER_SECRET","VIGIA_GATEKEEPER_IP","VIGIA_GATEKEEPER_URL"] - (.services.api.environment // {} | keys) | .[]'
 # The gatekeeper is the only service allowed near the Docker socket and the host views.
 check "gatekeeper limit is 64m" \
   '.services.gatekeeper | select((.mem_limit | tostring) != "67108864") | "gatekeeper"'

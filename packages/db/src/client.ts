@@ -4,8 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
 import pg from 'pg';
-import type { Config } from '../config.ts';
-import * as schema from './schema.ts';
+import * as schema from './schema/index.ts';
 
 export type Schema = typeof schema;
 export type PgliteDb = PgliteDatabase<Schema> & { $client: PGlite };
@@ -20,12 +19,14 @@ export function isPglite(db: Db): db is PgliteDb {
   return db.$client instanceof PGlite;
 }
 
-export async function createDb(config: Config): Promise<Db> {
-  if (config.databaseUrl !== undefined) {
-    const client = new pg.Pool({ connectionString: config.databaseUrl });
+export type CreateDbOptions = { databaseUrl?: string; nodeEnv: string };
+
+export async function createDb(options: CreateDbOptions): Promise<Db> {
+  if (options.databaseUrl !== undefined) {
+    const client = new pg.Pool({ connectionString: options.databaseUrl });
     return drizzleNodePg({ client, schema });
   }
-  if (config.nodeEnv === 'production') {
+  if (options.nodeEnv === 'production') {
     throw new DatabaseError('db: DATABASE_URL is required in production');
   }
   const client = new PGlite();
