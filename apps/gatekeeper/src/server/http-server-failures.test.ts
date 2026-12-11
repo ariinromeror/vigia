@@ -73,4 +73,18 @@ describe('gatekeeper http server failures', () => {
     expect(res.json.error?.code).toBe('GK_INTERNAL');
     expect(JSON.stringify(res.json)).not.toContain('/etc/x');
   });
+
+  it('maps named gatekeeper errors to 403, 400 and 404 instead of 500', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const expected = { GK_NOT_MANAGEABLE: 403, GK_BAD_BODY: 400, GK_APP_NOT_FOUND: 404, GK_DOCKER: 500 } as const;
+    for (const [code, status] of Object.entries(expected)) {
+      const fail = () => Promise.reject(new GatekeeperError(code as keyof typeof expected, 'detail'));
+      h = await startHarness({ handlers: { getHostStatus: fail } });
+      const res = await h.signedPost(OP, '{}');
+      expect(res.status, code).toBe(status);
+      expect(res.json.error?.code, code).toBe(code);
+      await h.close();
+    }
+    h = await startHarness();
+  });
 });

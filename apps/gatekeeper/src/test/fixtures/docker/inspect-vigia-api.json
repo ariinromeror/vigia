@@ -1,0 +1,18 @@
+{
+  "RestartCount": 0,
+  "Name": "/vigia-api",
+  "State": {
+    "Status": "running",
+    "Restarting": false,
+    "StartedAt": "2026-12-11T08:00:00.123456789Z",
+    "Health": {
+      "Status": "healthy"
+    }
+  },
+  "Config": {
+    "Labels": {
+      "vigia.manageable": "true"
+    },
+    "Image": "vigia/api:1"
+  }
+}

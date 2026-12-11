@@ -1,4 +1,12 @@
 export const API_VERSION = 'v1' as const;
 export { ApiError, LoginRequest, SessionInfo } from './auth.ts';
-export { GetHostStatusBody, OpName } from './gatekeeper-ops.ts';
-export { HostStatus } from './metrics.ts';
+export {
+  AppActionBody,
+  AppNameSchema,
+  GetAppMetricsBody,
+  GetHostStatusBody,
+  ListAppsBody,
+  OpName,
+  StreamLogsBody,
+} from './gatekeeper-ops.ts';
+export { AppInfo, AppsSnapshot, HostStatus, LogLine } from './metrics.ts';

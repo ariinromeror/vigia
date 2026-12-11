@@ -34,7 +34,7 @@ check() {
 long_lived='.services | to_entries[] | select(.key != "migrate")'
 
 check "expected services exist" \
-  '["db","migrate","api","caddy"] - (.services | keys) | .[]'
+  '["db","migrate","api","gatekeeper","test-app","caddy"] - (.services | keys) | .[]'
 check "no service publishes ports" \
   '.services | to_entries[] | select(.value.ports != null) | .key'
 check "every service has mem_limit" \
@@ -63,6 +63,19 @@ check "caddy never sees the master key or the database password" \
    | select(. == "VIGIA_MASTER_KEY" or . == "POSTGRES_PASSWORD" or . == "DATABASE_URL")'
 check "api never sees the Cloudflare token" \
   '.services.api.environment // {} | keys[] | select(. == "CF_API_TOKEN")'
+# The gatekeeper is the only service allowed near the Docker socket and the host views.
+check "gatekeeper limit is 64m" \
+  '.services.gatekeeper | select((.mem_limit | tostring) != "67108864") | "gatekeeper"'
+check "gatekeeper mounts the docker socket" \
+  '.services.gatekeeper | select(([.volumes[]? | select(.source == "/var/run/docker.sock")] | length) == 0) | "gatekeeper"'
+check "gatekeeper mounts /proc, /sys and / read-only" \
+  '.services.gatekeeper | [.volumes[]? | select(.read_only == true and (.source == "/proc" or .source == "/sys" or .source == "/"))]
+   | select(length != 3) | "gatekeeper"'
+check "only the gatekeeper mounts the docker socket" \
+  '.services | to_entries[] | select(.key != "gatekeeper")
+   | select([.value.volumes[]? | select(.source == "/var/run/docker.sock")] | length > 0) | .key'
+check "test-app is labeled vigia.manageable=true" \
+  '.services["test-app"] | select(.labels["vigia.manageable"] != "true") | "test-app"'
 
 if ((failures > 0)); then
   die "$failures rule(s) failed"

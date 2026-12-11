@@ -1,0 +1,23 @@
+{
+  "cpu_stats": {
+    "cpu_usage": {
+      "total_usage": 300000000
+    },
+    "system_cpu_usage": 20000000000,
+    "online_cpus": 2
+  },
+  "precpu_stats": {
+    "cpu_usage": {
+      "total_usage": 200000000
+    },
+    "system_cpu_usage": 19000000000,
+    "online_cpus": 2
+  },
+  "memory_stats": {
+    "usage": 104857600,
+    "stats": {
+      "inactive_file": 4857600,
+      "cache": 999
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "RestartCount": 0,
+  "Name": "/postgres",
+  "State": {
+    "Status": "created",
+    "Restarting": false,
+    "StartedAt": "0001-01-01T00:00:00Z"
+  },
+  "Config": {
+    "Labels": {},
+    "Image": "postgres:17"
+  }
+}

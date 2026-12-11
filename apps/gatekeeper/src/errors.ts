@@ -7,6 +7,10 @@ export type GatekeeperErrorCode =
   | 'GK_UNSIGNED'
   | 'GK_UNKNOWN_OP'
   | 'GK_BAD_BODY'
+  | 'GK_NOT_MANAGEABLE'
+  | 'GK_DOCKER'
+  | 'GK_REPORT_FAILED'
+  | 'GK_APP_NOT_FOUND'
   | 'GK_INTERNAL';
 
 /** Named error of the gatekeeper: `code` says what happened, `message` says which part failed. */

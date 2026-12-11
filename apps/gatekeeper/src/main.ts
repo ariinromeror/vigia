@@ -1,11 +1,16 @@
 import { createNonceStore } from '@vigia/shared/signing';
 import { loadConfig } from './config.ts';
 import { GatekeeperError } from './errors.ts';
+import { buildHandlers } from './handlers.ts';
 import { createHostSampler } from './host/host-sampler.ts';
+import { listApps } from './docker/list-apps.ts';
+import { startReporter } from './reporter/reporter.ts';
 import { createGatekeeperServer } from './server/http-server.ts';
 
 const NONCE_TTL_MS = 120_000;
 const NONCE_MAX = 10_000;
+const REPORT_HOST_MS = 5000;
+const REPORT_APPS_MS = 15_000;
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
@@ -24,12 +29,21 @@ async function main(): Promise<void> {
     // ceil, not floor: a request signed in the same second as the start is also refused.
     nonces: createNonceStore({ ttlMs: NONCE_TTL_MS, max: NONCE_MAX, startedAtS: Math.ceil(startMs / 1000) }),
     now: Date.now,
-    handlers: { getHostStatus: () => sampler.sample() },
+    handlers: buildHandlers(sampler, config.dockerSocket),
   });
   server.listen(config.port, () => {
     console.log(`gatekeeper: listening on port ${String(config.port)}`);
   });
+  const reporter = startReporter({
+    apiUrl: config.apiUrl,
+    secret: config.secret,
+    intervalHostMs: REPORT_HOST_MS,
+    intervalAppsMs: REPORT_APPS_MS,
+    sampleHost: () => sampler.sample(),
+    sampleApps: async () => ({ at: new Date().toISOString(), apps: await listApps(config.dockerSocket) }),
+  });
   const stop = (): void => {
+    reporter.stop();
     server.close(() => process.exit(0));
     server.closeAllConnections();
   };

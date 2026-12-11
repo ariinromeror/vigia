@@ -37,3 +37,22 @@ export const HostStatus = z.object({
     .nullable(),
 });
 export type HostStatus = z.infer<typeof HostStatus>;
+
+export const AppInfo = z.object({
+  name: z.string(),
+  image: z.string(),
+  state: z.enum(['running', 'exited', 'restarting', 'paused', 'created', 'dead']),
+  health: z.enum(['healthy', 'unhealthy', 'starting', 'none']),
+  manageable: z.boolean(),
+  restartCount: z.number().int().nonnegative(),
+  startedAt: z.string().nullable(),
+  cpuPct: z.number().nullable(),
+  memBytes: z.number().nullable(),
+});
+export type AppInfo = z.infer<typeof AppInfo>;
+
+export const AppsSnapshot = z.object({ at: z.iso.datetime(), apps: z.array(AppInfo) });
+export type AppsSnapshot = z.infer<typeof AppsSnapshot>;
+
+export const LogLine = z.object({ at: z.string(), stream: z.enum(['stdout', 'stderr']), text: z.string() });
+export type LogLine = z.infer<typeof LogLine>;

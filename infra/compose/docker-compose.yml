@@ -1,7 +1,10 @@
-# Vigía production stack: db, migrate (one-shot), api, caddy.
+# Vigía production stack: db, migrate (one-shot), api, gatekeeper, test-app, caddy.
 # Values come from /opt/vigia/.env through ${...} interpolation. There is no
 # env_file on purpose, so each service sees only the variables listed for it.
 # Nothing publishes ports: Caddy uses the host network, the rest stay on vigia_net.
+# The gatekeeper is the only service that mounts the Docker socket and the host
+# read-only views (/proc, /sys, /); the API asks it over vigia_net, signed with
+# VIGIA_GATEKEEPER_SECRET. test-app is a throwaway target the panel may manage.
 name: vigia
 
 networks:
@@ -99,6 +102,49 @@ services:
     tmpfs:
       - /tmp
     mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  gatekeeper:
+    image: ghcr.io/ariinromeror/vigia-gatekeeper:${VIGIA_VERSION}
+    restart: unless-stopped
+    # UID 1000 plus the host docker group, so it can use the socket without root.
+    user: "1000:${VIGIA_DOCKER_GID}"
+    environment:
+      NODE_ENV: production
+      VIGIA_GATEKEEPER_SECRET: ${VIGIA_GATEKEEPER_SECRET}
+      VIGIA_API_IP: 172.30.0.10
+      VIGIA_API_URL: http://api:3000
+    # No ports: the API reaches it at 172.30.0.20:4000.
+    networks:
+      vigia_net:
+        ipv4_address: 172.30.0.20
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro
+      - /var/lib/vigia:/host/vigia:ro
+    read_only: true
+    mem_limit: 64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  test-app:
+    # TODO: bump the tag and digest together when updating.
+    image: traefik/whoami:v1.12.0@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44
+    restart: unless-stopped
+    # Unprivileged port: it runs with every capability dropped.
+    command: ["--port", "8080"]
+    user: "65534:65534"
+    labels:
+      vigia.manageable: "true"
+    networks:
+      - vigia_net
+    read_only: true
+    mem_limit: 32m
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true

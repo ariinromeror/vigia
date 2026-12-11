@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HostStatus } from './metrics.ts';
+import { AppInfo, AppsSnapshot, HostStatus, LogLine } from './metrics.ts';
 
 const valid = {
   at: '2026-12-11T10:00:00.000Z',
@@ -57,5 +57,41 @@ describe('HostStatus', () => {
     ],
   ])('rejects %s', (_name, patch) => {
     expect(HostStatus.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+});
+
+const app = {
+  name: 'vigia-api',
+  image: 'vigia/api:1',
+  state: 'running',
+  health: 'healthy',
+  manageable: true,
+  restartCount: 0,
+  startedAt: '2026-12-11T10:00:00Z',
+  cpuPct: null,
+  memBytes: null,
+};
+
+describe('AppInfo', () => {
+  it('accepts a running app', () => {
+    expect(AppInfo.safeParse(app).success).toBe(true);
+  });
+
+  it('rejects unknown state, negative restartCount and extra readings', () => {
+    expect(AppInfo.safeParse({ ...app, state: 'weird' }).success).toBe(false);
+    expect(AppInfo.safeParse({ ...app, restartCount: -1 }).success).toBe(false);
+    expect(AppInfo.safeParse({ ...app, health: 'ok' }).success).toBe(false);
+  });
+});
+
+describe('AppsSnapshot and LogLine', () => {
+  it('accepts a snapshot of apps', () => {
+    expect(AppsSnapshot.safeParse({ at: '2026-12-11T10:00:00.000Z', apps: [app] }).success).toBe(true);
+    expect(AppsSnapshot.safeParse({ at: 'yesterday', apps: [] }).success).toBe(false);
+  });
+
+  it('accepts a log line and rejects a bad stream', () => {
+    expect(LogLine.safeParse({ at: 'x', stream: 'stdout', text: 'hi' }).success).toBe(true);
+    expect(LogLine.safeParse({ at: 'x', stream: 'stdin', text: 'hi' }).success).toBe(false);
   });
 });
