@@ -1,16 +1,24 @@
-import { GetHostStatusBody, OpName } from '@vigia/shared';
+import { AppActionBody, GetAppMetricsBody, GetHostStatusBody, ListAppsBody, OpName, StreamLogsBody } from '@vigia/shared';
 
 /** What an op needs from its Zod body schema. */
 export interface BodySchema {
   safeParse(value: unknown): { success: boolean; data?: unknown };
 }
 
-export type OpHandler = (body: unknown) => Promise<unknown>;
+/** `ctx.signal` aborts when the client goes away; handlers that do not stream can ignore it. */
+export type OpHandler = (body: unknown, ctx?: { signal: AbortSignal }) => Promise<unknown>;
 export type OpHandlers = Partial<Record<OpName, OpHandler>>;
 
-// Body schema per op. Only getHostStatus exists in this step; the other six names are
-// in the closed list but have no schema and no handler yet.
-const BODY_SCHEMAS: Partial<Record<OpName, BodySchema>> = { getHostStatus: GetHostStatusBody };
+// Body schema per op.
+const BODY_SCHEMAS: Partial<Record<OpName, BodySchema>> = {
+  getHostStatus: GetHostStatusBody,
+  listApps: ListAppsBody,
+  getAppMetrics: GetAppMetricsBody,
+  restartApp: AppActionBody,
+  stopApp: AppActionBody,
+  startApp: AppActionBody,
+  streamLogs: StreamLogsBody,
+};
 
 export function parseOpName(raw: string): OpName | null {
   const parsed = OpName.safeParse(raw);

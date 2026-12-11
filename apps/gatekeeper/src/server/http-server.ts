@@ -2,7 +2,9 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import { type NonceStore, verifyRequest } from '@vigia/shared/signing';
 import { GatekeeperError, type GatekeeperErrorCode } from '../errors.ts';
 import { type OpHandlers, parseOpBody, parseOpName, resolveOp } from './ops.ts';
+import { sendStream } from './send-stream.ts';
 import { isAllowedSource } from './source-guard.ts';
+import { isStreamResult } from './stream-result.ts';
 
 export const MAX_BODY_BYTES = 16_384;
 const OP_PATH = /^\/v1\/ops\/([A-Za-z]+)$/;
@@ -14,6 +16,13 @@ export interface GatekeeperServerDeps {
   now: () => number;
   handlers: OpHandlers;
 }
+
+// HTTP status of the gatekeeper errors that are the caller's doing; every other code is a 500.
+const ERROR_STATUS: Partial<Record<GatekeeperErrorCode, number>> = {
+  GK_NOT_MANAGEABLE: 403,
+  GK_BAD_BODY: 400,
+  GK_APP_NOT_FOUND: 404,
+};
 
 function reply(res: ServerResponse, status: number, payload: unknown): void {
   const text = JSON.stringify(payload);
@@ -89,12 +98,15 @@ async function runOp(deps: GatekeeperServerDeps, req: IncomingMessage, res: Serv
     return;
   }
   try {
-    reply(res, 200, { ok: true, data: await op.handler(parsed.body) });
+    const abort = new AbortController();
+    const data = await op.handler(parsed.body, { signal: abort.signal });
+    if (isStreamResult(data)) await sendStream(res, name, data, abort);
+    else reply(res, 200, { ok: true, data });
   } catch (err) {
     const code: GatekeeperErrorCode = err instanceof GatekeeperError ? err.code : 'GK_INTERNAL';
     // The detail (paths, stack) goes to the log only; the client gets a generic message.
     console.error(`gatekeeper: op ${name} failed [${code}]: ${err instanceof Error ? err.message : String(err)}`);
-    fail(res, 500, code, `operation ${name} failed`);
+    fail(res, ERROR_STATUS[code] ?? 500, code, `operation ${name} failed`);
   }
 }
 

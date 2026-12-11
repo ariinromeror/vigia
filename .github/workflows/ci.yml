@@ -112,13 +112,15 @@ jobs:
           tag="${GITHUB_SHA::7}"
           docker build --platform linux/amd64 -f apps/api/Dockerfile \
             -t "$REGISTRY/vigia-api:$tag" -t "$REGISTRY/vigia-api:main" .
+          docker build --platform linux/amd64 -f apps/gatekeeper/Dockerfile \
+            -t "$REGISTRY/vigia-gatekeeper:$tag" -t "$REGISTRY/vigia-gatekeeper:main" .
           docker build --platform linux/amd64 \
             -t "$REGISTRY/vigia-caddy:$tag" -t "$REGISTRY/vigia-caddy:main" infra/compose/caddy
       - name: Scan the images with Trivy before pushing
         run: |
           set -euo pipefail
           tag="${GITHUB_SHA::7}"
-          for image in vigia-api vigia-caddy; do
+          for image in vigia-api vigia-gatekeeper vigia-caddy; do
             ./trivy image --no-progress --severity CRITICAL,HIGH --ignore-unfixed \
               --exit-code 1 "$REGISTRY/$image:$tag"
           done
@@ -129,7 +131,7 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_SHA::7}"
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for image in vigia-api vigia-caddy; do
+          for image in vigia-api vigia-gatekeeper vigia-caddy; do
             docker push "$REGISTRY/$image:$tag"
             docker push "$REGISTRY/$image:main"
           done

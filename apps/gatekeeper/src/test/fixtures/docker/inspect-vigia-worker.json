@@ -1,0 +1,15 @@
+{
+  "RestartCount": 5,
+  "Name": "/vigia-worker",
+  "State": {
+    "Status": "restarting",
+    "Restarting": true,
+    "StartedAt": "2026-12-11T09:00:00Z"
+  },
+  "Config": {
+    "Labels": {
+      "vigia.manageable": "true"
+    },
+    "Image": "vigia/worker:1"
+  }
+}

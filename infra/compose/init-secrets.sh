@@ -31,6 +31,9 @@ echo
 
 master_key="$(openssl rand -base64 32)"
 db_password="$(openssl rand -hex 24)"
+gatekeeper_secret="$(openssl rand -base64 32)"
+docker_gid="$(getent group docker | cut -d: -f3)"
+[[ -n "$docker_gid" ]] || die "the docker group does not exist; install Docker first"
 
 tmp="$(mktemp "$dir/.env.XXXXXX")"
 {
@@ -41,6 +44,8 @@ tmp="$(mktemp "$dir/.env.XXXXXX")"
   printf 'POSTGRES_PASSWORD=%s\n' "$db_password"
   printf 'CF_API_TOKEN=%s\n' "$cf_token"
   printf 'ACME_EMAIL=%s\n' "$email"
+  printf 'VIGIA_GATEKEEPER_SECRET=%s\n' "$gatekeeper_secret"
+  printf 'VIGIA_DOCKER_GID=%s\n' "$docker_gid"
 } >"$tmp"
 chmod 600 "$tmp"
 chown root:root "$tmp"

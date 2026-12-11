@@ -13,7 +13,7 @@ describe('ops registry', () => {
   it('resolves only ops that have a handler', () => {
     expect(resolveOp('getHostStatus', { getHostStatus: handler })).not.toBeNull();
     expect(resolveOp('getHostStatus', {})).toBeNull();
-    expect(resolveOp('listApps', { getHostStatus: handler })).toBeNull();
+    expect(resolveOp('streamLogs', { getHostStatus: handler })).toBeNull();
   });
 
   it('treats an empty body as {} and validates with Zod', () => {
@@ -21,6 +21,16 @@ describe('ops registry', () => {
     expect(parseOpBody('getHostStatus', '{}')).toEqual({ ok: true, body: {} });
     expect(parseOpBody('getHostStatus', '{"extra":1}').ok).toBe(false);
     expect(parseOpBody('getHostStatus', '{nope').ok).toBe(false);
-    expect(parseOpBody('listApps', '{}').ok).toBe(false);
+    expect(parseOpBody('streamLogs', '{}').ok).toBe(false);
+  });
+
+  it('validates the app ops bodies', () => {
+    expect(parseOpBody('listApps', '{}')).toEqual({ ok: true, body: {} });
+    expect(parseOpBody('getAppMetrics', '{"name":"api"}')).toEqual({ ok: true, body: { name: 'api' } });
+    for (const op of ['restartApp', 'stopApp', 'startApp'] as const) {
+      expect(parseOpBody(op, '{"name":"api"}').ok, op).toBe(true);
+      expect(parseOpBody(op, '{"name":"../x"}').ok, op).toBe(false);
+      expect(parseOpBody(op, '{}').ok, op).toBe(false);
+    }
   });
 });

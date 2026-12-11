@@ -1,0 +1,36 @@
+[
+  {
+    "Id": "vigia-apivigia-apivigia-api",
+    "Names": [
+      "/vigia-api"
+    ],
+    "Image": "vigia/api:1",
+    "State": "running",
+    "Status": "Up 2 hours (healthy)",
+    "Labels": {
+      "vigia.manageable": "true"
+    }
+  },
+  {
+    "Id": "vigia-workervigia-workervigia-worker",
+    "Names": [
+      "/vigia-worker"
+    ],
+    "Image": "vigia/worker:1",
+    "State": "exited",
+    "Status": "Restarting (1) 5 seconds ago",
+    "Labels": {
+      "vigia.manageable": "true"
+    }
+  },
+  {
+    "Id": "postgrespostgrespostgres",
+    "Names": [
+      "/postgres"
+    ],
+    "Image": "postgres:17",
+    "State": "created",
+    "Status": "Created",
+    "Labels": {}
+  }
+]
