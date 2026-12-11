@@ -4,6 +4,8 @@ import fastifyWebsocket from '@fastify/websocket';
 import fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
+import { registerChecksRoutes } from './checks/checks-routes.ts';
+import { registerUptimeRoute } from './checks/uptime-route.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { registerSessionHook } from './auth/session-hook.ts';
 import type { Config } from './config.ts';
@@ -58,6 +60,8 @@ export async function buildServer(
   registerAuthRoutes(app, { db, config, clock });
   registerHostStatusRoute(app, latest);
   registerHistoryRoutes(app, { db, serverId, clock });
+  registerChecksRoutes(app, { db, serverId });
+  registerUptimeRoute(app, { db, serverId, clock });
   const gatekeeper = createGatekeeperClient(config);
   registerAppsRoutes(app, gatekeeper);
   const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });

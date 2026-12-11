@@ -34,7 +34,7 @@ check() {
 long_lived='.services | to_entries[] | select(.key != "migrate")'
 
 check "expected services exist" \
-  '["db","migrate","api","gatekeeper","test-app","caddy"] - (.services | keys) | .[]'
+  '["db","migrate","api","worker","gatekeeper","test-app","caddy"] - (.services | keys) | .[]'
 check "no service publishes ports" \
   '.services | to_entries[] | select(.value.ports != null) | .key'
 check "every service has mem_limit" \
@@ -65,6 +65,10 @@ check "api never sees the Cloudflare token" \
   '.services.api.environment // {} | keys[] | select(. == "CF_API_TOKEN")'
 check "api has the three gatekeeper variables" \
   '["VIGIA_GATEKEEPER_SECRET","VIGIA_GATEKEEPER_IP","VIGIA_GATEKEEPER_URL"] - (.services.api.environment // {} | keys) | .[]'
+check "worker limit is 128m" \
+  '.services.worker | select((.mem_limit | tostring) != "134217728") | "worker"'
+check "worker publishes no ports" \
+  '.services.worker | select(has("ports")) | "worker"'
 # The gatekeeper is the only service allowed near the Docker socket and the host views.
 check "gatekeeper limit is 64m" \
   '.services.gatekeeper | select((.mem_limit | tostring) != "67108864") | "gatekeeper"'
