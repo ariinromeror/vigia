@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Writes smartctl JSON for the main disk to /var/lib/vigia/smart.json (atomic).
+# smartctl exit codes are bit flags, so only the JSON itself decides success.
+set -uo pipefail
+out=/var/lib/vigia/smart.json
+disk="$(lsblk -dnpo NAME,TYPE | awk '$2=="disk"{print $1; exit}')"
+[[ -n "$disk" ]] || { echo "vigia-smart: no disk found" >&2; exit 1; }
+tmp="$(mktemp /var/lib/vigia/.smart.XXXXXX)"
+smartctl -j -a "$disk" >"$tmp" 2>/dev/null
+if ! grep -q '"smart_status"' "$tmp"; then
+  rm -f "$tmp"
+  echo "vigia-smart: smartctl gave no SMART status for $disk" >&2
+  exit 1
+fi
+chmod 644 "$tmp"
+mv "$tmp" "$out"

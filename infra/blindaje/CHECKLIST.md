@@ -46,6 +46,9 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | F4 | Containers cannot talk to the house | `iptables -S DOCKER-USER` | RELATED/ESTABLISHED accept; router 53 accept; DROP to and from `LAN_CIDR` |
 | F5 | Host: house blocked, internet works | `ping`, `getent hosts` | router ping fails; 1.1.1.1 and github.com work |
 | F6 | Container: house blocked, DNS works | `docker run busybox` | ping to router fails; `nslookup github.com` works |
+| V1 | Gatekeeper and worker publish no port; no new listener | `ss -tlnH` | only `:22` and `:443` on the Tailscale address (and local DNS). **PASS 2026-12-11** (block 3 step 10) |
+| V2 | `/api/internal` is closed to the outside | From the Mint: `curl -s -o /dev/null -w "%{http_code}" https://server.mimbri.com/api/internal/ingest/host` | `404`. **PASS 2026-12-11** |
+| V3 | Disk health file is recent | `ls -l /var/lib/vigia/smart.json` | written less than 1 h ago by `vigia-smart.timer`, `smart_status.passed` true. **PASS 2026-12-11** |
 | B1 | MANUAL: BIOS administrator password set (kept on paper) | Server keyboard and screen, BIOS setup | Setup asks for the password. **PENDING** (decided 2026-11-29: Arin is not at the server; do it when next in front of it) |
 | B2 | MANUAL: boot from USB and network off; internal disk first | BIOS, Boot menu | Only the internal disk boots. **PENDING** (same reason) |
 | B3 | MANUAL: Secure Boot on, if the BIOS has it | BIOS, Security/Boot menu | Secure Boot: Enabled, and Ubuntu still boots. **PENDING** (same reason) |
@@ -56,7 +59,7 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | R5 | MANUAL: wifi WPA2/WPA3 with a long password | Router admin page | Security mode WPA2 or WPA3. **PENDING** |
 | R6 | MANUAL: remote management off | Router admin page | Option off, or "not possible in this model". **PENDING** |
 | R7 | MANUAL: firmware up to date; guest network for TV, plugs and visitors if the model has it | Router admin page | Latest firmware; guest network exists or "not possible". **PENDING** |
-| P1 | MANUAL: lid closed 2 hours, max temperature below 90 C | Server, then `~/blindaje/logs/tapa.log` | Never 90 C or more. **PENDING** (decided 2026-11-29: Arin is not at the server) |
-| P2 | MANUAL: charger unplugged 5 minutes with lid closed | Server; run `check-connection.sh --require-tailscale` | C6 WARN `Discharging`, back to PASS when plugged in. **PENDING** (same reason) |
-| P3 | MANUAL: full reboot with lid closed, SSH back without touching the laptop | `ssh -t homelab "sudo reboot"`, wait 3 min | `check-connection.sh --require-tailscale` all PASS, `checklist.sh` no FAIL. **PENDING** (same reason; also covers the cable netplan file, never tested across a reboot) |
-| P4 | MANUAL: after the P3 reboot, without touching anything, the panel comes back by itself | From the Mint: `curl -s -o /dev/null -w "%{http_code}" https://server.mimbri.com/api/health` | `200` in less than 5 minutes after the reboot. **PENDING** (done together with P3) |
+| P1 | MANUAL: lid closed 2 hours, max temperature below 90 C | Server, then `~/blindaje/logs/tapa.log` | Never 90 C or more. **PENDING** (2026-12-11: logger running, ends 18:52 UTC) |
+| P2 | MANUAL: charger unplugged 5 minutes with lid closed | Server; run `check-connection.sh --require-tailscale` | C6 WARN `Discharging`, back to PASS when plugged in. **PASS 2026-12-11** (about 5 min on battery with lid closed: SSH, Tailscale and panel stayed up; `Full` again after plugging in) |
+| P3 | MANUAL: full reboot with lid closed, SSH back without touching the laptop | `ssh -t homelab "sudo reboot"`, wait 3 min | `check-connection.sh --require-tailscale` all PASS, `checklist.sh` no FAIL. **PASS 2026-12-11** (WiFi only; SSH back in under 1 min; `checklist.sh` 31 PASS, 3 expected FAIL: T7 lock off, Y6, Y7 WiFi-only; `check-connection.sh` is for the old Mint) |
+| P4 | MANUAL: after the P3 reboot, without touching anything, the panel comes back by itself | From the Mint: `curl -s -o /dev/null -w "%{http_code}" https://server.mimbri.com/api/health` | `200` in less than 5 minutes after the reboot. **PASS 2026-12-11** (200 by IP within 2 min; by name after the Mint DNS fix) |

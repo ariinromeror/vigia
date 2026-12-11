@@ -107,3 +107,11 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - **`db` capabilities** left as they are (`CHOWN`, `SETUID`, `SETGID`, `FOWNER`, `DAC_READ_SEARCH` on top of `cap_drop: ALL`): the official entrypoint starts as root and drops to `postgres`. Trimming them needs several restarts of the live database with `sudo`; not worth the risk for this step.
 - **Dependabot alert 1** (moderate, esbuild <= 0.24.2): only inside `drizzle-kit` 0.31.11, a dev tool that never reaches the image (Trivy: 0 findings on the API image). The bug is in esbuild's dev server, which is not used. No stable `drizzle-kit` without it yet; revisit with `drizzle-kit` 1.0.
 - **PENDING:** P4 (panel comes back by itself after a reboot) is done together with P3.
+
+## Block 3 Step 10: gatekeeper, worker and disk health deployed (2026-12-11)
+
+- **Deployed version:** `b6e1792` (api, caddy, gatekeeper, worker). All containers up, `api`, `db` and `gatekeeper` healthy. Secrets `VIGIA_GATEKEEPER_SECRET` and `VIGIA_DOCKER_GID` generated on the server by `infra/compose/add-gatekeeper-secrets.sh`, never shown.
+- **Ports:** `ss -tlnH` shows only `:22` and `:443` on the Tailscale address plus local DNS. No new listener. `https://server.mimbri.com/api/internal/ingest/host` from the Mint: 404. `/api/health`: 200.
+- **Disk health:** `smartmontools` installed, `vigia-smart.timer` active (every hour); `/var/lib/vigia/smart.json` written, `smart_status.passed` true.
+- **Memory at rest** (3 samples, 1 min apart, `docker stats --no-stream`, MiB): caddy 10.7 / 10.7 / 10.4; api 45.5 / 46.2 / 46.8; worker 48.7 / 47.4 / 46.8; gatekeeper 38.6 / 38.8 / 37.2; db 51.7 / 54.3 / 51.6; test-app 1.7. **Total about 197 / 199 / 195 MiB**, under the 500 MB budget (Block 2: 89 MiB). Gatekeeper 38 MiB of 64, under the 60 MB target.
+- **Full checklist:** 32 PASS, 2 FAIL (Y6 and Y7: the server runs on WiFi only, expected until the cable is back).

@@ -1,0 +1,7 @@
+[Unit]
+Description=Vigia: write disk health (SMART) to /var/lib/vigia/smart.json
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vigia-smart-run
