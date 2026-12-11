@@ -11,6 +11,9 @@ export type GatekeeperErrorCode =
   | 'GK_DOCKER'
   | 'GK_REPORT_FAILED'
   | 'GK_APP_NOT_FOUND'
+  | 'GK_JOURNAL_UNAVAILABLE'
+  | 'GK_LOG_FOLLOW_FAILED'
+  | 'GK_EVENTS_DROPPED'
   | 'GK_INTERNAL';
 
 /** Named error of the gatekeeper: `code` says what happened, `message` says which part failed. */

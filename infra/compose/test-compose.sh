@@ -77,6 +77,8 @@ check "gatekeeper mounts the docker socket" \
 check "gatekeeper mounts /proc, /sys and / read-only" \
   '.services.gatekeeper | [.volumes[]? | select(.read_only == true and (.source == "/proc" or .source == "/sys" or .source == "/"))]
    | select(length != 3) | "gatekeeper"'
+check "gatekeeper mounts the journal relay directory read-only" \
+  '.services.gatekeeper | select(([.volumes[]? | select(.source == "/run/vigia" and .target == "/host/vigia-run" and .read_only == true)] | length) != 1) | "gatekeeper"'
 check "only the gatekeeper mounts the docker socket" \
   '.services | to_entries[] | select(.key != "gatekeeper")
    | select([.value.volumes[]? | select(.source == "/var/run/docker.sock")] | length > 0) | .key'

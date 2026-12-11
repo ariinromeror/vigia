@@ -294,3 +294,11 @@
 1. **¿Por qué un socket de systemd lanza un `journalctl` por conexión en vez de un programa propio?** No hay código nuevo que mantener ni que pueda fallar; systemd ya sabe limitar memoria, red y permisos de cada proceso. Cada conexión es un proceso aislado y desechable.
 2. **¿Por qué el socket es del grupo `docker` con permiso 0660?** Solo quien ya está en ese grupo puede abrirlo, así que no se da poder nuevo: quien está en `docker` ya podía mucho más.
 3. **¿Por qué las muestras de prueba se anonimizan?** Una IP o un usuario real en el repositorio es una fuga de datos que queda en el historial para siempre. Con valores inventados la prueba vale igual y no se expone nada.
+
+## Bloque 4 · Paso 3 — Portero III: errores de contenedores, journal y envío
+
+**Qué y por qué:** el portero ya vigila los errores. Sigue los registros de cada contenedor, decide qué línea es un error (un error de varias líneas cuenta como uno solo), lee los avisos del sistema por el buzón del Paso 2 y manda todo en lotes firmados, como mucho cada segundo. Si una app escupe errores sin parar, solo pasan 20 por segundo de ella y las demás siguen entrando. Se probó con un Docker falso: tres errores llegaron en un lote en 1 segundo.
+
+1. **¿Por qué el primer nivel que aparece manda y no cualquier palabra «error» de la línea?** Una línea como «INFO no error found» contiene la palabra error pero no lo es. Mirar solo el primer nivel evita falsas alarmas.
+2. **¿Por qué hay un límite de 20 eventos por segundo por fuente?** Una app rota puede escribir miles de errores por segundo y tapar al resto. Con el límite por fuente, una app ruidosa no deja sin voz a las demás ni llena la memoria del portero.
+3. **¿Por qué al arrancar se piden a Docker los últimos 120 segundos y no solo lo nuevo?** Si el portero se reinicia, los errores de ese hueco se perderían. Se repiten unos segundos y la clave única de cada evento evita contarlos dos veces.

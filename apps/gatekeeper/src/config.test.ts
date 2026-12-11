@@ -30,13 +30,14 @@ describe('loadConfig', () => {
       hostRoot: '/host/root',
       smartFile: '/host/vigia/smart.json',
       dockerSocket: '/var/run/docker.sock',
+      journalSocket: '/host/vigia-run/journal.sock',
     });
     expect(cfg.secret.equals(Buffer.alloc(32, 9))).toBe(true);
   });
 
   it('reads overrides', () => {
-    const cfg = loadConfig({ ...valid, GATEKEEPER_PORT: '4100', HOST_PROC: '/proc', DOCKER_SOCKET: '/x.sock' });
-    expect(cfg).toMatchObject({ port: 4100, hostProc: '/proc', dockerSocket: '/x.sock' });
+    const cfg = loadConfig({ ...valid, GATEKEEPER_PORT: '4100', HOST_PROC: '/proc', DOCKER_SOCKET: '/x.sock', JOURNAL_SOCKET: '/j.sock' });
+    expect(cfg).toMatchObject({ port: 4100, hostProc: '/proc', dockerSocket: '/x.sock', journalSocket: '/j.sock' });
   });
 
   it.each(['VIGIA_GATEKEEPER_SECRET', 'VIGIA_API_IP', 'VIGIA_API_URL'])('%s is required', (name) => {

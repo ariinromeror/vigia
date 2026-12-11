@@ -48,6 +48,16 @@ describe('streamLogs', () => {
     expect(lines.map((l) => l.text)).toEqual(['a', 'b']);
   });
 
+  it('with sinceS asks for tail=all and since', async () => {
+    const since = 'GET /containers/vigia-api/logs?stdout=1&stderr=1&timestamps=1&tail=all&since=1700&follow=1';
+    fake = await startFakeDocker({
+      'GET /containers/vigia-api/json': inspect(true),
+      [since]: { status: 200, raw: Buffer.from(`${AT} a\n`) },
+    });
+    const lines = (await collect(streamLogs(fake.socket, 'vigia-api', 50, undefined, 1700))) as { text: string }[];
+    expect(lines.map((l) => l.text)).toEqual(['a']);
+  });
+
   it('rejects an invalid name with GK_BAD_BODY', async () => {
     await expect(collect(streamLogs('/nowhere', '../x', 50))).rejects.toMatchObject({ code: 'GK_BAD_BODY' });
   });

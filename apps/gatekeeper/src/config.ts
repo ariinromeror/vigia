@@ -11,6 +11,7 @@ export interface GatekeeperConfig {
   hostRoot: string;
   smartFile: string;
   dockerSocket: string;
+  journalSocket: string;
 }
 
 type Env = Record<string, string | undefined>;
@@ -60,5 +61,6 @@ export function loadConfig(env: Env): GatekeeperConfig {
     hostRoot: optional(env, 'HOST_ROOT', '/host/root'),
     smartFile: optional(env, 'SMART_FILE', '/host/vigia/smart.json'),
     dockerSocket: optional(env, 'DOCKER_SOCKET', '/var/run/docker.sock'),
+    journalSocket: optional(env, 'JOURNAL_SOCKET', '/host/vigia-run/journal.sock'),
   };
 }
