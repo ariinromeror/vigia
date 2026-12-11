@@ -20,8 +20,8 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function buildTestApp(): Promise<TestApp> {
-  const config = loadConfig(testEnv());
+export async function buildTestApp(envOverrides: NodeJS.ProcessEnv = {}): Promise<TestApp> {
+  const config = loadConfig(testEnv(envOverrides));
   const db = await createTestDb();
   const { secret } = await createTestUser(db, config.masterKey);
   const clock = { now: START_MS };

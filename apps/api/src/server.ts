@@ -1,11 +1,14 @@
 import fastifyCookie from '@fastify/cookie';
 import fastifyRateLimit from '@fastify/rate-limit';
+import fastifyWebsocket from '@fastify/websocket';
 import fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
+import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { registerSessionHook } from './auth/session-hook.ts';
 import type { Config } from './config.ts';
 import type { Db } from '@vigia/db';
+import { createGatekeeperClient } from './gatekeeper-client/index.ts';
 import { registerErrorHandler } from './errors.ts';
 import { registerHealth } from './health.ts';
 import { createLatestStore } from './ingest/latest-store.ts';
@@ -16,6 +19,9 @@ import { registerHistoryRoutes } from './metrics/history-routes.ts';
 import { registerHostStatusRoute } from './metrics/host-status-route.ts';
 import { registerCsrf } from './security/csrf.ts';
 import { registerSecurityHeaders } from './security/headers.ts';
+import { MAX_PAYLOAD_BYTES } from './live/close-codes.ts';
+import { createLogRelay } from './live/log-relay.ts';
+import { registerLiveRoute } from './live/live-route.ts';
 import { registerWeb } from './web/serve-web.ts';
 
 export async function buildServer(
@@ -33,6 +39,7 @@ export async function buildServer(
       retryAfterSeconds: Math.ceil(context.ttl / 1000),
     }),
   });
+  await app.register(fastifyWebsocket, { options: { maxPayload: MAX_PAYLOAD_BYTES } });
   const latest = createLatestStore(clock);
   app.decorate('latest', latest);
   const serverId = await ensureServer(db, DEFAULT_SERVER_NAME);
@@ -51,6 +58,14 @@ export async function buildServer(
   registerAuthRoutes(app, { db, config, clock });
   registerHostStatusRoute(app, latest);
   registerHistoryRoutes(app, { db, serverId, clock });
+  const gatekeeper = createGatekeeperClient(config);
+  registerAppsRoutes(app, gatekeeper);
+  const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });
+  // Open log streams to the gatekeeper end with the server.
+  app.addHook('onClose', () => {
+    logRelay.closeAll();
+  });
+  registerLiveRoute(app, { db, config, clock, logs: logRelay });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.
   if (config.gatekeeperSecret && config.gatekeeperIp) {
     await registerIngestRoutes(app, {

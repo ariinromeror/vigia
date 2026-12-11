@@ -56,12 +56,16 @@ export async function deleteSession(db: Db, tokenHash: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.idHash, tokenHash));
 }
 
-export async function touchSession(
-  db: Db,
-  token: string,
-  nowMs: number,
-): Promise<SessionContext | null> {
-  const tokenHash = hashToken(token);
+export interface SessionRow {
+  userId: string;
+  username: string;
+  csrfToken: string;
+  lastSeenAt: Date;
+  expiresAt: Date;
+}
+
+/** Read-only lookup of a session row by token hash; no expiry check, no writes. */
+export async function findSessionRow(db: Db, tokenHash: string): Promise<SessionRow | null> {
   const rows = await db
     .select({
       userId: sessions.userId,
@@ -73,13 +77,10 @@ export async function touchSession(
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(eq(sessions.idHash, tokenHash));
-  const row = rows[0];
-  if (!row) return null;
-  if (!isSessionAlive(row, nowMs)) {
-    await deleteSession(db, tokenHash);
-    return null;
-  }
-  await db.update(sessions).set({ lastSeenAt: new Date(nowMs) }).where(eq(sessions.idHash, tokenHash));
+  return rows[0] ?? null;
+}
+
+export function toSessionContext(tokenHash: string, row: SessionRow): SessionContext {
   return {
     tokenHash,
     userId: row.userId,
@@ -87,4 +88,20 @@ export async function touchSession(
     csrfToken: row.csrfToken,
     expiresAt: row.expiresAt,
   };
+}
+
+export async function touchSession(
+  db: Db,
+  token: string,
+  nowMs: number,
+): Promise<SessionContext | null> {
+  const tokenHash = hashToken(token);
+  const row = await findSessionRow(db, tokenHash);
+  if (!row) return null;
+  if (!isSessionAlive(row, nowMs)) {
+    await deleteSession(db, tokenHash);
+    return null;
+  }
+  await db.update(sessions).set({ lastSeenAt: new Date(nowMs) }).where(eq(sessions.idHash, tokenHash));
+  return toSessionContext(tokenHash, row);
 }

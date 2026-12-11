@@ -1,0 +1,19 @@
+import type { Db } from '@vigia/db';
+import { findSessionRow, hashToken, isSessionAlive, toSessionContext } from './sessions.ts';
+import type { SessionContext } from './sessions.ts';
+
+/**
+ * Validates a session token like touchSession, but only reads: it does not
+ * refresh lastSeenAt and does not delete an expired row. Used by live
+ * connections that must not keep a session alive by themselves.
+ */
+export async function peekSession(
+  db: Db,
+  token: string,
+  nowMs: number,
+): Promise<SessionContext | null> {
+  const tokenHash = hashToken(token);
+  const row = await findSessionRow(db, tokenHash);
+  if (!row || !isSessionAlive(row, nowMs)) return null;
+  return toSessionContext(tokenHash, row);
+}
