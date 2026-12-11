@@ -1,8 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { HomePage } from './home/home-page.tsx';
 import { IconsSprite } from './icons/icons-sprite.tsx';
+import { LiveProvider } from './live/live-provider.tsx';
 import { LoginPage } from './login/login-page.tsx';
 import { RequireSession } from './session/require-session.tsx';
+import { ServerPage } from './server/server-page.tsx';
 import { SessionProvider } from './session/session-provider.tsx';
 import { AppShell } from './shell/app-shell.tsx';
 
@@ -10,16 +12,19 @@ import { AppShell } from './shell/app-shell.tsx';
 export function App() {
   return (
     <SessionProvider>
-      <IconsSprite />
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route element={<RequireSession />}>
-          <Route element={<AppShell />}>
-            <Route index element={<HomePage />} />
+      <LiveProvider>
+        <IconsSprite />
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<RequireSession />}>
+            <Route element={<AppShell />}>
+              <Route index element={<HomePage />} />
+              <Route path="server" element={<ServerPage />} />
+            </Route>
           </Route>
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </LiveProvider>
     </SessionProvider>
   );
 }

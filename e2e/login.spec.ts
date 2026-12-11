@@ -16,13 +16,15 @@ async function fillForm(page: Page, code: string): Promise<void> {
 async function signIn(page: Page): Promise<void> {
   await page.goto('/login');
   await fillForm(page, codeForLogin(successfulLogins));
-  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible();
+  // The home h1 is screen-reader only, so it is attached but never "visible".
+  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeAttached();
   successfulLogins += 1;
 }
 
-test('signing in shows the home screen with the user name', async ({ page }) => {
+test('signing in shows the home screen and the user name in the menu', async ({ page }) => {
   await signIn(page);
-  await expect(page.getByText(`Hola, ${E2E_USERNAME}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir menú' }).click();
+  await expect(page.locator('.sidebar-foot').getByText(E2E_USERNAME)).toBeVisible();
 });
 
 test('signing out goes back to the sign-in screen', async ({ page }) => {

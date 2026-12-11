@@ -5,6 +5,7 @@ import type { RawData } from 'ws';
 import type { LatestStore } from '../ingest/latest-store.ts';
 import { LIVE_CLOSE } from './close-codes.ts';
 import type { LogRelay } from './log-relay.ts';
+import type { TrafficLightService } from '../status/traffic-light-service.ts';
 import { rawToText } from './raw-text.ts';
 import { sendLive } from './send.ts';
 import { watchSession } from './session-watch.ts';
@@ -14,6 +15,7 @@ import { createSubscriptions } from './subscriptions.ts';
 export interface LiveConnectionDeps {
   latest: LatestStore;
   logs: LogRelay;
+  trafficLight: TrafficLightService;
   watch: SessionWatchDeps;
 }
 
@@ -41,7 +43,7 @@ export function startConnection(
   const send = (message: LiveServerMessage): void => {
     sendLive(socket, message);
   };
-  const subscriptions = createSubscriptions(deps.latest, deps.logs, send);
+  const subscriptions = createSubscriptions(deps.latest, deps.logs, deps.trafficLight, send);
   const stopWatch = watchSession(deps.watch, token, () => {
     socket.close(LIVE_CLOSE.unauthorized, 'session expired');
   });

@@ -1,0 +1,53 @@
+/* Vigía web: traffic light card and chart header (DESIGN.md §3). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.signal {
+  --status: var(--color-ok);
+  --status-soft: var(--color-ok-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--status-soft);
+  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
+  border-radius: var(--radius-lg);
+}
+.signal--warn {
+  --status: var(--color-warn);
+  --status-soft: var(--color-warn-soft);
+}
+.signal--bad {
+  --status: var(--color-bad);
+  --status-soft: var(--color-bad-soft);
+}
+.signal-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  color: var(--status);
+}
+.signal-body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.signal-word {
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  color: var(--status);
+}
+.signal-text {
+  max-width: var(--prose-max);
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+.chart-now {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

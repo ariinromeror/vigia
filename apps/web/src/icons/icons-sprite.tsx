@@ -8,6 +8,10 @@ export function IconsSprite() {
           <path d="M12 9v4" />
           <path d="M12 17h.01" />
         </symbol>
+        <symbol id="i-ok" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m8 12 3 3 5-6" />
+        </symbol>
         <symbol id="i-bad" viewBox="0 0 24 24">
           <path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z" />
           <path d="m15 9-6 6M9 9l6 6" />

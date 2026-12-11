@@ -1,5 +1,6 @@
 export type IconName =
   | 'info'
+  | 'ok'
   | 'bad'
   | 'eye'
   | 'menu'

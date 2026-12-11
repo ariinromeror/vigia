@@ -58,13 +58,4 @@ describe('live host and apps topics', () => {
     await signedPost(t, APPS_PATH, validApps);
     expect(await client.next()).toEqual({ type: 'apps', data: validApps });
   });
-
-  it('accepts traffic-light as a topic without sending anything yet', async () => {
-    const client = await connectReady(url, cookie);
-    client.send({ type: 'subscribe', topic: 'traffic-light' });
-    client.send({ type: 'subscribe', topic: 'apps' });
-    await client.sync();
-    await signedPost(t, APPS_PATH, validApps);
-    expect(await client.next()).toEqual({ type: 'apps', data: validApps });
-  });
 });

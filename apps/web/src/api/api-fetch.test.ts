@@ -1,6 +1,12 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { mockApi, callsTo } from '../test/fetch-mock.ts';
-import { ApiRequestError, apiFetch, configureApi, setCsrfToken } from './api-fetch.ts';
+import {
+  ApiRequestError,
+  apiFetch,
+  configureApi,
+  expireSession,
+  setCsrfToken,
+} from './api-fetch.ts';
 
 const navigate = vi.fn();
 const clearSession = vi.fn();
@@ -87,5 +93,14 @@ describe('apiFetch responses', () => {
     const error = (await apiFetch('/api/x').catch((e: unknown) => e)) as ApiRequestError;
     expect(error.status).toBe(500);
     expect(error.code).toBeUndefined();
+  });
+});
+
+describe('expireSession', () => {
+  it('expireSession sends to login with expired notice', () => {
+    setCsrfToken('tok');
+    expireSession();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/login?expired=1');
+    expect(clearSession).toHaveBeenCalledOnce();
   });
 });

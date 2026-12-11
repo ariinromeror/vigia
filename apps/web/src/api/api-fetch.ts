@@ -33,6 +33,13 @@ export function setCsrfToken(token: string | null): void {
   csrfToken = token;
 }
 
+/** Ends the local session and sends the user to the login page with the expired notice. */
+export function expireSession(): void {
+  csrfToken = null;
+  hooks.navigate('/login?expired=1');
+  hooks.clearSession();
+}
+
 const LOGIN_PATH = '/api/auth/login';
 const SAFE_METHODS = ['GET', 'HEAD'];
 
@@ -69,9 +76,7 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<un
   }
   if (response.ok) return response.status === 204 ? undefined : readJson(response);
   if (response.status === 401 && csrfToken !== null && path !== LOGIN_PATH) {
-    csrfToken = null;
-    hooks.navigate('/login?expired=1');
-    hooks.clearSession();
+    expireSession();
   }
   throw await toRequestError(response);
 }

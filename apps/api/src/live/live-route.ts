@@ -7,6 +7,7 @@ import type { Db } from '@vigia/db';
 import { LIVE_CLOSE, SESSION_CHECK_MS } from './close-codes.ts';
 import { startConnection } from './connection.ts';
 import type { LogRelay } from './log-relay.ts';
+import type { TrafficLightService } from '../status/traffic-light-service.ts';
 import { createSessionCounter } from './session-counter.ts';
 
 export interface LiveRouteDeps {
@@ -14,6 +15,7 @@ export interface LiveRouteDeps {
   config: Pick<Config, 'domain' | 'sessionCookieName'>;
   clock: () => number;
   logs: LogRelay;
+  trafficLight: TrafficLightService;
   /** How often open sockets re-check their session. */
   checkIntervalMs?: number;
 }
@@ -24,6 +26,7 @@ export function registerLiveRoute(app: FastifyInstance, deps: LiveRouteDeps): vo
   const connectionDeps = {
     latest: app.latest,
     logs: deps.logs,
+    trafficLight: deps.trafficLight,
     watch: { db: deps.db, clock: deps.clock, intervalMs: deps.checkIntervalMs ?? SESSION_CHECK_MS },
   };
 

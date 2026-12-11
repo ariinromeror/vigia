@@ -1,0 +1,59 @@
+/* Time chart (uPlot): the library draws the canvas, these rules style the frame and tooltip. */
+.time-chart {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+/* The card already shows the title; this one only names the figure for screen readers. */
+.time-chart-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.time-chart-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.time-chart-plot {
+  position: relative;
+  min-width: 0;
+}
+.time-chart-plot .uplot {
+  font-family: var(--font-sans);
+}
+.time-chart-tooltip {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 200px;
+  margin: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+.time-chart-tooltip strong {
+  font-weight: var(--weight-semibold);
+}
+.time-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

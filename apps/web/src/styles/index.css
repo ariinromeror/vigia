@@ -3,9 +3,12 @@
 @import url('base.css');
 @import url('buttons.css');
 @import url('cards.css');
+@import url('signal.css');
+@import url('kpis.css');
 @import url('forms.css');
 @import url('states.css');
 @import url('page.css');
 @import url('app-shell.css');
 @import url('sidebar.css');
 @import url('auth.css');
+@import url('time-chart.css');

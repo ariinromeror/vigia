@@ -54,9 +54,15 @@ describe('LiveClientMessage', () => {
 });
 
 describe('TrafficLight', () => {
-  it('accepts a level with and without reason', () => {
-    expect(TrafficLight.safeParse({ level: 'green', reasonKey: null }).success).toBe(true);
-    expect(TrafficLight.safeParse({ level: 'red', reasonKey: 'disk.full' }).success).toBe(true);
+  it('accepts a level with and without reasons', () => {
+    expect(TrafficLight.safeParse({ level: 'green', reasons: [] }).success).toBe(true);
+    const red = { level: 'red', reasons: [{ code: 'disk-critical', value: 96 }] };
+    expect(TrafficLight.safeParse(red).success).toBe(true);
+  });
+
+  it('rejects an unknown reason code', () => {
+    const bad = { level: 'red', reasons: [{ code: 'nope' }] };
+    expect(TrafficLight.safeParse(bad).success).toBe(false);
   });
 });
 
@@ -65,7 +71,7 @@ describe('LiveServerMessage', () => {
     const messages = [
       { type: 'host', data: host },
       { type: 'apps', data: { at: host.at, apps: [] } },
-      { type: 'traffic-light', data: { level: 'yellow', reasonKey: null } },
+      { type: 'traffic-light', data: { level: 'yellow', reasons: [{ code: 'internet-down', since: host.at }] } },
       { type: 'log', app: 'web', line: { at: host.at, stream: 'stdout', text: 'hi' } },
       { type: 'error', code: 'bad-topic' },
     ];

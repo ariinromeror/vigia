@@ -14,3 +14,5 @@ export { LiveClientMessage, LiveServerMessage, LiveTopic, TrafficLight } from '.
 export { CheckKind, CheckResult, CheckStatus, WebCheck, WebCheckInput } from './checks.ts';
 export { classifyResult, uptimePct } from './checks-classify.ts';
 export type { RawProbe } from './checks-classify.ts';
+export { computeTrafficLight } from './traffic-light/compute.ts';
+export { ReasonCode, TrafficLightReason } from './traffic-light/types.ts';

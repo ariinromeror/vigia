@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { AppNameSchema } from './gatekeeper-ops.ts';
 import { AppsSnapshot, HostStatus, LogLine } from './metrics.ts';
+import { TrafficLight } from './traffic-light/types.ts';
+
+export { TrafficLight };
 
 const LOGS_PREFIX = 'logs:';
 
@@ -21,13 +24,6 @@ export const LiveClientMessage = z.strictObject({
   topic: LiveTopic,
 });
 export type LiveClientMessage = z.infer<typeof LiveClientMessage>;
-
-// Placeholder shape: el Paso 8 lo completa.
-export const TrafficLight = z.object({
-  level: z.enum(['green', 'yellow', 'red']),
-  reasonKey: z.string().nullable(),
-});
-export type TrafficLight = z.infer<typeof TrafficLight>;
 
 export const LiveServerMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('host'), data: HostStatus }),

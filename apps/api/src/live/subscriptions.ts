@@ -2,6 +2,8 @@ import type { LiveClientMessage, LiveServerMessage } from '@vigia/shared';
 import type { LatestKind, LatestStore } from '../ingest/latest-store.ts';
 import type { LogRelay } from './log-relay.ts';
 import { createLogTopics } from './log-topics.ts';
+import { createTrafficLightTopic } from './traffic-light-topic.ts';
+import type { TrafficLightService } from '../status/traffic-light-service.ts';
 
 export interface Subscriptions {
   handle: (message: LiveClientMessage) => void;
@@ -15,10 +17,12 @@ const LOGS_PREFIX = 'logs:';
 export function createSubscriptions(
   latest: LatestStore,
   logs: LogRelay,
+  trafficLight: TrafficLightService,
   send: (message: LiveServerMessage) => void,
 ): Subscriptions {
   const topics = new Set<string>();
   const logTopics = createLogTopics(logs, send);
+  const lightTopic = createTrafficLightTopic(trafficLight, latest, send);
 
   const sendLatest = (kind: LatestKind): void => {
     if (kind === 'host') {
@@ -38,12 +42,18 @@ export function createSubscriptions(
     dispose() {
       removeListener();
       logTopics.dispose();
+      lightTopic.dispose();
     },
     handle({ type, topic }) {
       if (topic.startsWith(LOGS_PREFIX)) {
         const app = topic.slice(LOGS_PREFIX.length);
         if (type === 'subscribe') logTopics.subscribe(app);
         else logTopics.unsubscribe(app);
+        return;
+      }
+      if (topic === 'traffic-light') {
+        if (type === 'subscribe') lightTopic.subscribe();
+        else lightTopic.unsubscribe();
         return;
       }
       if (type === 'unsubscribe') {

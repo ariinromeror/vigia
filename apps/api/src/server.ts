@@ -24,6 +24,8 @@ import { registerSecurityHeaders } from './security/headers.ts';
 import { MAX_PAYLOAD_BYTES } from './live/close-codes.ts';
 import { createLogRelay } from './live/log-relay.ts';
 import { registerLiveRoute } from './live/live-route.ts';
+import { registerTrafficLightRoute } from './status/traffic-light-route.ts';
+import { createTrafficLightService } from './status/traffic-light-service.ts';
 import { registerWeb } from './web/serve-web.ts';
 
 export async function buildServer(
@@ -69,7 +71,9 @@ export async function buildServer(
   app.addHook('onClose', () => {
     logRelay.closeAll();
   });
-  registerLiveRoute(app, { db, config, clock, logs: logRelay });
+  const trafficLight = createTrafficLightService({ db, serverId, latest, clock });
+  registerTrafficLightRoute(app, trafficLight);
+  registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.
   if (config.gatekeeperSecret && config.gatekeeperIp) {
     await registerIngestRoutes(app, {

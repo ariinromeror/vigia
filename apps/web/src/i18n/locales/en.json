@@ -22,7 +22,142 @@
     "title": "Home",
     "greeting": "Hello, {{username}}",
     "emptyTitle": "No server data yet",
-    "emptyText": "You will see your server's status here as soon as it is connected."
+    "emptyText": "You will see your server's status here as soon as it is connected.",
+    "loading": "Loading",
+    "errorTitle": "The status could not be loaded",
+    "errorText": "Something went wrong talking to the server. Try again in a moment.",
+    "kpi": {
+      "now": "Right now",
+      "cpu": "Processor",
+      "memory": "Memory",
+      "memoryOf": "of {{total}} GB",
+      "disk": "Disk",
+      "diskFree": "{{free}} GB free",
+      "temperature": "Temperature",
+      "temperatureNone": "No sensor",
+      "apps": "Apps running",
+      "appsOf": "of {{total}}",
+      "appsNone": "No app data yet"
+    },
+    "memoryChart": {
+      "title": "Memory in the last 24 h",
+      "series": "Memory used",
+      "now": "Now {{used}} GB of {{total}} GB",
+      "aria": "Memory used in the last 24 hours, in GB",
+      "empty": "No memory readings yet.",
+      "more": "Details on memory, processor, disk and network are in"
+    }
+  },
+  "server": {
+    "title": "Server",
+    "subtitle": "How your server is doing now and how it has been over time.",
+    "loading": "Loading",
+    "loadError": "The history could not be loaded. Try again in a moment.",
+    "range": {
+      "label": "Period",
+      "options": { "1h": "1 h", "24h": "24 h", "7d": "7 d", "30d": "30 d", "1y": "1 year" },
+      "long": {
+        "1h": "in the last hour",
+        "24h": "in the last 24 hours",
+        "7d": "in the last 7 days",
+        "30d": "in the last 30 days",
+        "1y": "in the last year"
+      }
+    },
+    "kpi": {
+      "now": "Right now",
+      "cpu": "Processor",
+      "cpuStats": "Average {{avg}} %, maximum {{max}} %",
+      "memory": "Memory",
+      "memoryOf": "of {{total}} GB",
+      "disk": "Disk",
+      "diskOf": "{{used}} of {{total}} GB",
+      "temperature": "Temperature",
+      "temperatureMax": "Maximum {{max}} °C",
+      "temperatureNone": "No sensor",
+      "uptime": "Uptime",
+      "uptimeSince": "Since {{date}}",
+      "none": "No measurements yet",
+      "days_one": "day",
+      "days_other": "days",
+      "hours_one": "hour",
+      "hours_other": "hours",
+      "minutes_one": "minute",
+      "minutes_other": "minutes"
+    },
+    "charts": {
+      "noPoints": "No measurements saved in this period.",
+      "cpu": {
+        "title": "Processor",
+        "now": "Now {{value}} %",
+        "aria": "Processor use {{period}}, in %: maximum {{max}} %."
+      },
+      "memory": {
+        "title": "Memory",
+        "now": "Now {{used}} GB of {{total}} GB",
+        "aria": "Memory used {{period}}, in GB: maximum {{max}} GB."
+      },
+      "disk": {
+        "title": "Disk",
+        "now": "Now {{used}} GB of {{total}} GB",
+        "aria": "Disk space used {{period}}, in GB: maximum {{max}} GB."
+      },
+      "network": {
+        "title": "Network",
+        "now": "Now {{rx}} KB/s down and {{tx}} KB/s up",
+        "rx": "Download",
+        "tx": "Upload",
+        "aria": "Network traffic {{period}}, in KB/s: peak download {{rx}} and peak upload {{tx}}."
+      },
+      "load": {
+        "title": "Load",
+        "now": "Now {{value}}",
+        "aria": "Server load {{period}}: maximum {{max}}."
+      },
+      "temperature": {
+        "title": "Temperature",
+        "now": "Now {{value}} °C",
+        "aria": "Server temperature {{period}}, in °C: maximum {{max}} °C."
+      }
+    },
+    "silent": {
+      "title": "No measurements are arriving from the server",
+      "text": "The part of Vigía that measures the server has not answered since {{since}}. The charts show what was saved until then; nothing has been lost.",
+      "textNosince": "The part of Vigía that measures the server is not answering. The charts show what was saved until then; nothing has been lost.",
+      "check": "Check now",
+      "stillNone": "Still no measurements",
+      "received": "Measurement received"
+    },
+    "empty": {
+      "title": "No measurements yet",
+      "text": "Vigía has just started. It takes its first measurement within a minute and the charts fill in by themselves from there."
+    }
+  },
+  "trafficLight": {
+    "level": { "green": "All good", "yellow": "Attention", "red": "Problem" },
+    "allFine": "Your server and your apps are working normally.",
+    "more_one": "… and {{count}} more thing",
+    "more_other": "… and {{count}} more things",
+    "reason": {
+      "gatekeeper-silent": "The part of Vigía that measures the server has not answered since {{since}}",
+      "gatekeeper-silent-nosince": "The part of Vigía that measures the server is not answering",
+      "check-down": "{{subject}} has not answered since {{since}}",
+      "check-down-nosince": "{{subject}} is not answering",
+      "app-stopped": "Your app {{subject}} has not answered since {{since}}",
+      "app-stopped-nosince": "Your app {{subject}} is stopped",
+      "app-unhealthy": "Your app {{subject}} reports it is not well since {{since}}",
+      "app-unhealthy-nosince": "Your app {{subject}} reports it is not well",
+      "disk-critical": "The disk is almost full: {{value}} % used",
+      "disk-high": "The disk is filling up: {{value}} % used",
+      "memory-high": "The server is short on memory: {{value}} % used",
+      "swap-high": "The server is using a lot of swap memory: {{value}} %",
+      "temp-high": "The server is hot: {{value}} °C",
+      "on-battery": "The server is running on battery",
+      "smart-warning": "The disk warns that it may fail",
+      "app-restarting": "Your app {{subject}} keeps restarting",
+      "internet-down": "The server has had no internet since {{since}}",
+      "internet-down-nosince": "The server has no internet"
+    }
   },
   "preferences": {
     "language": "Language",

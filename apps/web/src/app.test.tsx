@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
@@ -6,6 +6,9 @@ import { App } from './app.tsx';
 import { apiFetch } from './api/api-fetch.ts';
 import { callsTo, mockApi } from './test/fetch-mock.ts';
 import { SESSION } from './test/session-fixture.ts';
+
+// uPlot needs matchMedia, which jsdom lacks; the chart itself is tested in charts/.
+vi.mock('./charts/time-chart.tsx', () => ({ TimeChart: () => null }));
 
 const OPEN_SESSION = {
   'GET /api/session': () => ({ status: 200, body: SESSION }),
@@ -64,7 +67,6 @@ describe('App routing', () => {
 
 describe('App side menu', () => {
   const DISABLED = [
-    'Servidor',
     'Apps',
     'Problemas',
     'Línea de tiempo',

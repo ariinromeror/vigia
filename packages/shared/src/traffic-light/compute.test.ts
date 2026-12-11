@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { computeTrafficLight } from './compute.ts';
+import { app, healthyHost, SINCE } from './test-fixtures.ts';
+
+const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null };
+const disk = (pct: number) => ({ ...healthyHost, diskUsedBytes: pct, diskTotalBytes: 100 });
+
+describe('computeTrafficLight', () => {
+  it('all fine is green with no reasons', () => {
+    expect(computeTrafficLight({ ...base, apps: [app()] })).toEqual({ level: 'green', reasons: [] });
+  });
+
+  it('disk 86 % is yellow disk-high', () => {
+    const r = computeTrafficLight({ ...base, host: disk(86) });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons).toEqual([{ code: 'disk-high', value: 86 }]);
+  });
+
+  it('check down is red and first', () => {
+    const r = computeTrafficLight({
+      ...base,
+      host: disk(86),
+      checks: [{ name: 'blog', status: 'down', since: SINCE }],
+    });
+    expect(r.level).toBe('red');
+    expect(r.reasons[0]).toEqual({ code: 'check-down', subject: 'blog', since: SINCE });
+    expect(r.reasons[1]?.code).toBe('disk-high');
+  });
+
+  it('asleep render is green', () => {
+    const r = computeTrafficLight({
+      ...base,
+      checks: [{ name: 'render', status: 'asleep', since: SINCE }],
+    });
+    expect(r).toEqual({ level: 'green', reasons: [] });
+  });
+
+  it('no host data is red gatekeeper-silent', () => {
+    const r = computeTrafficLight({ ...base, host: null, hostAgeS: null });
+    expect(r).toEqual({ level: 'red', reasons: [{ code: 'gatekeeper-silent' }] });
+  });
+
+  it('host age 31 s is red', () => {
+    const r = computeTrafficLight({ ...base, hostAgeS: 31 });
+    expect(r.level).toBe('red');
+    expect(r.reasons[0]?.code).toBe('gatekeeper-silent');
+  });
+
+  it('host age 30 s is still green', () => {
+    expect(computeTrafficLight({ ...base, hostAgeS: 30 }).level).toBe('green');
+  });
+
+  it('disk 95 % is red disk-critical only', () => {
+    const r = computeTrafficLight({ ...base, host: disk(95) });
+    expect(r.level).toBe('red');
+    expect(r.reasons).toEqual([{ code: 'disk-critical', value: 95 }]);
+  });
+
+  it('stopped manageable app is red app-stopped', () => {
+    const r = computeTrafficLight({ ...base, apps: [app({ name: 'api', state: 'exited' })] });
+    expect(r.level).toBe('red');
+    expect(r.reasons).toEqual([{ code: 'app-stopped', subject: 'api' }]);
+  });
+
+  it('restarting app is yellow', () => {
+    const r = computeTrafficLight({ ...base, apps: [app({ name: 'api', state: 'restarting' })] });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons).toEqual([{ code: 'app-restarting', subject: 'api' }]);
+  });
+
+  it('internet down is yellow with since', () => {
+    const r = computeTrafficLight({ ...base, internetDownSince: SINCE });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons).toEqual([{ code: 'internet-down', since: SINCE }]);
+  });
+
+  it('on battery is yellow', () => {
+    const battery = { levelPct: 80, pluggedIn: false, healthPct: null };
+    const r = computeTrafficLight({ ...base, host: { ...healthyHost, battery } });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons[0]?.code).toBe('on-battery');
+  });
+
+  it('smart not ok is yellow', () => {
+    const smart = { ok: false, wearPct: null, reallocatedSectors: null, tempC: null, checkedAt: SINCE };
+    const r = computeTrafficLight({ ...base, host: { ...healthyHost, smart } });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons[0]?.code).toBe('smart-warning');
+  });
+});

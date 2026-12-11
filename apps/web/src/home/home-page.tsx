@@ -1,17 +1,39 @@
 import { useTranslation } from 'react-i18next';
-import { useSession } from '../session/session-context.ts';
+import { useLive } from '../live/use-live.ts';
+import { StatusLight } from '../status-light/status-light.tsx';
+import { useTrafficLight } from '../status-light/use-traffic-light.ts';
+import { HomeKpis } from './home-kpis.tsx';
+import { HomeMemoryChart } from './home-memory-chart.tsx';
 
 export function HomePage() {
   const { t } = useTranslation();
-  const { session } = useSession();
+  const { light, lastKnownAt, loading, failed } = useTrafficLight();
+  const host = useLive('host').data;
+  const apps = useLive('apps').data;
   return (
     <>
       <h1 className="sr-only">{t('home.title')}</h1>
-      <section className="card state" aria-labelledby="home-greeting">
-        <h2 id="home-greeting">{t('home.greeting', { username: session?.username ?? '' })}</h2>
-        <p className="state-title">{t('home.emptyTitle')}</p>
-        <p>{t('home.emptyText')}</p>
-      </section>
+      {light && <StatusLight light={light} lastKnownAt={lastKnownAt} />}
+      {loading && (
+        <section className="card state" role="status">
+          <p>{t('home.loading')}</p>
+        </section>
+      )}
+      {failed && (
+        <section className="card state state--error" role="alert">
+          <p className="state-title">{t('home.errorTitle')}</p>
+          <p>{t('home.errorText')}</p>
+        </section>
+      )}
+      {host ? (
+        <HomeKpis host={host} apps={apps} />
+      ) : (
+        <section className="card state">
+          <p className="state-title">{t('home.emptyTitle')}</p>
+          <p>{t('home.emptyText')}</p>
+        </section>
+      )}
+      <HomeMemoryChart host={host} />
     </>
   );
 }

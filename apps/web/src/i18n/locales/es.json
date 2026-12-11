@@ -22,7 +22,142 @@
     "title": "Inicio",
     "greeting": "Hola, {{username}}",
     "emptyTitle": "Aún no hay datos del servidor",
-    "emptyText": "Aquí verás el estado de tu servidor en cuanto esté conectado."
+    "emptyText": "Aquí verás el estado de tu servidor en cuanto esté conectado.",
+    "loading": "Cargando",
+    "errorTitle": "No se ha podido cargar el estado",
+    "errorText": "Algo ha fallado al hablar con el servidor. Vuelve a probar en un momento.",
+    "kpi": {
+      "now": "Ahora mismo",
+      "cpu": "Procesador",
+      "memory": "Memoria",
+      "memoryOf": "de {{total}} GB",
+      "disk": "Disco",
+      "diskFree": "Quedan {{free}} GB libres",
+      "temperature": "Temperatura",
+      "temperatureNone": "Sin sensor",
+      "apps": "Apps funcionando",
+      "appsOf": "de {{total}}",
+      "appsNone": "Aún no hay datos de las apps"
+    },
+    "memoryChart": {
+      "title": "Memoria en las últimas 24 h",
+      "series": "Memoria usada",
+      "now": "Ahora {{used}} GB de {{total}} GB",
+      "aria": "Memoria usada en las últimas 24 horas, en GB",
+      "empty": "Aún no hay medidas de memoria.",
+      "more": "Los detalles de memoria, procesador, disco y red están en"
+    }
+  },
+  "server": {
+    "title": "Servidor",
+    "subtitle": "Cómo va tu servidor ahora y cómo ha ido en el tiempo.",
+    "loading": "Cargando",
+    "loadError": "No se ha podido cargar el histórico. Vuelve a probar en un momento.",
+    "range": {
+      "label": "Periodo",
+      "options": { "1h": "1 h", "24h": "24 h", "7d": "7 d", "30d": "30 d", "1y": "1 año" },
+      "long": {
+        "1h": "en la última hora",
+        "24h": "en las últimas 24 horas",
+        "7d": "en los últimos 7 días",
+        "30d": "en los últimos 30 días",
+        "1y": "en el último año"
+      }
+    },
+    "kpi": {
+      "now": "Ahora mismo",
+      "cpu": "Procesador",
+      "cpuStats": "Media {{avg}} %, máximo {{max}} %",
+      "memory": "Memoria",
+      "memoryOf": "de {{total}} GB",
+      "disk": "Disco",
+      "diskOf": "{{used}} de {{total}} GB",
+      "temperature": "Temperatura",
+      "temperatureMax": "Máximo {{max}} °C",
+      "temperatureNone": "Sin sensor",
+      "uptime": "Encendido",
+      "uptimeSince": "Desde el {{date}}",
+      "none": "Sin medidas todavía",
+      "days_one": "día",
+      "days_other": "días",
+      "hours_one": "hora",
+      "hours_other": "horas",
+      "minutes_one": "minuto",
+      "minutes_other": "minutos"
+    },
+    "charts": {
+      "noPoints": "No hay medidas guardadas en este periodo.",
+      "cpu": {
+        "title": "Procesador",
+        "now": "Ahora {{value}} %",
+        "aria": "Uso del procesador {{period}}, en %: máximo {{max}} %."
+      },
+      "memory": {
+        "title": "Memoria",
+        "now": "Ahora {{used}} GB de {{total}} GB",
+        "aria": "Memoria usada {{period}}, en GB: máximo {{max}} GB."
+      },
+      "disk": {
+        "title": "Disco",
+        "now": "Ahora {{used}} GB de {{total}} GB",
+        "aria": "Espacio de disco usado {{period}}, en GB: máximo {{max}} GB."
+      },
+      "network": {
+        "title": "Red",
+        "now": "Ahora baja {{rx}} KB/s y sube {{tx}} KB/s",
+        "rx": "Bajada",
+        "tx": "Subida",
+        "aria": "Tráfico de red {{period}}, en KB/s: bajada máxima {{rx}} y subida máxima {{tx}}."
+      },
+      "load": {
+        "title": "Carga",
+        "now": "Ahora {{value}}",
+        "aria": "Carga del servidor {{period}}: máximo {{max}}."
+      },
+      "temperature": {
+        "title": "Temperatura",
+        "now": "Ahora {{value}} °C",
+        "aria": "Temperatura del servidor {{period}}, en °C: máximo {{max}} °C."
+      }
+    },
+    "silent": {
+      "title": "No llegan medidas del servidor",
+      "text": "La parte de Vigía que mide el servidor no responde desde las {{since}}. Las gráficas muestran lo guardado hasta entonces; no se ha perdido nada.",
+      "textNosince": "La parte de Vigía que mide el servidor no responde. Las gráficas muestran lo guardado hasta entonces; no se ha perdido nada.",
+      "check": "Comprobar ahora",
+      "stillNone": "Todavía sin medidas",
+      "received": "Medida recibida"
+    },
+    "empty": {
+      "title": "Aún no hay medidas",
+      "text": "Vigía acaba de arrancar. Toma la primera medida en menos de un minuto y las gráficas se llenan solas a partir de ahí."
+    }
+  },
+  "trafficLight": {
+    "level": { "green": "Todo bien", "yellow": "Atención", "red": "Problema" },
+    "allFine": "Tu servidor y tus apps funcionan con normalidad.",
+    "more_one": "… y {{count}} cosa más",
+    "more_other": "… y {{count}} cosas más",
+    "reason": {
+      "gatekeeper-silent": "La parte de Vigía que mide el servidor no responde desde las {{since}}",
+      "gatekeeper-silent-nosince": "La parte de Vigía que mide el servidor no responde",
+      "check-down": "{{subject}} no responde desde las {{since}}",
+      "check-down-nosince": "{{subject}} no responde",
+      "app-stopped": "Tu app {{subject}} no responde desde las {{since}}",
+      "app-stopped-nosince": "Tu app {{subject}} está parada",
+      "app-unhealthy": "Tu app {{subject}} dice que no está bien desde las {{since}}",
+      "app-unhealthy-nosince": "Tu app {{subject}} dice que no está bien",
+      "disk-critical": "El disco está casi lleno: {{value}} % usado",
+      "disk-high": "El disco se está llenando: {{value}} % usado",
+      "memory-high": "El servidor va justo de memoria: {{value}} % usada",
+      "swap-high": "El servidor usa mucha memoria de reserva: {{value}} %",
+      "temp-high": "El servidor está caliente: {{value}} °C",
+      "on-battery": "El servidor funciona con batería",
+      "smart-warning": "El disco avisa de que puede fallar",
+      "app-restarting": "Tu app {{subject}} se reinicia una y otra vez",
+      "internet-down": "El servidor no tiene internet desde las {{since}}",
+      "internet-down-nosince": "El servidor no tiene internet"
+    }
   },
   "preferences": {
     "language": "Idioma",
