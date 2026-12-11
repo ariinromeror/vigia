@@ -10,6 +10,7 @@ export default defineConfig({
       reporter: ['text', 'html', 'json-summary'],
       reportsDirectory: 'coverage',
       thresholds: {
+        'apps/gatekeeper/src/**': { lines: 80, functions: 80, branches: 80, statements: 80 },
         'apps/api/src/auth/**': { lines: 80, functions: 80, branches: 80, statements: 80 },
         'apps/api/src/security/**': { lines: 80, functions: 80, branches: 80, statements: 80 },
         'packages/shared/src/signing/**': { lines: 80, functions: 80, branches: 80, statements: 80 },

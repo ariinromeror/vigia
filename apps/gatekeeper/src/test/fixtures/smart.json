@@ -1,0 +1,7 @@
+{
+  "smartctl": { "exit_status": 0 },
+  "local_time": { "time_t": 1796983200, "asctime": "Fri Dec 11 10:00:00 2026" },
+  "smart_status": { "passed": true },
+  "temperature": { "current": 38 },
+  "nvme_smart_health_information_log": { "percentage_used": 7 }
+}
