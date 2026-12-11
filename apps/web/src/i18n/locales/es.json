@@ -1,6 +1,11 @@
 {
-  "app": { "name": "Vigía", "server": "homelab" },
-  "session": { "checking": "Comprobando tu sesión" },
+  "app": {
+    "name": "Vigía",
+    "server": "homelab"
+  },
+  "session": {
+    "checking": "Comprobando tu sesión"
+  },
   "menu": {
     "open": "Abrir menú",
     "close": "Cerrar menú",
@@ -17,7 +22,9 @@
       "settings": "Ajustes"
     }
   },
-  "shell": { "signOut": "Salir" },
+  "shell": {
+    "signOut": "Salir"
+  },
   "home": {
     "title": "Inicio",
     "greeting": "Hola, {{username}}",
@@ -55,7 +62,13 @@
     "loadError": "No se ha podido cargar el histórico. Vuelve a probar en un momento.",
     "range": {
       "label": "Periodo",
-      "options": { "1h": "1 h", "24h": "24 h", "7d": "7 d", "30d": "30 d", "1y": "1 año" },
+      "options": {
+        "1h": "1 h",
+        "24h": "24 h",
+        "7d": "7 d",
+        "30d": "30 d",
+        "1y": "1 año"
+      },
       "long": {
         "1h": "en la última hora",
         "24h": "en las últimas 24 horas",
@@ -134,7 +147,11 @@
     }
   },
   "trafficLight": {
-    "level": { "green": "Todo bien", "yellow": "Atención", "red": "Problema" },
+    "level": {
+      "green": "Todo bien",
+      "yellow": "Atención",
+      "red": "Problema"
+    },
     "allFine": "Tu servidor y tus apps funcionan con normalidad.",
     "more_one": "… y {{count}} cosa más",
     "more_other": "… y {{count}} cosas más",
@@ -162,8 +179,14 @@
   "preferences": {
     "language": "Idioma",
     "theme": "Tema",
-    "languages": { "es": "Español", "en": "English" },
-    "themes": { "light": "Claro", "dark": "Oscuro" }
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    },
+    "themes": {
+      "light": "Claro",
+      "dark": "Oscuro"
+    }
   },
   "login": {
     "title": "Entrar",
@@ -202,6 +225,214 @@
       "generic": {
         "title": "No se ha podido entrar",
         "body": "Algo ha fallado al conectar con el servidor. Vuelve a probar en un momento."
+      }
+    }
+  },
+  "apps": {
+    "title": "Apps",
+    "subtitle": "Los programas que corren en homelab. Entra en una para ver sus registros.",
+    "addWeb": "Añadir web",
+    "listTitle": "Lista de apps",
+    "none": "—",
+    "onRender": "En Render",
+    "memorySub": "{{memory}} de memoria",
+    "search": {
+      "label": "Buscar",
+      "placeholder": "Nombre o imagen"
+    },
+    "columns": {
+      "app": "App",
+      "status": "Estado",
+      "statusSort": ", primero las que tienen problemas",
+      "check": "Comprobación",
+      "cpu": "Procesador",
+      "memory": "Memoria",
+      "restarts": "Reinicios",
+      "running": "Encendida",
+      "open": "Abrir"
+    },
+    "status": {
+      "running": "Funciona",
+      "restarting": "Reiniciándose",
+      "stopped": "Parada",
+      "unhealthy": "Con problemas"
+    },
+    "renderStatus": {
+      "up": "Responde",
+      "asleep": "Dormida",
+      "down": "Caída",
+      "unknown": "Sin comprobar"
+    },
+    "renderSub": {
+      "up": "Responde",
+      "asleep": "Dormida, despierta con la primera visita",
+      "down": "No responde",
+      "unknown": "Sin comprobar"
+    },
+    "check": {
+      "responds": "Responde",
+      "noResponse": "Sin respuesta",
+      "asleep": "Dormida",
+      "unchecked": "Sin comprobar"
+    },
+    "uptime": {
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos"
+    },
+    "empty": {
+      "title": "Ninguna app coincide con «{{query}}»",
+      "text": "Busca por el nombre de la app o de su imagen, por ejemplo «nube» o «nginx».",
+      "clear": "Borrar la búsqueda"
+    },
+    "error": {
+      "title": "No se puede leer la lista de apps",
+      "text": "Vigía no consigue hablar con Docker. Tus apps siguen funcionando como estaban; solo falta verlas aquí.",
+      "retry": "Reintentar"
+    },
+    "count": {
+      "none": "Sin datos",
+      "of": "{{shown}} de {{total}} apps"
+    }
+  },
+  "appDetail": {
+    "back": "‹ Apps",
+    "crumbs": "Ruta",
+    "loading": "Cargando…",
+    "notFound": {
+      "title": "No existe una app llamada «{{name}}»",
+      "text": "Puede que se haya borrado o que el nombre esté mal escrito.",
+      "back": "Ver todas las apps"
+    },
+    "container": {
+      "title": "Ahora mismo",
+      "image": "Imagen",
+      "state": "Estado",
+      "cpu": "Procesador",
+      "memory": "Memoria",
+      "restarts": "Reinicios",
+      "since": "Encendida desde",
+      "states": {
+        "running": "En marcha",
+        "exited": "Parada",
+        "restarting": "Reiniciándose",
+        "paused": "En pausa",
+        "created": "Creada",
+        "dead": "Muerta"
+      }
+    },
+    "check": {
+      "title": "Comprobación web",
+      "url": "Dirección",
+      "kind": "Tipo",
+      "kinds": {
+        "container": "Contenedor",
+        "render": "Render"
+      },
+      "every": "Cada cuánto",
+      "last": "Último resultado",
+      "everySeconds_one": "Cada {{count}} segundo",
+      "everySeconds_other": "Cada {{count}} segundos",
+      "everyMinutes_one": "Cada {{count}} minuto",
+      "everyMinutes_other": "Cada {{count}} minutos",
+      "everyHours_one": "Cada {{count}} hora",
+      "everyHours_other": "Cada {{count}} horas"
+    },
+    "checkStatus": {
+      "up": "Responde",
+      "asleep": "Dormida",
+      "down": "Caída"
+    },
+    "uptime": {
+      "days": "Últimos 30 días",
+      "range": {
+        "24h": "Últimas 24 horas",
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días"
+      },
+      "day": {
+        "up": "{{date}}: sin fallos",
+        "down": "{{date}}: caída {{minutes}} min",
+        "none": "{{date}}: sin datos"
+      },
+      "legend": {
+        "up": "Sin fallos",
+        "down": "Día con caída",
+        "none": "Sin datos"
+      }
+    },
+    "logs": {
+      "title": "Registros en vivo",
+      "filter": "Filtrar",
+      "pause": "Pausar",
+      "follow": "Seguir",
+      "error": "Error",
+      "none": "Sin registros todavía",
+      "noMatch": "Ninguna línea coincide con el filtro."
+    }
+  },
+  "webChecks": {
+    "fields": {
+      "name": "Nombre",
+      "url": "Dirección",
+      "kind": "Tipo",
+      "every": "Cada cuánto",
+      "app": "App a la que pertenece"
+    },
+    "hints": {
+      "url": "Empieza por https://",
+      "render": "Render duerme las webs gratis: Vigía espera hasta 60 s antes de decir que está caída."
+    },
+    "kinds": {
+      "container": "Contenedor",
+      "render": "Render"
+    },
+    "intervals": {
+      "60": "1 minuto",
+      "120": "2 minutos",
+      "300": "5 minutos",
+      "600": "10 minutos",
+      "900": "15 minutos",
+      "1800": "30 minutos",
+      "3600": "60 minutos",
+      "7200": "2 horas",
+      "21600": "6 horas",
+      "86400": "24 horas"
+    },
+    "noApp": "Ninguna",
+    "errors": {
+      "nameRequired": "Escribe un nombre.",
+      "nameTooLong": "El nombre puede tener 40 letras como máximo.",
+      "nameNoSlug": "El nombre necesita al menos una letra o un número.",
+      "urlInvalid": "Escribe una dirección que empiece por http:// o https://.",
+      "intervalRenderMin": "Para webs de Render el mínimo es cada 10 minutos, para no despertarla sin parar."
+    },
+    "saveErrors": {
+      "invalid": "No se ha podido guardar: el servidor no acepta estos datos. Revísalos e inténtalo de nuevo.",
+      "network": "No se ha podido guardar: no hay conexión con el servidor. Inténtalo de nuevo.",
+      "generic": "No se ha podido guardar. Inténtalo de nuevo en un momento."
+    },
+    "add": {
+      "title": "Añadir web",
+      "close": "Cerrar",
+      "cancel": "Cancelar",
+      "save": "Guardar web",
+      "saving": "Guardando…"
+    },
+    "added": "Web añadida",
+    "delete": {
+      "button": "Borrar web",
+      "title": "¿Borrar «{{name}}»?",
+      "body": "Vigía dejará de vigilarla y se borrará su historial.",
+      "confirm": "Borrar {{name}}",
+      "deleting": "Borrando…",
+      "cancel": "Cancelar",
+      "errors": {
+        "network": "No se ha podido borrar: no hay conexión con el servidor. Inténtalo de nuevo.",
+        "generic": "No se ha podido borrar. Inténtalo de nuevo en un momento."
       }
     }
   }

@@ -67,7 +67,6 @@ describe('App routing', () => {
 
 describe('App side menu', () => {
   const DISABLED = [
-    'Apps',
     'Problemas',
     'Línea de tiempo',
     'Alertas y reglas',
@@ -88,6 +87,12 @@ describe('App side menu', () => {
     await userEvent.keyboard('{Escape}');
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).toHaveFocus();
+  });
+  it('Apps menu item is a link to /apps', async () => {
+    mockApi(OPEN_SESSION);
+    renderApp();
+    const nav = await screen.findByRole('navigation', { name: 'Menú principal' });
+    expect(within(nav).getByRole('link', { name: 'Apps' })).toHaveAttribute('href', '/apps');
   });
   it('lists Inicio as the current page and the rest as disabled', async () => {
     mockApi(OPEN_SESSION);

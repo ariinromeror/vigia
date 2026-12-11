@@ -10,7 +10,7 @@ export interface MenuItem {
 export const MENU_ITEMS: readonly MenuItem[] = [
   { id: 'home', icon: 'home', to: '/' },
   { id: 'server', icon: 'server', to: '/server' },
-  { id: 'apps', icon: 'box' },
+  { id: 'apps', icon: 'box', to: '/apps' },
   { id: 'problems', icon: 'warn' },
   { id: 'timeline', icon: 'clock' },
   { id: 'alerts', icon: 'bell' },

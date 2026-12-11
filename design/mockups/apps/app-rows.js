@@ -82,5 +82,25 @@ document.currentScript.insertAdjacentHTML('beforebegin', `
     <td class="col-opt">12 días</td>
     <td class="cell-go"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></td>
   </tr>
+  <tr>
+    <td><a class="row-link cell-main" href="#">tienda-demo</a><span class="badge badge--info"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud"/></svg>En Render</span><span class="cell-img mono" title="tienda-demo.onrender.com">tienda-demo.onrender.com</span><span class="cell-sub">Despertó en 38 s</span></td>
+    <td><span class="badge badge--info"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-pause"/></svg>Dormida</span></td>
+    <td class="col-opt"><span class="status-text status-text--ok"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-ok"/></svg>Despertó en 38 s</span></td>
+    <td class="num mono col-opt">—</td>
+    <td class="num mono col-opt">—</td>
+    <td class="num mono col-opt">—</td>
+    <td class="col-opt muted">Comprobada hace 4 min</td>
+    <td class="cell-go"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></td>
+  </tr>
+  <tr>
+    <td><a class="row-link cell-main" href="#">blog-api</a><span class="badge badge--info"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-cloud"/></svg>En Render</span><span class="cell-img mono" title="blog-api.onrender.com">blog-api.onrender.com</span><span class="cell-sub">Sin respuesta desde las 09:12</span></td>
+    <td><span class="badge badge--bad"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bad"/></svg>Caída</span></td>
+    <td class="col-opt"><span class="status-text status-text--bad"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bad"/></svg>Sin respuesta</span></td>
+    <td class="num mono col-opt">—</td>
+    <td class="num mono col-opt">—</td>
+    <td class="num mono col-opt">—</td>
+    <td class="col-opt muted">Comprobada hace 4 min</td>
+    <td class="cell-go"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></td>
+  </tr>
 </tbody>
 `);

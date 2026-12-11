@@ -14,7 +14,15 @@ export type IconName =
   | 'archive'
   | 'list'
   | 'sliders'
-  | 'log-out';
+  | 'log-out'
+  | 'stop'
+  | 'refresh'
+  | 'search'
+  | 'chevron-right'
+  | 'arrow-down'
+  | 'cloud'
+  | 'pause'
+  | 'globe';
 
 /** Draws a symbol from IconsSprite. Decorative: the text next to it carries the meaning. */
 export function Icon({ name, small = false }: { name: IconName; small?: boolean }) {

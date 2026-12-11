@@ -1,6 +1,11 @@
 {
-  "app": { "name": "Vigía", "server": "homelab" },
-  "session": { "checking": "Checking your session" },
+  "app": {
+    "name": "Vigía",
+    "server": "homelab"
+  },
+  "session": {
+    "checking": "Checking your session"
+  },
   "menu": {
     "open": "Open menu",
     "close": "Close menu",
@@ -17,7 +22,9 @@
       "settings": "Settings"
     }
   },
-  "shell": { "signOut": "Sign out" },
+  "shell": {
+    "signOut": "Sign out"
+  },
   "home": {
     "title": "Home",
     "greeting": "Hello, {{username}}",
@@ -55,7 +62,13 @@
     "loadError": "The history could not be loaded. Try again in a moment.",
     "range": {
       "label": "Period",
-      "options": { "1h": "1 h", "24h": "24 h", "7d": "7 d", "30d": "30 d", "1y": "1 year" },
+      "options": {
+        "1h": "1 h",
+        "24h": "24 h",
+        "7d": "7 d",
+        "30d": "30 d",
+        "1y": "1 year"
+      },
       "long": {
         "1h": "in the last hour",
         "24h": "in the last 24 hours",
@@ -134,7 +147,11 @@
     }
   },
   "trafficLight": {
-    "level": { "green": "All good", "yellow": "Attention", "red": "Problem" },
+    "level": {
+      "green": "All good",
+      "yellow": "Attention",
+      "red": "Problem"
+    },
     "allFine": "Your server and your apps are working normally.",
     "more_one": "… and {{count}} more thing",
     "more_other": "… and {{count}} more things",
@@ -162,8 +179,14 @@
   "preferences": {
     "language": "Language",
     "theme": "Theme",
-    "languages": { "es": "Español", "en": "English" },
-    "themes": { "light": "Light", "dark": "Dark" }
+    "languages": {
+      "es": "Español",
+      "en": "English"
+    },
+    "themes": {
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "login": {
     "title": "Sign in",
@@ -202,6 +225,214 @@
       "generic": {
         "title": "Could not sign in",
         "body": "Something went wrong while contacting the server. Try again in a moment."
+      }
+    }
+  },
+  "apps": {
+    "title": "Apps",
+    "subtitle": "The programs running on homelab. Open one to see its logs.",
+    "addWeb": "Add web",
+    "listTitle": "App list",
+    "none": "—",
+    "onRender": "On Render",
+    "memorySub": "{{memory}} of memory",
+    "search": {
+      "label": "Search",
+      "placeholder": "Name or image"
+    },
+    "columns": {
+      "app": "App",
+      "status": "Status",
+      "statusSort": ", problems first",
+      "check": "Check",
+      "cpu": "CPU",
+      "memory": "Memory",
+      "restarts": "Restarts",
+      "running": "Running for",
+      "open": "Open"
+    },
+    "status": {
+      "running": "Running",
+      "restarting": "Restarting",
+      "stopped": "Stopped",
+      "unhealthy": "Has problems"
+    },
+    "renderStatus": {
+      "up": "Responding",
+      "asleep": "Asleep",
+      "down": "Down",
+      "unknown": "Not checked"
+    },
+    "renderSub": {
+      "up": "Responding",
+      "asleep": "Asleep, wakes on the first visit",
+      "down": "Not responding",
+      "unknown": "Not checked"
+    },
+    "check": {
+      "responds": "Responding",
+      "noResponse": "No response",
+      "asleep": "Asleep",
+      "unchecked": "Not checked"
+    },
+    "uptime": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "empty": {
+      "title": "No app matches “{{query}}”",
+      "text": "Search by the app name or its image, for example “cloud” or “nginx”.",
+      "clear": "Clear the search"
+    },
+    "error": {
+      "title": "Can't read the app list",
+      "text": "Vigía can't talk to Docker. Your apps keep running as they were; they just can't be shown here.",
+      "retry": "Try again"
+    },
+    "count": {
+      "none": "No data",
+      "of": "{{shown}} of {{total}} apps"
+    }
+  },
+  "appDetail": {
+    "back": "‹ Apps",
+    "crumbs": "Path",
+    "loading": "Loading…",
+    "notFound": {
+      "title": "There is no app called “{{name}}”",
+      "text": "It may have been deleted, or the name is misspelled.",
+      "back": "See all apps"
+    },
+    "container": {
+      "title": "Right now",
+      "image": "Image",
+      "state": "State",
+      "cpu": "Processor",
+      "memory": "Memory",
+      "restarts": "Restarts",
+      "since": "Running since",
+      "states": {
+        "running": "Running",
+        "exited": "Stopped",
+        "restarting": "Restarting",
+        "paused": "Paused",
+        "created": "Created",
+        "dead": "Dead"
+      }
+    },
+    "check": {
+      "title": "Web check",
+      "url": "Address",
+      "kind": "Type",
+      "kinds": {
+        "container": "Container",
+        "render": "Render"
+      },
+      "every": "How often",
+      "last": "Last result",
+      "everySeconds_one": "Every {{count}} second",
+      "everySeconds_other": "Every {{count}} seconds",
+      "everyMinutes_one": "Every {{count}} minute",
+      "everyMinutes_other": "Every {{count}} minutes",
+      "everyHours_one": "Every {{count}} hour",
+      "everyHours_other": "Every {{count}} hours"
+    },
+    "checkStatus": {
+      "up": "Responding",
+      "asleep": "Asleep",
+      "down": "Down"
+    },
+    "uptime": {
+      "days": "Last 30 days",
+      "range": {
+        "24h": "Last 24 hours",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days"
+      },
+      "day": {
+        "up": "{{date}}: no failures",
+        "down": "{{date}}: down {{minutes}} min",
+        "none": "{{date}}: no data"
+      },
+      "legend": {
+        "up": "No failures",
+        "down": "Day with downtime",
+        "none": "No data"
+      }
+    },
+    "logs": {
+      "title": "Live logs",
+      "filter": "Filter",
+      "pause": "Pause",
+      "follow": "Follow",
+      "error": "Error",
+      "none": "No logs yet",
+      "noMatch": "No line matches the filter."
+    }
+  },
+  "webChecks": {
+    "fields": {
+      "name": "Name",
+      "url": "Address",
+      "kind": "Type",
+      "every": "How often",
+      "app": "App it belongs to"
+    },
+    "hints": {
+      "url": "Starts with https://",
+      "render": "Render puts free webs to sleep: Vigía waits up to 60 s before saying it is down."
+    },
+    "kinds": {
+      "container": "Container",
+      "render": "Render"
+    },
+    "intervals": {
+      "60": "1 minute",
+      "120": "2 minutes",
+      "300": "5 minutes",
+      "600": "10 minutes",
+      "900": "15 minutes",
+      "1800": "30 minutes",
+      "3600": "60 minutes",
+      "7200": "2 hours",
+      "21600": "6 hours",
+      "86400": "24 hours"
+    },
+    "noApp": "None",
+    "errors": {
+      "nameRequired": "Enter a name.",
+      "nameTooLong": "The name can have 40 characters at most.",
+      "nameNoSlug": "The name needs at least one letter or number.",
+      "urlInvalid": "Enter an address starting with http:// or https://.",
+      "intervalRenderMin": "For Render webs the minimum is every 10 minutes, so it is not woken up all the time."
+    },
+    "saveErrors": {
+      "invalid": "Could not save: the server does not accept these values. Check them and try again.",
+      "network": "Could not save: no connection to the server. Try again.",
+      "generic": "Could not save. Try again in a moment."
+    },
+    "add": {
+      "title": "Add web",
+      "close": "Close",
+      "cancel": "Cancel",
+      "save": "Save web",
+      "saving": "Saving…"
+    },
+    "added": "Web added",
+    "delete": {
+      "button": "Delete web",
+      "title": "Delete “{{name}}”?",
+      "body": "Vigía will stop watching it and its history will be deleted.",
+      "confirm": "Delete {{name}}",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "errors": {
+        "network": "Could not delete: no connection to the server. Try again.",
+        "generic": "Could not delete. Try again in a moment."
       }
     }
   }

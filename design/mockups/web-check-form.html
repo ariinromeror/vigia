@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Añadir web (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="apps">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1>Apps</h1>
+        <p>Los programas de homelab y las webs que Vigía vigila.</p>
+      </div>
+      <button type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Añadir web</button>
+    </div>
+    <section class="card card--flush"><div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">App</th><th scope="col">Estado</th><th scope="col" class="col-opt">Comprobación</th><th scope="col" class="num col-opt">Procesador</th><th scope="col" class="num col-opt">Memoria</th><th scope="col" class="num col-opt">Reinicios 7 d</th><th scope="col" class="col-opt">Encendida</th><th scope="col" class="cell-go"><span class="sr-only">Abrir</span></th></tr></thead>
+      <script src="apps/app-rows.js"></script>
+    </table></div></section>
+  </main>
+</div>
+
+<div class="drawer-scrim"></div>
+<form class="drawer" role="dialog" aria-modal="true" aria-labelledby="h-form" novalidate>
+  <div class="drawer-head">
+    <h2 id="h-form">Añadir web</h2>
+    <button type="button" class="btn btn-icon" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="drawer-body">
+    <div class="field">
+      <label class="field-label" for="f-name">Nombre</label>
+      <input class="input" id="f-name" value="tienda-demo" autocomplete="off">
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-url">Dirección</label>
+      <input class="input" id="f-url" type="url" inputmode="url" value="https://tienda-demo.onrender.com" autocomplete="off">
+      <p class="field-hint">Empieza por https://</p>
+    </div>
+    <div class="field">
+      <span class="field-label" id="f-kind">Tipo</span>
+      <div class="segmented segmented--fill" role="radiogroup" aria-labelledby="f-kind">
+        <button type="button" role="radio" aria-checked="false" tabindex="-1">Contenedor</button>
+        <button type="button" role="radio" aria-checked="true">Render</button>
+      </div>
+      <p class="field-hint">Render duerme las webs gratis: Vigía espera hasta 60 s antes de decir que está caída.</p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-every">Cada cuánto</label>
+      <select class="input" id="f-every" aria-describedby="f-every-err" aria-invalid="true">
+        <option selected>2 minutos</option><option>5 minutos</option><option>10 minutos</option><option>15 minutos</option>
+      </select>
+      <p class="field-error" id="f-every-err"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-bad"/></svg>Para webs de Render el mínimo es cada 10 minutos, para no despertarla sin parar.</p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="f-app">App a la que pertenece</label>
+      <select class="input" id="f-app"><option>Ninguna</option><option>nube</option><option>fotos</option><option>web</option></select>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button type="button" class="btn btn-secondary">Cancelar</button>
+    <button type="submit" class="btn btn-primary">Guardar web</button>
+  </div>
+</form>
+</body>
+</html>

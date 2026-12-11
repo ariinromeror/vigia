@@ -1,0 +1,17 @@
+/* Vigía mockups: toast (DESIGN.md §9 Toast). L2, bottom-right on desktop, full width on the phone.
+   Values come from design/tokens.css; see design/DESIGN.md. */
+
+.toast {
+  position: fixed; z-index: var(--z-toast);
+  left: var(--space-4); right: var(--space-4); bottom: var(--space-4);
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  padding: var(--space-3) var(--space-1) var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+@media (min-width: 768px) { .toast { left: auto; right: var(--space-5); bottom: var(--space-5); width: 400px; } }
+.toast > .icon { margin-top: 2px; color: var(--color-ok); }
+.toast-body { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; padding-top: 1px; }
+.toast-title { font-weight: var(--weight-medium); }
+.toast .btn-icon { margin-block: calc(-1 * var(--space-2)); color: var(--color-text-muted); }

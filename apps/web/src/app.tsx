@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { AppDetailPage } from './app-detail/app-detail-page.tsx';
+import { AppsPage } from './apps/apps-page.tsx';
 import { HomePage } from './home/home-page.tsx';
 import { IconsSprite } from './icons/icons-sprite.tsx';
 import { LiveProvider } from './live/live-provider.tsx';
@@ -20,6 +22,8 @@ export function App() {
             <Route element={<AppShell />}>
               <Route index element={<HomePage />} />
               <Route path="server" element={<ServerPage />} />
+              <Route path="apps" element={<AppsPage />} />
+              <Route path="apps/:name" element={<AppDetailPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
