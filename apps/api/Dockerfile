@@ -41,6 +41,9 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --prod --filter @vigia/api...
 
 FROM base AS runtime
+# The pinned base ships Alpine packages with known fixes already released
+# (busybox, openssl): upgrade them so the image scan stays clean.
+RUN apk upgrade --no-cache
 # No package manager in the final image: nothing to install or update at runtime.
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx \
     /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
