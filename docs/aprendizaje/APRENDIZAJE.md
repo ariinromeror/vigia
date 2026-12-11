@@ -270,3 +270,11 @@
 1. **¿Por qué la salud del disco la escribe una tarea del sistema y no el portero?** Leer el disco con `smartctl` exige root. Si el portero lo hiciera, tendría que ser root, y es el único con acceso al socket de Docker: un fallo ahí daría el control total. Con un temporizador de root que escribe un archivo de solo lectura, el portero se queda sin privilegios y el riesgo no crece.
 2. **¿Por qué se escribe el archivo en uno temporal y luego se renombra?** `mv` dentro del mismo disco es atómico: quien lee ve el archivo viejo entero o el nuevo entero, nunca uno a medias. Si el portero leyera mientras se escribe, vería un JSON roto y mostraría un falso fallo de disco.
 3. **¿Por qué `smartctl` se da por bueno mirando el JSON y no su código de salida?** Su código es un conjunto de banderas: devuelve distinto de 0 aunque el disco esté bien (por ejemplo, avisos antiguos en el registro). Fiarse del código daría falsas alarmas; el campo `smart_status` del JSON es la respuesta real.
+
+## Bloque 3 · Paso 11 — Comprobación final y cierre del Bloque 3
+
+**Qué y por qué:** se cerró el Bloque 3 con pruebas reales: el panel se miró en el móvil (las cifras cambian solas), las pruebas automáticas pasan todas y la lista del servidor da 32 aciertos y 2 fallos conocidos (cable desconectado, va por WiFi). Tres pruebas a mano (corte de internet, web dormida, sesión de 31 minutos) se aplazaron y quedaron apuntadas, sin darlas por buenas.
+
+1. **¿Por qué se dice «no verificado» en vez de dar por hecha una prueba que no se ha hecho?** Una afirmación sin prueba es una suposición. Si luego falla, nadie sabe que nunca se comprobó. Anotarla como pendiente deja claro qué se ha demostrado y qué no.
+2. **¿Por qué los dos fallos Y6 e Y7 no son un error del servidor?** La lista exige cable y WiFi bloqueada, y hoy el servidor está por WiFi a propósito. La lista mide el estado final deseado; un fallo esperado se explica y se apunta, no se oculta ni se borra la regla.
+3. **¿Por qué se ejecutan todas las pruebas antes de hacer el commit de cierre?** El commit queda como foto de un estado que funciona. Si se sube sin ejecutarlas, un fallo escondido llegaría al CI o a quien use el código después.

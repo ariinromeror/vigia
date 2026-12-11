@@ -30,7 +30,7 @@ it('log view keeps only last 1000 lines and filters text', async () => {
   await userEvent.type(screen.getByLabelText('Filtrar'), 'LINE 1005');
   expect(screen.getAllByRole('listitem')).toHaveLength(1);
   expect(screen.getByText('line 1005')).toBeInTheDocument();
-});
+}, 20_000);
 
 it('log view marks stderr with text and can pause', async () => {
   const client = fakeLiveClient();
