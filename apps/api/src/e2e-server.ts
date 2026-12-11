@@ -1,8 +1,6 @@
 import { hashPassword } from './auth/password.ts';
 import { loadConfig } from './config.ts';
-import { createDb } from './db/client.ts';
-import { runMigrations } from './db/migrate.ts';
-import { users } from './db/schema.ts';
+import { createDb, runMigrations, users } from '@vigia/db';
 import { buildServer } from './server.ts';
 import { encrypt } from './security/crypto.ts';
 
@@ -24,7 +22,7 @@ async function main(): Promise<void> {
     throw new E2eServerError('e2e-server: refuses to start when NODE_ENV=production');
   }
   const config = loadConfig({ ...process.env, NODE_ENV: 'test' });
-  const db = await createDb(config);
+  const db = await createDb({ nodeEnv: config.nodeEnv, ...(config.databaseUrl !== undefined && { databaseUrl: config.databaseUrl }) });
   await runMigrations(db);
   await db.insert(users).values({
     username: requiredEnv('E2E_USERNAME'),

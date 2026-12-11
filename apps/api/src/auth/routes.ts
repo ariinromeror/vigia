@@ -2,7 +2,7 @@ import { LoginRequest } from '@vigia/shared';
 import type { SessionInfo } from '@vigia/shared';
 import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
-import type { Db } from '../db/client.ts';
+import type { Db } from '@vigia/db';
 import { attemptLogin } from './login.ts';
 import { createSession, deleteSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';

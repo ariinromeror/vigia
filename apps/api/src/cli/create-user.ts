@@ -3,10 +3,8 @@ import { hashPassword } from '../auth/password.ts';
 import { checkTotp, createTotpSecret, totpUri } from '../auth/totp.ts';
 import { normalizeUsername, UsernameError } from '../auth/username.ts';
 import { ConfigError, loadConfig } from '../config.ts';
-import { closeDb, createDb, DatabaseError } from '../db/client.ts';
-import type { Db } from '../db/client.ts';
-import { MigrationError, runMigrations } from '../db/migrate.ts';
-import { users } from '../db/schema.ts';
+import { closeDb, createDb, DatabaseError, MigrationError, runMigrations, users } from '@vigia/db';
+import type { Db } from '@vigia/db';
 import { CryptoError, encrypt } from '../security/crypto.ts';
 import { createTerminalPrompt, PromptError } from './prompt.ts';
 import type { Prompt } from './prompt.ts';
@@ -82,7 +80,7 @@ if (import.meta.main) {
   let db: Db | undefined;
   try {
     const config = loadConfig(process.env);
-    db = await createDb(config);
+    db = await createDb({ nodeEnv: config.nodeEnv, ...(config.databaseUrl !== undefined && { databaseUrl: config.databaseUrl }) });
     await runMigrations(db);
     await createUser({
       db,

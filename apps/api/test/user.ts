@@ -1,8 +1,8 @@
 import { Secret, TOTP } from 'otpauth';
 import { hashPassword } from '../src/auth/password.ts';
 import { createTotpSecret } from '../src/auth/totp.ts';
-import type { Db } from '../src/db/client.ts';
-import { users } from '../src/db/schema.ts';
+import { users } from '@vigia/db';
+import type { Db } from '@vigia/db';
 import { encrypt } from '../src/security/crypto.ts';
 
 export const TEST_PASSWORD = 'correct horse battery';

@@ -10,6 +10,9 @@ export interface Config {
   host: string;
   databaseUrl?: string;
   masterKey: Buffer;
+  gatekeeperSecret?: Buffer;
+  gatekeeperIp?: string;
+  gatekeeperUrl?: string;
   domain: string;
   sessionCookieName: string;
   trustProxy: string | false;
@@ -21,15 +24,17 @@ function required(name: string): z.ZodString {
   return z.string({ error: `${name} is missing` });
 }
 
-const masterKey = z.preprocess(
-  blankIsMissing,
-  required('VIGIA_MASTER_KEY')
+function key32(name: string) {
+  return required(name)
     .refine((v) => Buffer.from(v, 'base64').toString('base64') === v, {
-      error: 'VIGIA_MASTER_KEY must be 32 bytes in base64',
+      error: `${name} must be 32 bytes in base64`,
     })
     .transform((v) => Buffer.from(v, 'base64'))
-    .refine((b) => b.length === 32, { error: 'VIGIA_MASTER_KEY must be 32 bytes in base64' }),
-);
+    .refine((b) => b.length === 32, { error: `${name} must be 32 bytes in base64` });
+}
+
+const masterKey = z.preprocess(blankIsMissing, key32('VIGIA_MASTER_KEY'));
+const gatekeeperSecret = z.preprocess(blankIsMissing, key32('VIGIA_GATEKEEPER_SECRET').optional());
 
 const port = z.preprocess(
   blankIsMissing,
@@ -55,17 +60,28 @@ const schema = z
     HOST: z.preprocess(blankIsMissing, z.string().default('127.0.0.1')),
     DATABASE_URL: z.preprocess(blankIsMissing, z.string().optional()),
     VIGIA_MASTER_KEY: masterKey,
+    VIGIA_GATEKEEPER_SECRET: gatekeeperSecret,
+    VIGIA_GATEKEEPER_IP: z.preprocess(blankIsMissing, z.string().optional()),
+    VIGIA_GATEKEEPER_URL: z.preprocess(
+      blankIsMissing,
+      z.url({ error: 'VIGIA_GATEKEEPER_URL must be a url' }).optional(),
+    ),
     VIGIA_DOMAIN: z.preprocess(blankIsMissing, required('VIGIA_DOMAIN')),
     SESSION_COOKIE_NAME: z.preprocess(blankIsMissing, z.string().default('__Host-vigia_session')),
     TRUST_PROXY: z.preprocess(blankIsMissing, z.string().optional()),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && env.DATABASE_URL === undefined) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['DATABASE_URL'],
-        message: 'DATABASE_URL is required in production',
-      });
+    if (env.NODE_ENV !== 'production') return;
+    const needed = {
+      DATABASE_URL: env.DATABASE_URL,
+      VIGIA_GATEKEEPER_SECRET: env.VIGIA_GATEKEEPER_SECRET,
+      VIGIA_GATEKEEPER_IP: env.VIGIA_GATEKEEPER_IP,
+      VIGIA_GATEKEEPER_URL: env.VIGIA_GATEKEEPER_URL,
+    };
+    for (const [name, value] of Object.entries(needed)) {
+      if (value === undefined) {
+        ctx.addIssue({ code: 'custom', path: [name], message: `${name} is required in production` });
+      }
     }
   });
 
@@ -86,6 +102,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     host: e.HOST,
     ...(e.DATABASE_URL !== undefined && { databaseUrl: e.DATABASE_URL }),
     masterKey: e.VIGIA_MASTER_KEY,
+    ...(e.VIGIA_GATEKEEPER_SECRET !== undefined && { gatekeeperSecret: e.VIGIA_GATEKEEPER_SECRET }),
+    ...(e.VIGIA_GATEKEEPER_IP !== undefined && { gatekeeperIp: e.VIGIA_GATEKEEPER_IP }),
+    ...(e.VIGIA_GATEKEEPER_URL !== undefined && { gatekeeperUrl: e.VIGIA_GATEKEEPER_URL }),
     domain: e.VIGIA_DOMAIN,
     sessionCookieName: e.SESSION_COOKIE_NAME,
     trustProxy: e.TRUST_PROXY === undefined || e.TRUST_PROXY === 'false' ? false : e.TRUST_PROXY,

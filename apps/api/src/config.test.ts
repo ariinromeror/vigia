@@ -55,4 +55,45 @@ describe('loadConfig', () => {
     expect(config.port).toBe(8080);
     expect(config.trustProxy).toBe('172.30.0.1');
   });
+
+  it('leaves gatekeeper settings unset in test when they are missing', () => {
+    const env = testEnv({ VIGIA_GATEKEEPER_SECRET: '', VIGIA_GATEKEEPER_IP: '', VIGIA_GATEKEEPER_URL: '' });
+    const config = loadConfig(env);
+    expect(config.gatekeeperSecret).toBeUndefined();
+    expect(config.gatekeeperIp).toBeUndefined();
+    expect(config.gatekeeperUrl).toBeUndefined();
+  });
+
+  it('reads the gatekeeper secret as a 32 byte buffer, ip and url', () => {
+    const config = loadConfig(testEnv());
+    expect(config.gatekeeperSecret?.length).toBe(32);
+    expect(config.gatekeeperIp).toBe('172.30.0.20');
+    expect(config.gatekeeperUrl).toBe('http://172.30.0.20:4000');
+  });
+
+  it('rejects a gatekeeper secret that is not 32 bytes without echoing it', () => {
+    const bad = randomBytes(8).toString('base64');
+    const message = messageOf(() => loadConfig(testEnv({ VIGIA_GATEKEEPER_SECRET: bad })));
+    expect(message).toContain('VIGIA_GATEKEEPER_SECRET');
+    expect(message).not.toContain(bad);
+  });
+
+  it('rejects a gatekeeper url that is not a url', () => {
+    const message = messageOf(() => loadConfig(testEnv({ VIGIA_GATEKEEPER_URL: 'nope' })));
+    expect(message).toContain('VIGIA_GATEKEEPER_URL');
+  });
+
+  it('requires the three gatekeeper variables in production', () => {
+    const env = testEnv({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://x',
+      VIGIA_GATEKEEPER_SECRET: '',
+      VIGIA_GATEKEEPER_IP: '',
+      VIGIA_GATEKEEPER_URL: '',
+    });
+    const message = messageOf(() => loadConfig(env));
+    expect(message).toContain('VIGIA_GATEKEEPER_SECRET');
+    expect(message).toContain('VIGIA_GATEKEEPER_IP');
+    expect(message).toContain('VIGIA_GATEKEEPER_URL');
+  });
 });

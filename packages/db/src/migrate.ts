@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { migrate as migrateNodePg } from 'drizzle-orm/node-postgres/migrator';
 import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
-import { loadConfig } from '../config.ts';
 import { closeDb, createDb, isPglite } from './client.ts';
 import type { Db } from './client.ts';
 
@@ -9,7 +8,7 @@ export class MigrationError extends Error {
   override name = 'MigrationError';
 }
 
-const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
+const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url));
 
 export async function runMigrations(db: Db): Promise<void> {
   try {
@@ -23,7 +22,11 @@ export async function runMigrations(db: Db): Promise<void> {
 if (import.meta.main) {
   let db: Db | undefined;
   try {
-    db = await createDb(loadConfig(process.env));
+    const databaseUrl = process.env.DATABASE_URL;
+    db = await createDb({
+      ...(databaseUrl !== undefined && { databaseUrl }),
+      nodeEnv: process.env.NODE_ENV ?? 'development',
+    });
     await runMigrations(db);
     console.log('db: migrations applied');
   } catch (error) {

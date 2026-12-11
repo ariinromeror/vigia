@@ -3,7 +3,7 @@ import { SessionInfo } from '@vigia/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
-import { sessions } from '../db/schema.ts';
+import { sessions } from '@vigia/db';
 import { verifyPassword } from './password.ts';
 
 vi.mock('./password.ts', async (importOriginal) => {

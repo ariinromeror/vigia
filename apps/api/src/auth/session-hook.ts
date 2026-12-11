@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { Db } from '../db/client.ts';
+import type { Db } from '@vigia/db';
 import { touchSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 

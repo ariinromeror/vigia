@@ -3,6 +3,8 @@ import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+// Internal routes are authenticated by signature + source IP (ingest/signed-guard.ts), not by browser cookies.
+const INTERNAL_PREFIX = '/api/internal/';
 
 export function safeEqual(a: string, b: string): boolean {
   const left = Buffer.from(a);
@@ -20,6 +22,7 @@ export function registerCsrf(app: FastifyInstance, config: Config): void {
   const origins = allowedOrigins(config);
   app.addHook('onRequest', async (request, reply) => {
     if (!UNSAFE_METHODS.has(request.method) || !request.url.startsWith('/api/')) return;
+    if (request.url.startsWith(INTERNAL_PREFIX)) return;
     const origin = request.headers.origin;
     const header = request.headers['x-csrf-token'];
     const originBad = origin === undefined || !origins.includes(origin);

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, login } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
-import { users } from '../db/schema.ts';
+import { users } from '@vigia/db';
 import { lockMinutes, nextLockState, retryAfterSeconds } from './lockout.ts';
 
 describe('lockMinutes', () => {

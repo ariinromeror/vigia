@@ -1,7 +1,7 @@
 import type { LoginRequest } from '@vigia/shared';
 import { eq, sql } from 'drizzle-orm';
-import type { Db } from '../db/client.ts';
-import { users } from '../db/schema.ts';
+import { users } from '@vigia/db';
+import type { Db } from '@vigia/db';
 import { decrypt } from '../security/crypto.ts';
 import { nextLockState, retryAfterSeconds } from './lockout.ts';
 import { DUMMY_HASH, verifyPassword } from './password.ts';

@@ -15,5 +15,11 @@
 		Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
-	reverse_proxy 172.30.0.10:3000
+	# Ingest is for the gatekeeper over vigia_net only; never reachable from outside.
+	handle /api/internal/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy 172.30.0.10:3000
+	}
 }
