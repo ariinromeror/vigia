@@ -16,3 +16,15 @@ export { classifyResult, uptimePct } from './checks-classify.ts';
 export type { RawProbe } from './checks-classify.ts';
 export { computeTrafficLight } from './traffic-light/compute.ts';
 export { ReasonCode, TrafficLightReason } from './traffic-light/types.ts';
+export { EventKind, EventSource, EventsBatch, RawEvent } from './events.ts';
+export {
+  NoteInput,
+  ProblemDetail,
+  ProblemListQuery,
+  ProblemNote,
+  ProblemOccurrence,
+  ProblemStatus,
+  ProblemStatusInput,
+  ProblemSummary,
+} from './problems.ts';
+export { TimelineEvent, TimelineKind, TimelineQuery } from './timeline.ts';

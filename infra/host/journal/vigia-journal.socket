@@ -1,0 +1,14 @@
+[Unit]
+Description=Vigia: read-only journal relay socket
+
+[Socket]
+ListenStream=/run/vigia/journal.sock
+Accept=yes
+SocketUser=root
+SocketGroup=docker
+SocketMode=0660
+DirectoryMode=0755
+MaxConnections=2
+
+[Install]
+WantedBy=sockets.target

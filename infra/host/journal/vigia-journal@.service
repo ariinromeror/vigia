@@ -1,0 +1,16 @@
+[Unit]
+Description=Vigia: journal relay (connection %i)
+
+[Service]
+ExecStart=/usr/bin/journalctl --follow --no-tail --since=-10min --output=json --output-fields=MESSAGE,PRIORITY,SYSLOG_IDENTIFIER,_SYSTEMD_UNIT,UNIT,_TRANSPORT,MESSAGE_ID PRIORITY=0 PRIORITY=1 PRIORITY=2 PRIORITY=3 + SYSLOG_IDENTIFIER=sshd SYSLOG_IDENTIFIER=sshd-session + MESSAGE_ID=d9b373ed55a64feb8242e02dbe79a49c MESSAGE_ID=fe6faa94e7774663a0da52717891d8ef
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+DynamicUser=yes
+SupplementaryGroups=systemd-journal
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryMax=32M
