@@ -418,3 +418,10 @@
 1. **¿Por qué la clave privada VAPID solo la tiene el worker?** Con ella se pueden mandar avisos que parecen de Vigía. Si alguien rompe la API y no la tiene, no puede falsificar avisos al móvil.
 2. **¿Por qué un mismo error no avisa dos veces seguidas?** Cada regla tiene un silencio (60 min para problema nuevo). Es lo que evita el ruido; pero obliga a pensar cómo probar sin esperar.
 3. **¿Por qué `openWindow` falla en iPhone con la app ya abierta?** iOS trata la app instalada como una sola ventana y la reanuda donde estaba. Por eso se le manda un mensaje a la app para que cambie de página ella misma.
+
+## Bloque 5 · Paso 10 (parte 2) — Pruebas con el iPhone terminadas
+**Qué y por qué:** al tocar un aviso con la app cerrada, iPhone abría el Inicio. Ahora el service worker deja apuntada la página del aviso en un pequeño almacén del navegador y la app la lee al arrancar. También se probó el corte de luz real: avisa y no se repite.
+
+1. **¿Por qué no basta `openWindow(url)` con la app cerrada en iPhone?** iOS arranca la app instalada en su página de inicio y descarta la URL; por eso el destino se guarda aparte y la app lo recoge.
+2. **¿Por qué se usa la Cache API como almacén?** El service worker no tiene `localStorage`, y la app y el worker comparten la Cache API; una clave pequeña basta y se borra al leerla.
+3. **¿Por qué se borra el destino al leerlo?** Si no, cada vez que se abra la app volvería a saltar a esa página vieja.
