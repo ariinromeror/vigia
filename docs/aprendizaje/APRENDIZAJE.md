@@ -396,3 +396,11 @@
 1. **¿Por qué el archivo se escribe en un temporal y se mueve?** Mover es atómico: el portero nunca lee un archivo a medias.
 2. **¿Por qué la primera lista de aparatos de Tailscale no avisa?** Si no, el primer arranque daría un aviso por cada aparato de casa. Se aprende la lista y solo avisa lo nuevo.
 3. **¿Por qué una tendencia exige subir un porcentaje Y una cantidad mínima?** Un 35 % sobre 10 MB es ruido; con las dos condiciones solo avisan los cambios que importan.
+
+## Bloque 5 · Paso 8 — Web: app instalable, suscripción y ajustes
+**Qué y por qué:** la web ya se puede instalar en el móvil, pide permiso para avisos solo cuando se pulsa un botón y tiene la pantalla de Ajustes con Notificaciones y Mantenimiento. El service worker recibe el aviso y, al tocarlo, abre solo rutas del propio panel.
+
+1. **¿Por qué el permiso de notificaciones se pide solo tras pulsar un botón?** Safari en iPhone lo exige y, además, pedirlo sin contexto hace que la gente diga que no; si lo deniega, ya no se puede volver a preguntar.
+2. **¿Por qué el service worker ignora las URL que empiezan por `//` o `https://`?** Un aviso falso podría llevar a una web ajena. Aceptar solo rutas relativas deja el clic siempre dentro del panel.
+3. **¿Por qué en iPhone hace falta añadir la app a la pantalla de inicio?** Apple solo permite avisos push a las webs instaladas; en una pestaña de Safari la función no existe, así que la pantalla enseña cómo instalarla.
+
