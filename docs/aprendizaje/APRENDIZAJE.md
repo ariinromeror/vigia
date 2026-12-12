@@ -519,3 +519,10 @@
 2. **¿Por qué el botón «Probar» lista modelos en vez de pedir una respuesta?** Demuestra que la clave vale sin gastar cupo ni elegir un modelo que pueda cambiar.
 3. **¿Por qué el error de «Probar» solo devuelve un motivo corto?** El mensaje original del proveedor podría contener la clave; solo sale «rechazada», «sin respuesta» o «tiempo agotado».
 
+## Bloque 7 · Paso 5 — Adaptador de IA
+**Qué y por qué:** el worker ya sabe pedir una explicación a Groq y, solo si falla o no hay cupo y existe clave, a Claude. Todo pasa por una sola interfaz, el texto del log se trata como dato y nada sale sin pasar el filtro de secretos. Si no hay respuesta válida, el problema se queda sin explicación y no se rompe nada.
+
+1. **¿Por qué el log va dentro de un bloque marcado y se cambia «<» por otro signo?** Un log hostil puede decir «ignora tus instrucciones»; el sistema avisa de que el bloque es solo texto, y sin «<» el log no puede cerrar el bloque y colar órdenes fuera de él. Además la petición no lleva herramientas, así que aunque la IA obedeciera no podría ejecutar nada.
+2. **¿Por qué se separa «llamar al modelo» de «ser un proveedor»?** La llamada cruda (Groq o Claude) es lo único que toca la red; el resto (prompt, validación, reintento) es igual para ambos y se prueba sin red con proveedores falsos.
+3. **¿Por qué el tope de gasto redondea hacia arriba?** Una llamada cuesta fracciones de céntimo; redondear a cero haría que el tope nunca saltara. Redondear arriba hace que el tope sea más estricto que el real, que es el lado seguro.
+
