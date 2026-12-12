@@ -326,3 +326,19 @@
 1. **¿Por qué la nota se pinta como texto y nunca como HTML?** La nota es texto libre. Si se pintara como HTML, un trozo como `<img onerror=...>` podría ejecutar código en el panel. Como texto, el navegador lo muestra tal cual y no hace nada.
 2. **¿Por qué un estado vacío distinto para «no hay nada aún» y «los filtros no dejan nada»?** Son dos situaciones con salidas distintas: en la primera se explica qué aparecerá; en la segunda se ofrece quitar los filtros o ver los resueltos. Una pantalla en blanco no dice a la persona qué hacer.
 3. **¿Por qué la web recarga la lista al recibir un aviso en vez de recibir los datos por el canal en vivo?** El aviso solo dice «algo cambió»; la lista se pide a la API con los filtros y la página actuales. Así el canal en vivo es ligero y no hay dos fuentes de verdad que puedan desacordarse.
+
+## Bloque 4 · Paso 7 — Web: línea de tiempo y revisión de pantallas
+
+**Qué y por qué:** el panel ya tiene la línea de tiempo: lo que ha pasado en el servidor, agrupado por días, con caídas, problemas nuevos, cortes de internet, entradas SSH y mantenimientos. Se puede filtrar por tipo, app, fecha y texto, y se actualiza sola. Después se revisaron las pantallas del bloque y se arregló un fallo: los filtros desplegables no decían qué eran.
+
+1. **¿Por qué los días se agrupan en hora local y no en UTC?** Una persona entiende «ayer a las 23:50» en su hora. En UTC un suceso de la noche podría salir en el día equivocado. Las pruebas se repiten con varias zonas horarias para comprobarlo.
+2. **¿Por qué una caída sin fin dice «Sigue» y no una duración?** Un periodo sin cerrar significa que aún dura. Inventar una duración sería mentir; «Sigue» es lo único cierto.
+3. **¿Por qué cada filtro lleva su nombre visible y no solo un nombre oculto?** Un desplegable que pone «Todos» no dice de qué. El nombre oculto sirve al lector de pantalla, pero quien mira necesita verlo. Por eso se añadió una etiqueta visible, que además es su nombre accesible.
+
+## Bloque 4 · Paso 8 — Despliegue, pruebas reales y cierre del bloque
+
+**Qué y por qué:** se reinició el servidor (había un reinicio pendiente), se desplegó la versión nueva y se probó con errores de verdad: un contenedor de usar y tirar escribe diez errores parecidos y el panel los junta en un solo problema con contador 10. Un intento de ssh con un usuario falso salió como problema. Un problema resuelto volvió a abrirse al repetirse el error y conservó su nota. Se midió la memoria y el procesador y se apuntó en `docs/seguridad/blindaje.md`.
+
+1. **¿Por qué se provoca el error con un contenedor aparte y no con una app real?** Porque así la prueba es repetible y segura: sin red, con memoria limitada y borrado a los 2 minutos. Además, esperar 30 s antes de escribir da tiempo al portero a empezar a seguirlo, y la hora impresa permite medir cuánto tarda el error en llegar al panel.
+2. **¿Por qué diez errores con números distintos son un solo problema?** El sistema quita de cada mensaje lo que cambia (números, ids, direcciones) y agrupa por lo que queda. Así una app que falla mil veces no llena la lista; sube un contador.
+3. **¿Por qué un evento nuevo reabre un problema resuelto y uno viejo no?** Si el error ocurre después de haberlo marcado como resuelto, el problema sigue vivo y hay que avisar. Un evento anterior (por ejemplo, el portero estuvo caído) solo suma al contador, porque ese fallo ya estaba cuando se resolvió.

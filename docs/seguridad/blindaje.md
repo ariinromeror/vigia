@@ -115,3 +115,13 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - **Disk health:** `smartmontools` installed, `vigia-smart.timer` active (every hour); `/var/lib/vigia/smart.json` written, `smart_status.passed` true.
 - **Memory at rest** (3 samples, 1 min apart, `docker stats --no-stream`, MiB): caddy 10.7 / 10.7 / 10.4; api 45.5 / 46.2 / 46.8; worker 48.7 / 47.4 / 46.8; gatekeeper 38.6 / 38.8 / 37.2; db 51.7 / 54.3 / 51.6; test-app 1.7. **Total about 197 / 199 / 195 MiB**, under the 500 MB budget (Block 2: 89 MiB). Gatekeeper 38 MiB of 64, under the 60 MB target.
 - **Full checklist:** 32 PASS, 2 FAIL (Y6 and Y7: the server runs on WiFi only, expected until the cable is back).
+
+## Block 4 Step 8: errors and problems deployed (2026-12-12)
+
+- **Deployed version:** `059d206` (api, caddy, gatekeeper, worker). The server was rebooted first (`reboot-required` was pending). All containers healthy; `ss -tlnH` shows only `:22` and `:443` on the Tailscale address plus local DNS: no new listener.
+- **Provoked error:** `infra/compose/provoke-error.sh` started a throwaway Alpine container (no network, 16 MB). Ten similar lines ("payment failed for order N after N00 ms") became **one** problem with count 10; the first appearance was stored with the event time 09:02:19 and was in the database before the next check at about 09:03. After "mark as resolved" with a note, a second run reopened it (`reopen_count` 1, count went on to 20).
+- **Failed SSH:** `ssh nadie@…` from the Mint became a `ssh-failed` problem (count 2: two journal lines per attempt).
+- **Memory at rest** (5 samples, 1 min apart, `docker stats --no-stream`, MiB): caddy 10–11; api 49–55; worker 42–43; gatekeeper 43.5–44.6 (limit 64, target < 60); db 55–61; test-app 12. **Total about 215 MiB**, under 500 MB. CPU: all containers under 3 % except one db sample at 10 %; sum around 4 %.
+- **Cleanup:** the Step 5 test with fake dates is green (5 tests). On the server there are 0 `error_events` older than 30 days (the data is only days old), so the 03:30 task had nothing to delete.
+- **Full checklist:** 2 FAIL, both expected (Y6, Y7: the server runs on WiFi only). New rows W1–W3 PASS.
+- **Noise found:** after the reboot the journal relay replays 10 minutes of boot messages (ACPI, kernel, `veth` not found) and each becomes a problem; the test app `whoami` writes its start line to stderr and shows as an error. Not fixed (nothing new mid-step); noted in `docs/IDEAS.md`.

@@ -49,6 +49,9 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | V1 | Gatekeeper and worker publish no port; no new listener | `ss -tlnH` | only `:22` and `:443` on the Tailscale address (and local DNS). **PASS 2026-12-11** (block 3 step 10) |
 | V2 | `/api/internal` is closed to the outside | From the Mint: `curl -s -o /dev/null -w "%{http_code}" https://server.mimbri.com/api/internal/ingest/host` | `404`. **PASS 2026-12-11** |
 | V3 | Disk health file is recent | `ls -l /var/lib/vigia/smart.json` | written less than 1 h ago by `vigia-smart.timer`, `smart_status.passed` true. **PASS 2026-12-11** |
+| W1 | Journal relay socket is `root:docker 660` | `stat -c "%U:%G %a" /run/vigia/journal.sock` | `root:docker 660`. **PASS 2026-12-12** (block 4 step 8) |
+| W2 | Relay runs as a throwaway user and has no network | `systemctl show "vigia-journal@*" -p DynamicUser,PrivateNetwork` | `DynamicUser=yes`, `PrivateNetwork=yes`. **PASS 2026-12-12** |
+| W3 | Gatekeeper sees `/run/vigia` read-only | `grep run/vigia infra/compose/docker-compose.yml` | `/run/vigia:/host/vigia-run:ro`. **PASS 2026-12-12** |
 | B1 | MANUAL: BIOS administrator password set (kept on paper) | Server keyboard and screen, BIOS setup | Setup asks for the password. **PENDING** (decided 2026-11-29: Arin is not at the server; do it when next in front of it) |
 | B2 | MANUAL: boot from USB and network off; internal disk first | BIOS, Boot menu | Only the internal disk boots. **PENDING** (same reason) |
 | B3 | MANUAL: Secure Boot on, if the BIOS has it | BIOS, Security/Boot menu | Secure Boot: Enabled, and Ubuntu still boots. **PENDING** (same reason) |
