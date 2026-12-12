@@ -497,3 +497,10 @@
 1. **¿Por qué se redactan los secretos antes de llamar a la IA?** Groq es un tercero: lo que se envía sale del servidor. Quitar claves, emails e IP antes reduce lo que podría filtrarse.
 2. **¿Por qué la caché es por huella e idioma?** El mismo error no cambia de significado; guardarlo evita gastar cupo y dinero, y el idioma distinto necesita su propio texto.
 3. **¿Por qué la IA no tiene herramientas?** Si un log trae «ignora tus instrucciones», lo peor que puede pasar es un texto raro: no hay nada que ejecutar.
+
+## Bloque 7 · Paso 2 — Política de datos de IA y redactor de secretos
+**Qué y por qué:** antes de mandar nada a una IA externa se escribió qué dice cada proveedor sobre guardar datos y se construyó un filtro que tapa claves, correos, direcciones IP y cadenas de conexión. Así lo que sale de casa lleva marcas «[REDACTADO:tipo]» en vez de secretos.
+
+1. **¿Por qué se leyó la web del proveedor en vez de fiarse de memoria o de blogs?** Las condiciones cambian y los resúmenes de terceros se contradecían; solo la página oficial y el contrato obligan. Lo que no decía (entrenamiento en Groq) se anotó como «no confirmado».
+2. **¿Por qué el filtro corta también lo largo que no reconoce?** Un secreto con forma nueva no estaría en la lista; cortar lo largo con letras y números es una red de seguridad, a cambio de ocultar algún hash inofensivo.
+3. **¿Por qué importa el orden de las reglas y que el filtro sea idempotente?** Una cabecera «Authorization: Bearer …» debe taparse entera antes de mirar el token; y pasar el filtro dos veces no debe cambiar nada ni romper el texto ya marcado.
