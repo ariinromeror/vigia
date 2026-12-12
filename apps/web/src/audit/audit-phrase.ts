@@ -1,0 +1,117 @@
+import type { TFunction } from 'i18next';
+import type { AuditEntry } from '@vigia/shared';
+
+const ACTIONS = ['restart', 'stop', 'start'];
+const text = (value: string | number | undefined): string =>
+  value === undefined ? '' : String(value);
+
+/** The rule behind a detail: "temp-high.celsius" -> the title of "temp-high". */
+function ruleTitle(rule: string | number | undefined, t: TFunction): string {
+  const id = text(rule).split('.')[0] ?? '';
+  const known = id === '' ? '' : t(`alerts.rules.${id}.title`, { defaultValue: '' });
+  return known || t('audit.someRule');
+}
+
+function scopeName(scope: string | number | undefined, t: TFunction): string {
+  const value = text(scope);
+  return value === 'all' || value === '' ? t('settings.maintenance.scopeAllLower') : value;
+}
+
+function actionWords(entry: AuditEntry, t: TFunction) {
+  const action = ACTIONS.includes(text(entry.detail.action))
+    ? text(entry.detail.action)
+    : 'restart';
+  return {
+    verb: t(`audit.actionInf.${action}`),
+    past: t(`audit.actionPast.${action}`),
+    app: entry.target ?? t('audit.someApp'),
+  };
+}
+
+function rulesPhrase(entry: AuditEntry, t: TFunction): string {
+  const { rule, from, to } = entry.detail;
+  const name = ruleTitle(rule, t);
+  if (text(rule).includes('.')) return t('audit.phrase.rules.value', { rule: name, from, to });
+  return t(to === 'on' ? 'audit.phrase.rules.on' : 'audit.phrase.rules.off', { rule: name });
+}
+
+function actionPhrase(entry: AuditEntry, t: TFunction): string {
+  const words = actionWords(entry, t);
+  const { reason } = entry.detail;
+  switch (entry.event) {
+    case 'action.requested':
+      return t('audit.phrase.action.requested', words);
+    case 'action.done':
+      return t('audit.phrase.action.done', words);
+    case 'action.failed': {
+      const why = t(`audit.failReason.${text(reason)}`, { defaultValue: '' });
+      return why
+        ? t('audit.phrase.action.failedWhy', { ...words, why })
+        : t('audit.phrase.action.failed', words);
+    }
+    case 'action.code-rejected':
+      return t(
+        reason === 'used' ? 'audit.phrase.action.usedCode' : 'audit.phrase.action.invalidCode',
+        words,
+      );
+    default:
+      return t('audit.phrase.action.locked');
+  }
+}
+
+/** One sentence for an audit line. The API stores an event code plus a few details; the words live here. */
+export function auditPhrase(entry: AuditEntry, t: TFunction): string {
+  const { detail } = entry;
+  switch (entry.event) {
+    case 'login.ok':
+      return t('audit.phrase.login.ok');
+    case 'login.failed':
+      return t('audit.phrase.login.failed');
+    case 'logout':
+      return t('audit.phrase.logout');
+    case 'action.requested':
+    case 'action.done':
+    case 'action.failed':
+    case 'action.code-rejected':
+    case 'action.code-locked':
+      return actionPhrase(entry, t);
+    case 'rules.changed':
+      return rulesPhrase(entry, t);
+    case 'maintenance.started':
+      return t('audit.phrase.maintenance.started', {
+        scope: scopeName(detail.scope, t),
+        minutes: detail.minutes,
+      });
+    case 'maintenance.extended':
+      return t('audit.phrase.maintenance.extended', {
+        scope: scopeName(detail.scope, t),
+        minutes: detail.minutes,
+      });
+    case 'maintenance.ended':
+      return t(
+        detail.reason === 'auto'
+          ? 'audit.phrase.maintenance.endedAuto'
+          : 'audit.phrase.maintenance.ended',
+        {
+          scope: scopeName(detail.scope, t),
+        },
+      );
+    case 'notify.changed':
+      return t(detail.to === 'on' ? 'audit.phrase.notify.on' : 'audit.phrase.notify.off');
+    case 'push.added':
+      return t('audit.phrase.push.added', { label: text(detail.label) });
+    case 'push.removed':
+      return t('audit.phrase.push.removed', { label: text(detail.label) });
+    case 'check.created':
+      return t('audit.phrase.check.created', { title: text(detail.title) });
+    case 'check.changed':
+      return t('audit.phrase.check.changed', { title: text(detail.title) });
+    case 'check.deleted':
+      return t('audit.phrase.check.deleted', { title: text(detail.title) });
+    case 'problem.status':
+      return t('audit.phrase.problem', {
+        title: text(detail.title),
+        status: t(`audit.problemTo.${text(detail.to)}`, { defaultValue: text(detail.to) }),
+      });
+  }
+}

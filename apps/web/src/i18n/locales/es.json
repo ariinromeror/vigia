@@ -933,5 +933,163 @@
       "domainDays": "días antes",
       "days": "días"
     }
+  },
+  "audit": {
+    "heading": "Auditoría",
+    "subtitle": "Cada entrada en el panel, cada intento fallido, cada acción y cada cambio de ajustes. Solo se pueden leer: nadie puede cambiar ni borrar estas líneas, tampoco Vigía.",
+    "listTitle": "Registro de auditoría",
+    "filters": {
+      "kind": "Tipo",
+      "date": "Fecha",
+      "all": "Todos",
+      "active": "Filtros activos:",
+      "remove": "Quitar el filtro",
+      "clearAll": "Quitar todos"
+    },
+    "kind": {
+      "access": "Entradas",
+      "action": "Acciones",
+      "settings": "Cambios de ajustes",
+      "problem": "Problemas"
+    },
+    "range": {
+      "today": "Hoy",
+      "7d": "Últimos 7 días",
+      "30d": "Últimos 30 días",
+      "all": "Todo"
+    },
+    "columns": {
+      "time": "Cuándo",
+      "timeSort": ", primero lo más reciente",
+      "who": "Quién",
+      "what": "Qué",
+      "from": "Desde",
+      "result": "Resultado"
+    },
+    "when": {
+      "today": "hoy {{time}}",
+      "yesterday": "ayer {{time}}",
+      "other": "{{day}} {{time}}"
+    },
+    "fromServer": "el propio servidor",
+    "whoFrom": "{{who}}, desde {{from}}",
+    "result": {
+      "ok": "Hecho",
+      "rejected": "Rechazado",
+      "failed": "Falló",
+      "pending": "Pedido"
+    },
+    "footer": {
+      "range": "{{from}}–{{to}} de {{total}} líneas",
+      "none": "0 líneas"
+    },
+    "pager": {
+      "label": "Páginas del registro",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "loadingText": "Cargando el registro…",
+    "error": {
+      "title": "No se ha podido cargar la auditoría",
+      "text": "Comprueba la conexión y vuelve a intentarlo.",
+      "retry": "Volver a intentarlo"
+    },
+    "empty": {
+      "first": {
+        "title": "Aún no hay nada apuntado",
+        "text": "Las entradas, las acciones y los cambios de ajustes saldrán aquí en cuanto ocurran."
+      },
+      "filtered": {
+        "title": "Ninguna línea con estos filtros",
+        "text": "Prueba con otras fechas o quita algún filtro."
+      },
+      "access": {
+        "title": "{{when}} nadie ha entrado en el panel",
+        "text": "Las entradas y los intentos fallidos salen aquí en cuanto ocurren."
+      },
+      "action": {
+        "title": "{{when}} no se ha hecho ninguna acción",
+        "text": "Los reinicios, paradas y arranques de apps salen aquí, con quién los pidió."
+      },
+      "settings": {
+        "title": "{{when}} no ha cambiado ningún ajuste",
+        "text": "Los cambios de reglas, claves, avisos y mantenimiento salen aquí en cuanto se guardan, con quién los hizo y desde qué equipo."
+      },
+      "problem": {
+        "title": "{{when}} no se ha cambiado ningún problema",
+        "text": "Cuando alguien marque un problema como resuelto o ignorado, saldrá aquí."
+      },
+      "when": {
+        "today": "Hoy",
+        "7d": "En los últimos 7 días",
+        "30d": "En los últimos 30 días",
+        "all": "En todo el registro"
+      },
+      "clear": "Quitar los filtros",
+      "week": "Ver los últimos 7 días"
+    },
+    "someApp": "una app",
+    "someRule": "una regla",
+    "actionInf": {
+      "restart": "reiniciar",
+      "stop": "parar",
+      "start": "arrancar"
+    },
+    "actionPast": {
+      "restart": "Reinició",
+      "stop": "Paró",
+      "start": "Arrancó"
+    },
+    "failReason": {
+      "timeout": "sin respuesta",
+      "gatekeeper": "el servidor no pudo hacerlo",
+      "not-manageable": "la app no se puede manejar desde el panel"
+    },
+    "problemTo": {
+      "open": "abierto",
+      "resolved": "resuelto",
+      "ignored": "ignorado"
+    },
+    "phrase": {
+      "login": {
+        "ok": "Entró en el panel",
+        "failed": "Intento de entrada fallido"
+      },
+      "logout": "Salió del panel",
+      "action": {
+        "requested": "Pidió {{verb}} la app {{app}}",
+        "done": "{{past}} la app {{app}}, con código",
+        "failed": "No se pudo {{verb}} la app {{app}}",
+        "failedWhy": "No se pudo {{verb}} la app {{app}}: {{why}}",
+        "invalidCode": "El código de 6 cifras no era el correcto al intentar {{verb}} la app {{app}}",
+        "usedCode": "El código ya se había usado al intentar {{verb}} la app {{app}}",
+        "locked": "Acciones bloqueadas 15 minutos tras varios códigos incorrectos"
+      },
+      "rules": {
+        "on": "Activó la regla «{{rule}}»",
+        "off": "Desactivó la regla «{{rule}}»",
+        "value": "Cambió la regla «{{rule}}»: de {{from}} a {{to}}"
+      },
+      "maintenance": {
+        "started": "Empezó el mantenimiento de {{scope}} durante {{minutes}} min",
+        "extended": "Alargó {{minutes}} min el mantenimiento de {{scope}}",
+        "ended": "Terminó el mantenimiento de {{scope}}",
+        "endedAuto": "Terminó el mantenimiento de {{scope}} (fin automático)"
+      },
+      "notify": {
+        "on": "Activó los avisos",
+        "off": "Apagó todos los avisos"
+      },
+      "push": {
+        "added": "Añadió el móvil «{{label}}» a los avisos",
+        "removed": "Quitó el móvil «{{label}}» de los avisos"
+      },
+      "check": {
+        "created": "Añadió la web «{{title}}»",
+        "changed": "Cambió la web «{{title}}»",
+        "deleted": "Quitó la web «{{title}}»"
+      },
+      "problem": "Marcó como {{status}} «{{title}}»"
+    }
   }
 }

@@ -66,7 +66,7 @@ describe('App routing', () => {
 });
 
 describe('App side menu', () => {
-  const DISABLED = ['Copias', 'Auditoría'];
+  const DISABLED = ['Copias'];
 
   it('opens with the menu button and closes with Escape, returning focus', async () => {
     mockApi(OPEN_SESSION);

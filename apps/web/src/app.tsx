@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { AlertsPage } from './alerts/alerts-page.tsx';
 import { AppDetailPage } from './app-detail/app-detail-page.tsx';
 import { AppsPage } from './apps/apps-page.tsx';
+import { AuditPage } from './audit/audit-page.tsx';
 import { HomePage } from './home/home-page.tsx';
 import { IconsSprite } from './icons/icons-sprite.tsx';
 import { LiveProvider } from './live/live-provider.tsx';
@@ -35,6 +36,7 @@ export function App() {
               <Route path="problems/:id" element={<ProblemDetailPage />} />
               <Route path="timeline" element={<TimelinePage />} />
               <Route path="alerts" element={<AlertsPage />} />
+              <Route path="audit" element={<AuditPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>

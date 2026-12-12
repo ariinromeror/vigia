@@ -933,5 +933,163 @@
       "domainDays": "days before",
       "days": "days"
     }
+  },
+  "audit": {
+    "heading": "Audit",
+    "subtitle": "Every sign-in to the panel, every failed attempt, every action and every settings change. They can only be read: nobody can change or delete these lines, not even Vigía.",
+    "listTitle": "Audit log",
+    "filters": {
+      "kind": "Type",
+      "date": "Date",
+      "all": "All",
+      "active": "Active filters:",
+      "remove": "Remove the filter",
+      "clearAll": "Clear all"
+    },
+    "kind": {
+      "access": "Sign-ins",
+      "action": "Actions",
+      "settings": "Settings changes",
+      "problem": "Problems"
+    },
+    "range": {
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "all": "Everything"
+    },
+    "columns": {
+      "time": "When",
+      "timeSort": ", newest first",
+      "who": "Who",
+      "what": "What",
+      "from": "From",
+      "result": "Result"
+    },
+    "when": {
+      "today": "today {{time}}",
+      "yesterday": "yesterday {{time}}",
+      "other": "{{day}} {{time}}"
+    },
+    "fromServer": "the server itself",
+    "whoFrom": "{{who}}, from {{from}}",
+    "result": {
+      "ok": "Done",
+      "rejected": "Rejected",
+      "failed": "Failed",
+      "pending": "Requested"
+    },
+    "footer": {
+      "range": "{{from}}–{{to}} of {{total}} lines",
+      "none": "0 lines"
+    },
+    "pager": {
+      "label": "Log pages",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "loadingText": "Loading the log…",
+    "error": {
+      "title": "The audit log could not be loaded",
+      "text": "Check the connection and try again.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "first": {
+        "title": "Nothing recorded yet",
+        "text": "Sign-ins, actions and settings changes will show up here as they happen."
+      },
+      "filtered": {
+        "title": "No lines match these filters",
+        "text": "Try other dates or remove a filter."
+      },
+      "access": {
+        "title": "{{when}} nobody has signed in to the panel",
+        "text": "Sign-ins and failed attempts show up here as they happen."
+      },
+      "action": {
+        "title": "{{when}} no action has been done",
+        "text": "App restarts, stops and starts show up here, with who asked for them."
+      },
+      "settings": {
+        "title": "{{when}} no setting has changed",
+        "text": "Changes to rules, keys, alerts and maintenance show up here as soon as they are saved, with who made them and from which device."
+      },
+      "problem": {
+        "title": "{{when}} no problem has been changed",
+        "text": "When someone marks a problem as resolved or ignored, it will show up here."
+      },
+      "when": {
+        "today": "Today",
+        "7d": "In the last 7 days",
+        "30d": "In the last 30 days",
+        "all": "In the whole log"
+      },
+      "clear": "Clear the filters",
+      "week": "See the last 7 days"
+    },
+    "someApp": "an app",
+    "someRule": "a rule",
+    "actionInf": {
+      "restart": "restart",
+      "stop": "stop",
+      "start": "start"
+    },
+    "actionPast": {
+      "restart": "Restarted",
+      "stop": "Stopped",
+      "start": "Started"
+    },
+    "failReason": {
+      "timeout": "no answer",
+      "gatekeeper": "the server could not do it",
+      "not-manageable": "the app cannot be managed from the panel"
+    },
+    "problemTo": {
+      "open": "open",
+      "resolved": "resolved",
+      "ignored": "ignored"
+    },
+    "phrase": {
+      "login": {
+        "ok": "Signed in to the panel",
+        "failed": "Failed sign-in attempt"
+      },
+      "logout": "Signed out of the panel",
+      "action": {
+        "requested": "Asked to {{verb}} the app {{app}}",
+        "done": "{{past}} the app {{app}}, with a code",
+        "failed": "Could not {{verb}} the app {{app}}",
+        "failedWhy": "Could not {{verb}} the app {{app}}: {{why}}",
+        "invalidCode": "The 6-digit code was wrong when trying to {{verb}} the app {{app}}",
+        "usedCode": "The code had already been used when trying to {{verb}} the app {{app}}",
+        "locked": "Actions locked for 15 minutes after several wrong codes"
+      },
+      "rules": {
+        "on": "Turned on the rule «{{rule}}»",
+        "off": "Turned off the rule «{{rule}}»",
+        "value": "Changed the rule «{{rule}}»: from {{from}} to {{to}}"
+      },
+      "maintenance": {
+        "started": "Started maintenance of {{scope}} for {{minutes}} min",
+        "extended": "Extended the maintenance of {{scope}} by {{minutes}} min",
+        "ended": "Ended the maintenance of {{scope}}",
+        "endedAuto": "Ended the maintenance of {{scope}} (automatic end)"
+      },
+      "notify": {
+        "on": "Turned alerts on",
+        "off": "Turned all alerts off"
+      },
+      "push": {
+        "added": "Added the phone «{{label}}» to alerts",
+        "removed": "Removed the phone «{{label}}» from alerts"
+      },
+      "check": {
+        "created": "Added the web «{{title}}»",
+        "changed": "Changed the web «{{title}}»",
+        "deleted": "Removed the web «{{title}}»"
+      },
+      "problem": "Marked «{{title}}» as {{status}}"
+    }
   }
 }
