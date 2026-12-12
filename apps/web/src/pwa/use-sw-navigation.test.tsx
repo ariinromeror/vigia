@@ -1,7 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { act } from 'react';
-import { describe, expect, it } from 'vitest';
+import { waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { useSwNavigation } from './use-sw-navigation.ts';
 
 function useBoth() {
@@ -34,5 +35,17 @@ describe('useSwNavigation', () => {
     send({ type: 'vigia:navigate', url: '//evil.com' });
     send({ type: 'other', url: '/timeline' });
     expect(result.current).toBe('/settings');
+  });
+
+  it('on start goes to the page saved by the service worker and clears it', async () => {
+    const del = vi.fn(() => Promise.resolve(true));
+    const match = vi.fn(() => Promise.resolve(new Response('/problems/7')));
+    vi.stubGlobal('caches', { open: () => Promise.resolve({ match, delete: del }) });
+    const { result } = setup();
+    await waitFor(() => {
+      expect(result.current).toBe('/problems/7');
+    });
+    expect(del).toHaveBeenCalledWith('/pending-nav');
+    vi.unstubAllGlobals();
   });
 });

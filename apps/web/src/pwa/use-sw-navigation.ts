@@ -9,6 +9,20 @@ function isRelativePath(url: unknown): url is string {
 /** The service worker asks the open app to go to the page of a tapped notification. */
 export function useSwNavigation(): void {
   const navigate = useNavigate();
+  // Cold start: the service worker left the tapped notification's page in the cache.
+  useEffect(() => {
+    if (typeof caches === 'undefined') return;
+    void caches
+      .open('vigia-nav')
+      .then(async (cache) => {
+        const saved = await cache.match('/pending-nav');
+        if (!saved) return;
+        await cache.delete('/pending-nav');
+        const url = await saved.text();
+        if (isRelativePath(url)) void navigate(url);
+      })
+      .catch(() => undefined);
+  }, [navigate]);
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const onMessage = (event: MessageEvent<unknown>) => {

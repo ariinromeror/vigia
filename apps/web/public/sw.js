@@ -1,5 +1,5 @@
-// Vigía service worker: push notifications only. No caching on purpose
-// (working offline is not a goal). Hand written, no dependencies.
+// Vigía service worker: push notifications only. No offline caching
+// on purpose (working offline is not a goal). Hand written, no dependencies.
 
 // Only same-origin paths: "/x" yes, "//evil.com" and "https://evil.com" no.
 function safeUrl(url) {
@@ -31,7 +31,19 @@ self.addEventListener('notificationclick', function (event) {
       // iOS ignores openWindow (and client.navigate) when the installed app is already open:
       // tell that window where to go and let the app navigate itself.
       var client = list[0];
-      if (!client) return self.clients.openWindow(target);
+      // Cold start: iOS opens the app at its start page and drops the url, so save the target
+      // for the app to read on start (Cache API used only as a small key-value store).
+      if (!client) {
+        return self.caches
+          .open('vigia-nav')
+          .then(function (cache) {
+            return cache.put('/pending-nav', new Response(target));
+          })
+          .catch(function () {})
+          .then(function () {
+            return self.clients.openWindow(target);
+          });
+      }
       client.postMessage({ type: 'vigia:navigate', url: target });
       return client.focus();
     }),

@@ -8,7 +8,15 @@ function loadServiceWorker(open: unknown[] = []) {
   const handlers = new Map<string, Handler>();
   const showNotification = vi.fn(() => Promise.resolve());
   const openWindow = vi.fn(() => Promise.resolve(null));
+  const store = new Map<string, string>();
+  const caches = {
+    open: () =>
+      Promise.resolve({
+        put: (key: string, res: Response) => res.text().then((t) => void store.set(key, t)),
+      }),
+  };
   const scope = {
+    caches,
     addEventListener: (type: string, handler: Handler) => handlers.set(type, handler),
     registration: { showNotification },
     clients: { matchAll: () => Promise.resolve(open), openWindow },
@@ -17,7 +25,7 @@ function loadServiceWorker(open: unknown[] = []) {
   const code = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- loading the worker script against a fake scope
   new Function('self', code)(scope);
-  return { handlers, showNotification, openWindow };
+  return { handlers, showNotification, openWindow, store };
 }
 
 async function click(url: unknown, open: unknown[] = []) {
@@ -53,6 +61,11 @@ describe('service worker', () => {
     const sw = await click('/problems/42');
     expect(sw.close).toHaveBeenCalled();
     expect(sw.openWindow).toHaveBeenCalledWith('/problems/42');
+  });
+
+  it('notification click saves the target for a cold start before opening the window', async () => {
+    const sw = await click('/problems/42');
+    expect(sw.store.get('/pending-nav')).toBe('/problems/42');
   });
 
   it('notification click tells an open window where to go instead of opening a new one', async () => {
