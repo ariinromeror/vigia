@@ -28,11 +28,13 @@ self.addEventListener('notificationclick', function (event) {
   var target = safeUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-      for (var i = 0; i < list.length; i++) {
-        var client = list[i];
-        if (new URL(client.url).pathname === target && 'focus' in client) return client.focus();
-      }
-      return self.clients.openWindow(target);
+      // iOS ignores openWindow when the installed app is already open, so reuse that window.
+      var client = list[0];
+      if (!client) return self.clients.openWindow(target);
+      var go = new URL(client.url).pathname === target ? client : client.navigate(target);
+      return Promise.resolve(go).then(function () {
+        return client.focus();
+      });
     }),
   );
 });
