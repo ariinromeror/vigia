@@ -4,6 +4,7 @@ import type { NotifySettings } from '@vigia/shared';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { auditRequest } from '../audit/audit-request.ts';
 import { requireSession } from '../auth/require-session.ts';
 
 export interface NotifySettingsDeps {
@@ -18,6 +19,7 @@ const Heartbeat = z.object({ lastOkAt: z.string().nullable(), lastError: z.strin
 /** /api/settings/notify: the master switch for phone alerts plus the last heartbeat result. */
 export function registerNotifySettingsRoutes(app: FastifyInstance, deps: NotifySettingsDeps): void {
   const { db, serverId } = deps;
+  const auditDeps = { db, serverId, now: deps.clock, log: app.log };
 
   const readValue = async (key: string): Promise<unknown> => {
     const [row] = await db
@@ -43,11 +45,14 @@ export function registerNotifySettingsRoutes(app: FastifyInstance, deps: NotifyS
   app.put('/api/settings/notify', { preHandler: requireSession }, async (request, reply) => {
     const body = Body.safeParse(request.body);
     if (!body.success) return reply.code(400).send({ error: 'SETTINGS_INVALID' });
+    const before = (await read()).enabled;
     const values = { value: { enabled: body.data.enabled }, updatedAt: new Date(deps.clock()) };
     await db
       .insert(appSettings)
       .values({ serverId, key: 'notify', ...values })
       .onConflictDoUpdate({ target: [appSettings.serverId, appSettings.key], set: values });
+    const label = (on: boolean): string => (on ? 'on' : 'off');
+    await auditRequest(auditDeps, request, 'notify.changed', { from: label(before), to: label(body.data.enabled) });
     return reply.code(200).send(await read());
   });
 }

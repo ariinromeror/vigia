@@ -6,6 +6,7 @@ import type { FastifyInstance } from 'fastify';
 import { registerActionsRoutes } from './actions/actions-routes.ts';
 import { startVigiaWatch } from './alerts/producers/vigia-watch.ts';
 import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
+import { registerAuditRoutes } from './audit/audit-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
 import { registerUptimeRoute } from './checks/uptime-route.ts';
@@ -69,7 +70,7 @@ export async function buildServer(
   registerAuthRoutes(app, { db, serverId, config, clock });
   registerHostStatusRoute(app, latest);
   registerHistoryRoutes(app, { db, serverId, clock });
-  registerChecksRoutes(app, { db, serverId });
+  registerChecksRoutes(app, { db, serverId, clock });
   registerUptimeRoute(app, { db, serverId, clock });
   const gatekeeper = createGatekeeperClient(config);
   registerAppsRoutes(app, gatekeeper);
@@ -85,6 +86,7 @@ export async function buildServer(
   registerProblemsRoutes(app, { db, serverId, clock, onChanged: hub.notify });
   registerNotesRoutes(app, { db, serverId, clock });
   registerTimelineRoutes(app, { db, serverId, clock });
+  registerAuditRoutes(app, { db, serverId, clock });
   registerAlertsRoutes(app, { db, serverId, clock, vapidPublicKey: config.vapidPublicKey, onChanged: hub.notify });
   registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.

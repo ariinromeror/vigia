@@ -17,7 +17,7 @@ export interface AlertsRoutesDeps {
 /** All phone-alert routes: push phones, rules, maintenance and the notify switch. */
 export function registerAlertsRoutes(app: FastifyInstance, deps: AlertsRoutesDeps): void {
   const { db, serverId, clock } = deps;
-  registerPushRoutes(app, { db, serverId, vapidPublicKey: deps.vapidPublicKey });
+  registerPushRoutes(app, { db, serverId, clock, vapidPublicKey: deps.vapidPublicKey });
   registerRulesRoutes(app, { db, serverId, clock });
   registerMaintenanceRoutes(app, { db, serverId, clock, onChanged: deps.onChanged });
   registerNotifySettingsRoutes(app, { db, serverId, clock });

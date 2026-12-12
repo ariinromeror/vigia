@@ -4,6 +4,7 @@ import { maintenanceWindows, timelineEvents } from '@vigia/db';
 import type { MaintenanceWindow } from '@vigia/shared';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
+import { auditRows } from '../../test/audit-rows.ts';
 
 const MIN = 60_000;
 
@@ -111,5 +112,19 @@ describe('maintenance routes', () => {
   it('requires session and csrf', async () => {
     expect((await k.send('GET', '/api/maintenance', undefined, {})).statusCode).toBe(401);
     expect((await k.send('POST', '/api/maintenance', { scope: 'all', minutes: 30 }, {})).statusCode).toBe(403);
+  });
+
+  it('maintenance start is audited', async () => {
+    await start('web', 60);
+    const [row] = await auditRows(k.t.db, 'maintenance.started');
+    expect(row).toMatchObject({ actor: 'arin', result: 'ok', detail: { scope: 'web', minutes: 60 } });
+  });
+
+  it('extend and end are audited', async () => {
+    const win = (await start('web', 60)).json<MaintenanceWindow>();
+    await k.send('PATCH', `/api/maintenance/${win.id}`, { action: 'extend' });
+    await k.send('PATCH', `/api/maintenance/${win.id}`, { action: 'end' });
+    expect((await auditRows(k.t.db, 'maintenance.extended'))[0]?.detail).toStrictEqual({ scope: 'web', minutes: 30 });
+    expect((await auditRows(k.t.db, 'maintenance.ended'))[0]).toMatchObject({ actor: 'arin', detail: { scope: 'web' } });
   });
 });

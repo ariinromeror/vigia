@@ -3,6 +3,8 @@ import type { SessionInfo } from '@vigia/shared';
 import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
 import type { Db } from '@vigia/db';
+import { auditRequest, safeAudit } from '../audit/audit-request.ts';
+import { deviceLabel } from './device-label.ts';
 import { attemptLogin } from './login.ts';
 import { createLoginAlerts } from './login-alerts.ts';
 import { createSession, deleteSession } from './sessions.ts';
@@ -20,6 +22,7 @@ export function registerAuthRoutes(
 ): void {
   const { db, config, clock } = deps;
   const alerts = createLoginAlerts({ db, serverId: deps.serverId });
+  const auditDeps = { db, serverId: deps.serverId, now: clock, log: app.log };
 
   app.post(
     '/api/auth/login',
@@ -35,6 +38,15 @@ export function registerAuthRoutes(
           .send({ error: 'locked', retryAfterSeconds: result.retryAfterSeconds });
       }
       if (!result.ok) {
+        // The attempted user name is never stored: it could hold a typed password.
+        await safeAudit(auditDeps, {
+          actor: 'unknown',
+          device: deviceLabel(request.headers['user-agent']),
+          event: 'login.failed',
+          target: null,
+          detail: {},
+          result: 'rejected',
+        });
         await alerts.onFailure(new Date(now), request.log);
         return reply.code(401).send({ error: 'invalid_credentials' });
       }
@@ -43,13 +55,24 @@ export function registerAuthRoutes(
         userAgent: request.headers['user-agent'] ?? null,
       });
       reply.setCookie(config.sessionCookieName, session.token, COOKIE_OPTIONS);
+      await safeAudit(auditDeps, {
+        actor: result.username,
+        device: deviceLabel(request.headers['user-agent']),
+        event: 'login.ok',
+        target: null,
+        detail: {},
+        result: 'ok',
+      });
       await alerts.onSuccess(request.headers['user-agent'] ?? null, new Date(now), request.log);
       return reply.code(200).send(toInfo({ username: result.username, ...session }));
     },
   );
 
   app.post('/api/auth/logout', async (request, reply) => {
-    if (request.session) await deleteSession(db, request.session.tokenHash);
+    if (request.session) {
+      await deleteSession(db, request.session.tokenHash);
+      await auditRequest(auditDeps, request, 'logout');
+    }
     reply.clearCookie(config.sessionCookieName, COOKIE_OPTIONS);
     return reply.code(204).send();
   });

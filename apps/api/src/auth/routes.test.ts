@@ -5,6 +5,8 @@ import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { sessions } from '@vigia/db';
 import { verifyPassword } from './password.ts';
+import { auditRows } from '../../test/audit-rows.ts';
+import { ORIGIN } from '../../test/app.ts';
 
 vi.mock('./password.ts', async (importOriginal) => {
   const a = await importOriginal<typeof import('./password.ts')>();
@@ -90,5 +92,33 @@ describe('GET /api/session', () => {
     const me = await t.app.inject({ method: 'GET', url: '/api/session' });
     expect(me.statusCode).toBe(401);
     expect(me.json()).toStrictEqual({ error: 'unauthorized' });
+  });
+});
+
+describe('auth audit', () => {
+  it('login success is audited', async () => {
+    await login(t);
+    const [row] = await auditRows(t.db, 'login.ok');
+    expect(row).toMatchObject({ actor: 'arin', result: 'ok', device: 'otro' });
+  });
+
+  it('wrong code at login is audited as rejected', async () => {
+    await login(t, { totp: '000000' });
+    const [row] = await auditRows(t.db, 'login.failed');
+    expect(row).toMatchObject({ actor: 'unknown', result: 'rejected', device: 'otro' });
+    expect(JSON.stringify({ ...row, id: 0 })).not.toContain('000000');
+    expect(JSON.stringify({ ...row, id: 0 })).not.toContain('correct horse');
+  });
+
+  it('logout is audited', async () => {
+    const res = await login(t);
+    const csrf = res.json<{ csrfToken: string }>().csrfToken;
+    await t.app.inject({
+      method: 'POST',
+      url: '/api/auth/logout',
+      headers: { cookie: sessionCookie(res), origin: ORIGIN, 'x-csrf-token': csrf },
+    });
+    const [row] = await auditRows(t.db, 'logout');
+    expect(row).toMatchObject({ actor: 'arin', result: 'ok' });
   });
 });

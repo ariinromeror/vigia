@@ -1,6 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterEach, expect, it } from 'vitest';
 import {
+  auditLog,
   closeDb,
   createDb,
   insertTimelineEvent,
@@ -56,4 +57,27 @@ it('a window still running is not touched', async () => {
   expect(win?.endedAt).toBeNull();
   const [period] = await db.select().from(timelineEvents).where(eq(timelineEvents.refId, id));
   expect(period?.endedAt).toBeNull();
+});
+
+it('auto end of maintenance is audited by vigia', async () => {
+  const { db, serverId } = await setup(-5);
+  await closeEndedMaintenance(db, serverId, NOW);
+  const [row] = await db.select().from(auditLog);
+  expect(row).toMatchObject({
+    actor: 'vigia',
+    device: null,
+    event: 'maintenance.ended',
+    result: 'ok',
+    detail: { reason: 'auto', scope: 'web' },
+  });
+});
+
+it('a failing audit write does not stop the close', async () => {
+  const { db, serverId, id } = await setup(-5);
+  const logged: string[] = [];
+  await db.execute(sql`drop table audit_log`);
+  await closeEndedMaintenance(db, serverId, NOW, (m) => logged.push(m));
+  const [win] = await db.select().from(maintenanceWindows).where(eq(maintenanceWindows.id, id));
+  expect(win?.endedAt).toEqual(at(-5));
+  expect(logged.join()).toContain('AUDIT_WRITE_FAILED');
 });

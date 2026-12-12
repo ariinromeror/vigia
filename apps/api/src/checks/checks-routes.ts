@@ -5,11 +5,13 @@ import type { Db } from '@vigia/db';
 import { and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { auditRequest } from '../audit/audit-request.ts';
 import { requireSession } from '../auth/require-session.ts';
 
 export interface ChecksDeps {
   db: Db;
   serverId: string;
+  clock: () => number;
 }
 
 const PatchBody = z
@@ -37,6 +39,7 @@ const notFound = { error: 'CHECK_NOT_FOUND' };
 /** CRUD for web checks: /api/checks and /api/checks/:id (all need a session; writes need CSRF). */
 export function registerChecksRoutes(app: FastifyInstance, deps: ChecksDeps): void {
   const { db, serverId } = deps;
+  const auditDeps = { db, serverId, now: deps.clock, log: app.log };
   const own = (id: string) => and(eq(webChecks.id, id), eq(webChecks.serverId, serverId));
 
   app.get('/api/checks', { preHandler: requireSession }, async (_request, reply) => {
@@ -52,6 +55,7 @@ export function registerChecksRoutes(app: FastifyInstance, deps: ChecksDeps): vo
       .values({ ...parsed.data, appName: parsed.data.appName ?? null, serverId })
       .returning();
     if (!row) throw new Error('checks: insert returned no row');
+    await auditRequest(auditDeps, request, 'check.created', { title: row.name });
     return reply.code(201).send(toWebCheck(row));
   });
 
@@ -73,15 +77,17 @@ export function registerChecksRoutes(app: FastifyInstance, deps: ChecksDeps): vo
       .where(own(id))
       .returning();
     if (!row) return reply.code(404).send(notFound);
+    await auditRequest(auditDeps, request, 'check.changed', { title: row.name });
     return reply.code(200).send(toWebCheck(row));
   });
 
   app.delete('/api/checks/:id', { preHandler: requireSession }, async (request, reply) => {
     const { id } = request.params as { id: string };
     if (!isUuid(id)) return reply.code(404).send(notFound);
-    const [current] = await db.select({ id: webChecks.id }).from(webChecks).where(own(id));
+    const [current] = await db.select({ name: webChecks.name }).from(webChecks).where(own(id));
     if (!current) return reply.code(404).send(notFound);
     await db.delete(webChecks).where(own(id));
+    await auditRequest(auditDeps, request, 'check.deleted', { title: current.name });
     return reply.code(204).send();
   });
 }

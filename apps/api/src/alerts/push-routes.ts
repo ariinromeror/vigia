@@ -4,11 +4,13 @@ import { PushSubscriptionInput } from '@vigia/shared';
 import { asc, and, eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { auditRequest } from '../audit/audit-request.ts';
 import { requireSession } from '../auth/require-session.ts';
 
 export interface PushRoutesDeps {
   db: Db;
   serverId: string;
+  clock: () => number;
   vapidPublicKey?: string | undefined;
 }
 
@@ -23,6 +25,7 @@ const notFound = { error: 'PUSH_SUBSCRIPTION_NOT_FOUND' };
 /** /api/push: phone subscriptions and a test notice. Endpoint and keys are never returned. */
 export function registerPushRoutes(app: FastifyInstance, deps: PushRoutesDeps): void {
   const { db, serverId } = deps;
+  const auditDeps = { db, serverId, now: deps.clock, log: app.log };
 
   app.get('/api/push/config', { preHandler: requireSession }, async (_request, reply) =>
     reply.code(200).send({ publicKey: deps.vapidPublicKey ?? null }),
@@ -38,6 +41,7 @@ export function registerPushRoutes(app: FastifyInstance, deps: PushRoutesDeps): 
       .values({ serverId, endpoint, ...changing })
       .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: changing })
       .returning();
+    await auditRequest(auditDeps, request, 'push.added', { label });
     return reply.code(201).send({ id: row?.id });
   });
 
@@ -70,7 +74,8 @@ export function registerPushRoutes(app: FastifyInstance, deps: PushRoutesDeps): 
       .delete(pushSubscriptions)
       .where(and(eq(pushSubscriptions.id, id), eq(pushSubscriptions.serverId, serverId)))
       .returning();
-    if (gone.length === 0) return reply.code(404).send(notFound);
+    if (!gone[0]) return reply.code(404).send(notFound);
+    await auditRequest(auditDeps, request, 'push.removed', { label: gone[0].label });
     return reply.code(204).send();
   });
 

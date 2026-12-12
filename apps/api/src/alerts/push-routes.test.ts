@@ -4,6 +4,7 @@ import { alertOutbox, pushSubscriptions } from '@vigia/db';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
 import { ORIGIN } from '../../test/app.ts';
+import { auditRows } from '../../test/audit-rows.ts';
 
 // Logging in raises a panel-login notice; these tests look only at the test push.
 const testRows = (k: ProblemsKit) =>
@@ -115,5 +116,14 @@ describe('push routes', () => {
     const noCsrf = await k.send('POST', '/api/push/test', undefined, { cookie: k.cookie, origin: ORIGIN });
     expect(noCsrf.statusCode).toBe(403);
     expect(await testRows(k)).toHaveLength(0);
+  });
+
+  it('push device added is audited without endpoint', async () => {
+    const added = await k.send('POST', '/api/push/subscriptions', sub());
+    const [row] = await auditRows(k.t.db, 'push.added');
+    expect(row).toMatchObject({ actor: 'arin', detail: { label: 'My phone' } });
+    expect(JSON.stringify({ ...row, id: 0 })).not.toContain('push.example.test');
+    await k.send('DELETE', `/api/push/subscriptions/${added.json<{ id: string }>().id}`);
+    expect((await auditRows(k.t.db, 'push.removed'))[0]).toMatchObject({ detail: { label: 'My phone' } });
   });
 });

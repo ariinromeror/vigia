@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, login, ORIGIN, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
+import { auditRows } from '../../test/audit-rows.ts';
 
 describe('checks routes', () => {
   let t: TestApp;
@@ -85,5 +86,14 @@ describe('checks routes', () => {
         expect(res.json()).toStrictEqual({ error: 'CHECK_NOT_FOUND' });
       }
     }
+  });
+
+  it('check delete is audited', async () => {
+    const { id } = await create();
+    await send('PATCH', `/api/checks/${id}`, { name: 'Renamed' });
+    await send('DELETE', `/api/checks/${id}`);
+    expect((await auditRows(t.db, 'check.created'))[0]?.detail).toStrictEqual({ title: 'Web' });
+    expect((await auditRows(t.db, 'check.changed'))[0]?.detail).toStrictEqual({ title: 'Renamed' });
+    expect((await auditRows(t.db, 'check.deleted'))[0]).toMatchObject({ actor: 'arin', detail: { title: 'Renamed' } });
   });
 });

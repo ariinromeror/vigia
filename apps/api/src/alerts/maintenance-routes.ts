@@ -5,6 +5,7 @@ import type { MaintenanceWindow } from '@vigia/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { auditRequest } from '../audit/audit-request.ts';
 import { requireSession } from '../auth/require-session.ts';
 import type { ChangeTopic } from '../live/change-hub.ts';
 
@@ -36,6 +37,7 @@ function toWindow(row: typeof maintenanceWindows.$inferSelect): MaintenanceWindo
 /** /api/maintenance: quiet periods that mute alerts; each one is also a timeline period. */
 export function registerMaintenanceRoutes(app: FastifyInstance, deps: MaintenanceRoutesDeps): void {
   const { db, serverId } = deps;
+  const auditDeps = { db, serverId, now: deps.clock, log: app.log };
   const notify = (): void => {
     deps.onChanged?.('timeline');
     deps.onChanged?.('status');
@@ -67,6 +69,7 @@ export function registerMaintenanceRoutes(app: FastifyInstance, deps: Maintenanc
       data: { minutes },
     });
     notify();
+    await auditRequest(auditDeps, request, 'maintenance.started', { scope, minutes });
     return reply.code(201).send(toWindow(row));
   });
 
@@ -97,6 +100,7 @@ export function registerMaintenanceRoutes(app: FastifyInstance, deps: Maintenanc
         .returning();
       await closeTimelinePeriod(db, { serverId, kind: 'maintenance', refId: id, endedAt: now });
       notify();
+      await auditRequest(auditDeps, request, 'maintenance.ended', { scope: open.scope });
       return reply.code(200).send(toWindow(row ?? open));
     }
     const endsAt = new Date(open.endsAt.getTime() + EXTEND_MIN * MIN_MS);
@@ -107,6 +111,7 @@ export function registerMaintenanceRoutes(app: FastifyInstance, deps: Maintenanc
       .where(eq(maintenanceWindows.id, id))
       .returning();
     notify();
+    await auditRequest(auditDeps, request, 'maintenance.extended', { scope: open.scope, minutes: EXTEND_MIN });
     return reply.code(200).send(toWindow(row ?? open));
   });
 }

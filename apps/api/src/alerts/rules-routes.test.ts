@@ -3,6 +3,7 @@ import { ALERT_RULE_IDS, RULES } from '@vigia/shared';
 import type { AlertRuleConfig } from '@vigia/shared';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
+import { auditRows, allAuditRows } from '../../test/audit-rows.ts';
 
 describe('alert rules routes', () => {
   let k: ProblemsKit;
@@ -79,5 +80,24 @@ describe('alert rules routes', () => {
   it('requires session and csrf', async () => {
     expect((await k.send('GET', '/api/alerts/rules', undefined, {})).statusCode).toBe(401);
     expect((await k.send('PUT', '/api/alerts/rules', { rules: [] }, {})).statusCode).toBe(403);
+  });
+
+  it('rule change is audited with old and new value', async () => {
+    await k.send('PUT', '/api/alerts/rules', {
+      rules: [{ id: 'temp-high', enabled: false, params: { limitC: 90 } }],
+    });
+    const rows = await auditRows(k.t.db, 'rules.changed');
+    expect(rows.map((r) => r.detail)).toStrictEqual([
+      { rule: 'temp-high', from: 'on', to: 'off' },
+      { rule: 'temp-high.limitC', from: RULES['temp-high'].defaults.limitC, to: 90 },
+    ]);
+    expect(rows[0]).toMatchObject({ actor: 'arin', result: 'ok' });
+  });
+
+  it('failed save is not audited', async () => {
+    const before = (await allAuditRows(k.t.db)).length;
+    const res = await k.send('PUT', '/api/alerts/rules', { rules: [{ id: 'temp-high', enabled: true, params: { limitC: 200 } }] });
+    expect(res.statusCode).toBe(400);
+    expect(await allAuditRows(k.t.db)).toHaveLength(before);
   });
 });

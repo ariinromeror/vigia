@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
 import { ORIGIN } from '../../test/app.ts';
+import { auditRows } from '../../test/audit-rows.ts';
 
 interface Page {
   items: { id: string; title: string; status: string }[];
@@ -113,5 +114,12 @@ describe('problems routes', () => {
     expect(bad.json()).toStrictEqual({ error: 'PROBLEM_INVALID' });
     const missing = await k.send('PATCH', '/api/problems/00000000-0000-4000-8000-000000000000', { status: 'open' });
     expect(missing.statusCode).toBe(404);
+  });
+
+  it('problem resolved is audited', async () => {
+    const id = await k.seed({ title: 'Disk full' });
+    await k.send('PATCH', `/api/problems/${id}`, { status: 'resolved' });
+    const [row] = await auditRows(k.t.db, 'problem.status');
+    expect(row).toMatchObject({ actor: 'arin', detail: { title: 'Disk full', to: 'resolved' } });
   });
 });

@@ -2,6 +2,7 @@ import { ProblemListQuery, ProblemStatusInput } from '@vigia/shared';
 import type { Db } from '@vigia/db';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { auditRequest } from '../audit/audit-request.ts';
 import { requireSession } from '../auth/require-session.ts';
 import type { ChangeTopic } from '../live/change-hub.ts';
 import { getProblem, listOccurrences, listProblems } from './problems-query.ts';
@@ -22,6 +23,7 @@ const notFound = { error: 'PROBLEM_NOT_FOUND' };
 /** /api/problems: list, detail (no note text), latest occurrences and status changes. */
 export function registerProblemsRoutes(app: FastifyInstance, deps: ProblemsRoutesDeps): void {
   const { db, serverId } = deps;
+  const auditDeps = { db, serverId, now: deps.clock, log: app.log };
 
   app.get('/api/problems', { preHandler: requireSession }, async (request, reply) => {
     const query = ProblemListQuery.safeParse(request.query);
@@ -46,11 +48,13 @@ export function registerProblemsRoutes(app: FastifyInstance, deps: ProblemsRoute
 
   app.patch('/api/problems/:id', { preHandler: requireSession }, async (request, reply) => {
     const { id } = request.params as { id: string };
-    if (!isUuid(id) || !(await getProblem(db, serverId, id))) return reply.code(404).send(notFound);
+    const problem = isUuid(id) ? await getProblem(db, serverId, id) : null;
+    if (!problem) return reply.code(404).send(notFound);
     const body = ProblemStatusInput.safeParse(request.body);
     if (!body.success) return reply.code(400).send(invalid);
     await setProblemStatus(db, serverId, id, body.data.status, new Date(deps.clock()));
     deps.onChanged?.('problems');
+    await auditRequest(auditDeps, request, 'problem.status', { title: problem.title, to: body.data.status });
     return reply.code(200).send(await getProblem(db, serverId, id));
   });
 }

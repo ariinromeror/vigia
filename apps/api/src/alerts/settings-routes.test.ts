@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appSettings } from '@vigia/db';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
+import { auditRows } from '../../test/audit-rows.ts';
 
 const NO_HEARTBEAT = { lastOkAt: null, lastError: null };
 
@@ -50,5 +51,11 @@ describe('notify settings routes', () => {
   it('requires session and csrf', async () => {
     expect((await k.send('GET', '/api/settings/notify', undefined, {})).statusCode).toBe(401);
     expect((await k.send('PUT', '/api/settings/notify', { enabled: false }, {})).statusCode).toBe(403);
+  });
+
+  it('notify toggle is audited', async () => {
+    await k.send('PUT', '/api/settings/notify', { enabled: false });
+    const [row] = await auditRows(k.t.db, 'notify.changed');
+    expect(row).toMatchObject({ actor: 'arin', result: 'ok', detail: { from: 'on', to: 'off' } });
   });
 });
