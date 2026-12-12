@@ -306,6 +306,45 @@
       "of": "{{shown}} de {{total}} apps"
     }
   },
+  "actions": {
+    "codeLabel": "Código de 6 cifras",
+    "codeHint": "Míralo en tu app de códigos. Cambia cada 30 segundos.",
+    "cancel": "Cancelar",
+    "sending": "Enviando…",
+    "notManageable": "Esta app no se puede manejar desde el panel.",
+    "restart": {
+      "button": "Reiniciar",
+      "title": "Reiniciar {{app}}",
+      "text": "La app {{app}} dejará de responder unos segundos mientras arranca de nuevo. No se borra nada.",
+      "confirm": "Reiniciar {{app}}",
+      "done": "Hecho: reiniciaste {{app}}"
+    },
+    "stop": {
+      "button": "Parar",
+      "title": "Parar {{app}}",
+      "text": "La app {{app}} se parará y no responderá hasta que la arranques.",
+      "confirm": "Parar {{app}}",
+      "done": "Hecho: paraste {{app}}"
+    },
+    "start": {
+      "button": "Arrancar",
+      "title": "Arrancar {{app}}",
+      "text": "La app {{app}} se pondrá en marcha.",
+      "confirm": "Arrancar {{app}}",
+      "done": "Hecho: arrancaste {{app}}"
+    },
+    "errors": {
+      "ACTION_CODE_INVALID": "El código no es correcto. Mira el nuevo en tu app de códigos.",
+      "ACTION_CODE_USED": "Ese código ya se usó. Espera al siguiente.",
+      "ACTION_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos.",
+      "ACTION_RATE_LIMITED": "Demasiadas acciones seguidas. Espera un minuto.",
+      "ACTION_NOT_ALLOWED": "Esta app no se puede manejar desde el panel.",
+      "ACTION_FAILED": "El servidor no pudo hacerlo. Mira el estado de la app y prueba otra vez.",
+      "AUDIT_WRITE_FAILED": "No se pudo apuntar la acción, así que no se hizo. Prueba en un momento.",
+      "network_error": "No hay conexión con el servidor. Mira tu conexión y prueba otra vez.",
+      "generic": "Algo ha fallado. Prueba otra vez en un momento."
+    }
+  },
   "appDetail": {
     "back": "‹ Apps",
     "crumbs": "Ruta",

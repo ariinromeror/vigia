@@ -5,6 +5,7 @@ import { buildAppRows } from '../apps/build-app-rows.ts';
 import { useAppsSnapshot } from '../apps/use-apps-snapshot.ts';
 import { useChecks } from '../apps/use-checks.ts';
 import { DeleteWeb } from '../web-checks/delete-web.tsx';
+import { AppActions } from './app-actions.tsx';
 import { CheckCard } from './check-card.tsx';
 import { matchingChecks } from './check-status.ts';
 import { ContainerCard } from './container-card.tsx';
@@ -18,7 +19,7 @@ import { useUptime } from './use-uptime.ts';
 export function AppDetailPage() {
   const { t } = useTranslation();
   const { name = '' } = useParams();
-  const { apps, failed } = useAppsSnapshot();
+  const { apps, failed, retry } = useAppsSnapshot();
   const { checks, reload } = useChecks();
   const container = apps?.find((app) => app.name === name) ?? null;
   const mine = useMemo(() => matchingChecks(name, checks ?? []), [name, checks]);
@@ -44,6 +45,7 @@ export function AppDetailPage() {
       <DetailHeader name={name} row={row} />
       {!known && <p role="status">{t('appDetail.loading')}</p>}
       {container && <ContainerCard app={container} />}
+      {container && <AppActions app={container} onDone={retry} />}
       {check && (
         <CheckCard
           check={check}

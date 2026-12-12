@@ -80,7 +80,8 @@ it('container detail shows current figures and a back link', async () => {
   expect(screen.getByText('12 %')).toBeInTheDocument();
   expect(screen.getByText('1 GB')).toBeInTheDocument();
   expect(screen.getByText('2')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /reiniciar|parar|arrancar/i })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Reiniciar' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Parar' })).toBeInTheDocument();
 });
 
 it('render detail shows asleep as Dormida without container part', async () => {

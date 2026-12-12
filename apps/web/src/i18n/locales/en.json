@@ -306,6 +306,45 @@
       "of": "{{shown}} of {{total}} apps"
     }
   },
+  "actions": {
+    "codeLabel": "6-digit code",
+    "codeHint": "Find it in your authenticator app. It changes every 30 seconds.",
+    "cancel": "Cancel",
+    "sending": "Sending…",
+    "notManageable": "This app can't be managed from the panel.",
+    "restart": {
+      "button": "Restart",
+      "title": "Restart {{app}}",
+      "text": "The app {{app}} will stop responding for a few seconds while it starts again. Nothing is deleted.",
+      "confirm": "Restart {{app}}",
+      "done": "Done: you restarted {{app}}"
+    },
+    "stop": {
+      "button": "Stop",
+      "title": "Stop {{app}}",
+      "text": "The app {{app}} will stop and won't respond until you start it.",
+      "confirm": "Stop {{app}}",
+      "done": "Done: you stopped {{app}}"
+    },
+    "start": {
+      "button": "Start",
+      "title": "Start {{app}}",
+      "text": "The app {{app}} will start up.",
+      "confirm": "Start {{app}}",
+      "done": "Done: you started {{app}}"
+    },
+    "errors": {
+      "ACTION_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
+      "ACTION_CODE_USED": "That code was already used. Wait for the next one.",
+      "ACTION_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
+      "ACTION_RATE_LIMITED": "Too many actions in a row. Wait a minute.",
+      "ACTION_NOT_ALLOWED": "This app can't be managed from the panel.",
+      "ACTION_FAILED": "The server could not do it. Check the app status and try again.",
+      "AUDIT_WRITE_FAILED": "The action could not be recorded, so it was not done. Try again in a moment.",
+      "network_error": "Can't reach the server. Check your connection and try again.",
+      "generic": "Something went wrong. Try again in a moment."
+    }
+  },
   "appDetail": {
     "back": "‹ Apps",
     "crumbs": "Path",

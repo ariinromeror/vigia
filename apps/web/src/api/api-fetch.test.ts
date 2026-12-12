@@ -51,6 +51,21 @@ describe('apiFetch session expiry', () => {
   });
 });
 
+describe('apiFetch action codes', () => {
+  it('wrong action code does not expire the session', async () => {
+    setCsrfToken('tok');
+    mockApi({
+      'POST /api/apps/nube/actions': () => ({ status: 401, body: { error: 'ACTION_CODE_INVALID' } }),
+    });
+    const error = await apiFetch('/api/apps/nube/actions', { method: 'POST', body: '{}' }).catch(
+      (e: unknown) => e,
+    );
+    expect((error as ApiRequestError).code).toBe('ACTION_CODE_INVALID');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+});
+
 describe('apiFetch requests', () => {
   it('POST sends the CSRF header, same-origin credentials and JSON content type', async () => {
     setCsrfToken('tok');

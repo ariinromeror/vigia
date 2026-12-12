@@ -63,10 +63,18 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
+const NAMED_CODE = /^(ACTION|AUDIT)_[A-Z_]+$/;
+
+/** Action and audit errors carry their own names, which ApiError does not list. */
+function namedCode(body: unknown): string | undefined {
+  const code = (body as { error?: unknown } | null | undefined)?.error;
+  return typeof code === 'string' && NAMED_CODE.test(code) ? code : undefined;
+}
+
 async function toRequestError(response: Response): Promise<ApiRequestError> {
   const body = await readJson(response);
   const parsed = ApiError.safeParse(body);
-  if (!parsed.success) return new ApiRequestError(response.status, undefined, undefined, body);
+  if (!parsed.success) return new ApiRequestError(response.status, namedCode(body), undefined, body);
   return new ApiRequestError(
     response.status,
     parsed.data.error,
@@ -84,8 +92,10 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<un
     throw new ApiRequestError(0, 'network_error');
   }
   if (response.ok) return response.status === 204 ? undefined : readJson(response);
-  if (response.status === 401 && csrfToken !== null && path !== LOGIN_PATH) {
+  const failure = await toRequestError(response);
+  const wrongActionCode = failure.code?.startsWith('ACTION_CODE_') === true;
+  if (response.status === 401 && csrfToken !== null && path !== LOGIN_PATH && !wrongActionCode) {
     expireSession();
   }
-  throw await toRequestError(response);
+  throw failure;
 }

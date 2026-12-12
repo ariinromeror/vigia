@@ -24,6 +24,7 @@ const app = (name: string, image: string, state: string, extra: Record<string, u
 const APPS = [
   app('caddy', 'caddy:2.8-alpine', 'running'),
   app('nube', 'nextcloud:29-apache', 'restarting', { restartCount: 4 }),
+  app('blog', 'ghost:5-alpine', 'running', { manageable: true }),
   app('copias', 'restic/restic:0.17.3', 'exited', { cpuPct: 0, memBytes: 0 }),
 ];
 
@@ -56,6 +57,11 @@ export async function fakeAppsApi(page: Page): Promise<void> {
   await page.route('**/api/problems**', (route) =>
     route.fulfill(json({ items: [], total: 0, page: 1, pageSize: 20 })),
   );
+  await page.route('**/api/apps/*/actions', (route) => {
+    const name = route.request().url().split('/').at(-2) ?? '';
+    const { action } = route.request().postDataJSON() as { action: string };
+    return route.fulfill(json({ app: name, action, ok: true }));
+  });
   await page.route('**/api/checks', (route) => route.fulfill(json([RENDER])));
   await page.route('**/api/apps/*/uptime', (route) =>
     route.fulfill(json(route.request().url().includes('tienda-demo') ? uptime('asleep') : uptime('up'))),
