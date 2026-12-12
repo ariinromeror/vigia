@@ -95,7 +95,7 @@ export const RULES: Record<AlertRuleId, RuleDef> = {
   'ssh-login': rule('security', 'info', true, { silenceMin: 0 }),
   'ssh-failed': rule('security', 'critical', true, { limit: 5, windowMin: 10, silenceMin: 30 }),
   'tailscale-device': rule('security', 'critical', true, { silenceMin: 0 }),
-  'action-done': rule('security', 'info', false, { silenceMin: 30 }),
+  'action-done': rule('security', 'info', true, { silenceMin: 30 }),
 };
 
 export const AlertRuleIdSchema = z.enum(ALERT_RULE_IDS);

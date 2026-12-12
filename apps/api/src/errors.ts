@@ -1,11 +1,12 @@
 import type { FastifyError, FastifyInstance } from 'fastify';
 
 export function registerErrorHandler(app: FastifyInstance): void {
-  app.setErrorHandler((error: FastifyError & { retryAfterSeconds?: number }, request, reply) => {
+  app.setErrorHandler((error: FastifyError & { retryAfterSeconds?: number; error?: string }, request, reply) => {
     const status = error.statusCode ?? 500;
     if (status === 429) {
       return reply.code(429).send({
-        error: 'rate_limited',
+        // A route may name its own limit error (ACTION_RATE_LIMITED); the rest say rate_limited.
+        error: error.error ?? 'rate_limited',
         retryAfterSeconds: error.retryAfterSeconds ?? 60,
       });
     }

@@ -23,7 +23,7 @@ describe('alert rules routes', () => {
       enabled: true,
       params: RULES['temp-high'].defaults,
     });
-    expect(find(rules, 'action-done')?.enabled).toBe(false);
+    expect(find(rules, 'action-done')?.enabled).toBe(true);
   });
 
   it('partial update keeps the rest', async () => {

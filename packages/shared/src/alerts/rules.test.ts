@@ -46,7 +46,7 @@ describe('alert rules', () => {
     expect(RULES['power-loss'].level).toBe('critical');
     expect(RULES['ssh-login'].level).toBe('info');
     expect(RULES['memory-high'].level).toBe('warning');
-    expect(RULES['action-done'].defaultEnabled).toBe(false);
+    expect(RULES['action-done'].defaultEnabled).toBe(true);
     expect(RULES['disk-high'].defaults).toEqual({ limitPct: 85, silenceMin: 360 });
   });
 });

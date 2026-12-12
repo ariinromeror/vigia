@@ -28,6 +28,16 @@ describe('app actions', () => {
     expect(fake.calls).toEqual(['GET /containers/postgres/json']);
   });
 
+  it('vigia-db without label is not stopped', async () => {
+    fake = await startFakeDocker({
+      ...routes(204),
+      'GET /containers/vigia-db/json': { status: 200, body: dockerFixture('inspect-postgres.json') },
+      'POST /containers/vigia-db/stop': { status: 204 },
+    });
+    expect(await codeOf(stopApp(fake.socket, 'vigia-db'))).toBe('GK_NOT_MANAGEABLE');
+    expect(fake.calls).toEqual(['GET /containers/vigia-db/json']);
+  });
+
   it('refuses invalid name', async () => {
     fake = await startFakeDocker(routes(204));
     expect(await codeOf(restartApp(fake.socket, '../x'))).toBe('GK_BAD_BODY');

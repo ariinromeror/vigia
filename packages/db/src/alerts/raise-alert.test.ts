@@ -90,7 +90,7 @@ describe('raiseAlert', () => {
     expect(await d.select().from(alertOutbox)).toHaveLength(0);
   });
 
-  it('rule that is off by default is not queued', async () => {
+  it('action-done is on by default and is queued', async () => {
     const { d, serverId } = await setup();
     const input: AlertInput = {
       rule: 'action-done',
@@ -99,7 +99,7 @@ describe('raiseAlert', () => {
       vars: { action: 'restart' },
       url: '/',
     };
-    expect(await raiseAlert(d, serverId, input, T0)).toBe('disabled');
+    expect(await raiseAlert(d, serverId, input, T0)).toBe('queued');
   });
 
   it('saved silence minutes are used', async () => {

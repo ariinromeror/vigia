@@ -3,6 +3,7 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyWebsocket from '@fastify/websocket';
 import fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
+import { registerActionsRoutes } from './actions/actions-routes.ts';
 import { startVigiaWatch } from './alerts/producers/vigia-watch.ts';
 import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
@@ -72,6 +73,7 @@ export async function buildServer(
   registerUptimeRoute(app, { db, serverId, clock });
   const gatekeeper = createGatekeeperClient(config);
   registerAppsRoutes(app, gatekeeper);
+  registerActionsRoutes(app, { db, serverId, config, clock });
   const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });
   // Open log streams to the gatekeeper end with the server.
   app.addHook('onClose', () => {
