@@ -43,6 +43,13 @@
       "when": 1797097495195,
       "tag": "0005_lethal_peter_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797116796119,
+      "tag": "0006_shocking_yellow_claw",
+      "breakpoints": true
     }
   ]
 }

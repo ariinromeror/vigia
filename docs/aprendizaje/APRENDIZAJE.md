@@ -504,3 +504,10 @@
 1. **¿Por qué se leyó la web del proveedor en vez de fiarse de memoria o de blogs?** Las condiciones cambian y los resúmenes de terceros se contradecían; solo la página oficial y el contrato obligan. Lo que no decía (entrenamiento en Groq) se anotó como «no confirmado».
 2. **¿Por qué el filtro corta también lo largo que no reconoce?** Un secreto con forma nueva no estaría en la lista; cortar lo largo con letras y números es una red de seguridad, a cambio de ocultar algún hash inofensivo.
 3. **¿Por qué importa el orden de las reglas y que el filtro sea idempotente?** Una cabecera «Authorization: Bearer …» debe taparse entera antes de mirar el token; y pasar el filtro dos veces no debe cambiar nada ni romper el texto ya marcado.
+
+## Bloque 7 · Paso 3 — Tablas de IA y llave maestra compartida
+**Qué y por qué:** se crearon las tres tablas donde vivirán las claves de IA (cifradas), las explicaciones guardadas y el gasto diario. El cifrado se movió a un sitio común para que lo usen la API y el worker. Hecho con pruebas escritas antes del código.
+
+1. **¿Por qué se guardan los últimos 4 caracteres aparte?** Para enseñar «clave terminada en 1234» sin descifrar nada; la clave entera solo se descifra en el worker, justo antes de usarla.
+2. **¿Por qué la explicación es única por huella e idioma?** El mismo error en el mismo idioma no necesita otra llamada de pago; la clave primaria lo impide y el guardado repetido solo reemplaza.
+3. **¿Por qué el cifrado se importa por subruta y no desde el índice?** El índice lo carga también la web, y `node:crypto` no existe en el navegador; la subruta lo deja solo para servidor.
