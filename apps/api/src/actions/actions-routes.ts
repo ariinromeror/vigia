@@ -7,6 +7,7 @@ import type { Config } from '../config.ts';
 import { GatekeeperUnavailableError } from '../gatekeeper-client/index.ts';
 import { ActionError } from './action-errors.ts';
 import { createCodeLock } from './code-lock.ts';
+import type { CodeLock } from './code-lock.ts';
 import { runAction } from './run-action.ts';
 import type { RunActionDeps } from './run-action.ts';
 
@@ -27,7 +28,7 @@ const RATE_LIMIT = {
 /** POST /api/apps/:name/actions: restart, stop or start one app, always with a fresh 6-digit code. */
 export function registerActionsRoutes(
   app: FastifyInstance,
-  deps: { db: Db; serverId: string; config: Config; clock: () => number },
+  deps: { db: Db; serverId: string; config: Config; clock: () => number; lock?: CodeLock },
 ): void {
   const { config } = deps;
   const run: RunActionDeps = {
@@ -40,7 +41,7 @@ export function registerActionsRoutes(
       }
       return { url: config.gatekeeperUrl, secret: config.gatekeeperSecret };
     },
-    lock: createCodeLock(),
+    lock: deps.lock ?? createCodeLock(),
     now: deps.clock,
     log: app.log,
   };

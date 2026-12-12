@@ -1089,6 +1089,11 @@
         "changed": "Changed the web «{{title}}»",
         "deleted": "Removed the web «{{title}}»"
       },
+      "connection": {
+        "saved": "Saved the «{{provider}}» key",
+        "removed": "Removed the «{{provider}}» key",
+        "test": "Tested the «{{provider}}» key"
+      },
       "problem": "Marked «{{title}}» as {{status}}"
     }
   }

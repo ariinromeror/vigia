@@ -108,6 +108,12 @@ export function auditPhrase(entry: AuditEntry, t: TFunction): string {
       return t('audit.phrase.check.changed', { title: text(detail.title) });
     case 'check.deleted':
       return t('audit.phrase.check.deleted', { title: text(detail.title) });
+    case 'connection.saved':
+      return t('audit.phrase.connection.saved', { provider: entry.target ?? '' });
+    case 'connection.removed':
+      return t('audit.phrase.connection.removed', { provider: entry.target ?? '' });
+    case 'connection.test':
+      return t('audit.phrase.connection.test', { provider: entry.target ?? '' });
     case 'problem.status':
       return t('audit.phrase.problem', {
         title: text(detail.title),

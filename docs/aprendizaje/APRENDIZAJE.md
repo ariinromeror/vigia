@@ -511,3 +511,11 @@
 1. **¿Por qué se guardan los últimos 4 caracteres aparte?** Para enseñar «clave terminada en 1234» sin descifrar nada; la clave entera solo se descifra en el worker, justo antes de usarla.
 2. **¿Por qué la explicación es única por huella e idioma?** El mismo error en el mismo idioma no necesita otra llamada de pago; la clave primaria lo impide y el guardado repetido solo reemplaza.
 3. **¿Por qué el cifrado se importa por subruta y no desde el índice?** El índice lo carga también la web, y `node:crypto` no existe en el navegador; la subruta lo deja solo para servidor.
+
+## Bloque 7 · Paso 4 — API de Conexiones
+**Qué y por qué:** la API ya guarda, lista, borra y prueba las claves de IA. La clave entra una vez y solo sale su final de 4 caracteres; cambiar o borrar pide un código nuevo del móvil, igual que las acciones sobre apps. Hecho con pruebas escritas antes del código.
+
+1. **¿Por qué una sola cuenta de códigos malos para acciones y conexiones?** Si cada pantalla tuviera la suya, un atacante tendría 5 intentos por pantalla; compartida, los fallos se suman.
+2. **¿Por qué el botón «Probar» lista modelos en vez de pedir una respuesta?** Demuestra que la clave vale sin gastar cupo ni elegir un modelo que pueda cambiar.
+3. **¿Por qué el error de «Probar» solo devuelve un motivo corto?** El mensaje original del proveedor podría contener la clave; solo sale «rechazada», «sin respuesta» o «tiempo agotado».
+

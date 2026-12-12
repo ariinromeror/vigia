@@ -1089,6 +1089,11 @@
         "changed": "Cambió la web «{{title}}»",
         "deleted": "Quitó la web «{{title}}»"
       },
+      "connection": {
+        "saved": "Guardó la clave de «{{provider}}»",
+        "removed": "Quitó la clave de «{{provider}}»",
+        "test": "Probó la clave de «{{provider}}»"
+      },
       "problem": "Marcó como {{status}} «{{title}}»"
     }
   }

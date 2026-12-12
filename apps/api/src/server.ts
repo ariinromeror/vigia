@@ -3,11 +3,15 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyWebsocket from '@fastify/websocket';
 import fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
+import { createCodeLock } from './actions/code-lock.ts';
 import { registerActionsRoutes } from './actions/actions-routes.ts';
 import { startVigiaWatch } from './alerts/producers/vigia-watch.ts';
 import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
 import { registerAuditRoutes } from './audit/audit-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
+import { registerConnectionsRoutes } from './connections/connections-routes.ts';
+import { httpProbe } from './connections/test-connection.ts';
+import type { ConnectionProbe } from './connections/test-connection.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
 import { registerUptimeRoute } from './checks/uptime-route.ts';
 import { registerNotesRoutes } from './problems/notes/notes-routes.ts';
@@ -36,10 +40,16 @@ import { registerTrafficLightRoute } from './status/traffic-light-route.ts';
 import { createTrafficLightService } from './status/traffic-light-service.ts';
 import { registerWeb } from './web/serve-web.ts';
 
+export interface ServerOptions {
+  /** Test hook: how a saved AI key is checked against its provider. */
+  probe?: ConnectionProbe;
+}
+
 export async function buildServer(
   config: Config,
   db: Db,
   clock: () => number = Date.now,
+  options: ServerOptions = {},
 ): Promise<FastifyInstance> {
   const app = fastify({ logger: config.nodeEnv !== 'test', trustProxy: config.trustProxy });
   await app.register(fastifyCookie);
@@ -74,7 +84,10 @@ export async function buildServer(
   registerUptimeRoute(app, { db, serverId, clock });
   const gatekeeper = createGatekeeperClient(config);
   registerAppsRoutes(app, gatekeeper);
-  registerActionsRoutes(app, { db, serverId, config, clock });
+  // One lock for everything that asks for a fresh code, so wrong guesses add up across screens.
+  const lock = createCodeLock();
+  registerActionsRoutes(app, { db, serverId, config, clock, lock });
+  registerConnectionsRoutes(app, { db, serverId, config, clock, lock, probe: options.probe ?? httpProbe });
   const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });
   // Open log streams to the gatekeeper end with the server.
   app.addHook('onClose', () => {

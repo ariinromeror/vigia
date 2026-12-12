@@ -4,6 +4,7 @@ import type { Config } from '../src/config.ts';
 import { closeDb } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { buildServer } from '../src/server.ts';
+import type { ServerOptions } from '../src/server.ts';
 import { createTestDb } from './db.ts';
 import { testEnv } from './env.ts';
 import { TEST_PASSWORD, codeAt, createTestUser } from './user.ts';
@@ -20,12 +21,15 @@ export interface TestApp {
   close: () => Promise<void>;
 }
 
-export async function buildTestApp(envOverrides: NodeJS.ProcessEnv = {}): Promise<TestApp> {
+export async function buildTestApp(
+  envOverrides: NodeJS.ProcessEnv = {},
+  options: ServerOptions = {},
+): Promise<TestApp> {
   const config = loadConfig(testEnv(envOverrides));
   const db = await createTestDb();
   const { secret } = await createTestUser(db, config.masterKey);
   const clock = { now: START_MS };
-  const app = await buildServer(config, db, () => clock.now);
+  const app = await buildServer(config, db, () => clock.now, options);
   return {
     app,
     db,
