@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { readVapidConfig } from './push/vapid-config.ts';
+import type { VapidConfig } from './push/vapid-config.ts';
 
 export class WorkerConfigError extends Error {
   override name = 'WorkerConfigError';
@@ -6,12 +8,17 @@ export class WorkerConfigError extends Error {
 
 export interface WorkerConfig {
   databaseUrl: string;
+  /** Set only when all three VAPID variables are present. */
+  vapid?: VapidConfig;
+  /** Healthchecks-style URL pinged every minute; undefined means off. */
+  heartbeatUrl?: string;
 }
 
 const blankIsMissing = (v: unknown): unknown => (v === '' ? undefined : v);
 
 const schema = z.object({
   DATABASE_URL: z.preprocess(blankIsMissing, z.string({ error: 'DATABASE_URL is missing' })),
+  VIGIA_HEARTBEAT_URL: z.preprocess(blankIsMissing, z.string().optional()),
 });
 
 export function loadConfig(env: NodeJS.ProcessEnv): WorkerConfig {
@@ -21,5 +28,10 @@ export function loadConfig(env: NodeJS.ProcessEnv): WorkerConfig {
     const issues = result.error.issues.map((i) => i.message);
     throw new WorkerConfigError(`worker config: ${issues.join('; ')}`);
   }
-  return { databaseUrl: result.data.DATABASE_URL };
+  const vapid = readVapidConfig(env);
+  return {
+    databaseUrl: result.data.DATABASE_URL,
+    ...(vapid ? { vapid } : {}),
+    ...(result.data.VIGIA_HEARTBEAT_URL ? { heartbeatUrl: result.data.VIGIA_HEARTBEAT_URL } : {}),
+  };
 }

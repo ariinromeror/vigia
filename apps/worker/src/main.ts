@@ -4,7 +4,12 @@ import { runDueChecks } from './checks/run-due-checks.ts';
 import { WorkerConfigError, loadConfig } from './config.ts';
 import { CheckError } from './errors.ts';
 import { startInternetCron } from './internet/internet-cron.ts';
+import { startHeartbeatCron } from './heartbeat/heartbeat-cron.ts';
+import { heartbeatOnce } from './heartbeat/heartbeat.ts';
 import { createOutageTracker } from './internet/outages.ts';
+import { sendOutbox } from './push/outbox-sender.ts';
+import { startPushCron } from './push/push-cron.ts';
+import { createPushSender } from './push/push-sender.ts';
 import { DatabaseError, closeDb, createDb, servers } from '@vigia/db';
 
 async function main(): Promise<void> {
@@ -22,12 +27,23 @@ async function main(): Promise<void> {
     await runCleanup({ db, now });
   });
   const stopInternet = startInternetCron(createOutageTracker({ db, serverId: server.id, now }));
+  const send = config.vapid ? createPushSender(config.vapid) : null;
+  const stopPush = send
+    ? startPushCron({ run: () => sendOutbox({ db, serverId: server.id, send, now, log: (m) => {
+            console.warn(m);
+          } }) })
+    : () => undefined;
+  const stopHeartbeat = startHeartbeatCron(() =>
+    heartbeatOnce({ db, serverId: server.id, url: config.heartbeatUrl ?? null, fetch, now }),
+  );
 
   let stopping = false;
   const stop = async (): Promise<void> => {
     if (stopping) return;
     stopping = true;
     stopInternet();
+    stopPush();
+    stopHeartbeat();
     await boss.stop();
     await closeDb(db);
   };

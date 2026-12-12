@@ -358,3 +358,11 @@
 1. **¿Por qué se decide en un orden fijo (apagada, ajustes, mantenimiento, silencio)?** Porque cada paso es más barato y más claro que el siguiente, y el orden evita sorpresas: una regla apagada nunca avisa, y un aviso de seguridad se salta el mantenimiento pero no el silencio.
 2. **¿Por qué el silencio se guarda en la base de datos y no en memoria?** Si la API se reinicia, la memoria se borra y los avisos se repetirían todos. En la base el silencio sobrevive, y además se cuenta cuántas veces se calló para decir «y N veces más».
 3. **¿Por qué el texto del aviso no lleva IP ni mensajes de error?** Una notificación se ve en la pantalla bloqueada y pasa por servicios de terceros. Solo lleva lo mínimo (app o usuario) y un enlace relativo al panel; los detalles se ven dentro, ya con sesión.
+
+## Bloque 5 · Paso 3 — Worker de push, latido y claves VAPID
+
+**Qué y por qué:** el worker ya sabe mandar los avisos guardados en la bandeja a los móviles suscritos, y cada minuto avisa a un vigilante externo de que sigue vivo. Las claves para firmar los avisos (VAPID) se generan una sola vez con un script y la privada solo la ve el worker. Todavía no se ha mandado un aviso real: eso se prueba con el iPhone en el Paso 10.
+
+1. **¿Por qué si un móvil responde «ya no existe» (410) se borra solo esa suscripción?** Esa respuesta significa que la app se borró o se cambió de móvil. Reintentar sería inútil y haría bucles. Se borra esa y los demás móviles siguen recibiendo el aviso.
+2. **¿Por qué los reintentos esperan 30 s por intento y se rinden a la hora o a los 5 intentos?** Si el servicio de Apple falla un momento, un reintento pronto suele bastar; pero un aviso de hace horas ya no sirve y solo molestaría. Rendirse deja el fallo anotado (`PUSH_GAVE_UP`) en vez de insistir para siempre.
+3. **¿Por qué el latido no se manda si los datos son viejos?** El vigilante externo debe enterarse de que algo falla. Si el worker diera el latido aunque la cadena de datos estuviera caída, daría una falsa tranquilidad. Sin datos recientes calla y el vigilante avisa por correo.

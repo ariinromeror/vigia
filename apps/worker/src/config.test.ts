@@ -11,3 +11,28 @@ describe('worker config', () => {
     expect(() => loadConfig({})).toThrow('DATABASE_URL is missing');
   });
 });
+
+describe('worker config push and heartbeat', () => {
+  const base = { DATABASE_URL: 'postgres://u:p@h/db' };
+
+  it('leaves heartbeatUrl undefined when blank or missing', () => {
+    expect(loadConfig(base).heartbeatUrl).toBeUndefined();
+    expect(loadConfig({ ...base, VIGIA_HEARTBEAT_URL: '' }).heartbeatUrl).toBeUndefined();
+  });
+
+  it('reads heartbeatUrl and the vapid fields', () => {
+    const cfg = loadConfig({
+      ...base,
+      VIGIA_HEARTBEAT_URL: 'https://hc.example/ping',
+      VAPID_PUBLIC_KEY: 'pub',
+      VAPID_PRIVATE_KEY: 'priv',
+      VAPID_SUBJECT: 'mailto:a@b.c',
+    });
+    expect(cfg.heartbeatUrl).toBe('https://hc.example/ping');
+    expect(cfg.vapid).toEqual({ publicKey: 'pub', privateKey: 'priv', subject: 'mailto:a@b.c' });
+  });
+
+  it('vapid is undefined when a field is missing', () => {
+    expect(loadConfig({ ...base, VAPID_PUBLIC_KEY: 'pub' }).vapid).toBeUndefined();
+  });
+});

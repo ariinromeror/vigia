@@ -97,6 +97,7 @@ services:
       VIGIA_GATEKEEPER_SECRET: ${VIGIA_GATEKEEPER_SECRET}
       VIGIA_GATEKEEPER_IP: 172.30.0.20
       VIGIA_GATEKEEPER_URL: http://172.30.0.20:4000
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
     # No ports: Caddy reaches it at 172.30.0.10:3000.
     networks:
       vigia_net:
@@ -120,6 +121,10 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://vigia:${POSTGRES_PASSWORD}@db:5432/vigia
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VIGIA_HEARTBEAT_URL: ${VIGIA_HEARTBEAT_URL:-}
     # No ports: it only makes outgoing connections (web checks, internet probes).
     networks:
       - vigia_net
