@@ -22,7 +22,10 @@ function stringHeaders(request: FastifyRequest): Record<string, string | undefin
 export function signedGuard(deps: SignedGuardDeps, audience: 'api') {
   return async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
     if (request.ip !== deps.gatekeeperIp) {
-      await sendIngestError(reply, new IngestError('INGEST_SOURCE', 'request is not from the gatekeeper'));
+      await sendIngestError(
+        reply,
+        new IngestError('INGEST_SOURCE', 'request is not from the gatekeeper'),
+      );
       return;
     }
     const result = verifyRequest(
@@ -38,7 +41,10 @@ export function signedGuard(deps: SignedGuardDeps, audience: 'api') {
       deps.now,
     );
     if (!result.ok) {
-      await sendIngestError(reply, new IngestError('INGEST_SIGNATURE', 'signature check failed', result.reason));
+      await sendIngestError(
+        reply,
+        new IngestError('INGEST_SIGNATURE', 'signature check failed', result.reason),
+      );
     }
   };
 }

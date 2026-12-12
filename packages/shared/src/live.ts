@@ -7,11 +7,13 @@ export { TrafficLight };
 
 const LOGS_PREFIX = 'logs:';
 
-/** A live channel: 'host', 'apps', 'traffic-light' or 'logs:<app name>'. */
+/** A live channel: 'host', 'apps', 'traffic-light', 'problems', 'timeline' or 'logs:<app name>'. */
 export const LiveTopic = z.union([
   z.literal('host'),
   z.literal('apps'),
   z.literal('traffic-light'),
+  z.literal('problems'),
+  z.literal('timeline'),
   z
     .string()
     .startsWith(LOGS_PREFIX)
@@ -29,6 +31,8 @@ export const LiveServerMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('host'), data: HostStatus }),
   z.object({ type: z.literal('apps'), data: AppsSnapshot }),
   z.object({ type: z.literal('traffic-light'), data: TrafficLight }),
+  z.object({ type: z.literal('problems-changed') }),
+  z.object({ type: z.literal('timeline-changed') }),
   z.object({ type: z.literal('log'), app: z.string(), line: LogLine }),
   z.object({ type: z.literal('error'), code: z.string() }),
 ]);

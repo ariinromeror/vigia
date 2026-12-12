@@ -2,6 +2,7 @@ import { LiveClientMessage } from '@vigia/shared';
 import type { LiveServerMessage } from '@vigia/shared';
 import type { WebSocket } from '@fastify/websocket';
 import type { RawData } from 'ws';
+import type { ChangeHub } from './change-hub.ts';
 import type { LatestStore } from '../ingest/latest-store.ts';
 import { LIVE_CLOSE } from './close-codes.ts';
 import type { LogRelay } from './log-relay.ts';
@@ -16,6 +17,7 @@ export interface LiveConnectionDeps {
   latest: LatestStore;
   logs: LogRelay;
   trafficLight: TrafficLightService;
+  changes: ChangeHub;
   watch: SessionWatchDeps;
 }
 
@@ -43,7 +45,7 @@ export function startConnection(
   const send = (message: LiveServerMessage): void => {
     sendLive(socket, message);
   };
-  const subscriptions = createSubscriptions(deps.latest, deps.logs, deps.trafficLight, send);
+  const subscriptions = createSubscriptions(deps.latest, deps.logs, deps.trafficLight, deps.changes, send);
   const stopWatch = watchSession(deps.watch, token, () => {
     socket.close(LIVE_CLOSE.unauthorized, 'session expired');
   });

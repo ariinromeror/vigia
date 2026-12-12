@@ -15,7 +15,17 @@ afterEach(async () => {
 
 const HOST = '/api/internal/ingest/host';
 const APPS = '/api/internal/ingest/apps';
-const webApp = { name: 'web', image: 'i', state: 'running', health: 'none', manageable: true, restartCount: 0, startedAt: null, cpuPct: 5, memBytes: 9 };
+const webApp = {
+  name: 'web',
+  image: 'i',
+  state: 'running',
+  health: 'none',
+  manageable: true,
+  restartCount: 0,
+  startedAt: null,
+  cpuPct: 5,
+  memBytes: 9,
+};
 
 it('stores the first minute once a report of the next minute arrives', async () => {
   await signedPost(t, HOST, { ...validHost, at: '2026-12-11T10:00:10.000Z' });

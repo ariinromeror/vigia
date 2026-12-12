@@ -15,7 +15,10 @@ describe('createLatestStore', () => {
   it('keeps the latest host status with the time it was received', () => {
     const store = createLatestStore(() => 1_700_000_000_000);
     store.setHost(host);
-    expect(store.getHost()).toStrictEqual({ status: host, receivedAt: new Date(1_700_000_000_000) });
+    expect(store.getHost()).toStrictEqual({
+      status: host,
+      receivedAt: new Date(1_700_000_000_000),
+    });
   });
 
   it('keeps the latest apps snapshot with the time it was received', () => {

@@ -22,7 +22,7 @@ const host = {
 };
 
 describe('LiveTopic', () => {
-  it.each(['host', 'apps', 'traffic-light', 'logs:web', 'logs:my-app_1.x'])('accepts %s', (topic) => {
+  it.each(['host', 'apps', 'traffic-light', 'problems', 'timeline', 'logs:web', 'logs:my-app_1.x'])('accepts %s', (topic) => {
     expect(LiveTopic.safeParse(topic).success).toBe(true);
   });
 
@@ -73,6 +73,8 @@ describe('LiveServerMessage', () => {
       { type: 'apps', data: { at: host.at, apps: [] } },
       { type: 'traffic-light', data: { level: 'yellow', reasons: [{ code: 'internet-down', since: host.at }] } },
       { type: 'log', app: 'web', line: { at: host.at, stream: 'stdout', text: 'hi' } },
+      { type: 'problems-changed' },
+      { type: 'timeline-changed' },
       { type: 'error', code: 'bad-topic' },
     ];
     for (const m of messages) expect(LiveServerMessage.safeParse(m).success).toBe(true);

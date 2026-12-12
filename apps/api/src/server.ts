@@ -22,6 +22,7 @@ import { registerHostStatusRoute } from './metrics/host-status-route.ts';
 import { registerCsrf } from './security/csrf.ts';
 import { registerSecurityHeaders } from './security/headers.ts';
 import { MAX_PAYLOAD_BYTES } from './live/close-codes.ts';
+import { createChangeHub } from './live/change-hub.ts';
 import { createLogRelay } from './live/log-relay.ts';
 import { registerLiveRoute } from './live/live-route.ts';
 import { registerTrafficLightRoute } from './status/traffic-light-route.ts';
@@ -73,7 +74,8 @@ export async function buildServer(
   });
   const trafficLight = createTrafficLightService({ db, serverId, latest, clock });
   registerTrafficLightRoute(app, trafficLight);
-  registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight });
+  const hub = createChangeHub();
+  registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.
   if (config.gatekeeperSecret && config.gatekeeperIp) {
     await registerIngestRoutes(app, {
@@ -81,6 +83,9 @@ export async function buildServer(
       gatekeeperIp: config.gatekeeperIp,
       latest,
       aggregator,
+      db,
+      serverId,
+      onChanged: hub.notify,
       now: clock,
     });
   }

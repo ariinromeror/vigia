@@ -6,6 +6,10 @@ import type { LatestStore } from './latest-store.ts';
 import type { MinuteAggregator } from '../metrics/minute-aggregator.ts';
 import { registerRawBody } from './raw-body.ts';
 import { signedGuard } from './signed-guard.ts';
+import { registerEventsRoute } from './events-route.ts';
+import type { ChangedTopic } from './events-route.ts';
+import type { Db } from '@vigia/db';
+import { recordAppTransitions } from '../timeline/record-app-transitions.ts';
 
 const NONCE_TTL_MS = 60_000;
 const NONCE_MAX = 10_000;
@@ -15,10 +19,13 @@ export interface IngestDeps {
   gatekeeperIp: string;
   latest: LatestStore;
   aggregator: MinuteAggregator;
+  db: Db;
+  serverId: string;
+  onChanged?: ((topic: ChangedTopic) => void) | undefined;
   now: () => number;
 }
 
-/** POST /api/internal/ingest/{host,apps}: signed reports from the gatekeeper, kept in memory. */
+/** POST /api/internal/ingest/{host,apps,events}: signed reports from the gatekeeper, kept in memory. */
 export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDeps): Promise<void> {
   const nonceStore = createNonceStore({
     ttlMs: NONCE_TTL_MS,
@@ -31,7 +38,8 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
     registerRawBody(scope);
     scope.post('/api/internal/ingest/host', { preHandler }, async (request, reply) => {
       const parsed = HostStatus.safeParse(request.body);
-      if (!parsed.success) return sendIngestError(reply, new IngestError('INGEST_INVALID', 'host status is invalid'));
+      if (!parsed.success)
+        return sendIngestError(reply, new IngestError('INGEST_INVALID', 'host status is invalid'));
       deps.latest.setHost(parsed.data);
       await deps.aggregator.addHost(parsed.data).catch((err: unknown) => {
         request.log.error({ err }, 'ingest: metrics write failed');
@@ -40,12 +48,27 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
     });
     scope.post('/api/internal/ingest/apps', { preHandler }, async (request, reply) => {
       const parsed = AppsSnapshot.safeParse(request.body);
-      if (!parsed.success) return sendIngestError(reply, new IngestError('INGEST_INVALID', 'apps snapshot is invalid'));
+      if (!parsed.success)
+        return sendIngestError(
+          reply,
+          new IngestError('INGEST_INVALID', 'apps snapshot is invalid'),
+        );
+      const previous = deps.latest.getApps()?.snapshot.apps ?? null;
       deps.latest.setApps(parsed.data);
       await deps.aggregator.addApps(parsed.data).catch((err: unknown) => {
         request.log.error({ err }, 'ingest: metrics write failed');
       });
+      await recordAppTransitions(deps, previous, parsed.data).catch((err: unknown) => {
+        request.log.error({ err }, 'ingest: timeline write failed');
+      });
       return reply.code(204).send();
+    });
+    registerEventsRoute(scope, {
+      db: deps.db,
+      serverId: deps.serverId,
+      now: deps.now,
+      preHandler,
+      onChanged: deps.onChanged,
     });
     done();
   });

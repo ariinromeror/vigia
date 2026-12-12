@@ -302,3 +302,11 @@
 1. **¿Por qué el primer nivel que aparece manda y no cualquier palabra «error» de la línea?** Una línea como «INFO no error found» contiene la palabra error pero no lo es. Mirar solo el primer nivel evita falsas alarmas.
 2. **¿Por qué hay un límite de 20 eventos por segundo por fuente?** Una app rota puede escribir miles de errores por segundo y tapar al resto. Con el límite por fuente, una app ruidosa no deja sin voz a las demás ni llena la memoria del portero.
 3. **¿Por qué al arrancar se piden a Docker los últimos 120 segundos y no solo lo nuevo?** Si el portero se reinicia, los errores de ese hueco se perderían. Se repiten unos segundos y la clave única de cada evento evita contarlos dos veces.
+
+## Bloque 4 · Paso 4 — Base de datos, huella, agrupación e ingesta
+
+**Qué y por qué:** la API ya recibe los errores del portero y los junta en «problemas». Cada error se limpia de números, fechas e IPs, se calcula su huella y todos los que comparten huella suman en un solo problema con contador. Si un problema resuelto vuelve a fallar, se reabre; si llega un aviso viejo, solo suma. También se apuntan en la línea de tiempo las caídas de apps y las entradas SSH, y la web recibe un aviso en vivo cuando algo cambia.
+
+1. **¿Por qué se agrupa al recibir y no en el worker?** Así el error aparece en el panel en menos de 5 segundos, sin colas ni avisos entre procesos, y solo hay un escritor de problemas. El worker queda para tareas periódicas.
+2. **¿Por qué un evento viejo no reabre un problema resuelto?** Si el portero estuvo caído un rato, llegan errores de antes de que Arin lo resolviera. Solo se reabre si el error es posterior a la resolución; los viejos solo suman al contador.
+3. **¿Por qué se hace todo en una transacción?** Crear el problema, guardar los eventos y apuntar la línea de tiempo van juntos: si uno falla, ninguno queda a medias y el contador nunca miente.

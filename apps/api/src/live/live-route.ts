@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { WebSocket } from '@fastify/websocket';
 import type { RawData } from 'ws';
 import { peekSession } from '../auth/peek-session.ts';
+import type { ChangeHub } from './change-hub.ts';
 import type { Config } from '../config.ts';
 import type { Db } from '@vigia/db';
 import { LIVE_CLOSE, SESSION_CHECK_MS } from './close-codes.ts';
@@ -16,6 +17,7 @@ export interface LiveRouteDeps {
   clock: () => number;
   logs: LogRelay;
   trafficLight: TrafficLightService;
+  changes: ChangeHub;
   /** How often open sockets re-check their session. */
   checkIntervalMs?: number;
 }
@@ -27,6 +29,7 @@ export function registerLiveRoute(app: FastifyInstance, deps: LiveRouteDeps): vo
     latest: app.latest,
     logs: deps.logs,
     trafficLight: deps.trafficLight,
+    changes: deps.changes,
     watch: { db: deps.db, clock: deps.clock, intervalMs: deps.checkIntervalMs ?? SESSION_CHECK_MS },
   };
 

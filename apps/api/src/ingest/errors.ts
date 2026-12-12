@@ -26,6 +26,7 @@ export class IngestError extends Error {
 }
 
 export function sendIngestError(reply: FastifyReply, err: IngestError): FastifyReply {
-  const body = err.reason === undefined ? { error: err.code } : { error: err.code, reason: err.reason };
+  const body =
+    err.reason === undefined ? { error: err.code } : { error: err.code, reason: err.reason };
   return reply.code(err.statusCode).send(body);
 }

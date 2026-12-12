@@ -20,6 +20,7 @@ export type LiveData<T extends LiveTopic> = T extends keyof TopicData ? TopicDat
 function payloadOf(message: LiveServerMessage): unknown {
   if (message.type === 'log') return message.line;
   if (message.type === 'error') return null;
+  if (message.type === 'problems-changed' || message.type === 'timeline-changed') return null;
   return message.data;
 }
 
