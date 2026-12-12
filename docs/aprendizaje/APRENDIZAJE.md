@@ -382,3 +382,10 @@
 1. **¿Por qué «durante 5 min» exige minutos seguidos?** Un valor que baila en el límite (89 % / 91 %) llenaría el móvil de avisos. Una sola muestra por debajo reinicia la cuenta, así que solo avisa lo que de verdad se mantiene.
 2. **¿Por qué la primera muestra con enchufe no avisa de «corte de luz»?** Tras reiniciar la API no se recuerda el estado anterior. Aprender primero evita falsos avisos; si ya está en batería sí avisa.
 3. **¿Por qué se vuelve a llamar a `raiseAlert` en cada muestra y no solo al cambiar?** Así la regla es «por nivel»: mientras dure el problema el silencio guardado evita repetir, y si se reinicia la API no se pierde nada ni se duplica.
+
+## Bloque 5 · Paso 6 — Avisos de seguridad y problemas; mantenimiento en el semáforo
+**Qué y por qué:** ahora el panel avisa al móvil cuando alguien entra al panel, cuando hay varios intentos fallidos, cuando hay entradas o fallos por SSH y cuando aparece un problema nuevo. Los textos solo llevan datos seguros (usuario, app, tipo de aparato), nunca IP ni el mensaje de error. El semáforo muestra «en mantenimiento» sin cambiar de color, y el worker cierra cada minuto los mantenimientos que ya acabaron.
+
+1. **¿Por qué el aviso de entrada al panel dice «iPhone» o «Linux» y no la IP?** Porque una notificación pasa por servicios de terceros (Apple); una IP o un user-agent completo sería información sensible fuera de casa. Una etiqueta corta basta para saber si fui yo.
+2. **¿Por qué el contador de fallos de login vive en memoria?** Porque es una ventana de 10 minutos: si la API se reinicia, perder la cuenta es poco grave y evita otra tabla. El bloqueo real de la cuenta sí se guarda en la base de datos.
+3. **¿Por qué la razón «mantenimiento» no cambia el color del semáforo?** Porque es informativa: avisa de que hay un silencio activo, pero no es un fallo. Si cambiara el color, un mantenimiento podría esconder un rojo real o parecer un problema.
