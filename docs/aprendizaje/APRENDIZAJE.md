@@ -374,3 +374,11 @@
 1. **¿Por qué la lista de móviles nunca devuelve el endpoint ni las claves?** Con el endpoint y las claves cualquiera podría mandar avisos falsos a ese móvil. La web solo necesita un nombre y las fechas, así que solo eso sale de la API.
 2. **¿Por qué suscribir dos veces el mismo móvil deja una sola fila?** El navegador puede repetir la suscripción (al reabrir la app). Guardar por endpoint evita avisos duplicados en el mismo móvil.
 3. **¿Por qué el mantenimiento tiene tope de 24 h y uno por ámbito?** Un mantenimiento olvidado silenciaría los avisos para siempre. El tope obliga a renovarlo a propósito y un solo periodo por ámbito evita cuentas dobles.
+
+## Bloque 5 · Paso 5 — Productores de avisos: host, apps, auto-vigilancia y comprobaciones
+
+**Qué y por qué:** ya hay quien detecta los problemas y llama a `raiseAlert`: el servidor (luz, batería, memoria, disco, temperatura), las apps (se paran o se reinician en bucle), el propio Vigía (deja de recibir datos o gasta de más) y las comprobaciones de webs (worker). Cada detector es una función pura con su estado, fácil de probar sin base de datos. Un fallo al avisar nunca rompe la ingesta.
+
+1. **¿Por qué «durante 5 min» exige minutos seguidos?** Un valor que baila en el límite (89 % / 91 %) llenaría el móvil de avisos. Una sola muestra por debajo reinicia la cuenta, así que solo avisa lo que de verdad se mantiene.
+2. **¿Por qué la primera muestra con enchufe no avisa de «corte de luz»?** Tras reiniciar la API no se recuerda el estado anterior. Aprender primero evita falsos avisos; si ya está en batería sí avisa.
+3. **¿Por qué se vuelve a llamar a `raiseAlert` en cada muestra y no solo al cambiar?** Así la regla es «por nivel»: mientras dure el problema el silencio guardado evita repetir, y si se reinicia la API no se pierde nada ni se duplica.
