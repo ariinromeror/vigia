@@ -342,3 +342,11 @@
 1. **¿Por qué se provoca el error con un contenedor aparte y no con una app real?** Porque así la prueba es repetible y segura: sin red, con memoria limitada y borrado a los 2 minutos. Además, esperar 30 s antes de escribir da tiempo al portero a empezar a seguirlo, y la hora impresa permite medir cuánto tarda el error en llegar al panel.
 2. **¿Por qué diez errores con números distintos son un solo problema?** El sistema quita de cada mensaje lo que cambia (números, ids, direcciones) y agrupa por lo que queda. Así una app que falla mil veces no llena la lista; sube un contador.
 3. **¿Por qué un evento nuevo reabre un problema resuelto y uno viejo no?** Si el error ocurre después de haberlo marcado como resuelto, el problema sigue vivo y hay que avisar. Un evento anterior (por ejemplo, el portero estuvo caído) solo suma al contador, porque ese fallo ya estaba cuando se resolvió.
+
+## Bloque 5 · Paso 1 — Plan de los avisos al móvil
+
+**Qué y por qué:** se escribió el plan del Bloque 5 en 11 pasos: avisos al iPhone con la app del panel instalada (Web Push), reglas con silencio para no repetir, modo mantenimiento, tendencias semanales, avisos de caducidad y un vigilante externo que manda un email si el servidor se apaga. Antes se miró en el servidor qué datos hay (batería, temperatura, actualizaciones) y que el dominio no tiene correo configurado, para no pisar nada.
+
+1. **¿Por qué la API no guarda la clave privada para mandar avisos?** La API es la parte que da la cara a la web, así que es la más expuesta. Si alguien la rompiera y tuviera la clave, podría mandar avisos falsos al móvil. Por eso la API solo escribe el aviso en una tabla y es el worker, menos expuesto, quien lo envía.
+2. **¿Por qué los avisos de seguridad llegan aunque haya mantenimiento?** El mantenimiento sirve para no recibir ruido mientras se arregla algo. Pero si silenciara también las entradas al servidor, un intruso podría activarlo y esconderse. Lo de seguridad siempre avisa.
+3. **¿Por qué el latido al vigilante externo solo sale si hay métricas recientes?** Si el worker diera el latido aunque el resto estuviera caído, el vigilante creería que todo va bien. Exigir datos de hace menos de 3 minutos obliga a que toda la cadena (portero, API y base de datos) esté viva.
