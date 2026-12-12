@@ -462,3 +462,10 @@
 2. **¿Por qué en un login fallido no se guarda el usuario escrito?** Podría ser una contraseña tecleada en el campo equivocado, y la auditoría no se puede borrar. Se guarda `unknown`.
 3. **¿Por qué se apunta después de guardar y no antes?** Para no dejar en el registro algo que no ocurrió. Si el guardado falla (400 o error), no hay línea.
 
+
+## Bloque 6 · Paso 5 — Botones de acción y diálogo con código en la web
+**Qué y por qué:** en el detalle de una app ya hay Reiniciar y Parar (o Arrancar si está parada). Cada botón abre un diálogo que pide el código de 6 cifras, enseña el error junto al campo y no se cierra si el código falla. Es un componente reutilizable para otras pantallas. Si la app no es manejable, solo sale una frase que lo explica.
+
+1. **¿Por qué un código malo no debía cerrar la sesión?** La web cerraba la sesión ante cualquier 401. Un código mal tecleado también devuelve 401, así que había que distinguirlo por su nombre de error (`ACTION_CODE_`) y dejar la sesión viva.
+2. **¿Por qué el diálogo vacía el campo y mantiene el foco tras un error?** Un código usado o malo no sirve otra vez; vaciar el campo y dejar el cursor ahí permite escribir el siguiente enseguida, sobre todo en el móvil.
+3. **¿Por qué el campo queda de solo lectura y no desactivado mientras se envía?** Un campo desactivado pierde el foco y el teclado se cierra; de solo lectura evita escribir pero conserva el foco.
