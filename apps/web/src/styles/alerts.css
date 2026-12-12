@@ -1,0 +1,26 @@
+/* Vigía web: Alertas y reglas (number fields under each rule). Values come from design/tokens.css; see design/DESIGN.md. */
+
+.rule-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  padding-bottom: var(--space-4);
+}
+.unit-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+.unit-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.input--num {
+  width: 6.5em; /* fits 5 digits (10080) plus padding */
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { AlertsPage } from './alerts/alerts-page.tsx';
 import { AppDetailPage } from './app-detail/app-detail-page.tsx';
 import { AppsPage } from './apps/apps-page.tsx';
 import { HomePage } from './home/home-page.tsx';
@@ -31,6 +32,7 @@ export function App() {
               <Route path="problems" element={<ProblemsPage />} />
               <Route path="problems/:id" element={<ProblemDetailPage />} />
               <Route path="timeline" element={<TimelinePage />} />
+              <Route path="alerts" element={<AlertsPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>

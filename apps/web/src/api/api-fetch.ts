@@ -5,13 +5,16 @@ export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string | undefined;
   readonly retryAfterSeconds: number | undefined;
+  /** The raw JSON of the error reply, for screens that read extra fields (e.g. which number was refused). */
+  readonly body: unknown;
 
-  constructor(status: number, code?: string, retryAfterSeconds?: number) {
+  constructor(status: number, code?: string, retryAfterSeconds?: number, body?: unknown) {
     super(`ApiRequestError: request failed with status ${String(status)}`);
     this.name = 'ApiRequestError';
     this.status = status;
     this.code = code;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.body = body;
   }
 }
 
@@ -61,9 +64,15 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 async function toRequestError(response: Response): Promise<ApiRequestError> {
-  const parsed = ApiError.safeParse(await readJson(response));
-  if (!parsed.success) return new ApiRequestError(response.status);
-  return new ApiRequestError(response.status, parsed.data.error, parsed.data.retryAfterSeconds);
+  const body = await readJson(response);
+  const parsed = ApiError.safeParse(body);
+  if (!parsed.success) return new ApiRequestError(response.status, undefined, undefined, body);
+  return new ApiRequestError(
+    response.status,
+    parsed.data.error,
+    parsed.data.retryAfterSeconds,
+    body,
+  );
 }
 
 /** Calls the API once (no retries). Resolves the JSON body, or undefined for 204. */

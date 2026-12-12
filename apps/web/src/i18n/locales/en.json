@@ -758,5 +758,141 @@
       "endFailed": "Maintenance could not be ended. Try again.",
       "extendFailed": "Maintenance could not be extended. Try again."
     }
+  },
+  "alerts": {
+    "heading": "Alerts and rules",
+    "subtitle": "What Vigía tells you and when. Switches save at once.",
+    "loading": "Loading",
+    "loadFailed": "The rules could not be loaded. Try again in a moment.",
+    "saveFailed": "Could not save. Try again.",
+    "save": "Save changes",
+    "saveHint": "Turns on when you change a number.",
+    "limit": "Between {{min}} and {{max}}",
+    "sections": {
+      "power": {
+        "title": "Power and battery",
+        "text": "The laptop is the server: if the power goes, it keeps running on its battery for a while."
+      },
+      "apps": {
+        "title": "Apps",
+        "text": "The programs running on the server."
+      },
+      "server": {
+        "title": "Server",
+        "text": "The machine itself: memory, disk and temperature."
+      },
+      "system": {
+        "title": "System",
+        "text": "Vigía itself and what needs to be kept up to date."
+      },
+      "security": {
+        "title": "Security",
+        "text": "Who gets in and what is done on the panel and the server."
+      }
+    },
+    "rules": {
+      "power-loss": {
+        "title": "Power cut",
+        "text": "Tells you when the laptop leaves the mains and runs on battery."
+      },
+      "battery-low": {
+        "title": "Low battery",
+        "text": "Tells you if the battery drops below the limit during a power cut."
+      },
+      "app-down": {
+        "title": "App down or looping",
+        "text": "Tells you if an app stops answering or keeps restarting."
+      },
+      "problem-new": {
+        "title": "New problem",
+        "text": "Tells you when a problem opens or a solved one comes back."
+      },
+      "memory-high": {
+        "title": "High memory",
+        "text": "Tells you if memory stays above the limit for a while."
+      },
+      "disk-high": {
+        "title": "Disk almost full",
+        "text": "Tells you if the disk goes above the limit."
+      },
+      "temp-high": {
+        "title": "High temperature",
+        "text": "Tells you if the processor gets too hot."
+      },
+      "gatekeeper-silent": {
+        "title": "Vigía stops receiving data",
+        "text": "Tells you if the server has sent no data to the panel for a while."
+      },
+      "panel-heavy": {
+        "title": "Vigía uses too much",
+        "text": "Tells you if the panel itself uses more memory than usual."
+      },
+      "expiry": {
+        "title": "Expiries",
+        "text": "Warns you ahead of time before a certificate or a domain expires."
+      },
+      "updates": {
+        "title": "Updates",
+        "text": "Tells you if system updates have been waiting for days."
+      },
+      "trends": {
+        "title": "Trends",
+        "text": "Each week, tells you if something changed a lot compared to the week before."
+      },
+      "panel-login": {
+        "title": "Panel sign-in",
+        "text": "Tells you every time someone signs in, including you."
+      },
+      "login-failed": {
+        "title": "Failed panel sign-ins",
+        "text": "Tells you if several sign-ins to the panel fail in a row."
+      },
+      "ssh-login": {
+        "title": "SSH sign-in",
+        "text": "Tells you every time someone signs in to the server by SSH."
+      },
+      "ssh-failed": {
+        "title": "Failed SSH sign-ins",
+        "text": "Tells you if several sign-ins to the server fail in a row."
+      },
+      "tailscale-device": {
+        "title": "New device on Tailscale",
+        "text": "Tells you when a new device joins your private network."
+      },
+      "action-done": {
+        "title": "Action done",
+        "text": "Tells you when someone restarts, stops or starts an app."
+      }
+    },
+    "field": {
+      "silenceMin": "Do not repeat within",
+      "limitPct": "Limit",
+      "pct": "Change of more than",
+      "limitC": "Limit",
+      "limitMb": "Limit",
+      "forMin": "For",
+      "windowMin": "Within",
+      "loopWindowMin": "Within",
+      "limit": "Limit",
+      "loopRestarts": "Loop if it restarts",
+      "certDays": "Certificate, warn",
+      "domainDays": "Domain, warn",
+      "days": "Warn after"
+    },
+    "unit": {
+      "silenceMin": "min",
+      "limitPct": "%",
+      "pct": "%",
+      "limitC": "°C",
+      "limitMb": "MB",
+      "forMin": "min",
+      "windowMin": "min",
+      "loopWindowMin": "min",
+      "limit": "failures",
+      "loopRestarts": "times",
+      "certDays": "days before",
+      "domainDays": "days before",
+      "days": "days"
+    }
   }
 }

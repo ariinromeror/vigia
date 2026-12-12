@@ -66,7 +66,7 @@ describe('App routing', () => {
 });
 
 describe('App side menu', () => {
-  const DISABLED = ['Alertas y reglas', 'Copias', 'Auditoría'];
+  const DISABLED = ['Copias', 'Auditoría'];
 
   it('opens with the menu button and closes with Escape, returning focus', async () => {
     mockApi(OPEN_SESSION);
@@ -103,6 +103,15 @@ describe('App side menu', () => {
     expect(within(nav).getByRole('link', { name: 'Línea de tiempo' })).toHaveAttribute(
       'href',
       '/timeline',
+    );
+  });
+  it('Alertas y reglas menu item is a link to /alerts', async () => {
+    mockApi(OPEN_SESSION);
+    renderApp();
+    const nav = await screen.findByRole('navigation', { name: 'Menú principal' });
+    expect(within(nav).getByRole('link', { name: 'Alertas y reglas' })).toHaveAttribute(
+      'href',
+      '/alerts',
     );
   });
   it('Ajustes menu item is a link to /settings', async () => {

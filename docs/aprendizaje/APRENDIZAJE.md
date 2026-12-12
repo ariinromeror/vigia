@@ -404,3 +404,10 @@
 2. **¿Por qué el service worker ignora las URL que empiezan por `//` o `https://`?** Un aviso falso podría llevar a una web ajena. Aceptar solo rutas relativas deja el clic siempre dentro del panel.
 3. **¿Por qué en iPhone hace falta añadir la app a la pantalla de inicio?** Apple solo permite avisos push a las webs instaladas; en una pestaña de Safari la función no existe, así que la pantalla enseña cómo instalarla.
 
+
+## Bloque 5 · Paso 9 — Web: alertas y reglas
+**Qué y por qué:** nueva pantalla «Alertas y reglas» con cinco secciones (luz y batería, apps, servidor, sistema, seguridad). Cada regla tiene un interruptor que se guarda al momento y números que se guardan con el botón de su sección. Los números se revisan al salir del campo y el error dice el límite («Entre 1 y 100»).
+
+1. **¿Por qué el interruptor se guarda al momento y los números con un botón?** Encender o apagar es una decisión de un solo gesto y sin riesgo de error; un número se escribe en varios pasos y puede quedar a medias, así que solo se envía cuando la persona lo da por bueno.
+2. **¿Por qué no se muestra el error mientras se escribe?** Un campo virgen en rojo al primer dígito castiga a quien aún no ha terminado. Se valida al salir del campo y el error desaparece en cuanto se vuelve a escribir.
+3. **¿Por qué el servidor también valida si la web ya lo hace?** La web solo ayuda; cualquiera puede llamar a la API sin ella. El servidor rechaza con `ALERT_RULE_INVALID` y la web enseña el error junto al campo correcto.

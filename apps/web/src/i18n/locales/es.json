@@ -758,5 +758,141 @@
       "endFailed": "No se ha podido terminar el mantenimiento. Vuelve a probar.",
       "extendFailed": "No se ha podido alargar el mantenimiento. Vuelve a probar."
     }
+  },
+  "alerts": {
+    "heading": "Alertas y reglas",
+    "subtitle": "Qué te avisa Vigía y cuándo. Los interruptores se guardan al momento.",
+    "loading": "Cargando",
+    "loadFailed": "No se han podido cargar las reglas. Vuelve a probar en un momento.",
+    "saveFailed": "No se ha podido guardar. Vuelve a probar.",
+    "save": "Guardar cambios",
+    "saveHint": "Se activa al cambiar un número.",
+    "limit": "Entre {{min}} y {{max}}",
+    "sections": {
+      "power": {
+        "title": "Luz y batería",
+        "text": "El portátil hace de servidor: si se va la luz, sigue un rato con su batería."
+      },
+      "apps": {
+        "title": "Apps",
+        "text": "Los programas que corren en el servidor."
+      },
+      "server": {
+        "title": "Servidor",
+        "text": "La máquina en sí: memoria, disco y temperatura."
+      },
+      "system": {
+        "title": "Sistema",
+        "text": "Vigía mismo y lo que hay que mantener al día."
+      },
+      "security": {
+        "title": "Seguridad",
+        "text": "Quién entra y qué se hace en el panel y en el servidor."
+      }
+    },
+    "rules": {
+      "power-loss": {
+        "title": "Corte de luz",
+        "text": "Avisa cuando el portátil deja el enchufe y pasa a batería."
+      },
+      "battery-low": {
+        "title": "Batería baja",
+        "text": "Avisa si la batería baja del límite durante un corte."
+      },
+      "app-down": {
+        "title": "App caída o en bucle",
+        "text": "Avisa si una app deja de responder o se reinicia una y otra vez."
+      },
+      "problem-new": {
+        "title": "Problema nuevo",
+        "text": "Avisa cuando se abre un problema o vuelve uno resuelto."
+      },
+      "memory-high": {
+        "title": "Memoria alta",
+        "text": "Avisa si la memoria pasa del límite un rato seguido."
+      },
+      "disk-high": {
+        "title": "Disco casi lleno",
+        "text": "Avisa si el disco pasa del límite."
+      },
+      "temp-high": {
+        "title": "Temperatura alta",
+        "text": "Avisa si el procesador se calienta demasiado."
+      },
+      "gatekeeper-silent": {
+        "title": "Vigía deja de recibir datos",
+        "text": "Avisa si el servidor lleva un rato sin enviar datos al panel."
+      },
+      "panel-heavy": {
+        "title": "Vigía gasta de más",
+        "text": "Avisa si el propio panel gasta más memoria de la normal."
+      },
+      "expiry": {
+        "title": "Caducidades",
+        "text": "Avisa con tiempo antes de que caduque un certificado o un dominio."
+      },
+      "updates": {
+        "title": "Actualizaciones",
+        "text": "Avisa si hay actualizaciones del sistema sin instalar desde hace días."
+      },
+      "trends": {
+        "title": "Tendencias",
+        "text": "Cada semana avisa si algo ha cambiado mucho respecto a la anterior."
+      },
+      "panel-login": {
+        "title": "Entrada en el panel",
+        "text": "Avisa cada vez que alguien entra, también cuando eres tú."
+      },
+      "login-failed": {
+        "title": "Entradas fallidas en el panel",
+        "text": "Avisa si fallan varias entradas seguidas al panel."
+      },
+      "ssh-login": {
+        "title": "Entrada por SSH",
+        "text": "Avisa cada vez que alguien entra al servidor por SSH."
+      },
+      "ssh-failed": {
+        "title": "Entradas por SSH fallidas",
+        "text": "Avisa si fallan varias entradas seguidas al servidor."
+      },
+      "tailscale-device": {
+        "title": "Aparato nuevo en Tailscale",
+        "text": "Avisa cuando un aparato nuevo se une a tu red privada."
+      },
+      "action-done": {
+        "title": "Acción hecha",
+        "text": "Avisa cuando alguien reinicia, para o arranca una app."
+      }
+    },
+    "field": {
+      "silenceMin": "No repetir en",
+      "limitPct": "Límite",
+      "pct": "Cambio de más de",
+      "limitC": "Límite",
+      "limitMb": "Límite",
+      "forMin": "Durante",
+      "windowMin": "En",
+      "loopWindowMin": "En",
+      "limit": "Límite",
+      "loopRestarts": "Bucle si se reinicia",
+      "certDays": "Certificado, avisar con",
+      "domainDays": "Dominio, avisar con",
+      "days": "Avisar tras"
+    },
+    "unit": {
+      "silenceMin": "min",
+      "limitPct": "%",
+      "pct": "%",
+      "limitC": "°C",
+      "limitMb": "MB",
+      "forMin": "min",
+      "windowMin": "min",
+      "loopWindowMin": "min",
+      "limit": "fallos",
+      "loopRestarts": "veces",
+      "certDays": "días antes",
+      "domainDays": "días antes",
+      "days": "días"
+    }
   }
 }
