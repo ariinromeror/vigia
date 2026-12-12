@@ -447,3 +447,10 @@
 1. **¿Por qué dos candados y no uno?** Los permisos protegen frente a la API; el disparador protege también frente al dueño de la base. Si falla uno, queda el otro.
 2. **¿Por qué se guardan códigos de evento y no frases?** Las frases se traducen en la web (es/en) y no se quedan viejas; además se evita guardar texto libre con datos sensibles.
 3. **¿Por qué `detail` solo admite una lista de claves?** Para que nunca se cuele un código, una IP o un texto privado en un registro que no se puede borrar.
+
+## Bloque 6 · Paso 3 — La puerta de las acciones en la API
+**Qué y por qué:** la API ya acepta pedir «reiniciar, parar o arrancar» una app, pero solo con sesión, con un código de 6 cifras nuevo y sin pasarse de 6 intentos por minuto. Antes de tocar nada apunta «pedido» en la auditoría; si no puede apuntarlo, no hace la acción. Después llama al portero y apunta cómo salió. Las apps del propio panel (`vigia-*`, `caddy`) se rechazan siempre.
+
+1. **¿Por qué un código usado en el login no vale para una acción?** Cada código TOTP vale una sola vez (se guarda el último paso usado). Así un doble toque o un código espiado no pueden repetir una acción.
+2. **¿Por qué la acción «falla cerrada» si no se puede apuntar en la auditoría?** Es mejor no reiniciar que reiniciar sin dejar rastro: la auditoría es la prueba de quién hizo qué.
+3. **¿Por qué hay una lista negra en la API si el portero ya exige una etiqueta?** Son dos barreras: la API rechaza pronto lo evidente (sin pedir ni gastar un código) y el portero sigue siendo la última palabra. Si una falla, la otra protege.

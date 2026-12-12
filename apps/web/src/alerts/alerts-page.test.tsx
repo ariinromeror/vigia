@@ -40,8 +40,11 @@ it('switch goes back and says why when saving fails', async () => {
 });
 
 it('off rule hides its numbers', async () => {
-  renderAlerts();
-  expect((await rule('Acción hecha')).queryByRole('textbox')).not.toBeInTheDocument();
+  renderAlerts({ 'PUT /api/alerts/rules': () => ({ status: 200, body: DEFAULT_RULES }) });
+  const action = await rule('Acción hecha');
+  expect(action.getAllByRole('textbox').length).toBeGreaterThan(0);
+  await userEvent.click(action.getByRole('switch', { name: 'Acción hecha' }));
+  expect(action.queryByRole('textbox')).not.toBeInTheDocument();
   expect((await rule('Memoria alta')).getAllByRole('textbox').length).toBeGreaterThan(0);
 });
 
