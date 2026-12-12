@@ -16,6 +16,7 @@ import { registerChecksRoutes } from './checks/checks-routes.ts';
 import { registerUptimeRoute } from './checks/uptime-route.ts';
 import { registerNotesRoutes } from './problems/notes/notes-routes.ts';
 import { registerProblemsRoutes } from './problems/problems-routes.ts';
+import { registerExplainRoutes } from './problems/explain-routes.ts';
 import { registerTimelineRoutes } from './timeline/timeline-routes.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { registerSessionHook } from './auth/session-hook.ts';
@@ -98,6 +99,7 @@ export async function buildServer(
   const hub = createChangeHub();
   registerProblemsRoutes(app, { db, serverId, clock, onChanged: hub.notify });
   registerNotesRoutes(app, { db, serverId, clock });
+  registerExplainRoutes(app, { db, serverId, clock });
   registerTimelineRoutes(app, { db, serverId, clock });
   registerAuditRoutes(app, { db, serverId, clock });
   registerAlertsRoutes(app, { db, serverId, clock, vapidPublicKey: config.vapidPublicKey, onChanged: hub.notify });

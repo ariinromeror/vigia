@@ -526,3 +526,10 @@
 2. **¿Por qué se separa «llamar al modelo» de «ser un proveedor»?** La llamada cruda (Groq o Claude) es lo único que toca la red; el resto (prompt, validación, reintento) es igual para ambos y se prueba sin red con proveedores falsos.
 3. **¿Por qué el tope de gasto redondea hacia arriba?** Una llamada cuesta fracciones de céntimo; redondear a cero haría que el tope nunca saltara. Redondear arriba hace que el tope sea más estricto que el real, que es el lado seguro.
 
+
+## Bloque 7 · Paso 6 — Tarea «explicar», caché y resumen diario
+**Qué y por qué:** el worker mira cada minuto los problemas abiertos que aún no tienen explicación y los explica una sola vez por idioma; a las 08:00 puede hacer un resumen del día (apagado por defecto). La API solo lee la explicación o apunta que Arin la quiere en otro idioma. Si la IA falla, el problema sigue visible sin explicación.
+
+1. **¿Por qué el worker revisa cada minuto en vez de que la API le encole el trabajo?** La API no tiene cola; añadirle una era más código y más memoria. Con la revisión, un problema nuevo se explica en menos de un minuto y un fallo de la IA nunca toca la entrada de errores.
+2. **¿Por qué lo que falla se recuerda una hora?** Sin esa memoria, una respuesta mala se reintentaría cada minuto sin fin y gastaría cupo; así se reintenta una vez por hora como mucho.
+3. **¿Por qué la función de explicar solo recibe título, muestra y sujeto?** Las notas de Arin y los eventos crudos no entran en esa función, así que es imposible que salgan por descuido; además todo pasa por el filtro de secretos antes de salir.

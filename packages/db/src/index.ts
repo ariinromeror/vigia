@@ -19,3 +19,5 @@ export { getExplanation, saveExplanation } from './ai/explanations.ts';
 export type { ExplanationInput } from './ai/explanations.ts';
 export { addUsage, getUsageForDay, getUsageForMonth } from './ai/usage.ts';
 export type { Usage } from './ai/usage.ts';
+export { addExplainRequest, takeExplainRequests } from './ai/requests.ts';
+export type { ExplainRequest } from './ai/requests.ts';
