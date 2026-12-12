@@ -28,13 +28,12 @@ self.addEventListener('notificationclick', function (event) {
   var target = safeUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-      // iOS ignores openWindow when the installed app is already open, so reuse that window.
+      // iOS ignores openWindow (and client.navigate) when the installed app is already open:
+      // tell that window where to go and let the app navigate itself.
       var client = list[0];
       if (!client) return self.clients.openWindow(target);
-      var go = new URL(client.url).pathname === target ? client : client.navigate(target);
-      return Promise.resolve(go).then(function () {
-        return client.focus();
-      });
+      client.postMessage({ type: 'vigia:navigate', url: target });
+      return client.focus();
     }),
   );
 });

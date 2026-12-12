@@ -55,12 +55,12 @@ describe('service worker', () => {
     expect(sw.openWindow).toHaveBeenCalledWith('/problems/42');
   });
 
-  it('notification click navigates an open window instead of opening a new one', async () => {
+  it('notification click tells an open window where to go instead of opening a new one', async () => {
     const focus = vi.fn(() => Promise.resolve());
-    const navigate = vi.fn(() => Promise.resolve());
-    const open = [{ url: 'https://vigia.test/settings', focus, navigate }];
+    const postMessage = vi.fn();
+    const open = [{ url: 'https://vigia.test/settings', focus, postMessage }];
     const sw = await click('/problems/42', open);
-    expect(navigate).toHaveBeenCalledWith('/problems/42');
+    expect(postMessage).toHaveBeenCalledWith({ type: 'vigia:navigate', url: '/problems/42' });
     expect(focus).toHaveBeenCalled();
     expect(sw.openWindow).not.toHaveBeenCalled();
   });

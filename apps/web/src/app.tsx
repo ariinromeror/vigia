@@ -13,10 +13,12 @@ import { ServerPage } from './server/server-page.tsx';
 import { SettingsPage } from './settings/settings-page.tsx';
 import { SessionProvider } from './session/session-provider.tsx';
 import { AppShell } from './shell/app-shell.tsx';
+import { useSwNavigation } from './pwa/use-sw-navigation.ts';
 import { TimelinePage } from './timeline/timeline-page.tsx';
 
 /** Needs a Router around it (BrowserRouter in main.tsx, MemoryRouter in tests). */
 export function App() {
+  useSwNavigation();
   return (
     <SessionProvider>
       <LiveProvider>
