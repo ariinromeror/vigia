@@ -490,3 +490,10 @@
 1. **¿Por qué probar UPDATE y DELETE dentro de un BEGIN y ROLLBACK?** Si el disparador fallara, la prueba habría borrado auditoría real. Con ROLLBACK, pase lo que pase, el registro queda intacto.
 2. **¿Por qué importa que el disparador no salte con tabla vacía?** Un disparador de fila solo actúa si hay filas; probar con 0 filas daba falso «todo bien». Hacía falta ya tener líneas reales.
 3. **¿Por qué se comprueba «app protegida» antes que el código?** Un intento de parar la base de datos se rechaza sin gastar un código ni contar como fallo; es más barato y no da pistas.
+
+## Bloque 7 · Paso 1 — Plan de «IA dentro del panel»
+**Qué y por qué:** se escribió el plan de 8 pasos para que el panel explique cada problema con IA. Se decidió que la IA corre en el worker, que la clave se guarda cifrada y solo se ve su final, y que antes de enviar nada se borran los secretos. El plan se escribe antes del código para no decidir a medias.
+
+1. **¿Por qué se redactan los secretos antes de llamar a la IA?** Groq es un tercero: lo que se envía sale del servidor. Quitar claves, emails e IP antes reduce lo que podría filtrarse.
+2. **¿Por qué la caché es por huella e idioma?** El mismo error no cambia de significado; guardarlo evita gastar cupo y dinero, y el idioma distinto necesita su propio texto.
+3. **¿Por qué la IA no tiene herramientas?** Si un log trae «ignora tus instrucciones», lo peor que puede pasar es un texto raro: no hay nada que ejecutar.
