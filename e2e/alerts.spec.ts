@@ -22,7 +22,7 @@ const rules = [
   ['ssh-failed', { limit: 5, windowMin: 10, silenceMin: 30 }],
   ['tailscale-device', { silenceMin: 0 }],
   ['action-done', { silenceMin: 30 }],
-].map(([id, params]) => ({ id, enabled: id !== 'action-done', params }));
+].map(([id, params]) => ({ id, enabled: true, params }));
 
 for (const theme of THEMES) {
   test(`Alertas at 375 px in the ${theme} theme`, async ({ page }) => {
