@@ -389,3 +389,10 @@
 1. **¿Por qué el aviso de entrada al panel dice «iPhone» o «Linux» y no la IP?** Porque una notificación pasa por servicios de terceros (Apple); una IP o un user-agent completo sería información sensible fuera de casa. Una etiqueta corta basta para saber si fui yo.
 2. **¿Por qué el contador de fallos de login vive en memoria?** Porque es una ventana de 10 minutos: si la API se reinicia, perder la cuenta es poco grave y evita otra tabla. El bloqueo real de la cuenta sí se guarda en la base de datos.
 3. **¿Por qué la razón «mantenimiento» no cambia el color del semáforo?** Porque es informativa: avisa de que hay un silencio activo, pero no es un fallo. Si cambiara el color, un mantenimiento podría esconder un rojo real o parecer un problema.
+
+## Bloque 5 · Paso 7 — Datos del host, caducidades y tendencias
+**Qué y por qué:** el servidor escribe cada 6 h un archivo con reinicio pendiente, actualizaciones y aparatos de Tailscale; el portero lo lee y la API avisa si algo lleva días sin atenderse o si aparece un aparato nuevo. El worker mira cada día cuántos días le quedan al certificado y al dominio, y compara cada semana el uso de cada app con la anterior. El semáforo se pone amarillo si algo está por caducar o hay que reiniciar.
+
+1. **¿Por qué el archivo se escribe en un temporal y se mueve?** Mover es atómico: el portero nunca lee un archivo a medias.
+2. **¿Por qué la primera lista de aparatos de Tailscale no avisa?** Si no, el primer arranque daría un aviso por cada aparato de casa. Se aprende la lista y solo avisa lo nuevo.
+3. **¿Por qué una tendencia exige subir un porcentaje Y una cantidad mínima?** Un 35 % sobre 10 MB es ruido; con las dos condiciones solo avisan los cambios que importan.
