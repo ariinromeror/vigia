@@ -483,3 +483,10 @@
 1. **¿Por qué se probó en la base real y no solo con PGlite?** PGlite acepta roles pero no equivale a un Postgres de verdad; los permisos son justo lo que no se puede dar por bueno sin verlo fallar.
 2. **¿Por qué la clave de la API se genera en hexadecimal?** Va dentro de una dirección de base de datos; sin símbolos raros no hay que escapar nada y no se rompe.
 3. **¿Por qué un disparador además del permiso?** El permiso frena a la API; el disparador frena a cualquiera, incluido el dueño de la base. Son dos barreras distintas.
+
+## Bloque 6 · Paso 7 (segunda parte) — Cierre del Bloque 6
+**Qué y por qué:** se probó todo el flujo de acciones con el iPhone y en la base real: el registro de auditoría rechaza cambiar o borrar líneas incluso al dueño. Con eso el Bloque 6 queda cerrado.
+
+1. **¿Por qué probar UPDATE y DELETE dentro de un BEGIN y ROLLBACK?** Si el disparador fallara, la prueba habría borrado auditoría real. Con ROLLBACK, pase lo que pase, el registro queda intacto.
+2. **¿Por qué importa que el disparador no salte con tabla vacía?** Un disparador de fila solo actúa si hay filas; probar con 0 filas daba falso «todo bien». Hacía falta ya tener líneas reales.
+3. **¿Por qué se comprueba «app protegida» antes que el código?** Un intento de parar la base de datos se rechaza sin gastar un código ni contar como fallo; es más barato y no da pistas.
