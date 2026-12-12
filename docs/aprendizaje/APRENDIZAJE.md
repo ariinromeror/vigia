@@ -454,3 +454,11 @@
 1. **¿Por qué un código usado en el login no vale para una acción?** Cada código TOTP vale una sola vez (se guarda el último paso usado). Así un doble toque o un código espiado no pueden repetir una acción.
 2. **¿Por qué la acción «falla cerrada» si no se puede apuntar en la auditoría?** Es mejor no reiniciar que reiniciar sin dejar rastro: la auditoría es la prueba de quién hizo qué.
 3. **¿Por qué hay una lista negra en la API si el portero ya exige una etiqueta?** Son dos barreras: la API rechaza pronto lo evidente (sin pedir ni gastar un código) y el portero sigue siendo la última palabra. Si una falla, la otra protege.
+
+## Bloque 6 · Paso 4 — Apuntar en la auditoría lo que ya existe
+**Qué y por qué:** ahora cada entrada, salida, cambio de ajustes, de mantenimiento, de móviles, de webs vigiladas y de problemas deja una línea en la auditoría, y también el fin automático del mantenimiento (como «vigia»). La API ya puede leer la auditoría con filtros y páginas. Un fallo al apuntar nunca rompe la petición, salvo en las acciones.
+
+1. **¿Por qué un apunte fallido no rompe un cambio de ajustes pero sí una acción?** Cambiar un ajuste es reversible y poco peligroso; reiniciar una app sin dejar rastro no. Por eso solo la acción falla cerrada.
+2. **¿Por qué en un login fallido no se guarda el usuario escrito?** Podría ser una contraseña tecleada en el campo equivocado, y la auditoría no se puede borrar. Se guarda `unknown`.
+3. **¿Por qué se apunta después de guardar y no antes?** Para no dejar en el registro algo que no ocurrió. Si el guardado falla (400 o error), no hay línea.
+
