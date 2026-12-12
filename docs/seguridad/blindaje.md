@@ -125,3 +125,11 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - **Cleanup:** the Step 5 test with fake dates is green (5 tests). On the server there are 0 `error_events` older than 30 days (the data is only days old), so the 03:30 task had nothing to delete.
 - **Full checklist:** 2 FAIL, both expected (Y6, Y7: the server runs on WiFi only). New rows W1–W3 PASS.
 - **Noise found:** after the reboot the journal relay replays 10 minutes of boot messages (ACPI, kernel, `veth` not found) and each becomes a problem; the test app `whoami` writes its start line to stderr and shows as an error. Not fixed (nothing new mid-step); noted in `docs/IDEAS.md`.
+
+## Block 5 Step 10 (part 1): phone alerts deployed (2026-12-12)
+
+- **Deployed version:** `14e2aa9` (after `18dcb3e` and `6a525f5`). `reboot-required` was not pending. VAPID keys were generated once with `gen-vapid.sh` (never printed). All containers healthy; `ss -tlnH` shows only `:22` and `:443` on the Tailscale address plus local DNS: no new listener.
+- **X1 PASS** `/run/vigia/host-facts.json` is `root:docker 640`. **X2 PASS** `vigia-host-facts.timer` active. **X3 PASS** `vigia-api-1` has no `VAPID_PRIVATE_KEY`; only the worker has it.
+- **Memory at rest** (3 samples, 20 s apart, MiB): caddy 11; api 58; worker 51 (limit 128); gatekeeper 43 (limit 64); db 65. **Total about 240 MiB**, under 500. CPU sum about 3 %.
+- **Phone:** test notification and a new-problem notification arrive on the iPhone (locked or not). Tapping a notification with the app closed opens the home page, not the target page (iOS opens the start page); with the app open it was changed to navigate by message (`vigia:navigate`), not confirmed on the phone yet.
+- **Pending (Step 10 part 2):** power-loss and maintenance tests, tap destination with the app closed.

@@ -411,3 +411,10 @@
 1. **¿Por qué el interruptor se guarda al momento y los números con un botón?** Encender o apagar es una decisión de un solo gesto y sin riesgo de error; un número se escribe en varios pasos y puede quedar a medias, así que solo se envía cuando la persona lo da por bueno.
 2. **¿Por qué no se muestra el error mientras se escribe?** Un campo virgen en rojo al primer dígito castiga a quien aún no ha terminado. Se valida al salir del campo y el error desaparece en cuanto se vuelve a escribir.
 3. **¿Por qué el servidor también valida si la web ya lo hace?** La web solo ayuda; cualquiera puede llamar a la API sin ella. El servidor rechaza con `ALERT_RULE_INVALID` y la web enseña el error junto al campo correcto.
+
+## Bloque 5 · Paso 10 (parte 1) — Despliegue y primeras pruebas con el iPhone
+**Qué y por qué:** se desplegaron los avisos en el servidor (claves VAPID generadas una vez, la API sin la clave privada) y se probó con el iPhone real: la prueba y «Problema nuevo» llegan. Al tocar un aviso, iOS abría siempre el Inicio, así que el service worker ahora avisa a la app abierta (`postMessage`) para que navegue ella. Con la app cerrada sigue pendiente. Queda en pausa para afinar después.
+
+1. **¿Por qué la clave privada VAPID solo la tiene el worker?** Con ella se pueden mandar avisos que parecen de Vigía. Si alguien rompe la API y no la tiene, no puede falsificar avisos al móvil.
+2. **¿Por qué un mismo error no avisa dos veces seguidas?** Cada regla tiene un silencio (60 min para problema nuevo). Es lo que evita el ruido; pero obliga a pensar cómo probar sin esperar.
+3. **¿Por qué `openWindow` falla en iPhone con la app ya abierta?** iOS trata la app instalada como una sola ventana y la reanuda donde estaba. Por eso se le manda un mensaje a la app para que cambie de página ella misma.
