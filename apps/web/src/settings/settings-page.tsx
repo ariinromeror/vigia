@@ -1,0 +1,22 @@
+import { useTranslation } from 'react-i18next';
+import { MaintenanceSection } from './maintenance-section.tsx';
+import { NotificationsSection } from './notifications-section.tsx';
+
+/** The Ajustes screen: phone alerts and maintenance. */
+export function SettingsPage() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="page-head">
+        <div className="page-head-text">
+          <h1>{t('settings.heading')}</h1>
+          <p>{t('settings.subtitle')}</p>
+        </div>
+      </div>
+      <div className="settings-body">
+        <NotificationsSection />
+        <MaintenanceSection />
+      </div>
+    </>
+  );
+}

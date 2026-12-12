@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { App } from './app.tsx';
 import { applyLanguage, LANGUAGE_STORAGE_KEY } from './i18n/index.ts';
 import { pickLanguage } from './i18n/pick-language.ts';
+import { registerServiceWorker } from './pwa/register-sw.ts';
 import { applyTheme, THEME_STORAGE_KEY } from './theme/apply-theme.ts';
 import { pickTheme } from './theme/pick-theme.ts';
 import './styles/index.css';
@@ -27,3 +28,5 @@ createRoot(root).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+registerServiceWorker();

@@ -9,6 +9,7 @@ import { ProblemDetailPage } from './problem-detail/problem-detail-page.tsx';
 import { ProblemsPage } from './problems/problems-page.tsx';
 import { RequireSession } from './session/require-session.tsx';
 import { ServerPage } from './server/server-page.tsx';
+import { SettingsPage } from './settings/settings-page.tsx';
 import { SessionProvider } from './session/session-provider.tsx';
 import { AppShell } from './shell/app-shell.tsx';
 import { TimelinePage } from './timeline/timeline-page.tsx';
@@ -30,6 +31,7 @@ export function App() {
               <Route path="problems" element={<ProblemsPage />} />
               <Route path="problems/:id" element={<ProblemDetailPage />} />
               <Route path="timeline" element={<TimelinePage />} />
+              <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

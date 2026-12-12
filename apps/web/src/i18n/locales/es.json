@@ -691,5 +691,72 @@
     },
     "loading": "Cargando…",
     "loadFailed": "No se ha podido cargar el problema. Vuelve a probar en un momento."
+  },
+  "settings": {
+    "heading": "Ajustes",
+    "subtitle": "Los avisos al móvil y el modo mantenimiento.",
+    "loadFailed": "No se han podido cargar los ajustes. Vuelve a probar en un momento.",
+    "notifications": {
+      "title": "Notificaciones",
+      "intro": "Los avisos te llegan al móvil aunque el panel esté cerrado.",
+      "switch": "Avisos al móvil",
+      "switchHint": "Se guarda al momento.",
+      "saveFailed": "No se ha podido guardar. Vuelve a probar."
+    },
+    "devices": {
+      "title": "Dónde llegan",
+      "none": "Ningún móvil activado todavía.",
+      "addedOn": "Activado el {{date}}",
+      "lastFailed": "El último envío falló",
+      "lastSent": "Último envío {{ago}}",
+      "neverSent": "Sin envíos todavía"
+    },
+    "push": {
+      "needsInstall": "Para recibir avisos, añade Vigía a la pantalla de inicio: Compartir → Añadir a pantalla de inicio, y ábrela desde allí.",
+      "denied": "Este móvil tiene bloqueados los avisos. Para permitir los avisos, abre los ajustes del móvil, busca Vigía y activa las notificaciones.",
+      "unsupported": "Este navegador no puede recibir avisos. Prueba con otro o desde el móvil.",
+      "activate": "Activar en este móvil",
+      "activateFailed": "No se ha podido activar. Revisa que hayas permitido los avisos y vuelve a probar."
+    },
+    "test": {
+      "button": "Enviar notificación de prueba",
+      "sending": "Enviando…",
+      "sent": "Enviada… debería llegar en unos segundos.",
+      "no-phones": "No hay ningún móvil activado. Pulsa «Activar en este móvil».",
+      "failed": "No se ha podido enviar la prueba. Vuelve a probar."
+    },
+    "heartbeat": {
+      "title": "Vigilante externo",
+      "explain": "Si Vigía deja de dar señales durante 3 minutos, te avisa por correo.",
+      "lastSignal": "Última señal {{ago}}",
+      "notConfigured": "Sin configurar",
+      "failed": "No se ha podido avisar al vigilante externo. Revisa su configuración."
+    },
+    "maintenance": {
+      "title": "Mantenimiento",
+      "intro": "Silencia los avisos mientras arreglas algo. Se acaba solo, queda en la auditoría y el semáforo de Inicio lo muestra.",
+      "security": "Los avisos de seguridad sí llegan.",
+      "scopeLabel": "Qué silenciar",
+      "scopeAll": "Todo el servidor",
+      "scopeAllLower": "todo el servidor",
+      "pick": "Elige una app",
+      "pickApp": "Elige una app o todo el servidor.",
+      "spanLabel": "Durante",
+      "span": {
+        "30": "30 min",
+        "60": "1 h",
+        "120": "2 h",
+        "240": "4 h"
+      },
+      "start": "Empezar el mantenimiento",
+      "startFailed": "No se ha podido empezar el mantenimiento. Lo que elegiste sigue ahí: vuelve a probar.",
+      "endsAt": "Si empieza ahora, se acaba solo a las {{time}}.",
+      "runningTitle": "En mantenimiento hasta las {{time}}: {{scope}}",
+      "runningText": "Los avisos no llegan al móvil. Lo que pase mientras tanto sigue apuntándose y lo verás al terminar.",
+      "end": "Terminar ahora",
+      "extend": "Alargar 30 min",
+      "endFailed": "No se ha podido terminar el mantenimiento. Vuelve a probar.",
+      "extendFailed": "No se ha podido alargar el mantenimiento. Vuelve a probar."
+    }
   }
 }

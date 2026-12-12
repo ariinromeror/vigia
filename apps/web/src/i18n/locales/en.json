@@ -691,5 +691,72 @@
     },
     "loading": "Loading…",
     "loadFailed": "The problem could not be loaded. Try again in a moment."
+  },
+  "settings": {
+    "heading": "Settings",
+    "subtitle": "Phone alerts and maintenance mode.",
+    "loadFailed": "Settings could not be loaded. Try again in a moment.",
+    "notifications": {
+      "title": "Notifications",
+      "intro": "Alerts reach your phone even when the panel is closed.",
+      "switch": "Phone alerts",
+      "switchHint": "Saved at once.",
+      "saveFailed": "It could not be saved. Try again."
+    },
+    "devices": {
+      "title": "Where they arrive",
+      "none": "No phone is activated yet.",
+      "addedOn": "Added on {{date}}",
+      "lastFailed": "The last send failed",
+      "lastSent": "Last send {{ago}}",
+      "neverSent": "Nothing sent yet"
+    },
+    "push": {
+      "needsInstall": "To get alerts, add Vigía to the home screen: Share → Add to Home Screen, and open it from there.",
+      "denied": "This phone has alerts blocked. To allow alerts, open the phone settings, find Vigía and turn notifications on.",
+      "unsupported": "This browser cannot receive alerts. Try another one or use your phone.",
+      "activate": "Activate on this phone",
+      "activateFailed": "It could not be activated. Check that you allowed alerts and try again."
+    },
+    "test": {
+      "button": "Send test notification",
+      "sending": "Sending…",
+      "sent": "Sent… it should arrive in a few seconds.",
+      "no-phones": "No phone is activated. Press “Activate on this phone”.",
+      "failed": "The test could not be sent. Try again."
+    },
+    "heartbeat": {
+      "title": "External watchdog",
+      "explain": "If Vigía stops giving signs of life for 3 minutes, it emails you.",
+      "lastSignal": "Last signal {{ago}}",
+      "notConfigured": "Not set up",
+      "failed": "The external watchdog could not be reached. Check its setup."
+    },
+    "maintenance": {
+      "title": "Maintenance",
+      "intro": "Silences alerts while you fix something. It ends by itself, is kept in the audit log and the Home traffic light shows it.",
+      "security": "Security alerts still arrive.",
+      "scopeLabel": "What to silence",
+      "scopeAll": "The whole server",
+      "scopeAllLower": "the whole server",
+      "pick": "Pick an app",
+      "pickApp": "Pick an app or the whole server.",
+      "spanLabel": "For",
+      "span": {
+        "30": "30 min",
+        "60": "1 h",
+        "120": "2 h",
+        "240": "4 h"
+      },
+      "start": "Start maintenance",
+      "startFailed": "Maintenance could not be started. Your choices are still here: try again.",
+      "endsAt": "If it starts now, it ends by itself at {{time}}.",
+      "runningTitle": "In maintenance until {{time}}: {{scope}}",
+      "runningText": "Alerts do not reach your phone. Whatever happens meanwhile is still recorded and you will see it at the end.",
+      "end": "End now",
+      "extend": "Extend 30 min",
+      "endFailed": "Maintenance could not be ended. Try again.",
+      "extendFailed": "Maintenance could not be extended. Try again."
+    }
   }
 }

@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+
+type Handler = (event: unknown) => void;
+
+/** Loads public/sw.js against a fake service worker scope and returns its handlers. */
+function loadServiceWorker() {
+  const handlers = new Map<string, Handler>();
+  const showNotification = vi.fn(() => Promise.resolve());
+  const openWindow = vi.fn(() => Promise.resolve(null));
+  const scope = {
+    addEventListener: (type: string, handler: Handler) => handlers.set(type, handler),
+    registration: { showNotification },
+    clients: { matchAll: () => Promise.resolve([]), openWindow },
+    location: { origin: 'https://vigia.test' },
+  };
+  const code = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- loading the worker script against a fake scope
+  new Function('self', code)(scope);
+  return { handlers, showNotification, openWindow };
+}
+
+async function click(url: unknown) {
+  const sw = loadServiceWorker();
+  const close = vi.fn();
+  let pending: Promise<unknown> = Promise.resolve();
+  sw.handlers.get('notificationclick')?.({
+    notification: { close, data: { url } },
+    waitUntil: (p: Promise<unknown>) => (pending = p),
+  });
+  await pending;
+  return { ...sw, close };
+}
+
+describe('service worker', () => {
+  it('push shows title and body', async () => {
+    const sw = loadServiceWorker();
+    let pending: Promise<unknown> = Promise.resolve();
+    const payload = { title: 'Corte de luz', body: 'Sin red', tag: 'power', url: '/problems' };
+    sw.handlers.get('push')?.({
+      data: { json: () => payload },
+      waitUntil: (p: Promise<unknown>) => (pending = p),
+    });
+    await pending;
+    expect(sw.showNotification).toHaveBeenCalledWith('Corte de luz', {
+      body: 'Sin red',
+      tag: 'power',
+      data: { url: '/problems' },
+    });
+  });
+
+  it('notification click opens relative url', async () => {
+    const sw = await click('/problems/42');
+    expect(sw.close).toHaveBeenCalled();
+    expect(sw.openWindow).toHaveBeenCalledWith('/problems/42');
+  });
+
+  it('notification click ignores absolute urls', async () => {
+    for (const url of ['//evil.com', 'https://evil.com', 'javascript:alert(1)', undefined]) {
+      const sw = await click(url);
+      expect(sw.openWindow).toHaveBeenCalledWith('/');
+    }
+  });
+});
