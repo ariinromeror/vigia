@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeTrafficLight } from './compute.ts';
 import { app, healthyHost, SINCE } from './test-fixtures.ts';
 
-const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null };
+const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null, problems: [] };
 const disk = (pct: number) => ({ ...healthyHost, diskUsedBytes: pct, diskTotalBytes: 100 });
 
 describe('computeTrafficLight', () => {
@@ -86,5 +86,28 @@ describe('computeTrafficLight', () => {
     const r = computeTrafficLight({ ...base, host: { ...healthyHost, smart } });
     expect(r.level).toBe('yellow');
     expect(r.reasons[0]?.code).toBe('smart-warning');
+  });
+
+  it('recent oom is red problem-critical', () => {
+    const problems = [{ kind: 'oom-kill' as const, subject: 'blog', ageS: 120, lastSeen: SINCE }];
+    const r = computeTrafficLight({ ...base, problems });
+    expect(r.level).toBe('red');
+    expect(r.reasons).toEqual([{ code: 'problem-critical', subject: 'blog', since: SINCE }]);
+  });
+
+  it('oom 20 min ago is yellow problems-open', () => {
+    const problems = [{ kind: 'oom-kill' as const, subject: 'blog', ageS: 1200, lastSeen: SINCE }];
+    const r = computeTrafficLight({ ...base, problems });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons).toEqual([{ code: 'problems-open', value: 1 }]);
+  });
+
+  it('two open problems is one reason with value 2', () => {
+    const problems = [
+      { kind: 'app-error' as const, subject: 'a', ageS: 10, lastSeen: SINCE },
+      { kind: 'ssh-failed' as const, subject: 'b', ageS: 20, lastSeen: SINCE },
+    ];
+    const r = computeTrafficLight({ ...base, problems });
+    expect(r.reasons).toEqual([{ code: 'problems-open', value: 2 }]);
   });
 });

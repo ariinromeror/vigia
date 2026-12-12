@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkResults, internetOutages, servers, webChecks } from '@vigia/db';
+import { checkResults, internetOutages, problems, servers, webChecks } from '@vigia/db';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost, validApps, validHost } from '../../test/ingest.ts';
@@ -70,5 +70,38 @@ describe('GET /api/status/traffic-light', () => {
     const body = (await get()).json<Body>();
     expect(body.level).toBe('yellow');
     expect(body.reasons).toEqual([{ code: 'internet-down', since: startedAt.toISOString() }]);
+  });
+
+  const insertProblem = (kind: string, lastSeenMinAgo: number, extra: Partial<typeof problems.$inferInsert> = {}) =>
+    t.db.insert(problems).values({
+      serverId,
+      fingerprint: `${kind}-${String(lastSeenMinAgo)}-${String(Math.random())}`,
+      source: 'journal',
+      kind,
+      title: 'T',
+      sample: 's',
+      count: 1,
+      firstSeen: new Date(t.clock.now - lastSeenMinAgo * 60_000),
+      lastSeen: new Date(t.clock.now - lastSeenMinAgo * 60_000),
+      ...extra,
+    });
+
+  it('traffic light route is red for a recent open oom problem', async () => {
+    await signedPost(t, '/api/internal/ingest/host', validHost);
+    await insertProblem('oom-kill', 2, { subject: 'blog' });
+    const body = (await get()).json<Body>();
+    expect(body.level).toBe('red');
+    expect(body.reasons).toMatchObject([{ code: 'problem-critical', subject: 'blog' }]);
+  });
+
+  it('traffic light route counts open problems and ignores resolved or old ones', async () => {
+    await signedPost(t, '/api/internal/ingest/host', validHost);
+    await insertProblem('app-error', 5, { apps: ['web'] });
+    await insertProblem('ssh-failed', 30);
+    await insertProblem('app-error', 10, { status: 'resolved' });
+    await insertProblem('app-error', 25 * 60);
+    const body = (await get()).json<Body>();
+    expect(body.level).toBe('yellow');
+    expect(body.reasons).toEqual([{ code: 'problems-open', value: 2 }]);
   });
 });

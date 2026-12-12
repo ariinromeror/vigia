@@ -1,8 +1,12 @@
+import { sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   appMetricMinutes,
   checkResults,
   closeDb,
+  errorEvents,
+  problems,
+  timelineEvents,
   createDb,
   hostMetricMinutes,
   internetOutages,
@@ -59,5 +63,69 @@ describe('runCleanup', () => {
     expect(await db.select().from(appMetricMinutes)).toHaveLength(1);
     expect(await db.select().from(internetOutages)).toHaveLength(2);
     expect(await db.select().from(checkResults)).toHaveLength(1);
+  });
+
+  async function seed() {
+    db = await createDb({ nodeEnv: 'test' });
+    await runMigrations(db);
+    const [server] = await db.select().from(servers);
+    return server?.id ?? '';
+  }
+
+  async function addProblem(serverId: string, fingerprint: string, lastSeen: Date) {
+    const [p] = await (db as Db)
+      .insert(problems)
+      .values({ serverId, fingerprint, source: 'container', kind: 'error', title: 't', sample: 's', count: 1, firstSeen: lastSeen, lastSeen })
+      .returning();
+    return p?.id ?? '';
+  }
+
+  const addEvent = (serverId: string, problemId: string, key: string, at: Date) =>
+    (db as Db).insert(errorEvents).values({ serverId, problemId, eventKey: key, at, source: 'container', kind: 'error', message: 'm' });
+
+  it('cleanup deletes raw events older than 30 days and keeps 29', async () => {
+    const serverId = await seed();
+    const pid = await addProblem(serverId, 'a', daysAgo(1));
+    await addEvent(serverId, pid, 'old', daysAgo(31));
+    await addEvent(serverId, pid, 'recent', daysAgo(29));
+    await runCleanup({ db: db as Db, now: () => now });
+    const rows = await (db as Db).select().from(errorEvents);
+    expect(rows.map((r) => r.eventKey)).toEqual(['recent']);
+  });
+
+  it('problem stays when its old events go', async () => {
+    const serverId = await seed();
+    const pid = await addProblem(serverId, 'a', daysAgo(2));
+    await addEvent(serverId, pid, 'old', daysAgo(40));
+    await runCleanup({ db: db as Db, now: () => now });
+    expect(await (db as Db).select().from(errorEvents)).toHaveLength(0);
+    expect(await (db as Db).select().from(problems)).toHaveLength(1);
+  });
+
+  it('problem unseen 366 days is deleted with its note', async () => {
+    const serverId = await seed();
+    const oldId = await addProblem(serverId, 'old', daysAgo(366));
+    const freshId = await addProblem(serverId, 'fresh', daysAgo(364));
+    await (db as Db).execute(
+      sql`insert into problem_notes (problem_id, body) values (${oldId}, 'x'), (${freshId}, 'y')`,
+    );
+    await runCleanup({ db: db as Db, now: () => now });
+    expect((await (db as Db).select().from(problems)).map((p) => p.id)).toEqual([freshId]);
+    const notes = await (db as Db).execute(sql`select problem_id from problem_notes`);
+    expect(notes.rows.map((n) => n.problem_id)).toEqual([freshId]);
+  });
+
+  it('open timeline events are never deleted', async () => {
+    const serverId = await seed();
+    await (db as Db).insert(timelineEvents).values([
+      { serverId, at: daysAgo(500), kind: 'app-down', dedupeKey: 'open' },
+      { serverId, at: daysAgo(500), endedAt: daysAgo(400), kind: 'app-down', dedupeKey: 'old-closed' },
+      { serverId, at: daysAgo(500), endedAt: daysAgo(100), kind: 'app-down', dedupeKey: 'new-closed' },
+      { serverId, at: daysAgo(366), kind: 'ssh-login', dedupeKey: 'old-point' },
+      { serverId, at: daysAgo(10), kind: 'ssh-login', dedupeKey: 'new-point' },
+    ]);
+    await runCleanup({ db: db as Db, now: () => now });
+    const keys = (await (db as Db).select().from(timelineEvents)).map((r) => r.dedupeKey).sort();
+    expect(keys).toEqual(['new-closed', 'new-point', 'open']);
   });
 });

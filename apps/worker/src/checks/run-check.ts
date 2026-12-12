@@ -1,8 +1,10 @@
-import { classifyResult } from '@vigia/shared';
-import type { RawProbe, WebCheck } from '@vigia/shared';
-import { checkResults } from '@vigia/db';
+import { CheckStatus, classifyResult } from '@vigia/shared';
+import type { CheckStatus as CheckStatusT, RawProbe, WebCheck } from '@vigia/shared';
+import { closeTimelinePeriod, checkResults, insertTimelineEvent, webChecks } from '@vigia/db';
+import { desc, eq } from 'drizzle-orm';
 import type { Db } from '@vigia/db';
 import { CheckError } from '../errors.ts';
+import { detectCheckTransition } from './check-transitions.ts';
 
 const MAX_REDIRECTS = 3;
 
@@ -50,6 +52,12 @@ export async function runCheck({ db, check, now, timeoutMs }: RunCheckOptions): 
   const { errorCode, ...probe } = await probeUrl(check.url, timeoutMs ?? check.timeoutS * 1000);
   const status = classifyResult(check.kind, probe);
   try {
+    const [last] = await db
+      .select({ status: checkResults.status })
+      .from(checkResults)
+      .where(eq(checkResults.checkId, check.id))
+      .orderBy(desc(checkResults.at))
+      .limit(1);
     await db.insert(checkResults).values({
       checkId: check.id,
       at: now(),
@@ -58,8 +66,37 @@ export async function runCheck({ db, check, now, timeoutMs }: RunCheckOptions): 
       durationMs: probe.durationMs,
       errorCode,
     });
+    await recordTransition(db, check, last ? CheckStatus.parse(last.status) : null, status, now());
   } catch (cause) {
     throw new CheckError('check_store_failed', `run-check: could not store result of ${check.id}`, { cause });
   }
   return probe;
+}
+
+/** Opens or closes the app-down period of a check when its status crosses down. */
+async function recordTransition(
+  db: Db,
+  check: WebCheck,
+  prev: CheckStatusT | null,
+  next: CheckStatusT,
+  at: Date,
+): Promise<void> {
+  const change = detectCheckTransition(prev, next);
+  if (change === null) return;
+  const [owner] = await db.select({ serverId: webChecks.serverId }).from(webChecks).where(eq(webChecks.id, check.id));
+  if (!owner) return;
+  const refId = `check:${check.id}`;
+  if (change === 'opened') {
+    await insertTimelineEvent(db, {
+      serverId: owner.serverId,
+      at,
+      kind: 'app-down',
+      subject: check.name,
+      appName: check.appName,
+      refId,
+      dedupeKey: `app-down:${refId}:${at.toISOString()}`,
+    });
+  } else {
+    await closeTimelinePeriod(db, { serverId: owner.serverId, kind: 'app-down', refId, endedAt: at });
+  }
 }

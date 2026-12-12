@@ -310,3 +310,11 @@
 1. **¿Por qué se agrupa al recibir y no en el worker?** Así el error aparece en el panel en menos de 5 segundos, sin colas ni avisos entre procesos, y solo hay un escritor de problemas. El worker queda para tareas periódicas.
 2. **¿Por qué un evento viejo no reabre un problema resuelto?** Si el portero estuvo caído un rato, llegan errores de antes de que Arin lo resolviera. Solo se reabre si el error es posterior a la resolución; los viejos solo suman al contador.
 3. **¿Por qué se hace todo en una transacción?** Crear el problema, guardar los eventos y apuntar la línea de tiempo van juntos: si uno falla, ninguno queda a medias y el contador nunca miente.
+
+## Bloque 4 · Paso 5 — Rutas de problemas, notas y línea de tiempo; worker; semáforo completo
+
+**Qué y por qué:** la web ya puede pedir la lista de problemas (con búsqueda y filtros), abrir uno, marcarlo resuelto, y leer la línea de tiempo. Arin puede dejar una nota por problema, guardada aparte para que nunca llegue a la IA. El worker apunta en la línea de tiempo cuando una web cae y se recupera, o se corta internet, y borra lo viejo (errores a 30 días, problemas a 365). El semáforo se pone rojo con un fallo grave reciente y amarillo si hay problemas sin resolver.
+
+1. **¿Por qué la nota vive en una tabla y un módulo propios, con una prueba que vigila los imports?** La nota es privada y no debe llegar a ninguna respuesta ni a la IA. Si solo un módulo puede leer la tabla, nadie la usa por descuido; la prueba falla si alguien más la importa.
+2. **¿Por qué la búsqueda escapa `%` y `_`?** En una búsqueda con LIKE esos signos son comodines. Sin escaparlos, buscar «50%» encontraría casi todo; escapados, se buscan como texto.
+3. **¿Por qué la limpieza nunca borra una caída abierta de la línea de tiempo?** Un periodo sin cerrar significa que el problema sigue ahora. Borrarlo por antiguo haría desaparecer una caída real que aún dura.

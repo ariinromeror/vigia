@@ -173,7 +173,9 @@
       "smart-warning": "The disk warns that it may fail",
       "app-restarting": "Your app {{subject}} keeps restarting",
       "internet-down": "The server has had no internet since {{since}}",
-      "internet-down-nosince": "The server has no internet"
+      "internet-down-nosince": "The server has no internet",
+      "problem-critical": "{{subject}} had a serious failure at {{since}}",
+      "problems-open": "There are {{value}} unresolved problems"
     }
   },
   "preferences": {

@@ -6,6 +6,9 @@ import type { FastifyInstance } from 'fastify';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
 import { registerUptimeRoute } from './checks/uptime-route.ts';
+import { registerNotesRoutes } from './problems/notes/notes-routes.ts';
+import { registerProblemsRoutes } from './problems/problems-routes.ts';
+import { registerTimelineRoutes } from './timeline/timeline-routes.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { registerSessionHook } from './auth/session-hook.ts';
 import type { Config } from './config.ts';
@@ -75,6 +78,9 @@ export async function buildServer(
   const trafficLight = createTrafficLightService({ db, serverId, latest, clock });
   registerTrafficLightRoute(app, trafficLight);
   const hub = createChangeHub();
+  registerProblemsRoutes(app, { db, serverId, clock, onChanged: hub.notify });
+  registerNotesRoutes(app, { db, serverId, clock });
+  registerTimelineRoutes(app, { db, serverId, clock });
   registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.
   if (config.gatekeeperSecret && config.gatekeeperIp) {

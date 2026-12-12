@@ -14,6 +14,8 @@ export const ReasonCode = z.enum([
   'smart-warning',
   'app-restarting',
   'internet-down',
+  'problem-critical',
+  'problems-open',
 ]);
 export type ReasonCode = z.infer<typeof ReasonCode>;
 

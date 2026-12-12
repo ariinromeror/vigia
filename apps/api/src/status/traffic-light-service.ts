@@ -1,6 +1,8 @@
-import { computeTrafficLight } from '@vigia/shared';
-import type { TrafficLight } from '@vigia/shared';
+import { computeTrafficLight, EventKind } from '@vigia/shared';
+import type { RuleInput, TrafficLight } from '@vigia/shared';
+import { problems } from '@vigia/db';
 import type { Db } from '@vigia/db';
+import { and, desc, eq, gte } from 'drizzle-orm';
 import type { LatestStore } from '../ingest/latest-store.ts';
 import { queryChecksState, queryOpenOutageStart } from './checks-state.ts';
 
@@ -15,14 +17,46 @@ export interface TrafficLightService {
   compute: () => Promise<TrafficLight>;
 }
 
+const PROBLEM_WINDOW_MS = 24 * 3600_000;
+const PROBLEM_LIMIT = 50;
+
+/** Open problems seen in the last 24 h, newest first. */
+async function queryOpenProblems(db: Db, serverId: string, nowMs: number): Promise<RuleInput['problems']> {
+  const rows = await db
+    .select()
+    .from(problems)
+    .where(
+      and(
+        eq(problems.serverId, serverId),
+        eq(problems.status, 'open'),
+        gte(problems.lastSeen, new Date(nowMs - PROBLEM_WINDOW_MS)),
+      ),
+    )
+    .orderBy(desc(problems.lastSeen))
+    .limit(PROBLEM_LIMIT);
+  return rows.flatMap((r) => {
+    const kind = EventKind.safeParse(r.kind);
+    if (!kind.success) return [];
+    return [
+      {
+        kind: kind.data,
+        subject: r.apps[0] ?? r.subject ?? r.title,
+        ageS: (nowMs - r.lastSeen.getTime()) / 1000,
+        lastSeen: r.lastSeen.toISOString(),
+      },
+    ];
+  });
+}
+
 /** Gathers host, apps, checks and outages and asks the shared rules for the light. */
 export function createTrafficLightService({ db, serverId, latest, clock }: TrafficLightDeps): TrafficLightService {
   return {
     async compute() {
       const host = latest.getHost();
-      const [checks, internetDownSince] = await Promise.all([
+      const [checks, internetDownSince, openProblems] = await Promise.all([
         queryChecksState(db, serverId),
         queryOpenOutageStart(db, serverId),
+        queryOpenProblems(db, serverId, clock()),
       ]);
       return computeTrafficLight({
         host: host?.status ?? null,
@@ -30,6 +64,7 @@ export function createTrafficLightService({ db, serverId, latest, clock }: Traff
         apps: latest.getApps()?.snapshot.apps ?? [],
         checks,
         internetDownSince,
+        problems: openProblems,
       });
     },
   };

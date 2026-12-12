@@ -173,7 +173,9 @@
       "smart-warning": "El disco avisa de que puede fallar",
       "app-restarting": "Tu app {{subject}} se reinicia una y otra vez",
       "internet-down": "El servidor no tiene internet desde las {{since}}",
-      "internet-down-nosince": "El servidor no tiene internet"
+      "internet-down-nosince": "El servidor no tiene internet",
+      "problem-critical": "{{subject}} ha tenido un fallo grave a las {{since}}",
+      "problems-open": "Hay {{value}} problemas sin resolver"
     }
   },
   "preferences": {

@@ -1,4 +1,5 @@
 import type { CheckStatus } from '../checks.ts';
+import type { EventKind } from '../events.ts';
 import type { AppInfo, HostStatus } from '../metrics.ts';
 import type { TrafficLightReason } from './types.ts';
 
@@ -15,6 +16,8 @@ export type RuleInput = {
   apps: AppInfo[];
   checks: { name: string; status: CheckStatus; since: string }[];
   internetDownSince: string | null;
+  /** Open problems seen in the last 24 h; lastSeen is the ISO time of the latest occurrence. */
+  problems: { kind: EventKind; subject: string; ageS: number; lastSeen: string }[];
 };
 
 type Rule = (input: RuleInput) => TrafficLightReason[];
@@ -85,8 +88,24 @@ const smartWarning: Rule = (i) => (hostOf(i)?.smart?.ok === false ? [{ code: 'sm
 const internetDown: Rule = (i) =>
   i.internetDownSince ? [{ code: 'internet-down', since: i.internetDownSince }] : [];
 
+export const PROBLEM_CRITICAL_KINDS: readonly EventKind[] = ['oom-kill', 'disk-error', 'service-failed'];
+export const PROBLEM_CRITICAL_MAX_AGE_S = 900;
+
+const isCritical = (p: RuleInput['problems'][number]) =>
+  PROBLEM_CRITICAL_KINDS.includes(p.kind) && p.ageS <= PROBLEM_CRITICAL_MAX_AGE_S;
+
+const problemCritical: Rule = (i) =>
+  i.problems
+    .filter(isCritical)
+    .map((p) => ({ code: 'problem-critical', subject: p.subject, since: p.lastSeen }));
+
+const problemsOpen: Rule = (i) => {
+  const count = i.problems.filter((p) => !isCritical(p)).length;
+  return count > 0 ? [{ code: 'problems-open', value: count }] : [];
+};
+
 /** Red rules first, then yellow; order inside each list is the report order. */
-export const RED_RULES: Rule[] = [gatekeeperSilent, checkDown, appStopped, appUnhealthy, diskCritical];
+export const RED_RULES: Rule[] = [gatekeeperSilent, checkDown, appStopped, appUnhealthy, diskCritical, problemCritical];
 export const YELLOW_RULES: Rule[] = [
   diskHigh,
   memoryHigh,
@@ -96,4 +115,5 @@ export const YELLOW_RULES: Rule[] = [
   smartWarning,
   appRestarting,
   internetDown,
+  problemsOpen,
 ];

@@ -15,6 +15,7 @@ export { CheckKind, CheckResult, CheckStatus, WebCheck, WebCheckInput } from './
 export { classifyResult, uptimePct } from './checks-classify.ts';
 export type { RawProbe } from './checks-classify.ts';
 export { computeTrafficLight } from './traffic-light/compute.ts';
+export type { RuleInput } from './traffic-light/rules.ts';
 export { ReasonCode, TrafficLightReason } from './traffic-light/types.ts';
 export { EventKind, EventSource, EventsBatch, RawEvent } from './events.ts';
 export {

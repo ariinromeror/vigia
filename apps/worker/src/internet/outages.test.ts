@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { closeDb, createDb, internetOutages, runMigrations, servers } from '@vigia/db';
+import { closeDb, createDb, internetOutages, runMigrations, servers, timelineEvents } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { createOutageTracker } from './outages.ts';
 
@@ -73,6 +73,23 @@ describe('outage tracker', () => {
     expect(await d.select().from(internetOutages)).toHaveLength(1);
     await tracker.onProbe(true);
     const rows = await d.select().from(internetOutages);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.endedAt).toEqual(clock.now());
+  });
+
+  it('outage opens and closes internet-outage', async () => {
+    const { db: d, clock, make } = await setup();
+    const tracker = make();
+    const first = clock.now();
+    await tracker.onProbe(false);
+    clock.advance(15);
+    await tracker.onProbe(false);
+    const [outage] = await d.select().from(internetOutages);
+    const [opened] = await d.select().from(timelineEvents);
+    expect(opened).toMatchObject({ kind: 'internet-outage', refId: outage?.id, at: first, endedAt: null });
+    clock.advance(45);
+    await tracker.onProbe(true);
+    const rows = await d.select().from(timelineEvents);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.endedAt).toEqual(clock.now());
   });

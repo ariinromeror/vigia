@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import { internetOutages } from '@vigia/db';
+import { closeTimelinePeriod, insertTimelineEvent, internetOutages } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { CheckError } from '../errors.ts';
 
@@ -38,7 +38,9 @@ export function createOutageTracker({ db, serverId, now }: OutageTrackerOptions)
       if (ok) {
         firstFailure = null;
         if (openId === null) return;
-        await db.update(internetOutages).set({ endedAt: now() }).where(eq(internetOutages.id, openId));
+        const endedAt = now();
+        await db.update(internetOutages).set({ endedAt }).where(eq(internetOutages.id, openId));
+        await closeTimelinePeriod(db, { serverId, kind: 'internet-outage', refId: openId, endedAt });
         openId = null;
         return;
       }
@@ -52,6 +54,15 @@ export function createOutageTracker({ db, serverId, now }: OutageTrackerOptions)
         .values({ serverId, startedAt: firstFailure })
         .returning();
       openId = row?.id ?? null;
+      if (row) {
+        await insertTimelineEvent(db, {
+          serverId,
+          at: firstFailure,
+          kind: 'internet-outage',
+          refId: row.id,
+          dedupeKey: `internet-outage:${row.id}`,
+        });
+      }
       firstFailure = null;
     } catch (cause) {
       throw new CheckError('check_store_failed', 'outages: could not store the outage state', { cause });
