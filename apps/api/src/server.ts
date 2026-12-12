@@ -3,6 +3,7 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyWebsocket from '@fastify/websocket';
 import fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
+import { startVigiaWatch } from './alerts/producers/vigia-watch.ts';
 import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
@@ -95,6 +96,11 @@ export async function buildServer(
       serverId,
       onChanged: hub.notify,
       now: clock,
+    });
+    // Self-monitoring only makes sense when the gatekeeper is expected to report.
+    const stopWatch = startVigiaWatch({ db, serverId, latest, clock, log: app.log });
+    app.addHook('onClose', () => {
+      stopWatch();
     });
   }
   await registerWeb(app);

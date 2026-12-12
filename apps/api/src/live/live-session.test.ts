@@ -58,6 +58,8 @@ describe('live connections and the session', () => {
 
   it('leaves no latest listeners or timers behind after closing', async () => {
     let active = 0;
+    // The API's own self-monitoring timer is always there; only the live ones are counted.
+    const baseline = vi.getTimerCount();
     const original = t.app.latest.onUpdate.bind(t.app.latest);
     vi.spyOn(t.app.latest, 'onUpdate').mockImplementation((listener) => {
       active += 1;
@@ -70,12 +72,12 @@ describe('live connections and the session', () => {
     const client = await connectReady(url, cookie);
     client.send({ type: 'subscribe', topic: 'host' });
     expect(active).toBe(1);
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount() - baseline).toBe(1);
     client.ws.close();
     await client.closed;
     await vi.waitFor(() => {
       expect(active).toBe(0);
-      expect(vi.getTimerCount()).toBe(0);
+      expect(vi.getTimerCount() - baseline).toBe(0);
     });
   });
 });

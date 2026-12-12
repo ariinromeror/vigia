@@ -9,6 +9,7 @@ import { signedGuard } from './signed-guard.ts';
 import { registerEventsRoute } from './events-route.ts';
 import type { ChangedTopic } from './events-route.ts';
 import type { Db } from '@vigia/db';
+import { createAlertHooks } from '../alerts/producers/alert-hooks.ts';
 import { recordAppTransitions } from '../timeline/record-app-transitions.ts';
 
 const NONCE_TTL_MS = 60_000;
@@ -32,6 +33,7 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
     max: NONCE_MAX,
     startedAtS: Math.floor(deps.now() / 1000),
   });
+  const alertHooks = createAlertHooks(deps);
   const preHandler = signedGuard({ ...deps, nonceStore }, 'api');
 
   await app.register((scope, _opts, done) => {
@@ -44,6 +46,7 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
       await deps.aggregator.addHost(parsed.data).catch((err: unknown) => {
         request.log.error({ err }, 'ingest: metrics write failed');
       });
+      await alertHooks.onHost(parsed.data, request.log);
       return reply.code(204).send();
     });
     scope.post('/api/internal/ingest/apps', { preHandler }, async (request, reply) => {
@@ -61,6 +64,7 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
       await recordAppTransitions(deps, previous, parsed.data).catch((err: unknown) => {
         request.log.error({ err }, 'ingest: timeline write failed');
       });
+      await alertHooks.onApps(parsed.data, request.log);
       return reply.code(204).send();
     });
     registerEventsRoute(scope, {

@@ -5,6 +5,7 @@ import { desc, eq } from 'drizzle-orm';
 import type { Db } from '@vigia/db';
 import { CheckError } from '../errors.ts';
 import { detectCheckTransition } from './check-transitions.ts';
+import { raiseCheckDown } from './raise-check-down.ts';
 
 const MAX_REDIRECTS = 3;
 
@@ -82,9 +83,12 @@ async function recordTransition(
   at: Date,
 ): Promise<void> {
   const change = detectCheckTransition(prev, next);
-  if (change === null) return;
+  const stillDown = prev === 'down' && next === 'down';
+  if (change === null && !stillDown) return;
   const [owner] = await db.select({ serverId: webChecks.serverId }).from(webChecks).where(eq(webChecks.id, check.id));
   if (!owner) return;
+  if (next === 'down') await raiseCheckDown(db, owner.serverId, check, at);
+  if (change === null) return;
   const refId = `check:${check.id}`;
   if (change === 'opened') {
     await insertTimelineEvent(db, {
