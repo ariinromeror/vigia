@@ -29,3 +29,4 @@ export {
   ProblemSummary,
 } from './problems.ts';
 export { TimelineEvent, TimelineKind, TimelineQuery } from './timeline.ts';
+export * from './alerts/index.ts';

@@ -350,3 +350,11 @@
 1. **¿Por qué la API no guarda la clave privada para mandar avisos?** La API es la parte que da la cara a la web, así que es la más expuesta. Si alguien la rompiera y tuviera la clave, podría mandar avisos falsos al móvil. Por eso la API solo escribe el aviso en una tabla y es el worker, menos expuesto, quien lo envía.
 2. **¿Por qué los avisos de seguridad llegan aunque haya mantenimiento?** El mantenimiento sirve para no recibir ruido mientras se arregla algo. Pero si silenciara también las entradas al servidor, un intruso podría activarlo y esconderse. Lo de seguridad siempre avisa.
 3. **¿Por qué el latido al vigilante externo solo sale si hay métricas recientes?** Si el worker diera el latido aunque el resto estuviera caído, el vigilante creería que todo va bien. Exigir datos de hace menos de 3 minutos obliga a que toda la cadena (portero, API y base de datos) esté viva.
+
+## Bloque 5 · Paso 2 — Contratos, tablas y raiseAlert
+
+**Qué y por qué:** se creó la base de los avisos al móvil. Hay una lista de reglas (con su nivel, números y silencio), seis tablas nuevas y una función, `raiseAlert`, que decide si un aviso se guarda, se silencia o se descarta. Todavía no se manda nada al móvil: el aviso queda escrito en una bandeja y lo enviará el worker en el Paso 3.
+
+1. **¿Por qué se decide en un orden fijo (apagada, ajustes, mantenimiento, silencio)?** Porque cada paso es más barato y más claro que el siguiente, y el orden evita sorpresas: una regla apagada nunca avisa, y un aviso de seguridad se salta el mantenimiento pero no el silencio.
+2. **¿Por qué el silencio se guarda en la base de datos y no en memoria?** Si la API se reinicia, la memoria se borra y los avisos se repetirían todos. En la base el silencio sobrevive, y además se cuenta cuántas veces se calló para decir «y N veces más».
+3. **¿Por qué el texto del aviso no lleva IP ni mensajes de error?** Una notificación se ve en la pantalla bloqueada y pasa por servicios de terceros. Solo lleva lo mínimo (app o usuario) y un enlace relativo al panel; los detalles se ven dentro, ya con sesión.

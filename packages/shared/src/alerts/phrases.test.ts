@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { renderAlert } from './phrases.ts';
+import { ALERT_RULE_IDS, RULES } from './rules.ts';
+import type { AlertInput } from './push.ts';
+
+const base = (rule: AlertInput['rule'], extra: Partial<AlertInput> = {}): AlertInput => ({
+  rule,
+  subject: null,
+  app: null,
+  vars: {},
+  url: '/',
+  ...extra,
+});
+
+describe('renderAlert', () => {
+  it('title is the level colour plus Vigia', () => {
+    expect(renderAlert(base('power-loss'), RULES['power-loss'], 'es', 0).title).toBe('🔴 Vigía');
+    expect(renderAlert(base('disk-high'), RULES['disk-high'], 'es', 0).title).toBe('🟡 Vigía');
+    expect(renderAlert(base('ssh-login'), RULES['ssh-login'], 'es', 0).title).toBe('🔵 Vigía');
+  });
+
+  it('every rule renders in both languages within 200 characters', () => {
+    for (const id of ALERT_RULE_IDS) {
+      for (const lang of ['es', 'en'] as const) {
+        const p = renderAlert(base(id, { app: 'web', subject: 's' }), RULES[id], lang, 3);
+        expect(p.body.length, `${id} ${lang}`).toBeGreaterThan(0);
+        expect(p.body.length, `${id} ${lang}`).toBeLessThanOrEqual(200);
+      }
+    }
+  });
+
+  it('tag is rule and subject, url is kept', () => {
+    const p = renderAlert(
+      base('app-down', { subject: 'web', app: 'web', url: '/apps/web' }),
+      RULES['app-down'],
+      'es',
+      0,
+    );
+    expect(p.tag).toBe('app-down:web');
+    expect(p.url).toBe('/apps/web');
+  });
+
+  it('adds the silenced count', () => {
+    const es = renderAlert(base('disk-high', { vars: { pct: 90 } }), RULES['disk-high'], 'es', 2);
+    expect(es.body.endsWith(' (y 2 veces más)')).toBe(true);
+    const en = renderAlert(base('disk-high', { vars: { pct: 90 } }), RULES['disk-high'], 'en', 2);
+    expect(en.body.endsWith(' (and 2 more times)')).toBe(true);
+  });
+});

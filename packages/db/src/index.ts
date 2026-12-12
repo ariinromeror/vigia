@@ -4,3 +4,7 @@ export { MigrationError, runMigrations } from './migrate.ts';
 export * from './schema/index.ts';
 export { closeTimelinePeriod, insertTimelineEvent } from './timeline/write.ts';
 export type { ClosePeriod } from './timeline/write.ts';
+export { activeMaintenance } from './alerts/maintenance.ts';
+export { AlertStoreError, raiseAlert } from './alerts/raise-alert.ts';
+export type { RaiseResult } from './alerts/raise-alert.ts';
+export { getRuleConfig } from './alerts/rule-config.ts';

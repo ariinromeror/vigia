@@ -29,6 +29,13 @@
       "when": 1797058568876,
       "tag": "0003_odd_veda",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797068273717,
+      "tag": "0004_chubby_sinister_six",
+      "breakpoints": true
     }
   ]
 }
