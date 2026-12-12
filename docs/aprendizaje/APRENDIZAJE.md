@@ -433,3 +433,10 @@
 1. **¿Por qué el vigilante tiene que estar fuera del servidor?** Un vigilante que vive en la máquina que vigila muere con ella y no avisa. Fuera de casa sigue vivo y nota el silencio.
 2. **¿Por qué la señal solo sale si hay métricas recientes?** Si saliera siempre que el worker esté vivo, mentiría cuando el portero o la API estén caídos. Así la señal prueba que toda la cadena funciona.
 3. **¿Por qué los registros de Cloudflare no rompieron el correo de Resend?** Resend usa nombres propios (`send.`, `resend._domainkey`) y Cloudflare añadió los suyos en el dominio raíz con otra firma. Se comprobó antes con `dig` para no pisar nada.
+
+## Bloque 6 · Paso 1 — Plan de acciones simples y auditoría
+**Qué y por qué:** se planificó cómo reiniciar, parar o arrancar una app desde el móvil pidiendo siempre el código de 6 cifras, y cómo apuntar todo en un registro que no se puede cambiar. El portero ya sabía hacer las acciones; faltaba la puerta en la API, el código, el registro y las pantallas. Son 7 pasos.
+
+1. **¿Cómo se consigue que ni la propia API pueda borrar la auditoría?** La API entra a la base de datos con un usuario propio (`vigia_api`) al que se le quitan los permisos de cambiar y borrar esa tabla. Además, un disparador rechaza cualquier cambio aunque lo intente el dueño.
+2. **¿Por qué se pide el código otra vez si ya se entró con él?** Si alguien roba la sesión (la cookie), sin el móvil no puede tocar nada. Cada código vale una sola vez, así que tampoco sirve uno ya usado.
+3. **¿Por qué se apunta «pedido» antes de hacer la acción?** Si el registro falla, la acción no se hace: es mejor no reiniciar que reiniciar sin dejar rastro. Después se apunta el resultado, así se ve también lo que se pidió y no respondió.
