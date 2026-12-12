@@ -1,4 +1,4 @@
-export type ChangeTopic = 'problems' | 'timeline';
+export type ChangeTopic = 'problems' | 'timeline' | 'status';
 
 export interface ChangeHub {
   notify: (topic: ChangeTopic) => void;
@@ -11,6 +11,7 @@ export function createChangeHub(): ChangeHub {
   const listeners: Record<ChangeTopic, Set<() => void>> = {
     problems: new Set(),
     timeline: new Set(),
+    status: new Set(),
   };
   return {
     notify(topic) {

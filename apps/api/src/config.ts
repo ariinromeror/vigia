@@ -16,6 +16,7 @@ export interface Config {
   domain: string;
   sessionCookieName: string;
   trustProxy: string | false;
+  vapidPublicKey?: string;
 }
 
 const blankIsMissing = (v: unknown): unknown => (v === '' ? undefined : v);
@@ -69,6 +70,7 @@ const schema = z
     VIGIA_DOMAIN: z.preprocess(blankIsMissing, required('VIGIA_DOMAIN')),
     SESSION_COOKIE_NAME: z.preprocess(blankIsMissing, z.string().default('__Host-vigia_session')),
     TRUST_PROXY: z.preprocess(blankIsMissing, z.string().optional()),
+    VAPID_PUBLIC_KEY: z.preprocess(blankIsMissing, z.string().optional()),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -107,6 +109,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     ...(e.VIGIA_GATEKEEPER_URL !== undefined && { gatekeeperUrl: e.VIGIA_GATEKEEPER_URL }),
     domain: e.VIGIA_DOMAIN,
     sessionCookieName: e.SESSION_COOKIE_NAME,
+    ...(e.VAPID_PUBLIC_KEY !== undefined && { vapidPublicKey: e.VAPID_PUBLIC_KEY }),
     trustProxy: e.TRUST_PROXY === undefined || e.TRUST_PROXY === 'false' ? false : e.TRUST_PROXY,
   };
 }

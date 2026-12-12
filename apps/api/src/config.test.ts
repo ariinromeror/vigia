@@ -56,6 +56,11 @@ describe('loadConfig', () => {
     expect(config.trustProxy).toBe('172.30.0.1');
   });
 
+  it('reads the VAPID public key and treats blank as unset', () => {
+    expect(loadConfig(testEnv({ VAPID_PUBLIC_KEY: 'BPublicKey' })).vapidPublicKey).toBe('BPublicKey');
+    expect(loadConfig(testEnv({ VAPID_PUBLIC_KEY: '' })).vapidPublicKey).toBeUndefined();
+  });
+
   it('leaves gatekeeper settings unset in test when they are missing', () => {
     const env = testEnv({ VIGIA_GATEKEEPER_SECRET: '', VIGIA_GATEKEEPER_IP: '', VIGIA_GATEKEEPER_URL: '' });
     const config = loadConfig(env);

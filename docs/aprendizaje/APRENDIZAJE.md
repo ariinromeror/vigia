@@ -366,3 +366,11 @@
 1. **¿Por qué si un móvil responde «ya no existe» (410) se borra solo esa suscripción?** Esa respuesta significa que la app se borró o se cambió de móvil. Reintentar sería inútil y haría bucles. Se borra esa y los demás móviles siguen recibiendo el aviso.
 2. **¿Por qué los reintentos esperan 30 s por intento y se rinden a la hora o a los 5 intentos?** Si el servicio de Apple falla un momento, un reintento pronto suele bastar; pero un aviso de hace horas ya no sirve y solo molestaría. Rendirse deja el fallo anotado (`PUSH_GAVE_UP`) en vez de insistir para siempre.
 3. **¿Por qué el latido no se manda si los datos son viejos?** El vigilante externo debe enterarse de que algo falla. Si el worker diera el latido aunque la cadena de datos estuviera caída, daría una falsa tranquilidad. Sin datos recientes calla y el vigilante avisa por correo.
+
+## Bloque 5 · Paso 4 — API de suscripciones, reglas, mantenimiento y ajustes
+
+**Qué y por qué:** el panel ya tiene las puertas (rutas) para que la web pueda suscribir un móvil, mandar un aviso de prueba, cambiar las reglas, empezar o acabar un mantenimiento y apagar los avisos. Todo exige sesión, y lo que cambia algo exige también la protección CSRF. Las cabeceras de seguridad ya permiten la app instalable (manifiesto y service worker).
+
+1. **¿Por qué la lista de móviles nunca devuelve el endpoint ni las claves?** Con el endpoint y las claves cualquiera podría mandar avisos falsos a ese móvil. La web solo necesita un nombre y las fechas, así que solo eso sale de la API.
+2. **¿Por qué suscribir dos veces el mismo móvil deja una sola fila?** El navegador puede repetir la suscripción (al reabrir la app). Guardar por endpoint evita avisos duplicados en el mismo móvil.
+3. **¿Por qué el mantenimiento tiene tope de 24 h y uno por ámbito?** Un mantenimiento olvidado silenciaría los avisos para siempre. El tope obliga a renovarlo a propósito y un solo periodo por ámbito evita cuentas dobles.

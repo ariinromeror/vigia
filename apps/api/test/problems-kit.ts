@@ -8,7 +8,7 @@ export interface ProblemsKit {
   serverId: string;
   /** Request with session and CSRF; pass `headers` to override them (e.g. `{}` for none). */
   send: (
-    method: 'GET' | 'PUT' | 'PATCH' | 'DELETE',
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     url: string,
     payload?: unknown,
     headers?: Record<string, string>,

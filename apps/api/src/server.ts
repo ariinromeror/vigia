@@ -3,6 +3,7 @@ import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyWebsocket from '@fastify/websocket';
 import fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
+import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
 import { registerUptimeRoute } from './checks/uptime-route.ts';
@@ -81,6 +82,7 @@ export async function buildServer(
   registerProblemsRoutes(app, { db, serverId, clock, onChanged: hub.notify });
   registerNotesRoutes(app, { db, serverId, clock });
   registerTimelineRoutes(app, { db, serverId, clock });
+  registerAlertsRoutes(app, { db, serverId, clock, vapidPublicKey: config.vapidPublicKey, onChanged: hub.notify });
   registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.
   if (config.gatekeeperSecret && config.gatekeeperIp) {

@@ -3,9 +3,12 @@ import type { ChangeHub, ChangeTopic } from './change-hub.ts';
 
 export const CHANGE_WAIT_MS = 500;
 
+/** Topics a socket can follow; `status` is only notified inside the server for now. */
+export type LiveChangeTopic = Exclude<ChangeTopic, 'status'>;
+
 export interface ChangeTopics {
-  subscribe: (topic: ChangeTopic) => void;
-  unsubscribe: (topic: ChangeTopic) => void;
+  subscribe: (topic: LiveChangeTopic) => void;
+  unsubscribe: (topic: LiveChangeTopic) => void;
   dispose: () => void;
 }
 
@@ -14,9 +17,9 @@ export function createChangeTopics(
   hub: ChangeHub,
   send: (message: LiveServerMessage) => void,
 ): ChangeTopics {
-  const active = new Map<ChangeTopic, { off: () => void; timer: NodeJS.Timeout | null }>();
+  const active = new Map<LiveChangeTopic, { off: () => void; timer: NodeJS.Timeout | null }>();
 
-  const unsubscribe = (topic: ChangeTopic): void => {
+  const unsubscribe = (topic: LiveChangeTopic): void => {
     const entry = active.get(topic);
     if (!entry) return;
     entry.off();
