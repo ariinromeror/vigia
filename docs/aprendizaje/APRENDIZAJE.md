@@ -425,3 +425,11 @@
 1. **¿Por qué no basta `openWindow(url)` con la app cerrada en iPhone?** iOS arranca la app instalada en su página de inicio y descarta la URL; por eso el destino se guarda aparte y la app lo recoge.
 2. **¿Por qué se usa la Cache API como almacén?** El service worker no tiene `localStorage`, y la app y el worker comparten la Cache API; una clave pequeña basta y se borra al leerla.
 3. **¿Por qué se borra el destino al leerlo?** Si no, cada vez que se abra la app volvería a saltar a esa página vieja.
+
+
+## Bloque 5 · Paso 11 — Vigilante externo por email y cierre del bloque
+**Qué y por qué:** el panel no puede avisar de que el servidor se ha apagado, porque estaría apagado. Por eso el worker manda una señal cada minuto a Healthchecks.io (fuera de casa) y, si dejan de llegar durante unos 3 minutos, Healthchecks manda un email. Se probó apagando el servidor de verdad: llegó el aviso de caído y, al encender, el de recuperado.
+
+1. **¿Por qué el vigilante tiene que estar fuera del servidor?** Un vigilante que vive en la máquina que vigila muere con ella y no avisa. Fuera de casa sigue vivo y nota el silencio.
+2. **¿Por qué la señal solo sale si hay métricas recientes?** Si saliera siempre que el worker esté vivo, mentiría cuando el portero o la API estén caídos. Así la señal prueba que toda la cadena funciona.
+3. **¿Por qué los registros de Cloudflare no rompieron el correo de Resend?** Resend usa nombres propios (`send.`, `resend._domainkey`) y Cloudflare añadió los suyos en el dominio raíz con otra firma. Se comprobó antes con `dig` para no pisar nada.
