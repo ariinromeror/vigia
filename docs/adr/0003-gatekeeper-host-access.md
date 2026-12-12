@@ -18,8 +18,9 @@ sensitive piece of the stack. We want that piece as small and as boring as possi
   dependencies (and their updates and vulnerabilities) for nothing. Its only dependency is
   `@vigia/shared` (signing and Zod schemas).
 - The operations are a closed list in `@vigia/shared`: `getHostStatus`, `listApps`,
-  `getAppMetrics`, `streamLogs`, `restartApp`, `stopApp`, `startApp`. Only `getHostStatus` has a
-  handler in this step. Anything else answers 404 `GK_UNKNOWN_OP`.
+  `getAppMetrics`, `streamLogs`, `restartApp`, `stopApp`, `startApp`. The three actions now exist: they
+  only touch containers that carry the `vigia.manageable` label. Anything else answers 404
+  `GK_UNKNOWN_OP`.
 - Every request is checked in this order: source IP is the API's (403), route and method (404),
   body size up to 16 KB (413), HMAC signature with a 30 s window and nonce (401), operation (404),
   Zod body (400). The nonce store lives in memory, so a restart empties it; `startedAtS` is

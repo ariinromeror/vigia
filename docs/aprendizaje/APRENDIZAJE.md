@@ -440,3 +440,10 @@
 1. **¿Cómo se consigue que ni la propia API pueda borrar la auditoría?** La API entra a la base de datos con un usuario propio (`vigia_api`) al que se le quitan los permisos de cambiar y borrar esa tabla. Además, un disparador rechaza cualquier cambio aunque lo intente el dueño.
 2. **¿Por qué se pide el código otra vez si ya se entró con él?** Si alguien roba la sesión (la cookie), sin el móvil no puede tocar nada. Cada código vale una sola vez, así que tampoco sirve uno ya usado.
 3. **¿Por qué se apunta «pedido» antes de hacer la acción?** Si el registro falla, la acción no se hace: es mejor no reiniciar que reiniciar sin dejar rastro. Después se apunta el resultado, así se ve también lo que se pidió y no respondió.
+
+## Bloque 6 · Paso 2 — Registro de auditoría que nadie puede cambiar
+**Qué y por qué:** se creó la tabla donde quedará apuntado todo lo que pasa (entradas, acciones, cambios). Tiene dos candados: un usuario de base de datos para la API sin permiso de cambiar ni borrar, y un disparador que lo prohíbe a cualquiera. Así el registro solo crece.
+
+1. **¿Por qué dos candados y no uno?** Los permisos protegen frente a la API; el disparador protege también frente al dueño de la base. Si falla uno, queda el otro.
+2. **¿Por qué se guardan códigos de evento y no frases?** Las frases se traducen en la web (es/en) y no se quedan viejas; además se evita guardar texto libre con datos sensibles.
+3. **¿Por qué `detail` solo admite una lista de claves?** Para que nunca se cuele un código, una IP o un texto privado en un registro que no se puede borrar.

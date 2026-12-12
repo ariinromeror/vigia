@@ -3,6 +3,7 @@ import { migrate as migrateNodePg } from 'drizzle-orm/node-postgres/migrator';
 import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
 import { closeDb, createDb, isPglite } from './client.ts';
 import type { Db } from './client.ts';
+import { ensureApiRole } from './roles/ensure-api-role.ts';
 
 export class MigrationError extends Error {
   override name = 'MigrationError';
@@ -29,6 +30,11 @@ if (import.meta.main) {
     });
     await runMigrations(db);
     console.log('db: migrations applied');
+    // Only against a real server; development PGlite has a single user.
+    if (!isPglite(db)) {
+      await ensureApiRole(db.$client, process.env.VIGIA_API_DB_PASSWORD);
+      console.log('db: api role ready');
+    }
   } catch (error) {
     // Migration SQL and connection errors carry no secrets, so the cause is shown too.
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause.message : '';

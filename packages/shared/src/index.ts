@@ -30,3 +30,5 @@ export {
 } from './problems.ts';
 export { TimelineEvent, TimelineKind, TimelineQuery } from './timeline.ts';
 export * from './alerts/index.ts';
+export { AUDIT_KIND_OF, AuditEvent, AuditKind, AuditQuerySchema, AuditRange, AuditResult } from './audit.ts';
+export type { AuditDetail, AuditEntry, AuditQuery } from './audit.ts';

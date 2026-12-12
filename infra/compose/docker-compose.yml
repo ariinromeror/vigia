@@ -65,6 +65,7 @@ services:
       DATABASE_URL: postgres://vigia:${POSTGRES_PASSWORD}@db:5432/vigia
       VIGIA_MASTER_KEY: ${VIGIA_MASTER_KEY}
       VIGIA_DOMAIN: ${VIGIA_DOMAIN}
+      VIGIA_API_DB_PASSWORD: ${VIGIA_API_DB_PASSWORD:-}
     read_only: true
     tmpfs:
       - /tmp

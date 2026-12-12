@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { AUDIT_KIND_OF, AuditEvent, AuditQuerySchema } from './audit.ts';
+
+describe('audit', () => {
+  it('every event has a kind', () => {
+    for (const event of AuditEvent.options) {
+      expect(['access', 'action', 'settings', 'problem']).toContain(AUDIT_KIND_OF[event]);
+    }
+    expect(Object.keys(AUDIT_KIND_OF)).toHaveLength(AuditEvent.options.length);
+  });
+
+  it('bad range is invalid', () => {
+    expect(AuditQuerySchema.safeParse({ range: '1y' }).success).toBe(false);
+  });
+
+  it('defaults to 7d page 1 and coerces page from a string', () => {
+    expect(AuditQuerySchema.parse({})).toEqual({ range: '7d', page: 1 });
+    expect(AuditQuerySchema.parse({ page: '3', kind: 'action' }).page).toBe(3);
+    expect(AuditQuerySchema.safeParse({ page: '0' }).success).toBe(false);
+  });
+});

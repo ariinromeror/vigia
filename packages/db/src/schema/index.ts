@@ -4,3 +4,4 @@ export * from './checks.ts';
 export * from './problems.ts';
 export * from './timeline.ts';
 export * from './alerts.ts';
+export * from './audit.ts';
