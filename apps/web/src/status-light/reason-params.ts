@@ -33,6 +33,7 @@ export function reasonText(
   const since = sinceOf(reason, lastKnownAt);
   const base = `trafficLight.reason.${reason.code}`;
   const key = !since && HAS_NOSINCE.includes(reason.code) ? `${base}-nosince` : base;
+  if (reason.code === 'maintenance') return maintenanceText(reason);
   return {
     key,
     params: {
@@ -40,5 +41,15 @@ export function reasonText(
       value: reason.value === undefined ? '' : Math.round(reason.value),
       since: since ?? '',
     },
+  };
+}
+
+/** Maintenance names its end time and its scope; `all` has its own phrase ("the whole server"). */
+function maintenanceText(reason: TrafficLightReason): { key: string; params: Record<string, string> } {
+  const scope = reason.subject ?? 'all';
+  const base = 'trafficLight.reason.maintenance';
+  return {
+    key: scope === 'all' ? `${base}-all` : base,
+    params: { scope, until: formatSince(reason.until) ?? '' },
   };
 }

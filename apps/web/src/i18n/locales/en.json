@@ -175,7 +175,9 @@
       "internet-down": "The server has had no internet since {{since}}",
       "internet-down-nosince": "The server has no internet",
       "problem-critical": "{{subject}} had a serious failure at {{since}}",
-      "problems-open": "There are {{value}} unresolved problems"
+      "problems-open": "There are {{value}} unresolved problems",
+      "maintenance": "In maintenance until {{until}}: {{scope}}",
+      "maintenance-all": "In maintenance until {{until}}: the whole server"
     }
   },
   "preferences": {

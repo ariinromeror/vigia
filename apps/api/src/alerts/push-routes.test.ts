@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
 import { alertOutbox, pushSubscriptions } from '@vigia/db';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
 import { ORIGIN } from '../../test/app.ts';
+
+// Logging in raises a panel-login notice; these tests look only at the test push.
+const testRows = (k: ProblemsKit) =>
+  k.t.db.select().from(alertOutbox).where(eq(alertOutbox.ruleId, 'test'));
 
 const sub = (over: Record<string, unknown> = {}) => ({
   endpoint: 'https://push.example.test/abc',
@@ -75,7 +80,7 @@ describe('push routes', () => {
     await k.send('POST', '/api/push/subscriptions', sub({ lang: 'en' }));
     const res = await k.send('POST', '/api/push/test');
     expect(res.statusCode).toBe(202);
-    const rows = await k.t.db.select().from(alertOutbox);
+    const rows = await testRows(k);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
       ruleId: 'test',
@@ -90,7 +95,7 @@ describe('push routes', () => {
   it('test push uses Spanish text for a Spanish phone', async () => {
     await k.send('POST', '/api/push/subscriptions', sub());
     await k.send('POST', '/api/push/test');
-    const [row] = await k.t.db.select().from(alertOutbox);
+    const [row] = await testRows(k);
     expect(row?.body).toBe('Notificación de prueba: si la ves, los avisos funcionan');
   });
 
@@ -109,6 +114,6 @@ describe('push routes', () => {
     expect(noSession.statusCode).toBe(401);
     const noCsrf = await k.send('POST', '/api/push/test', undefined, { cookie: k.cookie, origin: ORIGIN });
     expect(noCsrf.statusCode).toBe(403);
-    expect(await k.t.db.select().from(alertOutbox)).toHaveLength(0);
+    expect(await testRows(k)).toHaveLength(0);
   });
 });

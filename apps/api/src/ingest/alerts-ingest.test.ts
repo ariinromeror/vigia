@@ -38,3 +38,23 @@ it('an app that stops queues an app-down row', async () => {
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ ruleId: 'app-down', url: '/apps/web' });
 });
+
+it('a batch with a new problem queues a problem-new row without the error text', async () => {
+  const event = {
+    key: 'a'.repeat(64),
+    at: new Date(t.clock.now - 1000).toISOString(),
+    source: 'container',
+    kind: 'app-error',
+    app: 'web',
+    unit: null,
+    message: 'ERROR secret-token-123 leaked in stack',
+    fields: {},
+  };
+  expect((await signedPost(t, '/api/internal/ingest/events', { events: [event] })).statusCode).toBe(204);
+  const rows = await t.db.select().from(alertOutbox);
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ ruleId: 'problem-new' });
+  expect(rows[0]?.url).toMatch(/^\/problems\/.+/);
+  expect(rows[0]?.body).toContain('web');
+  expect(`${rows[0]?.title ?? ''}${rows[0]?.body ?? ''}`).not.toContain('secret-token');
+});

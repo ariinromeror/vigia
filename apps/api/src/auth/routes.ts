@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
 import type { Db } from '@vigia/db';
 import { attemptLogin } from './login.ts';
+import { createLoginAlerts } from './login-alerts.ts';
 import { createSession, deleteSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 
@@ -15,9 +16,10 @@ function toInfo(s: Pick<SessionContext, 'username' | 'csrfToken' | 'expiresAt'>)
 
 export function registerAuthRoutes(
   app: FastifyInstance,
-  deps: { db: Db; config: Config; clock: () => number },
+  deps: { db: Db; serverId: string; config: Config; clock: () => number },
 ): void {
   const { db, config, clock } = deps;
+  const alerts = createLoginAlerts({ db, serverId: deps.serverId });
 
   app.post(
     '/api/auth/login',
@@ -32,12 +34,16 @@ export function registerAuthRoutes(
           .code(429)
           .send({ error: 'locked', retryAfterSeconds: result.retryAfterSeconds });
       }
-      if (!result.ok) return reply.code(401).send({ error: 'invalid_credentials' });
+      if (!result.ok) {
+        await alerts.onFailure(new Date(now), request.log);
+        return reply.code(401).send({ error: 'invalid_credentials' });
+      }
       const session = await createSession(db, result.userId, now, {
         ip: request.ip,
         userAgent: request.headers['user-agent'] ?? null,
       });
       reply.setCookie(config.sessionCookieName, session.token, COOKIE_OPTIONS);
+      await alerts.onSuccess(request.headers['user-agent'] ?? null, new Date(now), request.log);
       return reply.code(200).send(toInfo({ username: result.username, ...session }));
     },
   );

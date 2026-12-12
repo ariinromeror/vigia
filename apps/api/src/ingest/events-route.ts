@@ -2,6 +2,9 @@ import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import { EventsBatch } from '@vigia/shared';
 import type { Db } from '@vigia/db';
 import { recordEvents } from '../problems/grouping/record-events.ts';
+import { eventAlerts } from '../alerts/producers/event-alerts.ts';
+import { raiseAlerts } from '../alerts/producers/raise-alerts.ts';
+import { loadRuleParams, param } from '../alerts/producers/rule-params.ts';
 import { IngestError, sendIngestError } from './errors.ts';
 
 const BODY_LIMIT = 512 * 1024;
@@ -26,12 +29,21 @@ export function registerEventsRoute(scope: FastifyInstance, deps: EventsRouteDep
       const parsed = EventsBatch.safeParse(request.body);
       if (!parsed.success)
         return sendIngestError(reply, new IngestError('INGEST_INVALID', 'events batch is invalid'));
+      const now = new Date(deps.now());
+      const rules = await loadRuleParams(deps.db, deps.serverId, ['ssh-failed']).catch(
+        (err: unknown) => {
+          request.log.error({ err }, 'ingest: could not load ssh-failed rule');
+          return {};
+        },
+      );
       const result = await recordEvents(
         deps.db,
         deps.serverId,
         parsed.data.events,
-        new Date(deps.now()),
+        now,
+        param(rules, 'ssh-failed', 'windowMin'),
       );
+      await raiseAlerts(deps.db, deps.serverId, eventAlerts(result, rules), now, request.log);
       if (result.changedProblemIds.length > 0) deps.onChanged?.('problems');
       if (result.timelineAdded > 0) deps.onChanged?.('timeline');
       return reply.code(204).send();

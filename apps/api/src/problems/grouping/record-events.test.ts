@@ -64,7 +64,7 @@ it('replayed events do not change the count', async () => {
   await recordEvents(db, serverId, events, NOW);
   const again = await recordEvents(db, serverId, events, NOW);
   expect((await onlyProblem()).count).toBe(2);
-  expect(again).toEqual({ changedProblemIds: [], timelineAdded: 0 });
+  expect(again).toMatchObject({ changedProblemIds: [], timelineAdded: 0 });
 });
 
 it('new event after resolve reopens and adds problem-reopened', async () => {
@@ -133,7 +133,7 @@ it('ssh-login goes to timeline only', async () => {
   const rows = await db.select().from(timelineEvents).where(eq(timelineEvents.kind, 'ssh-login'));
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ subject: 'alice', data: { ip: '100.64.0.1' } });
-  expect(res).toEqual({ changedProblemIds: [], timelineAdded: 1 });
+  expect(res).toMatchObject({ changedProblemIds: [], timelineAdded: 1 });
 });
 
 it('apps list keeps at most 20', async () => {

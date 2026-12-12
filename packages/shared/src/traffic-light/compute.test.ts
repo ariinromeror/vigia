@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeTrafficLight } from './compute.ts';
 import { app, healthyHost, SINCE } from './test-fixtures.ts';
 
-const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null, problems: [] };
+const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null, problems: [], maintenance: [] };
 const disk = (pct: number) => ({ ...healthyHost, diskUsedBytes: pct, diskTotalBytes: 100 });
 
 describe('computeTrafficLight', () => {
@@ -109,5 +109,22 @@ describe('computeTrafficLight', () => {
     ];
     const r = computeTrafficLight({ ...base, problems });
     expect(r.reasons).toEqual([{ code: 'problems-open', value: 2 }]);
+  });
+
+  it('maintenance adds a reason but keeps green', () => {
+    const until = '2026-12-11T11:00:00.000Z';
+    const r = computeTrafficLight({ ...base, maintenance: [{ scope: 'web', endsAt: until }] });
+    expect(r.level).toBe('green');
+    expect(r.reasons).toEqual([{ code: 'maintenance', subject: 'web', until }]);
+  });
+
+  it('maintenance reason goes after the red and yellow ones without changing the level', () => {
+    const r = computeTrafficLight({
+      ...base,
+      host: disk(86),
+      maintenance: [{ scope: 'all', endsAt: SINCE }],
+    });
+    expect(r.level).toBe('yellow');
+    expect(r.reasons.map((x) => x.code)).toEqual(['disk-high', 'maintenance']);
   });
 });

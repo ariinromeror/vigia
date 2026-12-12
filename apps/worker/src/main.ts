@@ -7,6 +7,8 @@ import { startInternetCron } from './internet/internet-cron.ts';
 import { startHeartbeatCron } from './heartbeat/heartbeat-cron.ts';
 import { heartbeatOnce } from './heartbeat/heartbeat.ts';
 import { createOutageTracker } from './internet/outages.ts';
+import { closeEndedMaintenance } from './maintenance/close-ended-maintenance.ts';
+import { startMaintenanceCron } from './maintenance/maintenance-cron.ts';
 import { sendOutbox } from './push/outbox-sender.ts';
 import { startPushCron } from './push/push-cron.ts';
 import { createPushSender } from './push/push-sender.ts';
@@ -36,6 +38,7 @@ async function main(): Promise<void> {
   const stopHeartbeat = startHeartbeatCron(() =>
     heartbeatOnce({ db, serverId: server.id, url: config.heartbeatUrl ?? null, fetch, now }),
   );
+  const stopMaintenance = startMaintenanceCron(() => closeEndedMaintenance(db, server.id, now()));
 
   let stopping = false;
   const stop = async (): Promise<void> => {
@@ -44,6 +47,7 @@ async function main(): Promise<void> {
     stopInternet();
     stopPush();
     stopHeartbeat();
+    stopMaintenance();
     await boss.stop();
     await closeDb(db);
   };

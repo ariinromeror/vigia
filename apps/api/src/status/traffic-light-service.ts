@@ -1,6 +1,6 @@
 import { computeTrafficLight, EventKind } from '@vigia/shared';
 import type { RuleInput, TrafficLight } from '@vigia/shared';
-import { problems } from '@vigia/db';
+import { activeMaintenance, problems } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
 import type { LatestStore } from '../ingest/latest-store.ts';
@@ -53,10 +53,11 @@ export function createTrafficLightService({ db, serverId, latest, clock }: Traff
   return {
     async compute() {
       const host = latest.getHost();
-      const [checks, internetDownSince, openProblems] = await Promise.all([
+      const [checks, internetDownSince, openProblems, windows] = await Promise.all([
         queryChecksState(db, serverId),
         queryOpenOutageStart(db, serverId),
         queryOpenProblems(db, serverId, clock()),
+        activeMaintenance(db, serverId, new Date(clock())),
       ]);
       return computeTrafficLight({
         host: host?.status ?? null,
@@ -65,6 +66,7 @@ export function createTrafficLightService({ db, serverId, latest, clock }: Traff
         checks,
         internetDownSince,
         problems: openProblems,
+        maintenance: windows.map((w) => ({ scope: w.scope, endsAt: w.endsAt })),
       });
     },
   };

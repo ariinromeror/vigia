@@ -65,7 +65,7 @@ export async function buildServer(
   registerSessionHook(app, { db, cookieName: config.sessionCookieName, clock });
   registerCsrf(app, config);
   registerHealth(app, db);
-  registerAuthRoutes(app, { db, config, clock });
+  registerAuthRoutes(app, { db, serverId, config, clock });
   registerHostStatusRoute(app, latest);
   registerHistoryRoutes(app, { db, serverId, clock });
   registerChecksRoutes(app, { db, serverId });

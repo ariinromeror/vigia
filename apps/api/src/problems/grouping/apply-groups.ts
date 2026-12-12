@@ -4,9 +4,18 @@ import type { Db } from '@vigia/db';
 import { unionApps } from './group-events.ts';
 import type { EventGroup } from './group-events.ts';
 
+/** A problem that just appeared or came back; the alert text uses only its title and app. */
+export interface ProblemRef {
+  id: string;
+  title: string;
+  app: string | null;
+}
+
 export interface ApplyResult {
   changedProblemIds: string[];
   timelineAdded: number;
+  newProblems: ProblemRef[];
+  reopened: ProblemRef[];
 }
 
 /** Writes the groups as new or updated problems and their raw events; `now` stamps reopenings. */
@@ -16,7 +25,7 @@ export async function applyGroups(
   groups: EventGroup[],
   now: Date,
 ): Promise<ApplyResult> {
-  const result: ApplyResult = { changedProblemIds: [], timelineAdded: 0 };
+  const result: ApplyResult = { changedProblemIds: [], timelineAdded: 0, newProblems: [], reopened: [] };
   if (groups.length === 0) return result;
   const existing = await db
     .select()
@@ -66,6 +75,7 @@ export async function applyGroups(
         problemId,
       });
       result.timelineAdded += 1;
+      result.newProblems.push({ id: problemId, title: g.title, app: g.apps[0] ?? null });
     } else {
       problemId = found.id;
       const reopen =
@@ -92,6 +102,7 @@ export async function applyGroups(
           problemId,
         });
         result.timelineAdded += 1;
+        result.reopened.push({ id: problemId, title: found.title, app: g.apps[0] ?? null });
       }
     }
     result.changedProblemIds.push(problemId);

@@ -18,6 +18,8 @@ export type RuleInput = {
   internetDownSince: string | null;
   /** Open problems seen in the last 24 h; lastSeen is the ISO time of the latest occurrence. */
   problems: { kind: EventKind; subject: string; ageS: number; lastSeen: string }[];
+  /** Maintenance windows running now: scope is an app name or `all`. */
+  maintenance: { scope: string; endsAt: string }[];
 };
 
 type Rule = (input: RuleInput) => TrafficLightReason[];
@@ -104,6 +106,9 @@ const problemsOpen: Rule = (i) => {
   return count > 0 ? [{ code: 'problems-open', value: count }] : [];
 };
 
+const maintenance: Rule = (i) =>
+  i.maintenance.map((m) => ({ code: 'maintenance', subject: m.scope, until: m.endsAt }));
+
 /** Red rules first, then yellow; order inside each list is the report order. */
 export const RED_RULES: Rule[] = [gatekeeperSilent, checkDown, appStopped, appUnhealthy, diskCritical, problemCritical];
 export const YELLOW_RULES: Rule[] = [
@@ -117,3 +122,6 @@ export const YELLOW_RULES: Rule[] = [
   internetDown,
   problemsOpen,
 ];
+
+/** Informative only: these reasons are listed after the others and never change the colour. */
+export const INFO_RULES: Rule[] = [maintenance];

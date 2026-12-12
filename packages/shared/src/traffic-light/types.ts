@@ -16,6 +16,7 @@ export const ReasonCode = z.enum([
   'internet-down',
   'problem-critical',
   'problems-open',
+  'maintenance',
 ]);
 export type ReasonCode = z.infer<typeof ReasonCode>;
 
@@ -24,6 +25,8 @@ export const TrafficLightReason = z.object({
   subject: z.string().optional(),
   value: z.number().optional(),
   since: z.string().optional(),
+  /** ISO time a maintenance window ends (only for the maintenance reason). */
+  until: z.string().optional(),
 });
 export type TrafficLightReason = z.infer<typeof TrafficLightReason>;
 
