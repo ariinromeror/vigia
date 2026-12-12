@@ -476,3 +476,10 @@
 1. **¿Por qué la pantalla no tiene botón de editar ni borrar?** El registro es de solo añadir; la interfaz refleja esa regla para no prometer algo que la base de datos rechazaría.
 2. **¿Por qué un filtro nuevo vuelve a la página 1?** La página 3 de un filtro puede no existir en otro; volver al principio evita una página vacía engañosa.
 3. **¿Por qué el estado vacío cambia de título según el filtro?** «Hoy no ha cambiado ningún ajuste» explica qué pasa y qué hacer; un mensaje genérico dejaría a Arin sin saber si algo falla.
+
+## Bloque 6 · Paso 7 (primera parte) — Servidor con el usuario limitado
+**Qué y por qué:** el servidor ya funciona con la versión nueva y la API se conecta con un usuario que no puede cambiar ni borrar la auditoría. Se comprobó en la base real, no solo en las pruebas, porque las pruebas de memoria no sabían de usuarios.
+
+1. **¿Por qué se probó en la base real y no solo con PGlite?** PGlite acepta roles pero no equivale a un Postgres de verdad; los permisos son justo lo que no se puede dar por bueno sin verlo fallar.
+2. **¿Por qué la clave de la API se genera en hexadecimal?** Va dentro de una dirección de base de datos; sin símbolos raros no hay que escapar nada y no se rompe.
+3. **¿Por qué un disparador además del permiso?** El permiso frena a la API; el disparador frena a cualquiera, incluido el dueño de la base. Son dos barreras distintas.

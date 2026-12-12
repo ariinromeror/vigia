@@ -30,3 +30,14 @@ for (const theme of THEMES) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/audit-${theme}.png`, fullPage: true });
   });
 }
+
+test('Audit at 1280 px has no sideways scroll', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await fakeHostApi(page);
+  await fakeAuditApi(page);
+  await page.goto('/audit');
+  await expect(page.getByRole('heading', { name: 'Auditoría', level: 1 })).toBeVisible();
+  await expect(page.getByText('1–10 de 46 líneas')).toBeVisible();
+  await noSidewaysScroll(page);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/audit-1280.png`, fullPage: true });
+});
