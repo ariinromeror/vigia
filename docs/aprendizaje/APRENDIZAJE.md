@@ -469,3 +469,10 @@
 1. **¿Por qué un código malo no debía cerrar la sesión?** La web cerraba la sesión ante cualquier 401. Un código mal tecleado también devuelve 401, así que había que distinguirlo por su nombre de error (`ACTION_CODE_`) y dejar la sesión viva.
 2. **¿Por qué el diálogo vacía el campo y mantiene el foco tras un error?** Un código usado o malo no sirve otra vez; vaciar el campo y dejar el cursor ahí permite escribir el siguiente enseguida, sobre todo en el móvil.
 3. **¿Por qué el campo queda de solo lectura y no desactivado mientras se envía?** Un campo desactivado pierde el foco y el teclado se cierra; de solo lectura evita escribir pero conserva el foco.
+
+## Bloque 6 · Paso 6 — Pantalla de auditoría en la web
+**Qué y por qué:** la web ya tiene la pantalla «Auditoría»: lista de solo lectura con filtros de tipo y fecha, páginas de 10 y frases en español e inglés. La API guarda códigos de evento, y la web los convierte en frases, así que el idioma se puede cambiar sin tocar el registro.
+
+1. **¿Por qué la pantalla no tiene botón de editar ni borrar?** El registro es de solo añadir; la interfaz refleja esa regla para no prometer algo que la base de datos rechazaría.
+2. **¿Por qué un filtro nuevo vuelve a la página 1?** La página 3 de un filtro puede no existir en otro; volver al principio evita una página vacía engañosa.
+3. **¿Por qué el estado vacío cambia de título según el filtro?** «Hoy no ha cambiado ningún ajuste» explica qué pasa y qué hacer; un mensaje genérico dejaría a Arin sin saber si algo falla.
