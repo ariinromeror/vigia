@@ -6,6 +6,7 @@
 @import url('signal.css');
 @import url('kpis.css');
 @import url('forms.css');
+@import url('chips.css');
 @import url('states.css');
 @import url('page.css');
 @import url('app-shell.css');
@@ -15,6 +16,7 @@
 @import url('status.css');
 @import url('tables.css');
 @import url('detail.css');
+@import url('problem.css');
 @import url('logs.css');
 @import url('drawer.css');
 @import url('dialog.css');

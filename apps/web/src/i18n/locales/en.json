@@ -374,6 +374,11 @@
       "error": "Error",
       "none": "No logs yet",
       "noMatch": "No line matches the filter."
+    },
+    "problem": {
+      "title": "Open problem",
+      "since": "Since {{when}}",
+      "view": "See the problem"
     }
   },
   "webChecks": {
@@ -437,5 +442,146 @@
         "generic": "Could not delete. Try again in a moment."
       }
     }
+  },
+  "problems": {
+    "heading": "Problems",
+    "subtitle": "Errors from your apps and the system, grouped: if the same fault repeats, it adds one more instead of opening another.",
+    "listTitle": "Problem list",
+    "wholeServer": "server",
+    "search": {
+      "label": "Search",
+      "placeholder": "Error text or app name"
+    },
+    "filters": {
+      "status": "Status",
+      "source": "Source",
+      "app": "App",
+      "text": "Text",
+      "all": "All",
+      "allApps": "All",
+      "active": "Active filters:",
+      "remove": "Remove the filter",
+      "clearAll": "Clear all"
+    },
+    "status": {
+      "open": "Open",
+      "resolved": "Resolved",
+      "ignored": "Ignored"
+    },
+    "statusFilter": {
+      "open": "Open",
+      "resolved": "Resolved",
+      "ignored": "Ignored"
+    },
+    "source": {
+      "container": "App logs",
+      "journal": "System"
+    },
+    "columns": {
+      "problem": "Problem",
+      "status": "Status",
+      "times": "Times",
+      "lastSeen": "Last seen",
+      "lastSeenSort": ", most recent first",
+      "firstSeen": "First seen",
+      "source": "Source",
+      "open": "Open"
+    },
+    "count": {
+      "range_one": "{{from}}–{{to}} of {{count}} problem",
+      "range_other": "{{from}}–{{to}} of {{count}} problems",
+      "none_one": "0 of {{count}} problem",
+      "none_other": "0 of {{count}} problems",
+      "loading": "Loading…"
+    },
+    "pager": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "loadingText": "Loading problems…",
+    "error": {
+      "title": "Could not load the problems",
+      "text": "Vigía could not read the list. The server may be busy.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "first": {
+        "title": "No problems yet",
+        "text": "When an app or the system hits an error, it will show up here, grouped with the identical ones.",
+        "apps": "See the apps"
+      },
+      "app": {
+        "title": "{{app}} has no open problems",
+        "text": "If it happens again, a problem will open by itself and you will get an alert.",
+        "resolved": "See the resolved ones for {{app}}"
+      },
+      "filtered": {
+        "title": "No problem matches the filters",
+        "text": "Try other words or remove a filter."
+      },
+      "clear": "Clear filters"
+    },
+    "title": {
+      "sshFailed": "Failed SSH logins",
+      "oomKill": "The system killed {{subject}} for lack of memory",
+      "serviceFailed": "The service {{subject}} has failed",
+      "diskError": "Disk error"
+    },
+    "rowSub_one": "{{apps}}. {{count}} time, last {{last}}",
+    "rowSub_other": "{{apps}}. {{count}} times, last {{last}}"
+  },
+  "problemDetail": {
+    "sentence": {
+      "open": "This problem is still open.",
+      "resolved": "You marked it as resolved.",
+      "ignored": "You marked it as ignored."
+    },
+    "cameBack": "It came back {{when}}.",
+    "wasResolved": "You had marked it as resolved on {{when}}.",
+    "resolve": "Mark as resolved",
+    "ignore": "Ignore",
+    "reopen": "Reopen",
+    "saveFailed": "The change could not be saved. Try again.",
+    "note": {
+      "title": "Your note",
+      "lastTime": "This is what you wrote last time",
+      "writtenOn": "Written on {{when}}",
+      "edit": "Edit the note",
+      "delete": "Delete the note",
+      "private": "Only for you: this note is never sent to the AI",
+      "emptyTitle": "No note yet",
+      "emptyText": "Write down what you did to fix it, in case it comes back.",
+      "write": "Write a note",
+      "save": "Save the note",
+      "cancel": "Cancel",
+      "tooLong": "The note can have up to {{max}} characters",
+      "blank": "Write something before saving",
+      "saveFailed": "The note could not be saved. Try again.",
+      "deleteFailed": "The note could not be deleted. Try again.",
+      "loading": "Loading the note…",
+      "loadFailed": "The note could not be loaded."
+    },
+    "facts": {
+      "times": "Times",
+      "firstSeen": "First seen",
+      "lastSeen": "Last seen",
+      "app_one": "App",
+      "app_other": "Apps",
+      "source": "Source"
+    },
+    "occurrences": {
+      "title": "Times it happened",
+      "newestFirst": "Newest first",
+      "when": "When",
+      "what": "What happened",
+      "empty": "No occurrences saved yet"
+    },
+    "notFound": {
+      "title": "This problem does not exist",
+      "text": "It may have been deleted, or the address may be misspelled.",
+      "back": "See all problems"
+    },
+    "loading": "Loading…",
+    "loadFailed": "The problem could not be loaded. Try again in a moment."
   }
 }

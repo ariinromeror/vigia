@@ -318,3 +318,11 @@
 1. **¿Por qué la nota vive en una tabla y un módulo propios, con una prueba que vigila los imports?** La nota es privada y no debe llegar a ninguna respuesta ni a la IA. Si solo un módulo puede leer la tabla, nadie la usa por descuido; la prueba falla si alguien más la importa.
 2. **¿Por qué la búsqueda escapa `%` y `_`?** En una búsqueda con LIKE esos signos son comodines. Sin escaparlos, buscar «50%» encontraría casi todo; escapados, se buscan como texto.
 3. **¿Por qué la limpieza nunca borra una caída abierta de la línea de tiempo?** Un periodo sin cerrar significa que el problema sigue ahora. Borrarlo por antiguo haría desaparecer una caída real que aún dura.
+
+## Bloque 4 · Paso 6 — Web: problemas, detalle y notas
+
+**Qué y por qué:** el panel ya enseña los problemas: una lista con búsqueda y filtros que se quitan uno a uno, y una página por problema con sus apariciones. Desde ahí Arin lo marca como resuelto, lo ignora o lo vuelve a abrir, y puede dejar una nota privada. En el detalle de cada app sale una tarjeta si tiene un problema abierto. Todo se actualiza solo cuando el servidor avisa de un cambio.
+
+1. **¿Por qué la nota se pinta como texto y nunca como HTML?** La nota es texto libre. Si se pintara como HTML, un trozo como `<img onerror=...>` podría ejecutar código en el panel. Como texto, el navegador lo muestra tal cual y no hace nada.
+2. **¿Por qué un estado vacío distinto para «no hay nada aún» y «los filtros no dejan nada»?** Son dos situaciones con salidas distintas: en la primera se explica qué aparecerá; en la segunda se ofrece quitar los filtros o ver los resueltos. Una pantalla en blanco no dice a la persona qué hacer.
+3. **¿Por qué la web recarga la lista al recibir un aviso en vez de recibir los datos por el canal en vivo?** El aviso solo dice «algo cambió»; la lista se pide a la API con los filtros y la página actuales. Así el canal en vivo es ligero y no hay dos fuentes de verdad que puedan desacordarse.

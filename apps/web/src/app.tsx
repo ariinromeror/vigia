@@ -5,6 +5,8 @@ import { HomePage } from './home/home-page.tsx';
 import { IconsSprite } from './icons/icons-sprite.tsx';
 import { LiveProvider } from './live/live-provider.tsx';
 import { LoginPage } from './login/login-page.tsx';
+import { ProblemDetailPage } from './problem-detail/problem-detail-page.tsx';
+import { ProblemsPage } from './problems/problems-page.tsx';
 import { RequireSession } from './session/require-session.tsx';
 import { ServerPage } from './server/server-page.tsx';
 import { SessionProvider } from './session/session-provider.tsx';
@@ -24,6 +26,8 @@ export function App() {
               <Route path="server" element={<ServerPage />} />
               <Route path="apps" element={<AppsPage />} />
               <Route path="apps/:name" element={<AppDetailPage />} />
+              <Route path="problems" element={<ProblemsPage />} />
+              <Route path="problems/:id" element={<ProblemDetailPage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

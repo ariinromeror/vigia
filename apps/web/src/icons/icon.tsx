@@ -22,7 +22,10 @@ export type IconName =
   | 'arrow-down'
   | 'cloud'
   | 'pause'
-  | 'globe';
+  | 'globe'
+  | 'check'
+  | 'pencil'
+  | 'lock';
 
 /** Draws a symbol from IconsSprite. Decorative: the text next to it carries the meaning. */
 export function Icon({ name, small = false }: { name: IconName; small?: boolean }) {

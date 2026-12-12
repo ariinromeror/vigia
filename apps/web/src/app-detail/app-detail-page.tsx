@@ -11,6 +11,7 @@ import { ContainerCard } from './container-card.tsx';
 import { DetailHeader } from './detail-header.tsx';
 import { LogView } from './log-view.tsx';
 import { AppNotFound } from './not-found.tsx';
+import { ProblemCard } from './problem-card.tsx';
 import { useUptime } from './use-uptime.ts';
 
 /** Detail of one app: a container, a Render web, or a container with a web check. */
@@ -50,6 +51,7 @@ export function AppDetailPage() {
           actions={<DeleteWeb check={check} onDeleted={reload} />}
         />
       )}
+      {container && <ProblemCard name={name} />}
       {container && <LogView name={name} />}
     </>
   );

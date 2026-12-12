@@ -53,6 +53,9 @@ export async function fakeAppsApi(page: Page): Promise<void> {
   await page.route('**/api/apps', (route) =>
     route.fulfill(json({ snapshot: { at: NOW(), apps: APPS }, receivedAt: NOW() })),
   );
+  await page.route('**/api/problems**', (route) =>
+    route.fulfill(json({ items: [], total: 0, page: 1, pageSize: 20 })),
+  );
   await page.route('**/api/checks', (route) => route.fulfill(json([RENDER])));
   await page.route('**/api/apps/*/uptime', (route) =>
     route.fulfill(json(route.request().url().includes('tienda-demo') ? uptime('asleep') : uptime('up'))),

@@ -1,0 +1,74 @@
+/* Vigía web: problem record: the person's own note, the log sample and the occurrences. Values come from design/tokens.css; see design/DESIGN.md. */
+
+/* The note sits on the right from 768 px, under the occurrences on the phone. */
+.problem-split {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 768px) {
+  .problem-split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.note code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface));
+  overflow-wrap: anywhere;
+}
+.log-excerpt {
+  margin: 0;
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The note is the person's text, so it gets a quieter frame: no shadow. */
+.note {
+  display: grid;
+  gap: var(--space-3);
+  box-shadow: none;
+}
+.note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+.note-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.note .notice {
+  align-items: center;
+}
+.input--area {
+  min-height: 140px;
+  padding: var(--space-3);
+  resize: vertical;
+  line-height: var(--leading-body);
+}
+
+.occurrence-when {
+  white-space: nowrap;
+  vertical-align: top;
+}
+.occurrence-text {
+  overflow-wrap: anywhere;
+}
+.occurrences-empty {
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+}

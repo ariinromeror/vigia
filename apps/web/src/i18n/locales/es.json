@@ -374,6 +374,11 @@
       "error": "Error",
       "none": "Sin registros todavía",
       "noMatch": "Ninguna línea coincide con el filtro."
+    },
+    "problem": {
+      "title": "Problema abierto",
+      "since": "Desde {{when}}",
+      "view": "Ver el problema"
     }
   },
   "webChecks": {
@@ -437,5 +442,146 @@
         "generic": "No se ha podido borrar. Inténtalo de nuevo en un momento."
       }
     }
+  },
+  "problems": {
+    "subtitle": "Los errores de tus apps y del sistema, agrupados: si el mismo fallo se repite, suma una vez más en lugar de abrir otro.",
+    "listTitle": "Lista de problemas",
+    "wholeServer": "servidor",
+    "search": {
+      "label": "Buscar",
+      "placeholder": "Texto del error o nombre de la app"
+    },
+    "filters": {
+      "status": "Estado",
+      "source": "Fuente",
+      "app": "App",
+      "text": "Texto",
+      "all": "Todos",
+      "allApps": "Todas",
+      "active": "Filtros activos:",
+      "remove": "Quitar el filtro",
+      "clearAll": "Quitar todos"
+    },
+    "status": {
+      "open": "Abierto",
+      "resolved": "Resuelto",
+      "ignored": "Ignorado"
+    },
+    "statusFilter": {
+      "open": "Abiertos",
+      "resolved": "Resueltos",
+      "ignored": "Ignorados"
+    },
+    "source": {
+      "container": "Registros de la app",
+      "journal": "Sistema"
+    },
+    "columns": {
+      "problem": "Problema",
+      "status": "Estado",
+      "times": "Veces",
+      "lastSeen": "Última vez",
+      "lastSeenSort": ", primero lo más reciente",
+      "firstSeen": "Primera vez",
+      "source": "Fuente",
+      "open": "Abrir"
+    },
+    "count": {
+      "range_one": "{{from}}–{{to}} de {{count}} problema",
+      "range_other": "{{from}}–{{to}} de {{count}} problemas",
+      "none_one": "0 de {{count}} problema",
+      "none_other": "0 de {{count}} problemas",
+      "loading": "Cargando…"
+    },
+    "pager": {
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "loadingText": "Cargando los problemas…",
+    "error": {
+      "title": "No se han podido cargar los problemas",
+      "text": "Vigía no ha podido leer la lista. Puede que el servidor esté ocupado.",
+      "retry": "Volver a intentarlo"
+    },
+    "empty": {
+      "first": {
+        "title": "Aún no hay problemas",
+        "text": "Cuando una app o el sistema den un error, aparecerá aquí, agrupado con los demás iguales.",
+        "apps": "Ver las apps"
+      },
+      "app": {
+        "title": "{{app}} no tiene problemas abiertos",
+        "text": "Si vuelve a pasar, se abrirá solo y te llegará un aviso.",
+        "resolved": "Ver los resueltos de {{app}}"
+      },
+      "filtered": {
+        "title": "Ningún problema coincide con los filtros",
+        "text": "Prueba con otras palabras o quita algún filtro."
+      },
+      "clear": "Quitar los filtros"
+    },
+    "heading": "Problemas",
+    "title": {
+      "sshFailed": "Entradas por SSH fallidas",
+      "oomKill": "El sistema cerró {{subject}} por falta de memoria",
+      "serviceFailed": "El servicio {{subject}} ha fallado",
+      "diskError": "Error del disco"
+    },
+    "rowSub_one": "{{apps}}. {{count}} vez, la última {{last}}",
+    "rowSub_other": "{{apps}}. {{count}} veces, la última {{last}}"
+  },
+  "problemDetail": {
+    "sentence": {
+      "open": "Este problema sigue abierto.",
+      "resolved": "Lo marcaste como resuelto.",
+      "ignored": "Lo marcaste para ignorar."
+    },
+    "cameBack": "Ha vuelto {{when}}.",
+    "wasResolved": "Lo habías marcado como resuelto el {{when}}.",
+    "resolve": "Marcar como resuelto",
+    "ignore": "Ignorar",
+    "reopen": "Volver a abrir",
+    "saveFailed": "No se ha podido guardar el cambio. Vuelve a probar.",
+    "note": {
+      "title": "Tu nota",
+      "lastTime": "Esto escribiste la última vez",
+      "writtenOn": "Escrita el {{when}}",
+      "edit": "Editar la nota",
+      "delete": "Borrar la nota",
+      "private": "Solo para ti: esta nota nunca se envía a la IA",
+      "emptyTitle": "Aún no hay nota",
+      "emptyText": "Apunta qué hiciste para arreglarlo, por si vuelve.",
+      "write": "Escribir una nota",
+      "save": "Guardar la nota",
+      "cancel": "Cancelar",
+      "tooLong": "La nota puede tener hasta {{max}} caracteres",
+      "blank": "Escribe algo antes de guardar",
+      "saveFailed": "No se ha podido guardar la nota. Vuelve a probar.",
+      "deleteFailed": "No se ha podido borrar la nota. Vuelve a probar.",
+      "loading": "Cargando la nota…",
+      "loadFailed": "No se ha podido cargar la nota."
+    },
+    "facts": {
+      "times": "Veces",
+      "firstSeen": "Primera vez",
+      "lastSeen": "Última vez",
+      "app_one": "App",
+      "app_other": "Apps",
+      "source": "Fuente"
+    },
+    "occurrences": {
+      "title": "Veces que ha pasado",
+      "newestFirst": "La más reciente arriba",
+      "when": "Cuándo",
+      "what": "Qué pasó",
+      "empty": "Aún no hay apariciones guardadas"
+    },
+    "notFound": {
+      "title": "Este problema no existe",
+      "text": "Puede que se haya borrado o que la dirección esté mal escrita.",
+      "back": "Ver todos los problemas"
+    },
+    "loading": "Cargando…",
+    "loadFailed": "No se ha podido cargar el problema. Vuelve a probar en un momento."
   }
 }

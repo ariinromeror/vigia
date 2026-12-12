@@ -5,6 +5,7 @@ import type { AppInfo } from '@vigia/shared';
 import { LiveContext } from '../live/live-context.ts';
 import { fakeLiveClient } from '../test/fake-live-client.ts';
 import { mockApi, type MockRoutes } from '../test/fetch-mock.ts';
+import { listBody, problem } from '../problems/problem-fixture.ts';
 import { AppDetailPage } from './app-detail-page.tsx';
 
 const NUBE: AppInfo = {
@@ -50,6 +51,7 @@ function renderDetail(name: string, routes: MockRoutes = {}, client = fakeLiveCl
       body: { snapshot: { at: 'x', apps: [NUBE] }, receivedAt: 'x' },
     }),
     'GET /api/checks': () => ({ status: 200, body: [] }),
+    'GET /api/problems?app=nube&status=open': () => ({ status: 200, body: listBody([]) }),
     ...routes,
   });
   const view = render(
@@ -126,4 +128,24 @@ it('leaving app detail unsubscribes logs', async () => {
   expect(off).not.toHaveBeenCalled();
   view.unmount();
   expect(off).toHaveBeenCalledTimes(1);
+});
+
+it('app detail shows open problem card', async () => {
+  renderDetail('nube', {
+    'GET /api/problems?app=nube&status=open': () => ({ status: 200, body: listBody([problem()]) }),
+  });
+  expect(await screen.findByRole('heading', { name: 'Problema abierto' })).toBeInTheDocument();
+  expect(screen.getByText(/^Desde /)).toBeInTheDocument();
+  expect(screen.getByText('Memoria alta en nube')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Ver el problema' })).toHaveAttribute(
+    'href',
+    `/problems/${problem().id}`,
+  );
+});
+
+it('app detail hides the card without open problems', async () => {
+  renderDetail('nube');
+  await screen.findByLabelText('Filtrar');
+  expect(screen.queryByRole('heading', { name: 'Problema abierto' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Ver el problema' })).toBeNull();
 });
