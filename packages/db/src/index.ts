@@ -8,3 +8,4 @@ export { activeMaintenance } from './alerts/maintenance.ts';
 export { AlertStoreError, raiseAlert } from './alerts/raise-alert.ts';
 export type { RaiseResult } from './alerts/raise-alert.ts';
 export { getRuleConfig } from './alerts/rule-config.ts';
+export { getSetting, setSetting } from './alerts/app-setting.ts';

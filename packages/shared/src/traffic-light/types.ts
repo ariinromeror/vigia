@@ -16,6 +16,10 @@ export const ReasonCode = z.enum([
   'internet-down',
   'problem-critical',
   'problems-open',
+  'reboot-required',
+  'security-updates',
+  'cert-expiring',
+  'domain-expiring',
   'maintenance',
 ]);
 export type ReasonCode = z.infer<typeof ReasonCode>;

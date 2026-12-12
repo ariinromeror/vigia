@@ -24,6 +24,7 @@ function host(over: Partial<HostStatus> = {}): HostStatus {
     tempC: 40,
     battery: { levelPct: 100, pluggedIn: true, healthPct: 90 },
     smart: null,
+    facts: null,
     ...over,
   };
 }

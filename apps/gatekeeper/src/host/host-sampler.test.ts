@@ -23,7 +23,7 @@ describe('createHostSampler', () => {
       'class/net/eth0/statistics/rx_bytes': '1000\n',
       'class/net/eth0/statistics/tx_bytes': '0\n',
     });
-    const paths = { proc, sys, root: tmpdir(), smartFile: FIXTURE_SMART };
+    const paths = { proc, sys, root: tmpdir(), smartFile: FIXTURE_SMART, factsFile: '/nonexistent/host-facts.json' };
     const sampler = createHostSampler(paths, () => new Date(times[Math.min(i++, 1)] ?? ''));
 
     const first = await sampler.sample();

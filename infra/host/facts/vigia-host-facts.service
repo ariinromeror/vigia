@@ -1,0 +1,10 @@
+[Unit]
+Description=Vigia: write host facts (updates, reboot, tailscale peers) to /run/vigia/host-facts.json
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vigia-host-facts
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes

@@ -9,6 +9,8 @@ export const DISK_HIGH_PCT = 85;
 export const MEMORY_HIGH_PCT = 90;
 export const SWAP_HIGH_PCT = 50;
 export const TEMP_HIGH_C = 85;
+export const CERT_EXPIRING_DAYS = 14;
+export const DOMAIN_EXPIRING_DAYS = 30;
 
 export type RuleInput = {
   host: HostStatus | null;
@@ -20,6 +22,8 @@ export type RuleInput = {
   problems: { kind: EventKind; subject: string; ageS: number; lastSeen: string }[];
   /** Maintenance windows running now: scope is an app name or `all`. */
   maintenance: { scope: string; endsAt: string }[];
+  /** Days left of the certificate and the domain; null when the worker has not measured yet. */
+  expiry: { certDaysLeft: number | null; domainDaysLeft: number | null };
 };
 
 type Rule = (input: RuleInput) => TrafficLightReason[];
@@ -106,6 +110,23 @@ const problemsOpen: Rule = (i) => {
   return count > 0 ? [{ code: 'problems-open', value: count }] : [];
 };
 
+const rebootRequired: Rule = (i) => (hostOf(i)?.facts?.rebootRequired ? [{ code: 'reboot-required' }] : []);
+
+const securityUpdates: Rule = (i) => {
+  const n = hostOf(i)?.facts?.securityUpdates ?? 0;
+  return n > 0 ? [{ code: 'security-updates', value: n }] : [];
+};
+
+const certExpiring: Rule = (i) => {
+  const d = i.expiry.certDaysLeft;
+  return d !== null && d < CERT_EXPIRING_DAYS ? [{ code: 'cert-expiring', value: d }] : [];
+};
+
+const domainExpiring: Rule = (i) => {
+  const d = i.expiry.domainDaysLeft;
+  return d !== null && d < DOMAIN_EXPIRING_DAYS ? [{ code: 'domain-expiring', value: d }] : [];
+};
+
 const maintenance: Rule = (i) =>
   i.maintenance.map((m) => ({ code: 'maintenance', subject: m.scope, until: m.endsAt }));
 
@@ -121,6 +142,10 @@ export const YELLOW_RULES: Rule[] = [
   appRestarting,
   internetDown,
   problemsOpen,
+  rebootRequired,
+  securityUpdates,
+  certExpiring,
+  domainExpiring,
 ];
 
 /** Informative only: these reasons are listed after the others and never change the colour. */

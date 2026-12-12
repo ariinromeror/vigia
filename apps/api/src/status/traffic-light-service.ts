@@ -1,8 +1,9 @@
 import { computeTrafficLight, EventKind } from '@vigia/shared';
 import type { RuleInput, TrafficLight } from '@vigia/shared';
-import { activeMaintenance, problems } from '@vigia/db';
+import { activeMaintenance, getSetting, problems } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
+import { z } from 'zod';
 import type { LatestStore } from '../ingest/latest-store.ts';
 import { queryChecksState, queryOpenOutageStart } from './checks-state.ts';
 
@@ -15,6 +16,14 @@ export interface TrafficLightDeps {
 
 export interface TrafficLightService {
   compute: () => Promise<TrafficLight>;
+}
+
+const Expiry = z.object({ certDaysLeft: z.number().nullable(), domainDaysLeft: z.number().nullable() });
+
+/** Days left of certificate and domain as the worker saved them; unreadable means unknown. */
+async function queryExpiry(db: Db, serverId: string): Promise<RuleInput['expiry']> {
+  const parsed = Expiry.safeParse(await getSetting(db, serverId, 'expiry'));
+  return parsed.success ? parsed.data : { certDaysLeft: null, domainDaysLeft: null };
 }
 
 const PROBLEM_WINDOW_MS = 24 * 3600_000;
@@ -53,11 +62,12 @@ export function createTrafficLightService({ db, serverId, latest, clock }: Traff
   return {
     async compute() {
       const host = latest.getHost();
-      const [checks, internetDownSince, openProblems, windows] = await Promise.all([
+      const [checks, internetDownSince, openProblems, windows, expiry] = await Promise.all([
         queryChecksState(db, serverId),
         queryOpenOutageStart(db, serverId),
         queryOpenProblems(db, serverId, clock()),
         activeMaintenance(db, serverId, new Date(clock())),
+        queryExpiry(db, serverId),
       ]);
       return computeTrafficLight({
         host: host?.status ?? null,
@@ -67,6 +77,7 @@ export function createTrafficLightService({ db, serverId, latest, clock }: Traff
         internetDownSince,
         problems: openProblems,
         maintenance: windows.map((w) => ({ scope: w.scope, endsAt: w.endsAt })),
+        expiry,
       });
     },
   };

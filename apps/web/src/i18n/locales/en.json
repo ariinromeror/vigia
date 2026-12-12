@@ -176,6 +176,10 @@
       "internet-down-nosince": "The server has no internet",
       "problem-critical": "{{subject}} had a serious failure at {{since}}",
       "problems-open": "There are {{value}} unresolved problems",
+      "reboot-required": "The server needs a restart",
+      "security-updates": "{{value}} security updates are pending",
+      "cert-expiring": "The certificate expires in {{value}} days",
+      "domain-expiring": "The domain expires in {{value}} days",
       "maintenance": "In maintenance until {{until}}: {{scope}}",
       "maintenance-all": "In maintenance until {{until}}: the whole server"
     }

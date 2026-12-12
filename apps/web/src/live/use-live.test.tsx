@@ -32,6 +32,7 @@ const host = {
   tempC: null,
   battery: null,
   smart: null,
+  facts: null,
 };
 
 function Probe() {

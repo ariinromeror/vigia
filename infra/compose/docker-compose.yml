@@ -125,6 +125,7 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       VIGIA_HEARTBEAT_URL: ${VIGIA_HEARTBEAT_URL:-}
+      VIGIA_DOMAIN: ${VIGIA_DOMAIN}
     # No ports: it only makes outgoing connections (web checks, internet probes).
     networks:
       - vigia_net

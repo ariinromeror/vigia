@@ -1,5 +1,6 @@
 export type GatekeeperErrorCode =
   | 'GK_HOST_READ'
+  | 'GK_HOST_FACTS_UNAVAILABLE'
   | 'GK_CONFIG'
   | 'GK_SOURCE'
   | 'GK_NOT_FOUND'

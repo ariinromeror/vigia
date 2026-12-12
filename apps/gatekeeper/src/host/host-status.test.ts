@@ -6,7 +6,7 @@ import { FIXTURE_PROC, FIXTURE_SMART, FIXTURE_SYS } from '../test/paths.ts';
 import { tmpTree } from '../test/tmp-tree.ts';
 import { type HostPaths, readHostStatus } from './host-status.ts';
 
-const paths: HostPaths = { proc: FIXTURE_PROC, sys: FIXTURE_SYS, root: tmpdir(), smartFile: FIXTURE_SMART };
+const paths: HostPaths = { proc: FIXTURE_PROC, sys: FIXTURE_SYS, root: tmpdir(), smartFile: FIXTURE_SMART, factsFile: '/nonexistent/host-facts.json' };
 const now = new Date('2026-12-11T10:01:00.000Z');
 
 describe('readHostStatus', () => {
@@ -41,11 +41,18 @@ describe('readHostStatus', () => {
   });
 
   it('optional readings degrade to null instead of throwing', async () => {
-    const bare = { ...paths, sys: tmpTree({ 'class/net/.keep': '' }), smartFile: '/nonexistent/smart.json' };
+    const bare = { ...paths, sys: tmpTree({ 'class/net/.keep': '' }), smartFile: '/nonexistent/smart.json', factsFile: '/nonexistent/host-facts.json' };
     const { status } = await readHostStatus(bare, null, now);
     expect(status.tempC).toBeNull();
     expect(status.battery).toBeNull();
     expect(status.smart).toBeNull();
+  });
+
+  it('fills facts from the host facts file', async () => {
+    const facts = { at: '2026-12-11T10:00:00.000Z', rebootRequired: false, updates: 1, securityUpdates: 0, tailscalePeers: [] };
+    const dir = tmpTree({ 'host-facts.json': JSON.stringify(facts) });
+    const { status } = await readHostStatus({ ...paths, factsFile: `${dir}/host-facts.json` }, null, now);
+    expect(status.facts).toEqual(facts);
   });
 
   it('a required reading failing throws GK_HOST_READ', async () => {

@@ -36,3 +36,13 @@ describe('worker config push and heartbeat', () => {
     expect(loadConfig({ ...base, VAPID_PUBLIC_KEY: 'pub' }).vapid).toBeUndefined();
   });
 });
+
+describe('worker config domain', () => {
+  const base = { DATABASE_URL: 'postgres://u:p@h/db' };
+
+  it('reads VIGIA_DOMAIN and leaves it undefined when blank or missing', () => {
+    expect(loadConfig({ ...base, VIGIA_DOMAIN: 'vigia.example.com' }).domain).toBe('vigia.example.com');
+    expect(loadConfig({ ...base, VIGIA_DOMAIN: '' }).domain).toBeUndefined();
+    expect(loadConfig(base).domain).toBeUndefined();
+  });
+});

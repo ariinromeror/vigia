@@ -12,6 +12,8 @@ export interface WorkerConfig {
   vapid?: VapidConfig;
   /** Healthchecks-style URL pinged every minute; undefined means off. */
   heartbeatUrl?: string;
+  /** Public domain of the panel; undefined means the expiry check is skipped. */
+  domain?: string;
 }
 
 const blankIsMissing = (v: unknown): unknown => (v === '' ? undefined : v);
@@ -19,6 +21,7 @@ const blankIsMissing = (v: unknown): unknown => (v === '' ? undefined : v);
 const schema = z.object({
   DATABASE_URL: z.preprocess(blankIsMissing, z.string({ error: 'DATABASE_URL is missing' })),
   VIGIA_HEARTBEAT_URL: z.preprocess(blankIsMissing, z.string().optional()),
+  VIGIA_DOMAIN: z.preprocess(blankIsMissing, z.string().optional()),
 });
 
 export function loadConfig(env: NodeJS.ProcessEnv): WorkerConfig {
@@ -32,6 +35,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): WorkerConfig {
   return {
     databaseUrl: result.data.DATABASE_URL,
     ...(vapid ? { vapid } : {}),
+    ...(result.data.VIGIA_DOMAIN ? { domain: result.data.VIGIA_DOMAIN } : {}),
     ...(result.data.VIGIA_HEARTBEAT_URL ? { heartbeatUrl: result.data.VIGIA_HEARTBEAT_URL } : {}),
   };
 }

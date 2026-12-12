@@ -23,6 +23,7 @@ function hostStatus(): Record<string, unknown> {
     tempC: 52,
     battery: null,
     smart: null,
+    facts: null,
   };
 }
 

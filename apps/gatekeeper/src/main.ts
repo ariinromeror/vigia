@@ -24,6 +24,7 @@ async function main(): Promise<void> {
     sys: config.hostSys,
     root: config.hostRoot,
     smartFile: config.smartFile,
+    factsFile: config.factsFile,
   });
   // Warm-up: the first request already has cpu and network rates to compare against.
   await sampler.sample();

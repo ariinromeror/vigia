@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkResults, internetOutages, problems, servers, webChecks } from '@vigia/db';
+import { checkResults, internetOutages, problems, servers, setSetting, webChecks } from '@vigia/db';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost, validApps, validHost } from '../../test/ingest.ts';
@@ -103,5 +103,12 @@ describe('GET /api/status/traffic-light', () => {
     const body = (await get()).json<Body>();
     expect(body.level).toBe('yellow');
     expect(body.reasons).toEqual([{ code: 'problems-open', value: 2 }]);
+  });
+
+  it('traffic light route is yellow when the worker saved a certificate near expiry', async () => {
+    await signedPost(t, '/api/internal/ingest/host', validHost);
+    await signedPost(t, '/api/internal/ingest/apps', validApps);
+    await setSetting(t.db, serverId, 'expiry', { at: new Date(t.clock.now).toISOString(), certDaysLeft: 9, domainDaysLeft: null }, new Date(t.clock.now));
+    expect((await get()).json<Body>().reasons).toEqual([{ code: 'cert-expiring', value: 9 }]);
   });
 });

@@ -10,3 +10,16 @@ export class CheckError extends Error {
     this.code = code;
   }
 }
+
+export type ScheduledJobErrorCode = 'EXPIRY_CHECK_FAILED' | 'TRENDS_FAILED';
+
+/** A daily job (expiry or trends) failed; code says which one. Logged by the job, never thrown out of it. */
+export class ScheduledJobError extends Error {
+  override name = 'ScheduledJobError';
+  readonly code: ScheduledJobErrorCode;
+
+  constructor(code: ScheduledJobErrorCode, message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.code = code;
+  }
+}

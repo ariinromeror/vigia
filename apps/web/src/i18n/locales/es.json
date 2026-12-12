@@ -176,6 +176,10 @@
       "internet-down-nosince": "El servidor no tiene internet",
       "problem-critical": "{{subject}} ha tenido un fallo grave a las {{since}}",
       "problems-open": "Hay {{value}} problemas sin resolver",
+      "reboot-required": "El servidor necesita reiniciarse",
+      "security-updates": "Hay {{value}} actualizaciones de seguridad pendientes",
+      "cert-expiring": "El certificado caduca en {{value}} días",
+      "domain-expiring": "El dominio caduca en {{value}} días",
       "maintenance": "En mantenimiento hasta las {{until}}: {{scope}}",
       "maintenance-all": "En mantenimiento hasta las {{until}}: todo el servidor"
     }

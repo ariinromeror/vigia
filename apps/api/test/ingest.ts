@@ -22,6 +22,7 @@ export const validHost = {
   tempC: null,
   battery: null,
   smart: null,
+  facts: null,
 };
 
 export const validApps = { at: '2026-12-11T10:00:00.000Z', apps: [] };

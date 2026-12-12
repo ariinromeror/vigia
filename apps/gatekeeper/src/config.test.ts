@@ -29,6 +29,7 @@ describe('loadConfig', () => {
       hostSys: '/host/sys',
       hostRoot: '/host/root',
       smartFile: '/host/vigia/smart.json',
+      factsFile: '/host/vigia-run/host-facts.json',
       dockerSocket: '/var/run/docker.sock',
       journalSocket: '/host/vigia-run/journal.sock',
     });

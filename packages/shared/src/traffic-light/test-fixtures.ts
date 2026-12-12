@@ -18,6 +18,7 @@ export const healthyHost: HostStatus = {
   tempC: 50,
   battery: null,
   smart: null,
+  facts: null,
 };
 
 export function app(overrides: Partial<AppInfo> = {}): AppInfo {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { computeTrafficLight } from './compute.ts';
 import { app, healthyHost, SINCE } from './test-fixtures.ts';
 
-const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null, problems: [], maintenance: [] };
+const base = { host: healthyHost, hostAgeS: 5, apps: [], checks: [], internetDownSince: null, problems: [], maintenance: [], expiry: { certDaysLeft: null, domainDaysLeft: null } };
 const disk = (pct: number) => ({ ...healthyHost, diskUsedBytes: pct, diskTotalBytes: 100 });
 
 describe('computeTrafficLight', () => {

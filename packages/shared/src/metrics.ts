@@ -3,6 +3,15 @@ import { z } from 'zod';
 const nonNegative = z.number().nonnegative();
 const percent = z.number().min(0).max(100);
 
+export const HostFacts = z.object({
+  at: z.iso.datetime(),
+  rebootRequired: z.boolean(),
+  updates: z.number().int().nonnegative(),
+  securityUpdates: z.number().int().nonnegative(),
+  tailscalePeers: z.array(z.object({ id: z.string(), name: z.string() })),
+});
+export type HostFacts = z.infer<typeof HostFacts>;
+
 export const HostStatus = z.object({
   at: z.iso.datetime(),
   cpuPct: percent,
@@ -35,6 +44,7 @@ export const HostStatus = z.object({
       checkedAt: z.iso.datetime(),
     })
     .nullable(),
+  facts: HostFacts.nullable().default(null),
 });
 export type HostStatus = z.infer<typeof HostStatus>;
 

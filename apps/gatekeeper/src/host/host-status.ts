@@ -4,6 +4,7 @@ import { readBattery } from './battery.ts';
 import { readDisk } from './disk.ts';
 import { readMemory } from './memory.ts';
 import { type NetSample, netRates, readNetSample } from './network.ts';
+import { readHostFacts } from './host-facts.ts';
 import { readSmart } from './smart.ts';
 import { readTemperature } from './thermal.ts';
 import { readLoad, readUptime } from './uptime-load.ts';
@@ -13,6 +14,7 @@ export interface HostPaths {
   sys: string;
   root: string;
   smartFile: string;
+  factsFile: string;
 }
 
 export interface HostReading {
@@ -28,7 +30,7 @@ export async function readHostStatus(
   now: Date,
   prevNet: NetSample | null = null,
 ): Promise<HostReading> {
-  const [cpu, memory, disk, load, uptimeS, net, tempC, battery, smart] = await Promise.all([
+  const [cpu, memory, disk, load, uptimeS, net, tempC, battery, smart, facts] = await Promise.all([
     readCpuSample(paths.proc),
     readMemory(paths.proc),
     readDisk(paths.root),
@@ -38,6 +40,7 @@ export async function readHostStatus(
     readTemperature(paths.sys),
     readBattery(paths.sys),
     readSmart(paths.smartFile, now),
+    readHostFacts(paths.factsFile, now),
   ]);
   const status: HostStatus = {
     at: now.toISOString(),
@@ -50,6 +53,7 @@ export async function readHostStatus(
     tempC,
     battery,
     smart,
+    facts,
   };
   return { status, cpu, net };
 }

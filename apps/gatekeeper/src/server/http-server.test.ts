@@ -45,7 +45,7 @@ describe('gatekeeper http server', () => {
   });
 
   it('getHostStatus returns HostStatus', async () => {
-    const paths = { proc: FIXTURE_PROC, sys: FIXTURE_SYS, root: tmpdir(), smartFile: FIXTURE_SMART };
+    const paths = { proc: FIXTURE_PROC, sys: FIXTURE_SYS, root: tmpdir(), smartFile: FIXTURE_SMART, factsFile: '/nonexistent/host-facts.json' };
     const getHostStatus = async () => (await readHostStatus(paths, null, new Date())).status;
     h = await startHarness({ handlers: { getHostStatus } });
     const res = await h.signedPost(OP, '{}');

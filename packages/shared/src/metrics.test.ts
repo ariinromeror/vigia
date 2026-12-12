@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AppInfo, AppsSnapshot, HostStatus, LogLine } from './metrics.ts';
+import { AppInfo, AppsSnapshot, HostFacts, HostStatus, LogLine } from './metrics.ts';
 
 const valid = {
   at: '2026-12-11T10:00:00.000Z',
@@ -57,6 +57,34 @@ describe('HostStatus', () => {
     ],
   ])('rejects %s', (_name, patch) => {
     expect(HostStatus.safeParse({ ...valid, ...patch }).success).toBe(false);
+  });
+});
+
+const facts = {
+  at: '2026-12-11T10:00:00.000Z',
+  rebootRequired: false,
+  updates: 3,
+  securityUpdates: 1,
+  tailscalePeers: [{ id: 'nodekey:abc', name: 'laptop' }],
+};
+
+describe('HostFacts', () => {
+  it('accepts valid facts and a status carrying them', () => {
+    expect(HostFacts.safeParse(facts).success).toBe(true);
+    expect(HostStatus.parse({ ...valid, facts }).facts).toEqual(facts);
+  });
+
+  it('status without facts defaults to null', () => {
+    expect(HostStatus.parse(valid).facts).toBeNull();
+  });
+
+  it.each([
+    ['negative updates', { updates: -1 }],
+    ['fractional securityUpdates', { securityUpdates: 1.5 }],
+    ['non ISO at', { at: 'x' }],
+    ['peer without name', { tailscalePeers: [{ id: 'a' }] }],
+  ])('rejects %s', (_name, patch) => {
+    expect(HostFacts.safeParse({ ...facts, ...patch }).success).toBe(false);
   });
 });
 

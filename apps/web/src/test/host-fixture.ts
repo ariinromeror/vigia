@@ -20,6 +20,7 @@ export const HOST: HostStatus = {
   tempC: 52,
   battery: null,
   smart: null,
+  facts: null,
 };
 
 function app(name: string, state: 'running' | 'exited'): AppsSnapshot['apps'][number] {

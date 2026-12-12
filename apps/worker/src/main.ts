@@ -1,8 +1,10 @@
-import { CLEANUP, RUN_CHECKS, startBoss } from './boss.ts';
+import { CLEANUP, EXPIRY_CHECK, RUN_CHECKS, TRENDS, startBoss } from './boss.ts';
 import { runCleanup } from './cleanup/cleanup.ts';
 import { runDueChecks } from './checks/run-due-checks.ts';
 import { WorkerConfigError, loadConfig } from './config.ts';
 import { CheckError } from './errors.ts';
+import { runExpiryCheck } from './expiry/expiry-job.ts';
+import { runTrends } from './trends/trends-job.ts';
 import { startInternetCron } from './internet/internet-cron.ts';
 import { startHeartbeatCron } from './heartbeat/heartbeat-cron.ts';
 import { heartbeatOnce } from './heartbeat/heartbeat.ts';
@@ -27,6 +29,20 @@ async function main(): Promise<void> {
   });
   await boss.work(CLEANUP, async () => {
     await runCleanup({ db, now });
+  });
+  const log = (m: string): void => {
+    console.warn(m);
+  };
+  const { domain } = config;
+  if (domain) {
+    await boss.work(EXPIRY_CHECK, async () => {
+      await runExpiryCheck({ db, serverId: server.id, now: now(), domain, caddyHost: 'caddy', fetchFn: fetch, log });
+    });
+  } else {
+    log('worker: VIGIA_DOMAIN is not set, the expiry check is skipped');
+  }
+  await boss.work(TRENDS, async () => {
+    await runTrends({ db, serverId: server.id, now: now(), log });
   });
   const stopInternet = startInternetCron(createOutageTracker({ db, serverId: server.id, now }));
   const send = config.vapid ? createPushSender(config.vapid) : null;
