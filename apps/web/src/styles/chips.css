@@ -55,3 +55,7 @@
   width: auto;
   flex: 0 1 auto;
 }
+
+/* A filter select with its visible name above it. */
+.filter-field { display: grid; gap: var(--space-1); }
+.filter-label { font-size: var(--text-xs); line-height: var(--leading-meta); color: var(--color-text-muted); }

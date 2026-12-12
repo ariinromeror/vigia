@@ -66,7 +66,7 @@ describe('App routing', () => {
 });
 
 describe('App side menu', () => {
-  const DISABLED = ['Línea de tiempo', 'Alertas y reglas', 'Copias', 'Auditoría', 'Ajustes'];
+  const DISABLED = ['Alertas y reglas', 'Copias', 'Auditoría', 'Ajustes'];
 
   it('opens with the menu button and closes with Escape, returning focus', async () => {
     mockApi(OPEN_SESSION);
@@ -94,6 +94,15 @@ describe('App side menu', () => {
     expect(within(nav).getByRole('link', { name: 'Problemas' })).toHaveAttribute(
       'href',
       '/problems',
+    );
+  });
+  it('Línea de tiempo menu item is a link to /timeline', async () => {
+    mockApi(OPEN_SESSION);
+    renderApp();
+    const nav = await screen.findByRole('navigation', { name: 'Menú principal' });
+    expect(within(nav).getByRole('link', { name: 'Línea de tiempo' })).toHaveAttribute(
+      'href',
+      '/timeline',
     );
   });
   it('lists Inicio as the current page and the rest as disabled', async () => {

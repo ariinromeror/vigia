@@ -25,7 +25,10 @@ export type IconName =
   | 'globe'
   | 'check'
   | 'pencil'
-  | 'lock';
+  | 'lock'
+  | 'wifi-off'
+  | 'wrench'
+  | 'key';
 
 /** Draws a symbol from IconsSprite. Decorative: the text next to it carries the meaning. */
 export function Icon({ name, small = false }: { name: IconName; small?: boolean }) {

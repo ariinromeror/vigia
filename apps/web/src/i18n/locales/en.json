@@ -443,6 +443,108 @@
       }
     }
   },
+  "timeline": {
+    "heading": "Timeline",
+    "subtitle": "What happened and when, by day: outages, new problems, actions, internet cuts and maintenance. It helps you tell whether an app failed or your home connection did.",
+    "listTitle": "Events by day",
+    "search": {
+      "label": "Search",
+      "placeholder": "App or word"
+    },
+    "filters": {
+      "kind": "Type",
+      "app": "App",
+      "date": "Date",
+      "text": "Text",
+      "all": "All",
+      "allApps": "All",
+      "active": "Active filters:",
+      "remove": "Remove the filter",
+      "clearAll": "Remove all"
+    },
+    "kindFilter": {
+      "down": "Outages",
+      "problem": "Problems",
+      "internet": "Internet cuts",
+      "ssh": "SSH logins",
+      "action": "Actions",
+      "maintenance": "Maintenance"
+    },
+    "kind": {
+      "down": "Outage",
+      "problem": "Problem",
+      "internet": "Internet cut",
+      "ssh": "SSH login",
+      "action": "Action",
+      "maintenance": "Maintenance"
+    },
+    "range": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "365": "Last year"
+    },
+    "rangeLong": {
+      "7": "the last 7 days",
+      "30": "the last 30 days",
+      "365": "the last year"
+    },
+    "columns": {
+      "time": "Time",
+      "timeSort": ", most recent first",
+      "what": "What happened",
+      "kind": "Type",
+      "lasted": "Lasted"
+    },
+    "what": {
+      "anApp": "An app",
+      "appDown": "{{name}} went down.",
+      "problemNew": "New problem: “{{title}}”",
+      "problemNewBare": "New problem.",
+      "problemReopened": "The problem “{{title}}” is back",
+      "problemReopenedBare": "A problem is back.",
+      "internetOutage": "No internet at home.",
+      "sshLogin": "{{user}} logged in over SSH",
+      "sshLoginBare": "SSH login",
+      "action": "Action: {{subject}}",
+      "actionBare": "An action was taken.",
+      "maintenance": "Maintenance: {{subject}}",
+      "maintenanceBare": "Server maintenance."
+    },
+    "meta": {
+      "from": "From {{ip}}"
+    },
+    "lasted": "Lasted {{time}}",
+    "ongoing": "Ongoing",
+    "footer": {
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events",
+      "days_one": "on {{count}} day with something to tell",
+      "days_other": "on {{count}} days with something to tell"
+    },
+    "truncated": "There is more: narrow the dates",
+    "loadingText": "Loading the timeline…",
+    "error": {
+      "title": "The timeline could not be loaded",
+      "text": "Vigía could not read the events. The server may be busy.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "first": {
+        "title": "Nothing has happened yet",
+        "text": "When an app goes down, the internet fails or a new problem appears, it will show here with its time."
+      },
+      "app": {
+        "title": "{{app}} has not gone down in {{range}}",
+        "text": "If it stops responding, the outage will show here with its time and how long it lasted, and you will get an alert on your phone.",
+        "all": "See everything about {{app}}"
+      },
+      "filtered": {
+        "title": "No event matches the filters",
+        "text": "Try other words or remove a filter."
+      },
+      "clear": "Remove the filters"
+    }
+  },
   "problems": {
     "heading": "Problems",
     "subtitle": "Errors from your apps and the system, grouped: if the same fault repeats, it adds one more instead of opening another.",

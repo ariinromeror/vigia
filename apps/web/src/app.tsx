@@ -11,6 +11,7 @@ import { RequireSession } from './session/require-session.tsx';
 import { ServerPage } from './server/server-page.tsx';
 import { SessionProvider } from './session/session-provider.tsx';
 import { AppShell } from './shell/app-shell.tsx';
+import { TimelinePage } from './timeline/timeline-page.tsx';
 
 /** Needs a Router around it (BrowserRouter in main.tsx, MemoryRouter in tests). */
 export function App() {
@@ -28,6 +29,7 @@ export function App() {
               <Route path="apps/:name" element={<AppDetailPage />} />
               <Route path="problems" element={<ProblemsPage />} />
               <Route path="problems/:id" element={<ProblemDetailPage />} />
+              <Route path="timeline" element={<TimelinePage />} />
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

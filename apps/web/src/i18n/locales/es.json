@@ -443,6 +443,108 @@
       }
     }
   },
+  "timeline": {
+    "heading": "Línea de tiempo",
+    "subtitle": "Qué ha pasado y cuándo, por días: caídas, problemas nuevos, acciones, cortes de internet y mantenimientos. Sirve para saber si falló una app o falló la conexión de casa.",
+    "listTitle": "Sucesos por día",
+    "search": {
+      "label": "Buscar",
+      "placeholder": "App o palabra"
+    },
+    "filters": {
+      "kind": "Tipo",
+      "app": "App",
+      "date": "Fecha",
+      "text": "Texto",
+      "all": "Todos",
+      "allApps": "Todas",
+      "active": "Filtros activos:",
+      "remove": "Quitar el filtro",
+      "clearAll": "Quitar todos"
+    },
+    "kindFilter": {
+      "down": "Caídas",
+      "problem": "Problemas",
+      "internet": "Cortes de internet",
+      "ssh": "Entradas SSH",
+      "action": "Acciones",
+      "maintenance": "Mantenimientos"
+    },
+    "kind": {
+      "down": "Caída",
+      "problem": "Problema",
+      "internet": "Corte de internet",
+      "ssh": "Entrada SSH",
+      "action": "Acción",
+      "maintenance": "Mantenimiento"
+    },
+    "range": {
+      "7": "Últimos 7 días",
+      "30": "Últimos 30 días",
+      "365": "Último año"
+    },
+    "rangeLong": {
+      "7": "los últimos 7 días",
+      "30": "los últimos 30 días",
+      "365": "el último año"
+    },
+    "columns": {
+      "time": "Hora",
+      "timeSort": ", primero lo más reciente",
+      "what": "Qué pasó",
+      "kind": "Tipo",
+      "lasted": "Duró"
+    },
+    "what": {
+      "anApp": "Una app",
+      "appDown": "{{name}} se cayó.",
+      "problemNew": "Problema nuevo: «{{title}}»",
+      "problemNewBare": "Problema nuevo.",
+      "problemReopened": "Vuelve el problema «{{title}}»",
+      "problemReopenedBare": "Vuelve un problema.",
+      "internetOutage": "Sin internet en casa.",
+      "sshLogin": "Entrada de {{user}} por SSH",
+      "sshLoginBare": "Entrada por SSH",
+      "action": "Acción: {{subject}}",
+      "actionBare": "Se hizo una acción.",
+      "maintenance": "Mantenimiento: {{subject}}",
+      "maintenanceBare": "Mantenimiento del servidor."
+    },
+    "meta": {
+      "from": "Desde {{ip}}"
+    },
+    "lasted": "Duró {{time}}",
+    "ongoing": "Sigue",
+    "footer": {
+      "events_one": "{{count}} suceso",
+      "events_other": "{{count}} sucesos",
+      "days_one": "en {{count}} día con algo que contar",
+      "days_other": "en {{count}} días con algo que contar"
+    },
+    "truncated": "Hay más: acorta las fechas",
+    "loadingText": "Cargando la línea de tiempo…",
+    "error": {
+      "title": "No se ha podido cargar la línea de tiempo",
+      "text": "Vigía no ha podido leer los sucesos. Puede que el servidor esté ocupado.",
+      "retry": "Volver a intentarlo"
+    },
+    "empty": {
+      "first": {
+        "title": "Aún no ha pasado nada que contar",
+        "text": "Cuando una app se caiga, falle internet o haya un problema nuevo, saldrá aquí con su hora."
+      },
+      "app": {
+        "title": "{{app}} no se ha caído en {{range}}",
+        "text": "Si deja de responder, la caída saldrá aquí con su hora y lo que duró, y te llegará un aviso al móvil.",
+        "all": "Ver todo lo de {{app}}"
+      },
+      "filtered": {
+        "title": "Ningún suceso coincide con los filtros",
+        "text": "Prueba con otras palabras o quita algún filtro."
+      },
+      "clear": "Quitar los filtros"
+    }
+  },
   "problems": {
     "subtitle": "Los errores de tus apps y del sistema, agrupados: si el mismo fallo se repite, suma una vez más en lugar de abrir otro.",
     "listTitle": "Lista de problemas",
