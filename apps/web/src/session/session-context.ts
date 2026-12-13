@@ -10,6 +10,8 @@ export interface SessionValue {
   expired: boolean;
   signIn: (request: LoginRequest) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Starts using a session the server just created (the first-time wizard makes the first one). */
+  adopt: (session: SessionInfo) => void;
 }
 
 export const SessionContext = createContext<SessionValue | null>(null);

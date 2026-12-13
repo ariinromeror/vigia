@@ -13,6 +13,7 @@ const session: SessionValue = {
   expired: false,
   signIn: () => Promise.resolve(),
   signOut: () => Promise.resolve(),
+  adopt: () => undefined,
 };
 const host = {
   at: '2030-01-01T00:00:00.000Z',

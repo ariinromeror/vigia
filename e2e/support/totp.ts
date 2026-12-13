@@ -9,3 +9,9 @@ export function codeForLogin(successfulLoginsSoFar: number): string {
   const totp = new TOTP({ secret: Secret.fromBase32(E2E_TOTP_SECRET), digits: 6, period: 30 });
   return totp.generate({ timestamp: Date.now() + successfulLoginsSoFar * STEP_MS });
 }
+
+/** The current code for any base32 secret (the wizard shows its own secret on screen). */
+export function codeForSecret(secret: string): string {
+  const totp = new TOTP({ secret: Secret.fromBase32(secret.replace(/\s/g, '')), digits: 6, period: 30 });
+  return totp.generate();
+}

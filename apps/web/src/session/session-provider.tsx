@@ -66,9 +66,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState(ANONYMOUS);
   }, []);
 
+  const adopt = useCallback((session: SessionInfo) => {
+    setCsrfToken(session.csrfToken);
+    setState({ status: 'authenticated', session, expired: false });
+  }, []);
+
   const value = useMemo<SessionValue>(
-    () => ({ ...state, signIn, signOut }),
-    [state, signIn, signOut],
+    () => ({ ...state, signIn, signOut, adopt }),
+    [state, signIn, signOut, adopt],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

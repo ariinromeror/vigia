@@ -12,6 +12,8 @@ import { ProblemDetailPage } from './problem-detail/problem-detail-page.tsx';
 import { ProblemsPage } from './problems/problems-page.tsx';
 import { RequireSession } from './session/require-session.tsx';
 import { ServerPage } from './server/server-page.tsx';
+import { RequireSetupDone } from './setup/require-setup-done.tsx';
+import { SetupPage } from './setup/setup-page.tsx';
 import { SettingsPage } from './settings/settings-page.tsx';
 import { SessionProvider } from './session/session-provider.tsx';
 import { AppShell } from './shell/app-shell.tsx';
@@ -26,20 +28,23 @@ export function App() {
       <LiveProvider>
         <IconsSprite />
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route element={<RequireSession />}>
-            <Route element={<AppShell />}>
-              <Route index element={<HomePage />} />
-              <Route path="server" element={<ServerPage />} />
-              <Route path="apps" element={<AppsPage />} />
-              <Route path="apps/:name" element={<AppDetailPage />} />
-              <Route path="problems" element={<ProblemsPage />} />
-              <Route path="problems/:id" element={<ProblemDetailPage />} />
-              <Route path="timeline" element={<TimelinePage />} />
-              <Route path="alerts" element={<AlertsPage />} />
-              <Route path="backups" element={<BackupsPage />} />
-              <Route path="audit" element={<AuditPage />} />
-              <Route path="settings" element={<SettingsPage />} />
+          <Route path="/setup" element={<SetupPage />} />
+          <Route element={<RequireSetupDone />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route element={<RequireSession />}>
+              <Route element={<AppShell />}>
+                <Route index element={<HomePage />} />
+                <Route path="server" element={<ServerPage />} />
+                <Route path="apps" element={<AppsPage />} />
+                <Route path="apps/:name" element={<AppDetailPage />} />
+                <Route path="problems" element={<ProblemsPage />} />
+                <Route path="problems/:id" element={<ProblemDetailPage />} />
+                <Route path="timeline" element={<TimelinePage />} />
+                <Route path="alerts" element={<AlertsPage />} />
+                <Route path="backups" element={<BackupsPage />} />
+                <Route path="audit" element={<AuditPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

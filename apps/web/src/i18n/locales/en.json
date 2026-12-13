@@ -961,18 +961,18 @@
         "title": "Action done",
         "text": "Tells you when someone restarts, stops or starts an app."
       },
-        "backup-failed": {
-          "title": "Backup failed",
-          "text": "Tells you if a backup fails or is not uploaded off-site."
-        },
-        "backup-late": {
-          "title": "Backup late",
-          "text": "Tells you if many hours pass without a good backup."
-        },
-        "restore-due": {
-          "title": "Restore test due",
-          "text": "Reminds you to test that a backup can be restored."
-        }
+      "backup-failed": {
+        "title": "Backup failed",
+        "text": "Tells you if a backup fails or is not uploaded off-site."
+      },
+      "backup-late": {
+        "title": "Backup late",
+        "text": "Tells you if many hours pass without a good backup."
+      },
+      "restore-due": {
+        "title": "Restore test due",
+        "text": "Reminds you to test that a backup can be restored."
+      }
     },
     "field": {
       "silenceMin": "Do not repeat within",
@@ -1276,6 +1276,116 @@
       "title": "Backups could not be loaded",
       "text": "Vigía could not read the backup status. Try again in a moment.",
       "retry": "Try again"
+    }
+  },
+  "setup": {
+    "title": "Set up Vigía",
+    "intro": "7 steps, about 10 minutes. You can go back without losing what you already did.",
+    "steps": {
+      "address": "Address",
+      "user": "User",
+      "totp": "Code",
+      "ai": "AI key",
+      "phone": "Phone",
+      "watcher": "Watcher",
+      "done": "Done"
+    },
+    "stepper": {
+      "label": "Setup steps",
+      "done": "Done:",
+      "compact": "Step {{n}} of {{total}} · {{name}}"
+    },
+    "actions": {
+      "back": "Back",
+      "next": "Continue",
+      "skip": "Skip this step",
+      "retry": "Try again"
+    },
+    "code": {
+      "title": "Enter the install code",
+      "intro": "The terminal showed it when you installed Vigía. It works only once. If you can't see it any more, ask for a new one on the server with “vigia setup-code”.",
+      "label": "Install code",
+      "hint": "12 characters, with or without dashes.",
+      "submit": "Check code",
+      "required": "Enter the install code."
+    },
+    "address": {
+      "title": "This is your panel's address",
+      "intro": "You chose it during the install. Note it down: it's the one you'll use to sign in.",
+      "label": "Address",
+      "submit": "It's correct, continue",
+      "mode": {
+        "tailscale": "Tailscale name, with an automatic certificate.",
+        "cloudflare": "Your own domain, with a Cloudflare certificate."
+      }
+    },
+    "user": {
+      "title": "Create your user",
+      "intro": "It will be the only user of the panel.",
+      "usernameHint": "3 to 32 characters: letters, digits, dot, dash or underscore.",
+      "passwordHint": "At least 12 characters. A password manager helps you create and keep it.",
+      "submit": "Continue",
+      "errors": {
+        "username": "Use 3 to 32 characters: letters, digits, dot, dash or underscore.",
+        "password": "Enter a password of at least 12 characters."
+      }
+    },
+    "totp": {
+      "title": "Turn on the 6-digit code",
+      "intro": "To sign in we'll ask for your password and a code that changes every 30 seconds. Even if someone sees your password, they can't sign in without your phone.",
+      "qrLabel": "QR code to add Vigía to your authenticator app",
+      "how1": "Open your authenticator app, for example iPhone Passwords, Google Authenticator or 2FAS.",
+      "how2": "Add a new account and scan this QR with the camera.",
+      "how3": "Type the 6-digit code it shows below.",
+      "manual": "Can't scan? Type this key into the app by hand:",
+      "copy": "Copy key",
+      "copied": "Key copied",
+      "label": "Code shown by the app",
+      "hint": "6 digits, no spaces.",
+      "submit": "Check and continue",
+      "errors": {
+        "format": "Enter the 6 digits the app shows."
+      }
+    },
+    "ai": {
+      "title": "Connect an AI key",
+      "intro": "It explains problems in plain words. Optional: without it Vigía works the same and shows the technical notice.",
+      "codeNote": "Saving a key asks for a new 6-digit code. If you just used one, wait for it to change in your app."
+    },
+    "phone": {
+      "title": "Alerts on this phone",
+      "intro": "So Vigía can tell you when something fails. Optional: you can turn it on later in Settings.",
+      "active": "This phone already gets alerts."
+    },
+    "watcher": {
+      "title": "Outside watcher",
+      "intro": "An outside service, such as Healthchecks or Uptime Kuma, gets a signal from Vigía every few minutes and warns you if they stop. That way you find out even if the whole server goes off. Optional.",
+      "label": "Watcher address",
+      "hint": "Starts with https://",
+      "invalid": "Enter an address that starts with https://",
+      "save": "Save and continue",
+      "dialogTitle": "Save the outside watcher"
+    },
+    "done": {
+      "title": "All set",
+      "intro": "This is your server's status right now.",
+      "introNotGreen": "This is what Vigía sees now. You can go in anyway and look at it calmly.",
+      "checking": "Checking the server status…",
+      "submit": "Open the panel"
+    },
+    "errors": {
+      "generic": "It could not be completed. Try again.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "stateFailed": "Could not tell where the setup stands. Try again.",
+      "SETUP_NOT_PRIVATE": "This screen only opens from your private Tailscale network. Connect Tailscale on this device and try again.",
+      "SETUP_CODE_INVALID": "That code is not right. Check that you copied all of it.",
+      "SETUP_CODE_EXPIRED": "That code has expired. Ask for a new one on the server with “vigia setup-code”.",
+      "SETUP_CODE_BURNED": "The tries for this code are used up. Ask for a new one on the server with “vigia setup-code”.",
+      "SETUP_LOCKED": "The setup closed because of inactivity. Enter the code again.",
+      "SETUP_ALREADY_DONE": "The setup is already finished. Sign in with your user.",
+      "SETUP_TOTP_INVALID": "That code is not right. Enter the one the app shows now. After 5 failures the user has to be created again.",
+      "SETUP_USER_MISSING": "The user is not created yet. Go back one step.",
+      "HEARTBEAT_URL_INVALID": "That address won't work. It must start with https://"
     }
   }
 }

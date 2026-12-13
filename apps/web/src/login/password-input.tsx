@@ -9,10 +9,19 @@ interface Props {
   inputRef: Ref<HTMLInputElement>;
   onChange: (value: string) => void;
   onBlur: () => void;
+  /** `new-password` when choosing a password (the first-time wizard); otherwise the browser fills it in. */
+  autoComplete?: 'current-password' | 'new-password';
 }
 
 /** Password box with a button that shows or hides what was typed. */
-export function PasswordInput({ control, value, inputRef, onChange, onBlur }: Props) {
+export function PasswordInput({
+  control,
+  value,
+  inputRef,
+  onChange,
+  onBlur,
+  autoComplete = 'current-password',
+}: Props) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   return (
@@ -23,7 +32,7 @@ export function PasswordInput({ control, value, inputRef, onChange, onBlur }: Pr
         className="input"
         name="password"
         type={visible ? 'text' : 'password'}
-        autoComplete="current-password"
+        autoComplete={autoComplete}
         value={value}
         onChange={(event) => {
           onChange(event.target.value);

@@ -961,18 +961,18 @@
         "title": "Acción hecha",
         "text": "Avisa cuando alguien reinicia, para o arranca una app."
       },
-        "backup-failed": {
-          "title": "Copia fallida",
-          "text": "Avisa si una copia de seguridad falla o no se sube fuera de casa."
-        },
-        "backup-late": {
-          "title": "Copia retrasada",
-          "text": "Avisa si pasan muchas horas sin una copia de seguridad buena."
-        },
-        "restore-due": {
-          "title": "Probar restauración",
-          "text": "Te recuerda probar que una copia se puede restaurar."
-        }
+      "backup-failed": {
+        "title": "Copia fallida",
+        "text": "Avisa si una copia de seguridad falla o no se sube fuera de casa."
+      },
+      "backup-late": {
+        "title": "Copia retrasada",
+        "text": "Avisa si pasan muchas horas sin una copia de seguridad buena."
+      },
+      "restore-due": {
+        "title": "Probar restauración",
+        "text": "Te recuerda probar que una copia se puede restaurar."
+      }
     },
     "field": {
       "silenceMin": "No repetir en",
@@ -1276,6 +1276,116 @@
       "title": "No se han podido cargar las copias",
       "text": "Vigía no ha podido leer el estado de las copias. Prueba otra vez en un momento.",
       "retry": "Reintentar"
+    }
+  },
+  "setup": {
+    "title": "Configura Vigía",
+    "intro": "7 pasos, unos 10 minutos. Puedes volver atrás sin perder lo que ya has hecho.",
+    "steps": {
+      "address": "Dirección",
+      "user": "Usuario",
+      "totp": "Código",
+      "ai": "Clave IA",
+      "phone": "Móvil",
+      "watcher": "Vigilante",
+      "done": "Listo"
+    },
+    "stepper": {
+      "label": "Pasos de la configuración",
+      "done": "Hecho:",
+      "compact": "Paso {{n}} de {{total}} · {{name}}"
+    },
+    "actions": {
+      "back": "Atrás",
+      "next": "Seguir",
+      "skip": "Saltar este paso",
+      "retry": "Reintentar"
+    },
+    "code": {
+      "title": "Escribe el código de instalación",
+      "intro": "Lo mostró la terminal al instalar Vigía. Solo sirve una vez. Si ya no lo ves, pide otro en el servidor con «vigia setup-code».",
+      "label": "Código de instalación",
+      "hint": "12 caracteres, con o sin guiones.",
+      "submit": "Comprobar código",
+      "required": "Escribe el código de instalación."
+    },
+    "address": {
+      "title": "Esta es la dirección de tu panel",
+      "intro": "Ya la elegiste al instalar. Apúntala: es la que usarás para entrar.",
+      "label": "Dirección",
+      "submit": "Es correcta, seguir",
+      "mode": {
+        "tailscale": "Nombre de Tailscale, con certificado automático.",
+        "cloudflare": "Dominio propio, con certificado de Cloudflare."
+      }
+    },
+    "user": {
+      "title": "Crea tu usuario",
+      "intro": "Será el único usuario del panel.",
+      "usernameHint": "De 3 a 32 caracteres: letras, cifras, punto, guion o guion bajo.",
+      "passwordHint": "Mínimo 12 caracteres. Un gestor de contraseñas te ayuda a crearla y a guardarla.",
+      "submit": "Seguir",
+      "errors": {
+        "username": "Usa de 3 a 32 caracteres: letras, cifras, punto, guion o guion bajo.",
+        "password": "Escribe una contraseña de al menos 12 caracteres."
+      }
+    },
+    "totp": {
+      "title": "Activa el código de 6 cifras",
+      "intro": "Para entrar pediremos tu contraseña y un código que cambia cada 30 segundos. Así, aunque alguien vea tu contraseña, no puede entrar sin tu móvil.",
+      "qrLabel": "Código QR para añadir Vigía a tu app de códigos",
+      "how1": "Abre tu app de códigos, por ejemplo Contraseñas del iPhone, Google Authenticator o 2FAS.",
+      "how2": "Añade una cuenta nueva y escanea este QR con la cámara.",
+      "how3": "Escribe abajo el código de 6 cifras que aparece.",
+      "manual": "¿No puedes escanear? Escribe esta clave a mano en la app:",
+      "copy": "Copiar clave",
+      "copied": "Clave copiada",
+      "label": "Código que muestra la app",
+      "hint": "6 cifras, sin espacios.",
+      "submit": "Comprobar y seguir",
+      "errors": {
+        "format": "Escribe las 6 cifras que muestra la app."
+      }
+    },
+    "ai": {
+      "title": "Conecta una clave de IA",
+      "intro": "Sirve para explicar los problemas en palabras normales. Es opcional: sin ella Vigía funciona igual y muestra el aviso técnico.",
+      "codeNote": "Guardar una clave pide un código de 6 cifras nuevo. Si acabas de usar uno, espera a que cambie en tu app."
+    },
+    "phone": {
+      "title": "Avisos en este móvil",
+      "intro": "Para que Vigía te avise cuando algo falle. Es opcional: puedes activarlo después en Ajustes.",
+      "active": "Este móvil ya recibe avisos."
+    },
+    "watcher": {
+      "title": "Vigilante externo",
+      "intro": "Un servicio de fuera, como Healthchecks o Uptime Kuma, recibe una señal de Vigía cada pocos minutos y te avisa si dejan de llegar. Así te enteras aunque el servidor entero se apague. Es opcional.",
+      "label": "Dirección del vigilante",
+      "hint": "Empieza por https://",
+      "invalid": "Escribe una dirección que empiece por https://",
+      "save": "Guardar y seguir",
+      "dialogTitle": "Guardar el vigilante externo"
+    },
+    "done": {
+      "title": "Todo listo",
+      "intro": "Este es el estado de tu servidor ahora mismo.",
+      "introNotGreen": "Esto es lo que Vigía ve ahora. Puedes entrar igual y mirarlo con calma.",
+      "checking": "Mirando el estado del servidor…",
+      "submit": "Entrar al panel"
+    },
+    "errors": {
+      "generic": "No se ha podido completar. Vuelve a probar.",
+      "network": "No se ha podido conectar con el servidor. Revisa tu conexión y vuelve a probar.",
+      "stateFailed": "No se ha podido saber en qué punto está la configuración. Vuelve a probar.",
+      "SETUP_NOT_PRIVATE": "Esta pantalla solo se abre desde tu red privada de Tailscale. Conecta Tailscale en este aparato y reintenta.",
+      "SETUP_CODE_INVALID": "Ese código no es correcto. Revisa que lo has copiado entero.",
+      "SETUP_CODE_EXPIRED": "Ese código ha caducado. Pide uno nuevo en el servidor con «vigia setup-code».",
+      "SETUP_CODE_BURNED": "Se han gastado los intentos de este código. Pide uno nuevo en el servidor con «vigia setup-code».",
+      "SETUP_LOCKED": "La configuración se ha cerrado por inactividad. Escribe el código otra vez.",
+      "SETUP_ALREADY_DONE": "La configuración ya está terminada. Entra con tu usuario.",
+      "SETUP_TOTP_INVALID": "Ese código no es correcto. Escribe el que muestra ahora la app. Tras 5 fallos hay que crear el usuario otra vez.",
+      "SETUP_USER_MISSING": "Falta crear el usuario. Vuelve al paso anterior.",
+      "HEARTBEAT_URL_INVALID": "Esa dirección no vale. Tiene que empezar por https://"
     }
   }
 }

@@ -11,7 +11,7 @@ interface Props {
   id: string;
   label: string;
   error?: string | undefined;
-  hint?: string;
+  hint?: string | undefined;
   /** Draws the input, spreading the control props onto it. */
   children: (control: FieldControl) => ReactNode;
 }
