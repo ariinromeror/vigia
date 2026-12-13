@@ -596,3 +596,9 @@
 2. **¿Por qué no se cambió la función que detecta caídas, aunque era lo más fácil?** Las alertas usan esa misma función: cambiarla habría avisado por cada reinicio. Se añadió una función aparte solo para la línea de tiempo, y una prueba lo detectó a tiempo.
 3. **¿Por qué no se encendieron los avisos al móvil para probarlos?** Los había apagado Arin; encenderlos manda avisos reales a su teléfono. Se anota como pendiente y se pide permiso, en vez de decidir por él.
 
+
+## Bloque 9 · Paso 1 — Plan de la instalación por otra persona
+**Qué y por qué:** se planeó cómo otra persona instala Vigía en su servidor con una sola orden y un asistente en el navegador. Al leer lo hecho salieron cosas que solo valían para el servidor de Arin (rutas con su nombre, copias que exigían R2, un dominio propio con Cloudflare), y el plan las vuelve configurables. Son 8 pasos: primero el asistente, luego el instalador, luego actualizar y desinstalar, y al final pruebas en una máquina virtual limpia.
+1. **¿Por qué el dominio se elige en la terminal y no en el asistente, como decía el mapa?** El asistente se abre por HTTPS, y para eso ya tiene que existir un nombre con certificado. Por eso el instalador lo pregunta antes y el asistente solo lo enseña y lo confirma.
+2. **¿Por qué el asistente pide un código que sale en la terminal?** Cualquiera de la red privada podría abrir la web antes que el dueño y quedarse con el panel. El código solo lo ve quien instaló, sirve una vez, caduca en 24 horas y se quema tras 10 intentos.
+3. **¿Qué pasa si una actualización rompe algo después de cambiar la base de datos?** Antes de actualizar se guarda una copia de la base. Si la versión nueva no arranca, se vuelve a la anterior y, si la base ya había cambiado, se restaura esa copia, para que la versión vieja encuentre los datos como los dejó.
