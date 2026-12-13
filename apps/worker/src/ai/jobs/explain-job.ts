@@ -61,7 +61,7 @@ export async function explainOne(
     if (error instanceof AiError) {
       if (error.code === 'AI_NO_QUOTA') return 'no-quota';
       if (error.code === 'AI_KEY_MISSING') return 'off';
-      deps.log(`worker: EXPLAIN_FAILED ${error.code}`);
+      deps.log(`worker: EXPLAIN_FAILED ${error.code} (${error.message})`);
       return 'failed';
     }
     deps.log(`worker: EXPLAIN_FAILED ${error instanceof Error ? error.name : 'error'}`);

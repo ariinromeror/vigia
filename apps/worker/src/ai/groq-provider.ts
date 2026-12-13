@@ -47,8 +47,9 @@ export function createGroqCompleter(options: GroqOptions): Completer {
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
-      } catch {
-        throw new AiError('AI_PROVIDER_DOWN', 'groq request failed (network or timeout)');
+      } catch (error) {
+        const why = error instanceof Error ? error.name : 'unknown';
+        throw new AiError('AI_PROVIDER_DOWN', `groq request failed (${why})`);
       }
       if (res.status === 429) throw new AiError('AI_NO_QUOTA', 'groq rate limit reached');
       if (res.status === 401 || res.status === 403) {

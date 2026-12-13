@@ -142,4 +142,12 @@ describe('explainOne', () => {
     ).toBe('failed');
     expect(logs.join()).toContain('EXPLAIN_FAILED');
   });
+
+  it('the log says why the provider failed', async () => {
+    const { d, serverId } = await setup();
+    const logs: string[] = [];
+    const run: RunAi = () => Promise.reject(new AiError('AI_PROVIDER_DOWN', 'groq answered 500'));
+    await explainOne({ db: d, serverId, now, run, log: (m) => logs.push(m) }, problem, 'es');
+    expect(logs.join()).toContain('groq answered 500');
+  });
 });
