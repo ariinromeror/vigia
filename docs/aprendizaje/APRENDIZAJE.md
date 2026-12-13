@@ -546,3 +546,9 @@
 1. **¿Por qué un fallo silencioso es peor que uno ruidoso?** Porque el botón parecía roto y no había pista de dónde mirar. Un mensaje que dice qué proveedor falló y con qué código ahorra horas.
 2. **¿Cómo se evita que un servicio externo cambie y rompa la app sin avisar?** Poniendo el nombre del modelo en un solo sitio, con una prueba que lo fija y una nota con la fecha de revisión, y registrando el código de respuesta (aquí un 404).
 3. **¿Por qué comprobar el compose con una prueba y no a ojo?** Una variable que falta en el archivo solo se nota en producción. Una prueba que lea el archivo avisa antes de desplegar.
+
+## Bloque 8 · Paso 1 — Plan de apps, copias y blindaje
+**Qué y por qué:** se decidió con Arin qué apps vigila el servidor (job-ops dentro, su web arinromero.com desde fuera) y dónde va la copia externa (Cloudflare R2). Las copias las hace un programa propio que se enciende solo de noche, cifra con una clave cuya parte privada nunca está en el servidor y deja constancia en la base para que el panel avise si falla.
+1. **¿Por qué el servidor solo tiene la clave pública de las copias?** Con la pública se puede cifrar pero no abrir. Si roban el portátil o alguien entra, las copias, también las de casa, siguen siendo ilegibles; la privada está en papel y en el ordenador de Arin.
+2. **¿Por qué la copia la lanza un temporizador del sistema y no el worker?** El worker está siempre encendido y no debe tocar archivos del servidor ni guardar la clave de R2. Un contenedor de un solo uso gasta 0 MB el resto del día y tiene solo los permisos que necesita.
+3. **¿Qué se hace para que un atacante con el servidor no borre las copias externas?** El token de R2 solo sirve para un bucket, y se activa el bloqueo del bucket con retención para que nadie pueda borrar los objetos antes de tiempo, ni siquiera con ese token.
