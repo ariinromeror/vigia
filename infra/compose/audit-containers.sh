@@ -4,6 +4,8 @@
 # Exceptions live in audit-exceptions.txt (one per line, with a reason). Exits 1 on any failure.
 # Usage (on the server): sudo bash audit-containers.sh
 set -euo pipefail
+# report() never fails, so A && B || C is safe here.
+# shellcheck disable=SC2015
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 exceptions="$here/audit-exceptions.txt"
