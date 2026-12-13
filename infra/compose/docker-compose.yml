@@ -5,6 +5,9 @@
 # The gatekeeper is the only service that mounts the Docker socket and the host
 # read-only views (/proc, /sys, /); the API asks it over vigia_net, signed with
 # VIGIA_GATEKEEPER_SECRET. test-app is a throwaway target the panel may manage.
+# backup (profile backup) and restore-db (profile restore) are not started by `up -d`:
+# the nightly systemd timer runs `backup run`, and restore-test.sh starts restore-db
+# (an in-memory Postgres that lives seconds) for the restore test.
 name: vigia
 
 networks:
@@ -212,3 +215,77 @@ services:
     # No no-new-privileges here: Linux ignores the binary's file capability under it,
     # and Caddy runs as a non-root user that needs it to bind 443. The bounding set is
     # only NET_BIND_SERVICE, so nothing more can be gained (ADR 0002).
+
+  backup:
+    image: ghcr.io/ariinromeror/vigia-backup:${VIGIA_VERSION}
+    profiles: [backup]
+    command: ["run"]
+    restart: "no"
+    # uid 1000 is arin on the server: it owns /var/backups/vigia and reads job-ops data.
+    user: "1000:1000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://vigia_backup:${VIGIA_BACKUP_DB_PASSWORD}@db:5432/vigia
+      VIGIA_BACKUP_AGE_RECIPIENT: ${VIGIA_BACKUP_AGE_RECIPIENT}
+      VIGIA_R2_ENDPOINT: ${VIGIA_R2_ENDPOINT}
+      VIGIA_R2_BUCKET: ${VIGIA_R2_BUCKET}
+      VIGIA_R2_ACCESS_KEY_ID: ${VIGIA_R2_ACCESS_KEY_ID}
+      VIGIA_R2_SECRET_ACCESS_KEY: ${VIGIA_R2_SECRET_ACCESS_KEY}
+      BACKUP_DIR: /backups
+      JOBOPS_DATA_DIR: /jobops-data
+      SERVER_ID: ${VIGIA_SERVER_ID}
+      # Always set; only the restore-test command uses it, `run` ignores it.
+      RESTORE_DATABASE_URL: postgres://restore@restore-db:5432/restore
+    volumes:
+      - /var/backups/vigia:/backups
+      # Read-write on purpose: a hot copy of a SQLite database in WAL mode needs to open
+      # the -shm/-wal files, which fails on a read-only mount. Try :ro later; if the copy
+      # fails with a "readonly database" error, that is why.
+      - /home/arin/job-ops/data:/jobops-data
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # One-shot job: the image healthcheck does not apply.
+    healthcheck:
+      disable: true
+    networks:
+      - vigia_net
+
+  restore-db:
+    # Same image as db. Lives only in memory for the restore test and is removed after it.
+    image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    profiles: [restore]
+    restart: "no"
+    environment:
+      POSTGRES_USER: restore
+      POSTGRES_DB: restore
+      # Trust is acceptable here: it only listens on vigia_net, holds no real secret
+      # and exists for a few seconds. Never publish a port for this service.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=10"]
+    tmpfs:
+      - /var/lib/postgresql
+      - /var/run/postgresql
+      - /tmp
+    read_only: true
+    shm_size: 64m
+    mem_limit: 256m
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, FOWNER, DAC_READ_SEARCH]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U restore -d restore"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+    networks:
+      - vigia_net

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Vigia backup every night at 04:00
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target

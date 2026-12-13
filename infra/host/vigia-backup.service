@@ -1,0 +1,14 @@
+# Nightly Vigia backup. Failures show in journald (journalctl -u vigia-backup) with the
+# BACKUP_* error code printed by the backup program; the web panel also raises an alert.
+# /var/backups/vigia must belong to uid 1000 because the container runs as 1000:1000.
+[Unit]
+Description=Vigia nightly backup
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStartPre=/usr/bin/install -d -o 1000 -g 1000 -m 700 /var/backups/vigia
+ExecStart=/usr/bin/docker compose --project-directory /opt/vigia -f /opt/vigia/docker-compose.yml --env-file /opt/vigia/.env --profile backup run --rm -T backup run
+TimeoutStartSec=30min
