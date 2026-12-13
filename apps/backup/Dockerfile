@@ -40,7 +40,7 @@ FROM base AS runtime
 # Upgrade the packages of the pinned base that have fixes released, then add the
 # tools the backup needs: age (encryption) and the libraries pg_dump links against.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache age tar lz4-libs zstd-libs libxml2 icu-libs krb5-libs openssl
+    && apk add --no-cache age tar lz4-libs zstd-libs libxml2 icu-libs krb5-libs libldap openssl
 COPY --from=pgtools /usr/local/bin/pg_dump /usr/local/bin/pg_restore /usr/local/bin/
 COPY --from=pgtools /usr/local/lib/libpq.so* /usr/local/lib/
 # Fail the build now, not at 04:00, if a tool cannot start.
