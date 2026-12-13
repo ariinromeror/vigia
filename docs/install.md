@@ -19,6 +19,16 @@ wizard and ends with a green status light.
 The installer only looks at your server and adds Vigia. It does not change SSH, the firewall, Docker
 or Tailscale. If something is missing it stops with an error code (see [Common problems](#common-problems)).
 
+## 0. Update the server
+
+A fresh server usually has pending security updates, and Vigia's status light turns amber for them.
+Do this first, and restart if it asks you to:
+
+```bash
+sudo apt update && sudo apt upgrade -y
+[ -f /var/run/reboot-required ] && sudo reboot
+```
+
 ## 1. Install Docker
 
 Follow the official guide for your system and stop after the "verify" step:
@@ -112,21 +122,30 @@ no more codes can be made.
 
 ## 5. The first-run wizard
 
-On a device in your tailnet, open the address. Seven steps:
+On a device in your tailnet, open the address. The device must use Tailscale's DNS (MagicDNS on in the
+console, and "Use Tailscale DNS settings" on in the device's Tailscale app); if the name does not
+resolve, that is the reason. First it asks for the **setup code** (spaces, dashes and
+capitals do not matter). Then seven steps:
 
-1. **Code**: type the setup code (spaces, dashes and capitals do not matter).
-2. **Address**: confirms the address you chose in the installer.
-3. **User**: choose a user name and a password.
-4. **Authenticator**: scan the QR with an authenticator app (or copy the key) and type the 6-digit code.
+1. **Address**: confirms the address you chose in the installer.
+2. **User**: choose a user name and a password.
+3. **Code**: scan the QR with an authenticator app (or copy the key) and type the 6-digit code.
    This creates the only user and signs you in.
-5. **AI key** (optional): paste a key from a provider to get plain-language explanations of problems.
-6. **Phone alerts** (optional): install the panel on your phone and turn on notifications.
-7. **External watcher** (optional): an `https://` link from a monitoring service (for example Healthchecks)
+4. **AI key** (optional): paste a key from a provider to get plain-language explanations of problems.
+5. **Phone** (optional): install the panel on your phone and turn on notifications.
+6. **Watcher** (optional): an `https://` link from a monitoring service (for example Healthchecks)
    that Vigia pings, so you are warned if the whole server goes silent.
+7. **Done**: shows the status light.
 
-Steps 5 to 7 can be skipped and done later in **Settings**. The last screen shows the status light.
-Green means everything is healthy; if it is not green it lists the reasons and lets you in anyway.
+Steps 4 to 6 can be skipped and done later in **Settings**. Green means everything is healthy; if it is
+not green it lists the reasons and lets you in anyway.
 After "Done" the wizard is closed for good: the address goes straight to the login.
+
+**The first minutes can show a few "problems".** While Vigia starts for the first time, some containers
+write messages that look like errors (for example the database's first-start warnings, or the watcher
+failing to reach the panel for a few seconds before it is ready). Vigia records them. Open **Problems**,
+read them, and press **Mark as resolved** on the ones that are only start-up noise; the light goes green after the
+next check (about a minute). If a problem comes back after you resolved it, it is real.
 
 ## Daily use
 
