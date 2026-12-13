@@ -11,6 +11,7 @@ import { registerBackupsRoutes } from './backups/backups-routes.ts';
 import { registerAuditRoutes } from './audit/audit-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerConnectionsRoutes } from './connections/connections-routes.ts';
+import { registerHeartbeatUrlRoutes } from './connections/heartbeat-url-routes.ts';
 import { httpProbe } from './connections/test-connection.ts';
 import type { ConnectionProbe } from './connections/test-connection.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
@@ -41,6 +42,7 @@ import { createLogRelay } from './live/log-relay.ts';
 import { registerLiveRoute } from './live/live-route.ts';
 import { registerTrafficLightRoute } from './status/traffic-light-route.ts';
 import { createTrafficLightService } from './status/traffic-light-service.ts';
+import { registerSetupRoutes } from './setup/setup-routes.ts';
 import { registerWeb } from './web/serve-web.ts';
 
 export interface ServerOptions {
@@ -81,6 +83,7 @@ export async function buildServer(
   registerCsrf(app, config);
   registerHealth(app, db);
   registerAuthRoutes(app, { db, serverId, config, clock });
+  registerSetupRoutes(app, { db, serverId, config, clock });
   registerHostStatusRoute(app, latest);
   registerHistoryRoutes(app, { db, serverId, clock });
   registerChecksRoutes(app, { db, serverId, clock });
@@ -91,6 +94,7 @@ export async function buildServer(
   const lock = createCodeLock();
   registerActionsRoutes(app, { db, serverId, config, clock, lock });
   registerConnectionsRoutes(app, { db, serverId, config, clock, lock, probe: options.probe ?? httpProbe });
+  registerHeartbeatUrlRoutes(app, { db, serverId, config, clock, lock });
   const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });
   // Open log streams to the gatekeeper end with the server.
   app.addHook('onClose', () => {

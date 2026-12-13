@@ -21,6 +21,7 @@ import { runTrends } from './trends/trends-job.ts';
 import { startInternetCron } from './internet/internet-cron.ts';
 import { startHeartbeatCron } from './heartbeat/heartbeat-cron.ts';
 import { heartbeatOnce } from './heartbeat/heartbeat.ts';
+import { resolveHeartbeatUrl } from './heartbeat/heartbeat-url.ts';
 import { createOutageTracker } from './internet/outages.ts';
 import { closeEndedMaintenance } from './maintenance/close-ended-maintenance.ts';
 import { startMaintenanceCron } from './maintenance/maintenance-cron.ts';
@@ -95,8 +96,14 @@ async function main(): Promise<void> {
           }),
       })
     : () => undefined;
-  const stopHeartbeat = startHeartbeatCron(() =>
-    heartbeatOnce({ db, serverId: server.id, url: config.heartbeatUrl ?? null, fetch, now }),
+  const stopHeartbeat = startHeartbeatCron(async () =>
+    heartbeatOnce({
+      db,
+      serverId: server.id,
+      url: await resolveHeartbeatUrl(db, server.id, config.masterKey, config.heartbeatUrl ?? null),
+      fetch,
+      now,
+    }),
   );
   const stopMaintenance = startMaintenanceCron(() => closeEndedMaintenance(db, server.id, now()));
   const stopBackups = startBackupCron(() => runBackupWatch({ db, serverId: server.id, now: now(), log }));

@@ -14,6 +14,7 @@ export interface Config {
   gatekeeperIp?: string;
   gatekeeperUrl?: string;
   domain: string;
+  tlsMode: 'tailscale' | 'cloudflare';
   sessionCookieName: string;
   trustProxy: string | false;
   vapidPublicKey?: string;
@@ -68,6 +69,12 @@ const schema = z
       z.url({ error: 'VIGIA_GATEKEEPER_URL must be a url' }).optional(),
     ),
     VIGIA_DOMAIN: z.preprocess(blankIsMissing, required('VIGIA_DOMAIN')),
+    VIGIA_TLS_MODE: z.preprocess(
+      blankIsMissing,
+      z
+        .enum(['tailscale', 'cloudflare'], { error: 'VIGIA_TLS_MODE must be tailscale or cloudflare' })
+        .default('cloudflare'),
+    ),
     SESSION_COOKIE_NAME: z.preprocess(blankIsMissing, z.string().default('__Host-vigia_session')),
     TRUST_PROXY: z.preprocess(blankIsMissing, z.string().optional()),
     VAPID_PUBLIC_KEY: z.preprocess(blankIsMissing, z.string().optional()),
@@ -108,6 +115,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     ...(e.VIGIA_GATEKEEPER_IP !== undefined && { gatekeeperIp: e.VIGIA_GATEKEEPER_IP }),
     ...(e.VIGIA_GATEKEEPER_URL !== undefined && { gatekeeperUrl: e.VIGIA_GATEKEEPER_URL }),
     domain: e.VIGIA_DOMAIN,
+    tlsMode: e.VIGIA_TLS_MODE,
     sessionCookieName: e.SESSION_COOKIE_NAME,
     ...(e.VAPID_PUBLIC_KEY !== undefined && { vapidPublicKey: e.VAPID_PUBLIC_KEY }),
     trustProxy: e.TRUST_PROXY === undefined || e.TRUST_PROXY === 'false' ? false : e.TRUST_PROXY,

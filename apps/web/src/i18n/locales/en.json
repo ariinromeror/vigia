@@ -1167,6 +1167,10 @@
         "removed": "Removed the «{{provider}}» key",
         "test": "Tested the «{{provider}}» key"
       },
+      "heartbeat": {
+        "saved": "Saved the outside watcher address",
+        "removed": "Removed the outside watcher address"
+      },
       "problem": "Marked «{{title}}» as {{status}}"
     }
   },

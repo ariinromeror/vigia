@@ -44,3 +44,19 @@ export type { ActionRequest, ActionResult } from './actions.ts';
 export { redactSecrets } from './redact/index.ts';
 export type { RedactResult } from './redact/index.ts';
 export * from './backups/index.ts';
+export {
+  SetupAddressSchema,
+  SetupPhaseSchema,
+  SetupStateSchema,
+  SetupTotpBodySchema,
+  SetupUserBodySchema,
+  UnlockBodySchema,
+} from './setup/setup-schemas.ts';
+export type {
+  SetupAddress,
+  SetupPhase,
+  SetupState,
+  SetupTotpBody,
+  SetupUserBody,
+  UnlockBody,
+} from './setup/setup-schemas.ts';

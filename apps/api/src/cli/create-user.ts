@@ -5,7 +5,8 @@ import { normalizeUsername, UsernameError } from '../auth/username.ts';
 import { ConfigError, loadConfig } from '../config.ts';
 import { closeDb, createDb, DatabaseError, MigrationError, runMigrations, users } from '@vigia/db';
 import type { Db } from '@vigia/db';
-import { CryptoError, encrypt } from '../security/crypto.ts';
+import { CryptoError } from '../security/crypto.ts';
+import { FirstUserError, insertFirstUser } from '../auth/first-user.ts';
 import { createTerminalPrompt, PromptError } from './prompt.ts';
 import type { Prompt } from './prompt.ts';
 
@@ -56,11 +57,11 @@ export async function createUser(deps: CreateUserDeps): Promise<void> {
   deps.print('Scan this QR code with your authenticator app:');
   deps.print(qr);
   const step = await confirmCode(deps, secret);
-  await deps.db.insert(users).values({
+  await insertFirstUser(deps.db, deps.masterKey, {
     username,
     passwordHash: await hashPassword(password),
-    totpSecretEnc: encrypt(secret, deps.masterKey),
-    totpLastStep: step,
+    totpSecret: secret,
+    step,
   });
   deps.print(`User "${username}" created.`);
 }
@@ -69,6 +70,7 @@ const KNOWN_ERRORS = [
   ConfigError,
   UsernameError,
   CreateUserError,
+  FirstUserError,
   DatabaseError,
   MigrationError,
   CryptoError,

@@ -7,3 +7,4 @@ export * from './alerts.ts';
 export * from './audit.ts';
 export * from './ai.ts';
 export * from './backups.ts';
+export * from './setup.ts';

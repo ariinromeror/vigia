@@ -19,3 +19,12 @@ export async function setSetting(db: Db, serverId: string, key: string, value: u
     .values({ serverId, key, ...values })
     .onConflictDoUpdate({ target: [appSettings.serverId, appSettings.key], set: values });
 }
+
+/** Removes one setting; true when it existed. */
+export async function deleteSetting(db: Db, serverId: string, key: string): Promise<boolean> {
+  const rows = await db
+    .delete(appSettings)
+    .where(and(eq(appSettings.serverId, serverId), eq(appSettings.key, key)))
+    .returning();
+  return rows.length > 0;
+}

@@ -10,9 +10,9 @@ import { createLoginAlerts } from './login-alerts.ts';
 import { createSession, deleteSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 
-const COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const;
+export const COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const;
 
-function toInfo(s: Pick<SessionContext, 'username' | 'csrfToken' | 'expiresAt'>): SessionInfo {
+export function toInfo(s: Pick<SessionContext, 'username' | 'csrfToken' | 'expiresAt'>): SessionInfo {
   return { username: s.username, csrfToken: s.csrfToken, expiresAt: s.expiresAt.toISOString() };
 }
 

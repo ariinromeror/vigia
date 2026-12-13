@@ -56,6 +56,13 @@ describe('loadConfig', () => {
     expect(config.trustProxy).toBe('172.30.0.1');
   });
 
+  it('reads VIGIA_TLS_MODE and defaults to cloudflare', () => {
+    expect(loadConfig(testEnv()).tlsMode).toBe('cloudflare');
+    expect(loadConfig(testEnv({ VIGIA_TLS_MODE: '' })).tlsMode).toBe('cloudflare');
+    expect(loadConfig(testEnv({ VIGIA_TLS_MODE: 'tailscale' })).tlsMode).toBe('tailscale');
+    expect(messageOf(() => loadConfig(testEnv({ VIGIA_TLS_MODE: 'nginx' })))).toContain('VIGIA_TLS_MODE');
+  });
+
   it('reads the VAPID public key and treats blank as unset', () => {
     expect(loadConfig(testEnv({ VAPID_PUBLIC_KEY: 'BPublicKey' })).vapidPublicKey).toBe('BPublicKey');
     expect(loadConfig(testEnv({ VAPID_PUBLIC_KEY: '' })).vapidPublicKey).toBeUndefined();

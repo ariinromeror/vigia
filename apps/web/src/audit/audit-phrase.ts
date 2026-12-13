@@ -114,6 +114,10 @@ export function auditPhrase(entry: AuditEntry, t: TFunction): string {
       return t('audit.phrase.connection.removed', { provider: entry.target ?? '' });
     case 'connection.test':
       return t('audit.phrase.connection.test', { provider: entry.target ?? '' });
+    case 'heartbeat.saved':
+      return t('audit.phrase.heartbeat.saved');
+    case 'heartbeat.removed':
+      return t('audit.phrase.heartbeat.removed');
     case 'problem.status':
       return t('audit.phrase.problem', {
         title: text(detail.title),

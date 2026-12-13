@@ -8,7 +8,7 @@ export { activeMaintenance } from './alerts/maintenance.ts';
 export { AlertStoreError, raiseAlert } from './alerts/raise-alert.ts';
 export type { RaiseResult } from './alerts/raise-alert.ts';
 export { getRuleConfig } from './alerts/rule-config.ts';
-export { getSetting, setSetting } from './alerts/app-setting.ts';
+export { deleteSetting, getSetting, setSetting } from './alerts/app-setting.ts';
 export { AuditWriteError, writeAudit } from './audit/write-audit.ts';
 export { AUDIT_PAGE_SIZE, listAudit } from './audit/list-audit.ts';
 export { ensureApiRole, RoleSetupError } from './roles/ensure-api-role.ts';

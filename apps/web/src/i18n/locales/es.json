@@ -1167,6 +1167,10 @@
         "removed": "Quitó la clave de «{{provider}}»",
         "test": "Probó la clave de «{{provider}}»"
       },
+      "heartbeat": {
+        "saved": "Guardó la dirección del vigilante externo",
+        "removed": "Quitó la dirección del vigilante externo"
+      },
       "problem": "Marcó como {{status}} «{{title}}»"
     }
   },
