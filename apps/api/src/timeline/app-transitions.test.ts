@@ -48,6 +48,11 @@ describe('detectQuickRestarts', () => {
     expect(r).toEqual(['web']);
   });
 
+  it('a restart caught while restarting counts too', () => {
+    const r = detectQuickRestarts([app('web', 'running', true, 2)], [app('web', 'restarting', true, 3)]);
+    expect(r).toEqual(['web']);
+  });
+
   it('the same count is not a restart', () => {
     expect(detectQuickRestarts([app('web', 'running', true, 2)], [app('web', 'running', true, 2)])).toEqual([]);
   });

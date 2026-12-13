@@ -24,8 +24,8 @@ export function detectAppDowns(prev: AppInfo[] | null, next: AppInfo[]): AppDown
 }
 
 /**
- * Apps that crashed and came back between two snapshots (running both times, restart count up).
- * Those never show as down, so the timeline records them as a short period.
+ * Apps that crashed and restarted between two snapshots (restart count up, never seen exited or dead).
+ * They show as running or restarting, never as down, so the timeline records a short period.
  */
 export function detectQuickRestarts(prev: AppInfo[] | null, next: AppInfo[]): string[] {
   if (!prev) return [];
@@ -33,7 +33,7 @@ export function detectQuickRestarts(prev: AppInfo[] | null, next: AppInfo[]): st
   return next
     .filter((app) => {
       const old = before.get(app.name);
-      return !!old && app.manageable && old.manageable && old.state === 'running' && app.state === 'running'
+      return !!old && app.manageable && old.manageable && !DOWN_STATES.has(old.state) && !DOWN_STATES.has(app.state)
         && app.restartCount > old.restartCount;
     })
     .map((app) => app.name);
