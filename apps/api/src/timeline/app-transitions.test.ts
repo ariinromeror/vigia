@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppInfo } from '@vigia/shared';
-import { detectAppDowns } from './app-transitions.ts';
+import { detectAppDowns, detectQuickRestarts } from './app-transitions.ts';
 
 function app(name: string, state: AppInfo['state'], manageable = true, restartCount = 0): AppInfo {
   return {
@@ -40,24 +40,24 @@ describe('detectAppDowns', () => {
   it('first snapshot does nothing', () => {
     expect(detectAppDowns(null, [app('web', 'exited')])).toEqual({ opened: [], closed: [] });
   });
+});
 
-  it('running to restarting opens', () => {
-    const r = detectAppDowns([app('web', 'running')], [app('web', 'restarting')]);
-    expect(r).toEqual({ opened: ['web'], closed: [] });
+describe('detectQuickRestarts', () => {
+  it('running both times with a higher count is a quick restart', () => {
+    const r = detectQuickRestarts([app('web', 'running', true, 2)], [app('web', 'running', true, 3)]);
+    expect(r).toEqual(['web']);
   });
 
-  it('restarting back to running closes', () => {
-    const r = detectAppDowns([app('web', 'restarting')], [app('web', 'running')]);
-    expect(r).toEqual({ opened: [], closed: ['web'] });
+  it('the same count is not a restart', () => {
+    expect(detectQuickRestarts([app('web', 'running', true, 2)], [app('web', 'running', true, 2)])).toEqual([]);
   });
 
-  it('a quick restart between snapshots opens and closes', () => {
-    const r = detectAppDowns([app('web', 'running', true, 2)], [app('web', 'running', true, 3)]);
-    expect(r).toEqual({ opened: ['web'], closed: ['web'] });
+  it('an app seen down is left to detectAppDowns', () => {
+    expect(detectQuickRestarts([app('web', 'exited', true, 2)], [app('web', 'running', true, 3)])).toEqual([]);
   });
 
-  it('same restart count while running does nothing', () => {
-    const r = detectAppDowns([app('web', 'running', true, 2)], [app('web', 'running', true, 2)]);
-    expect(r).toEqual({ opened: [], closed: [] });
+  it('non manageable and the first snapshot are ignored', () => {
+    expect(detectQuickRestarts([app('db', 'running', false, 0)], [app('db', 'running', false, 1)])).toEqual([]);
+    expect(detectQuickRestarts(null, [app('web', 'running', true, 1)])).toEqual([]);
   });
 });

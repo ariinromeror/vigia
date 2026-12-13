@@ -2,7 +2,7 @@ import type { AppsSnapshot } from '@vigia/shared';
 import { closeTimelinePeriod, insertTimelineEvent } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import type { ChangedTopic } from '../ingest/events-route.ts';
-import { detectAppDowns } from './app-transitions.ts';
+import { detectAppDowns, detectQuickRestarts } from './app-transitions.ts';
 
 export interface AppTransitionDeps {
   db: Db;
@@ -17,6 +17,10 @@ export async function recordAppTransitions(
   next: AppsSnapshot,
 ): Promise<void> {
   const { opened, closed } = detectAppDowns(previous, next.apps);
+  // A crash and restart between two snapshots opens and closes a period in one go.
+  const quick = detectQuickRestarts(previous, next.apps);
+  opened.push(...quick);
+  closed.push(...quick);
   const at = new Date(next.at);
   for (const name of opened) {
     await insertTimelineEvent(deps.db, {
