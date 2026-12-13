@@ -1,0 +1,45 @@
+name: Release
+
+# Creating a tag v* publishes a release: the install bundle, its checksums and install.sh.
+# The images already exist in GHCR (CI pushes them on every commit to main, tagged with the short sha).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REGISTRY: ghcr.io/ariinromeror
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the six images of this commit exist
+        run: |
+          set -euo pipefail
+          sha="${GITHUB_SHA::7}"
+          for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample; do
+            docker manifest inspect "$REGISTRY/$image:$sha" >/dev/null \
+              || { echo "::error::$REGISTRY/$image:$sha does not exist; tag a commit of main whose CI finished"; exit 1; }
+          done
+      - name: Lint and test the installer
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y bats shellcheck
+          shellcheck -x infra/install/*.sh infra/install/vigia infra/install/lib/*.sh
+          bats infra/install/tests
+      - name: Build the bundle
+        run: bash infra/install/make-bundle.sh "${GITHUB_SHA::7}" "$GITHUB_REF_NAME" dist
+      - name: Publish the release
+        run: |
+          set -euo pipefail
+          flags=()
+          [[ "$GITHUB_REF_NAME" != *-* ]] || flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes "${flags[@]}" \
+            dist/install.sh dist/vigia-bundle.tar.gz dist/SHA256SUMS

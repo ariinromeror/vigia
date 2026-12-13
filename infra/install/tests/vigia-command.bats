@@ -29,12 +29,6 @@ teardown() { common_teardown; }
   [ "$status" -eq 2 ]
 }
 
-@test "vigia update and uninstall are announced as not installed yet" {
-  run bash "$INSTALL_DIR/vigia" update
-  [ "$status" -eq 2 ]
-  [[ "$output" == *VIGIA_NOT_AVAILABLE* ]]
-}
-
 @test "vigia refuses when Vigia is not installed" {
   rm "$VIGIA_DIR/.env"
   run bash "$INSTALL_DIR/vigia" check

@@ -2,13 +2,14 @@
 # The `vigia` order installed at /usr/local/bin/vigia.
 #   vigia check        look at this server and show what Vigia advises (changes nothing)
 #   vigia setup-code   make a new one-time code for the first-run wizard
-# update and uninstall arrive in a later step.
+#   vigia update [TAG]       move to a newer version (goes back by itself if it fails)
+#   vigia uninstall [--purge]  remove Vigia; --purge also deletes its data
 # Test hooks: VIGIA_DIR, VIGIA_LIB_DIR.
 set -euo pipefail
 
 VIGIA_DIR="${VIGIA_DIR:-/opt/vigia}"
 lib_dir="${VIGIA_LIB_DIR:-$VIGIA_DIR/lib}"
-for lib in ui preflight hardening compose; do
+for lib in ui preflight hardening compose secrets start bundle update rollback uninstall; do
   # shellcheck disable=SC1090
   source "$lib_dir/$lib.sh"
 done
@@ -17,6 +18,8 @@ usage() {
   info "Usage: vigia <command>"
   info "  check        look at this server and show advice (changes nothing)"
   info "  setup-code   make a new one-time code for the first-run wizard"
+  info "  update       move to a newer version; goes back by itself if it fails"
+  info "  uninstall    remove Vigia and keep your data (--purge deletes the data too)"
 }
 
 require_installed() {
@@ -43,6 +46,7 @@ cmd_setup_code() {
 case "${1:-}" in
   check) cmd_check ;;
   setup-code) cmd_setup_code ;;
-  update | uninstall) printf 'VIGIA_NOT_AVAILABLE: "%s" is not installed in this version yet\n' "$1" >&2; exit 2 ;;
+  update) shift; require_installed; run_update "$@" ;;
+  uninstall) shift; require_installed; run_uninstall "$@" ;;
   *) usage >&2; exit 2 ;;
 esac

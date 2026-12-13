@@ -4,6 +4,24 @@ echo "docker $*" >>"${STUB_LOG:-/dev/null}"
 case "$1" in
   version) [[ -n "${STUB_DOCKER_VERSION-27.3.1}" ]] || exit 1; echo "${STUB_DOCKER_VERSION-27.3.1}" ;;
   compose)
+    # Version the stack would run: shell variable first, then the --env-file, like compose.
+    stub_version="${VIGIA_VERSION:-}"
+    if [[ -z "$stub_version" && "$*" =~ --env-file\ ([^ ]+) ]]; then
+      stub_version="$(grep -m1 '^VIGIA_VERSION=' "${BASH_REMATCH[1]}" | cut -d= -f2-)"
+    fi
+    if [[ "$*" == *" pull "* ]]; then [[ "${STUB_PULL_FAIL-}" != "$stub_version" ]] || exit 1; exit 0; fi
+    if [[ "$*" == *" up "* ]]; then
+      [[ "${STUB_UP_MIGRATES-}" != "$stub_version:"* ]] || echo "${STUB_UP_MIGRATES#*:}" >"$STUB_LOG.migrations"
+      [[ " ${STUB_UP_FAIL-} " != *" $stub_version "* ]] || exit 1
+      exit 0
+    fi
+    if [[ "$*" == *" exec -T db pg_dump "* ]]; then [[ -z "${STUB_DUMP_FAIL-}" ]] || exit 1; echo DUMPDATA; exit 0; fi
+    if [[ "$*" == *" exec -T db psql "* ]]; then cat "$STUB_LOG.migrations" 2>/dev/null || echo 8; exit 0; fi
+    if [[ "$*" == *" exec -T db pg_restore "* ]]; then
+      cat >"$STUB_LOG.restored"
+      [[ -z "${STUB_RESTORE_FAIL-}" ]] || exit 1
+      exit 0
+    fi
     if [[ "$*" == *" exec -T api "* ]]; then printf '%s\n' "${STUB_SETUP_CODE-ABCD-EFGH-JKMN}" "2026-12-14T10:00:00.000Z"; exit 0; fi
     if [[ "$*" == *" ps -q caddy"* ]]; then echo "${STUB_CADDY_ID-abc}"; exit 0; fi
     if [[ "$2" == "version" ]]; then

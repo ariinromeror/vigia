@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake systemctl for tests: only logs.
+echo "systemctl $*" >>"${STUB_LOG:-/dev/null}"
+exit 0
