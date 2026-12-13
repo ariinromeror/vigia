@@ -66,8 +66,6 @@ describe('App routing', () => {
 });
 
 describe('App side menu', () => {
-  const DISABLED = ['Copias'];
-
   it('opens with the menu button and closes with Escape, returning focus', async () => {
     mockApi(OPEN_SESSION);
     renderApp();
@@ -120,14 +118,13 @@ describe('App side menu', () => {
     const nav = await screen.findByRole('navigation', { name: 'Menú principal' });
     expect(within(nav).getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/settings');
   });
-  it('lists Inicio as the current page and the rest as disabled', async () => {
+  it('lists Inicio as the current page and Copias as a link', async () => {
     mockApi(OPEN_SESSION);
     renderApp();
     const nav = await screen.findByRole('navigation', { name: 'Menú principal' });
     const home = within(nav).getByRole('link', { name: 'Inicio' });
     expect(home).toHaveAttribute('aria-current', 'page');
-    for (const name of DISABLED) {
-      expect(within(nav).getByText(name).closest('[aria-disabled="true"]')).not.toBeNull();
-    }
+    expect(within(nav).getByRole('link', { name: 'Copias' })).toHaveAttribute('href', '/backups');
+    expect(nav.querySelector('[aria-disabled="true"]')).toBeNull();
   });
 });

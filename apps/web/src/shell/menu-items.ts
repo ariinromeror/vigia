@@ -14,7 +14,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   { id: 'problems', icon: 'warn', to: '/problems' },
   { id: 'timeline', icon: 'clock', to: '/timeline' },
   { id: 'alerts', icon: 'bell', to: '/alerts' },
-  { id: 'backups', icon: 'archive' },
+  { id: 'backups', icon: 'archive', to: '/backups' },
   { id: 'audit', icon: 'list', to: '/audit' },
   { id: 'settings', icon: 'sliders', to: '/settings' },
 ];

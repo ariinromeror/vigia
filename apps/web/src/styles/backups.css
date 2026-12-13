@@ -1,0 +1,54 @@
+/* Vigía web: backups screen: tabs, the server-only night in the strip and the strip axis. Values come from design/tokens.css; see design/DESIGN.md. */
+
+/* Tabs: links that switch the section of a page (the open one has aria-selected="true"). */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.tab:hover {
+  color: var(--color-text);
+}
+.tab[aria-selected='true'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+
+/* A night kept on the server only: short like a failed one, but with vertical stripes instead of diagonal ones. */
+.uptime-day--warn {
+  height: 55%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-warn) 0 2px,
+    color-mix(in srgb, var(--color-warn) 35%, var(--color-surface)) 2px 4px
+  );
+}
+.legend-swatch.uptime-day--warn {
+  height: 12px;
+  border-radius: 2px;
+}
+.legend-swatch.uptime-day--down {
+  border-radius: 2px;
+}
+
+/* Dates under the strip: first night on the left, today on the right. */
+.uptime-axis {
+  display: flex;
+  justify-content: space-between;
+}

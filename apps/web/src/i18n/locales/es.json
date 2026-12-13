@@ -1169,5 +1169,109 @@
       },
       "problem": "Marcó como {{status}} «{{title}}»"
     }
+  },
+  "backups": {
+    "heading": "Copias",
+    "subtitle": "Cada noche a las 04:00 se guarda una copia cifrada de los datos de tus apps y de Vigía. Las últimas 14 se quedan en el servidor y cada una sube también fuera de casa.",
+    "loadingText": "Cargando las copias…",
+    "badge": {
+      "ok": "Al día",
+      "failed": "Falló anoche",
+      "local": "Solo en el servidor"
+    },
+    "notice": {
+      "title": "La copia de anoche no se hizo",
+      "fallback": "No se pudo guardar la copia. Tus datos no se han tocado.",
+      "link": "Ver el problema"
+    },
+    "tabs": {
+      "label": "Secciones de copias",
+      "summary": "Resumen",
+      "history": "Historial"
+    },
+    "facts": {
+      "last": "Última copia",
+      "lastGood": "Última copia buena",
+      "noneYet": "Aún no hay ninguna",
+      "size": "Tamaño",
+      "offsite": "Fuera del servidor",
+      "restore": "Prueba de restauración",
+      "next": "Próxima copia",
+      "retry": "Próximo intento"
+    },
+    "offsite": {
+      "yes": "Sí, cifrada",
+      "yesYesterday": "Sí, la de ayer",
+      "yesLastGood": "Sí, la última buena",
+      "no": "No: solo en el servidor"
+    },
+    "restoreFact": {
+      "never": "Aún no se ha hecho",
+      "ago": "{{date}} ({{ago}})"
+    },
+    "when": {
+      "tonight": "esta noche, {{time}}",
+      "at": "{{day}}, {{time}}",
+      "withMinutes": "{{when}} ({{minutes}} min)"
+    },
+    "nights": {
+      "title": "Últimas 30 noches",
+      "days": "Noches de los últimos 30 días",
+      "today": "Hoy",
+      "legend": {
+        "ok": "Bien",
+        "local": "Solo en el servidor",
+        "failed": "Falló"
+      },
+      "day": {
+        "ok": "{{date}}: copia hecha",
+        "local": "{{date}}: copia solo en el servidor",
+        "failed": "{{date}}: la copia falló",
+        "none": "{{date}}: sin copia"
+      }
+    },
+    "restore": {
+      "title": "Prueba de restauración",
+      "cadence": "Una vez al mes",
+      "ok": "El {{date}} se recuperó una copia en un equipo de pruebas y los datos estaban completos.",
+      "failed": "El {{date}} la prueba de restauración falló: no se pudo recuperar la copia.",
+      "none": "Todavía no se ha hecho ninguna prueba de restauración.",
+      "due": "Toca la prueba de este mes. Si pasa la fecha, te llegará un aviso."
+    },
+    "history": {
+      "title": "Copias guardadas en el servidor",
+      "keep": "Se borran solas a los 14 días",
+      "columns": {
+        "night": "Noche",
+        "nightSort": ", primero la más reciente",
+        "status": "Estado",
+        "took": "Tardó",
+        "size": "Tamaño",
+        "offsite": "Fuera del servidor"
+      },
+      "today": "hoy, {{date}}",
+      "sub": "{{size}} en {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "status": {
+        "ok": "Bien",
+        "local": "Solo en el servidor",
+        "failed": "Falló"
+      },
+      "offsite": {
+        "yes": "Sí",
+        "no": "No"
+      },
+      "count_one": "1 de {{count}} copia",
+      "count_other": "1–{{count}} de {{count}} copias"
+    },
+    "empty": {
+      "title": "Aún no hay copias",
+      "text": "Esta noche a las 04:00 se hará la primera copia, cifrada. Cuando exista, aquí verás cuándo se hizo, cuánto ocupa y si salió del servidor."
+    },
+    "error": {
+      "title": "No se han podido cargar las copias",
+      "text": "Vigía no ha podido leer el estado de las copias. Prueba otra vez en un momento.",
+      "retry": "Reintentar"
+    }
   }
 }

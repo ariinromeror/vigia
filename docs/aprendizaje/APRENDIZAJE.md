@@ -564,3 +564,9 @@
 1. **¿Por qué se copia la base de job-ops con su propia función de copia y no copiando el archivo?** Mientras job-ops escribe, un archivo copiado a mitad puede quedar roto. La copia en caliente da una versión coherente y se comprueba con una revisión de integridad.
 2. **¿Por qué si la nube falla la copia queda «solo local» y no «fallida»?** La copia de casa sí existe y es válida; marcarla fallida mentiría. Se guarda y se avisa para arreglar la subida.
 3. **¿Por qué la clave privada entra por la entrada estándar?** Así nunca se escribe en disco ni en un registro del servidor; solo vive en memoria mientras se restaura.
+
+## Bloque 8 · Paso 4 — Pantalla «Copias»
+**Qué y por qué:** la web ya tiene la pantalla «Copias»: dice si la última copia salió bien, cuándo fue, cuánto pesa, si está también fuera de casa y cuándo toca la próxima, con 30 noches en una franja y la lista de las 14 copias del servidor. Así Arin ve el estado de sus copias de un vistazo y sabe qué hacer si una falla.
+1. **¿Por qué la noche «solo en el servidor» lleva rayas y no solo un color distinto?** Quien no distingue bien los colores, o ve la pantalla en gris, también debe notar la diferencia. La forma lleva la información, el color solo la refuerza.
+2. **¿Por qué si la última copia falló se enseña «última copia buena» y no la fallida?** Lo que importa a quien mira es qué datos tiene a salvo. Se enseña la última copia que sirve y el aviso explica qué pasó anoche.
+3. **¿Por qué se prueba la pantalla con datos falsos y no con el servidor real?** Así se pueden forzar los casos raros (vacía, fallida, solo local) siempre igual y en cualquier momento, sin romper nada de verdad.

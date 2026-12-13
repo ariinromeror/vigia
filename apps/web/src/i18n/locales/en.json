@@ -1169,5 +1169,109 @@
       },
       "problem": "Marked «{{title}}» as {{status}}"
     }
+  },
+  "backups": {
+    "heading": "Backups",
+    "subtitle": "Every night at 04:00 an encrypted copy of your apps' data and Vigía's is saved. The last 14 stay on the server and each one is also uploaded off-site.",
+    "loadingText": "Loading backups…",
+    "badge": {
+      "ok": "Up to date",
+      "failed": "Failed last night",
+      "local": "Server only"
+    },
+    "notice": {
+      "title": "Last night's backup was not made",
+      "fallback": "The backup could not be saved. Your data has not been touched.",
+      "link": "See the problem"
+    },
+    "tabs": {
+      "label": "Backup sections",
+      "summary": "Summary",
+      "history": "History"
+    },
+    "facts": {
+      "last": "Last backup",
+      "lastGood": "Last good backup",
+      "noneYet": "None yet",
+      "size": "Size",
+      "offsite": "Off-site",
+      "restore": "Restore test",
+      "next": "Next backup",
+      "retry": "Next attempt"
+    },
+    "offsite": {
+      "yes": "Yes, encrypted",
+      "yesYesterday": "Yes, yesterday's",
+      "yesLastGood": "Yes, the last good one",
+      "no": "No: server only"
+    },
+    "restoreFact": {
+      "never": "Not done yet",
+      "ago": "{{date}} ({{ago}})"
+    },
+    "when": {
+      "tonight": "tonight, {{time}}",
+      "at": "{{day}}, {{time}}",
+      "withMinutes": "{{when}} ({{minutes}} min)"
+    },
+    "nights": {
+      "title": "Last 30 nights",
+      "days": "Nights of the last 30 days",
+      "today": "Today",
+      "legend": {
+        "ok": "Fine",
+        "local": "Server only",
+        "failed": "Failed"
+      },
+      "day": {
+        "ok": "{{date}}: backup made",
+        "local": "{{date}}: backup on the server only",
+        "failed": "{{date}}: backup failed",
+        "none": "{{date}}: no backup"
+      }
+    },
+    "restore": {
+      "title": "Restore test",
+      "cadence": "Once a month",
+      "ok": "On {{date}} a backup was restored on a test machine and the data was complete.",
+      "failed": "On {{date}} the restore test failed: the backup could not be recovered.",
+      "none": "No restore test has been done yet.",
+      "due": "This month's test is due. If the date passes, you will get an alert."
+    },
+    "history": {
+      "title": "Backups kept on the server",
+      "keep": "They delete themselves after 14 days",
+      "columns": {
+        "night": "Night",
+        "nightSort": ", newest first",
+        "status": "Status",
+        "took": "Took",
+        "size": "Size",
+        "offsite": "Off-site"
+      },
+      "today": "today, {{date}}",
+      "sub": "{{size}} in {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "status": {
+        "ok": "Fine",
+        "local": "Server only",
+        "failed": "Failed"
+      },
+      "offsite": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "count_one": "1 of {{count}} backup",
+      "count_other": "1–{{count}} of {{count}} backups"
+    },
+    "empty": {
+      "title": "No backups yet",
+      "text": "Tonight at 04:00 the first encrypted backup will be made. Once it exists, you will see here when it ran, how big it is and whether it left the server."
+    },
+    "error": {
+      "title": "Backups could not be loaded",
+      "text": "Vigía could not read the backup status. Try again in a moment.",
+      "retry": "Try again"
+    }
   }
 }
