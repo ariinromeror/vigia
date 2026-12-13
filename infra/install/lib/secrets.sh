@@ -61,6 +61,8 @@ write_env() {
     printf 'VIGIA_TS_IP=%s\n' "$ts_ip"
     printf 'ACME_EMAIL=%s\n' "${ACME_EMAIL:-}"
     printf 'CF_API_TOKEN=%s\n' "${CF_API_TOKEN:-}"
+    # Empty on purpose: add-backup-secrets.sh fills it once the database has a server row.
+    printf 'VIGIA_SERVER_ID=\n'
   } >"$tmp"
   chmod 600 "$tmp"
   [[ $EUID -ne 0 ]] || chown root:root "$tmp"

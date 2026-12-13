@@ -1,5 +1,5 @@
 import { ConfigError, loadConfig } from '../config.ts';
-import { closeDb, createDb, DatabaseError, MigrationError, runMigrations } from '@vigia/db';
+import { closeDb, createDb, DatabaseError, MigrationError } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { DEFAULT_SERVER_NAME, ensureServer } from '../metrics/ensure-server.ts';
 import { issueSetupCode } from '../setup/issue-code.ts';
@@ -33,7 +33,7 @@ if (import.meta.main) {
   try {
     const config = loadConfig(process.env);
     db = await createDb({ nodeEnv: config.nodeEnv, ...(config.databaseUrl !== undefined && { databaseUrl: config.databaseUrl }) });
-    await runMigrations(db);
+    // No migrations here: the api runs as a limited role; the migrate service already did them.
     await runSetupCode({ db, now: Date.now, print: (text) => process.stdout.write(`${text}\n`) });
   } catch (error) {
     // DB errors can carry query params, so only our own named errors show their message.
