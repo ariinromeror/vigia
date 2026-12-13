@@ -133,3 +133,20 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 - **Memory at rest** (3 samples, 20 s apart, MiB): caddy 11; api 58; worker 51 (limit 128); gatekeeper 43 (limit 64); db 65. **Total about 240 MiB**, under 500. CPU sum about 3 %.
 - **Phone:** test notification and a new-problem notification arrive on the iPhone (locked or not). Tapping a notification with the app closed opens the home page, not the target page (iOS opens the start page); with the app open it was changed to navigate by message (`vigia:navigate`), not confirmed on the phone yet.
 - **Pending (Step 10 part 2):** power-loss and maintenance tests, tap destination with the app closed.
+
+## Block 8 Step 7: container audit and job-ops hardening (2026-12-13)
+
+- **job-ops** now runs with `infra/apps/job-ops/compose.override.yml`: image pinned by digest, `mem_limit` 768m, `cpus` 1.5, `pids_limit` 200, `cap_drop: ALL`, `no-new-privileges`, `read_only` with `/tmp` as tmpfs, log rotation, label `vigia.manageable`. All of them were tried one by one; the app stayed healthy and `http://100.76.24.46:3005/` answered 200. Not possible: non-root user (root-owned data, Codex session and Tectonic cache under `/root`): exception with reason in `infra/compose/audit-exceptions.txt`.
+- **CPU limits** added to every service in `docker-compose.yml`. The deploy of that file waits for Step 8 (the new compose needs the `vigia-sample` image, which does not exist for the deployed version `9862861`); meanwhile the running containers got the same limits with `docker update --cpus`.
+- **`infra/compose/audit-containers.sh`** (needs `jq`, installed on the server) output on the server:
+
+```
+FAIL/EXC lines only (all other checks ok):
+EXC   job-ops                user (runs as root)
+EXC   vigia-caddy-1          nosecopt (no-new-privileges missing)
+EXC   vigia-db-1             user (runs as root)
+audit-containers: all containers pass
+```
+
+- **Listening ports** (`ss -ltn`): `127.0.0.x:53`, `100.76.24.46:22`, `:443`, `:3005` and Tailscale internals. No `0.0.0.0` from Docker.
+- **Memory now:** job-ops 300 MiB of 768; Vigía stack about 220 MiB.

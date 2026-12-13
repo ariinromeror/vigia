@@ -583,3 +583,9 @@
 2. **¿Por qué el simulador corre en el servidor y no en el Mint?** La red privada solo deja pasar del Mint al servidor el acceso remoto y la web. El simulador, dentro del servidor, llega a la app de prueba sin abrir nada nuevo.
 3. **¿Por qué la prueba de memoria tiene un tope?** Sin tope, la prueba podría llenar la memoria del servidor entero. Con tope se provoca el fallo dentro del límite del contenedor y no afecta a nada más.
 
+
+## Bloque 8 · Paso 7 — job-ops blindado y revisión de contenedores
+**Qué y por qué:** job-ops corría sin límites y como administrador. Ahora tiene tope de memoria y CPU, sin capacidades extra y con el sistema de archivos de solo lectura, y un script revisa todos los contenedores y avisa si alguno se sale de las reglas. Lo que no se puede cumplir queda como excepción escrita con su motivo.
+1. **¿Por qué probar cada opción de blindaje por separado?** Porque así, si la app se rompe, se sabe cuál fue la causa y solo se quita esa. Aquí funcionaron todas menos cambiar de usuario.
+2. **¿Por qué fijar la imagen por huella (digest) y no por «latest»?** «latest» cambia sola y puede traer una versión rota o comprometida sin avisar. La huella garantiza que arranca exactamente lo que se probó.
+3. **¿Para qué sirve un script de auditoría con excepciones?** Convierte «creo que está blindado» en una comprobación repetible. Las excepciones, con motivo, evitan que un fallo nuevo pase desapercibido entre los conocidos.
