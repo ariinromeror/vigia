@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Fake tailscale for tests.
+echo "tailscale $*" >>"${STUB_LOG:-/dev/null}"
+case "$1" in
+  ip) [[ -n "${STUB_TS_IP-100.64.0.7}" ]] || exit 1; echo "${STUB_TS_IP-100.64.0.7}" ;;
+  status)
+    domains='"CertDomains":["box.tail1234.ts.net"]'
+    [[ "${STUB_TS_HTTPS-on}" == "on" ]] || domains='"CertDomains":null'
+    printf '{"Version":"1.80","Self":{"DNSName":"box.tail1234.ts.net."},%s}\n' "$domains" ;;
+  cert)
+    [[ -z "${STUB_TS_CERT_FAIL-}" ]] || { echo "HTTPS not enabled" >&2; exit 1; }
+    while (($#)); do
+      case "$1" in
+        --cert-file) printf '%s\n' "${STUB_CERT_BODY-CERT}" >"$2"; shift ;;
+        --key-file) printf 'KEY\n' >"$2"; shift ;;
+      esac
+      shift
+    done ;;
+esac
+exit 0

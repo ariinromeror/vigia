@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Fake docker for tests: answers from STUB_* variables and logs every call.
+echo "docker $*" >>"${STUB_LOG:-/dev/null}"
+case "$1" in
+  version) [[ -n "${STUB_DOCKER_VERSION-27.3.1}" ]] || exit 1; echo "${STUB_DOCKER_VERSION-27.3.1}" ;;
+  compose)
+    if [[ "$*" == *" exec -T api "* ]]; then printf '%s\n' "${STUB_SETUP_CODE-ABCD-EFGH-JKMN}" "2026-12-14T10:00:00.000Z"; exit 0; fi
+    if [[ "$*" == *" ps -q caddy"* ]]; then echo "${STUB_CADDY_ID-abc}"; exit 0; fi
+    if [[ "$2" == "version" ]]; then
+      [[ -n "${STUB_COMPOSE_VERSION-2.29.7}" ]] || exit 1
+      echo "${STUB_COMPOSE_VERSION-2.29.7}"
+    fi ;;
+  ps) printf '%s' "${STUB_DOCKER_PS-}" ;;
+  run) printf '%s\n' "${STUB_AGE_KEYGEN-}" ;;
+esac
+exit 0

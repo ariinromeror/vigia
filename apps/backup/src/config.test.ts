@@ -17,7 +17,7 @@ const env = {
 describe('backup config', () => {
   it('reads every variable', () => {
     const cfg = loadConfig(env);
-    expect(cfg.r2.bucket).toBe('b');
+    expect(cfg.r2?.bucket).toBe('b');
     expect(cfg.backupDir).toBe('/var/backups/vigia');
     expect(cfg.codexHomeDir).toBeUndefined();
   });
@@ -26,6 +26,26 @@ describe('backup config', () => {
     const cfg = loadConfig({ ...env, CODEX_HOME_DIR: '/c', RESTORE_DATABASE_URL: 'postgres://r' });
     expect(cfg.codexHomeDir).toBe('/c');
     expect(cfg.restoreDatabaseUrl).toBe('postgres://r');
+  });
+
+  it('R2 is optional: with the four variables empty there is no off-site copy', () => {
+    const cfg = loadConfig({
+      ...env, VIGIA_R2_ENDPOINT: '', VIGIA_R2_BUCKET: '', VIGIA_R2_ACCESS_KEY_ID: '', VIGIA_R2_SECRET_ACCESS_KEY: '',
+    });
+    expect(cfg.r2).toBeUndefined();
+  });
+
+  it('only some R2 variables fail with BACKUP_CONFIG_INVALID naming the missing ones', () => {
+    try {
+      loadConfig({ ...env, VIGIA_R2_BUCKET: '', VIGIA_R2_ACCESS_KEY_ID: '' });
+      expect.unreachable();
+    } catch (err) {
+      const e = err as BackupError;
+      expect(e.code).toBe('BACKUP_CONFIG_INVALID');
+      expect(e.message).toContain('VIGIA_R2_BUCKET');
+      expect(e.message).toContain('VIGIA_R2_ACCESS_KEY_ID');
+      expect(e.message).not.toContain('R2_TESTONLY_SECRET');
+    }
   });
 
   it('fails with BACKUP_CONFIG_INVALID naming the variable but not leaking values', () => {

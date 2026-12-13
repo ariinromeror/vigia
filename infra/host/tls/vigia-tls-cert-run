@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Renews the Tailscale HTTPS certificate into /opt/vigia/certs and restarts Caddy only
+# when the certificate changed (and only if Caddy is already running). Runs as root.
+set -euo pipefail
+dir="${VIGIA_DIR:-/opt/vigia}"
+env_file="$dir/.env"
+certs="$dir/certs"
+fail() { echo "TLS_CERT_FAILED: $1" >&2; exit 1; }
+
+domain="$(grep -m1 '^VIGIA_DOMAIN=' "$env_file" | cut -d= -f2-)" || true
+[[ -n "$domain" ]] || fail "VIGIA_DOMAIN is not set in $env_file"
+install -d -m 755 "$certs"
+tmp="$(mktemp -d "$certs/.new.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT
+
+tailscale cert --cert-file "$tmp/tls.crt" --key-file "$tmp/tls.key" "$domain" 2>/dev/null \
+  || fail "tailscale could not issue a certificate for $domain (is 'HTTPS Certificates' on in the Tailscale admin console?)"
+
+if [[ -f "$certs/tls.crt" ]] && cmp -s "$tmp/tls.crt" "$certs/tls.crt"; then
+  echo "vigia-tls-cert: certificate unchanged"
+  exit 0
+fi
+chmod 644 "$tmp/tls.crt"
+chmod 640 "$tmp/tls.key"
+# Caddy runs as uid 10001 and must be able to read the key; nobody else besides root.
+[[ $EUID -ne 0 ]] || chown 0:10001 "$tmp/tls.key"
+mv "$tmp/tls.key" "$certs/tls.key"
+mv "$tmp/tls.crt" "$certs/tls.crt"
+echo "vigia-tls-cert: certificate updated for $domain"
+
+compose=(docker compose --project-directory "$dir" -f "$dir/docker-compose.yml" --env-file "$env_file")
+if [[ -n "$("${compose[@]}" ps -q caddy 2>/dev/null)" ]]; then
+  "${compose[@]}" restart caddy
+fi

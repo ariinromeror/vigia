@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createR2Client } from './r2-client.ts';
-import { testConfig } from '../test-support/fakes.ts';
+import { testR2 } from '../test-support/fakes.ts';
 
-const cfg = testConfig('/tmp/x').r2;
+const cfg = testR2;
 const listXml = (...keys: string[]): string =>
   `<ListBucketResult>${keys.map((k) => `<Contents><Key>${k}</Key></Contents>`).join('')}</ListBucketResult>`;
 

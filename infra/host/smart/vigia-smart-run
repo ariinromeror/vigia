@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Writes smartctl JSON for the main disk to /var/lib/vigia/smart.json (atomic).
 # smartctl exit codes are bit flags, so only the JSON itself decides success.
+# A disk with no SMART (a virtual machine, some USB or RAID disks) is not an error:
+# the script says so and exits 0, so the timer does not fail every hour.
 set -uo pipefail
-out=/var/lib/vigia/smart.json
+state_dir="${VIGIA_STATE_DIR:-/var/lib/vigia}"
+out="$state_dir/smart.json"
 disk="$(lsblk -dnpo NAME,TYPE | awk '$2=="disk"{print $1; exit}')"
 [[ -n "$disk" ]] || { echo "vigia-smart: no disk found" >&2; exit 1; }
-tmp="$(mktemp /var/lib/vigia/.smart.XXXXXX)"
+tmp="$(mktemp "$state_dir/.smart.XXXXXX")"
 smartctl -j -a "$disk" >"$tmp" 2>/dev/null
 if ! grep -q '"smart_status"' "$tmp"; then
   rm -f "$tmp"
-  echo "vigia-smart: smartctl gave no SMART status for $disk" >&2
-  exit 1
+  echo "vigia-smart: $disk has no SMART data (virtual or unsupported disk); nothing to record"
+  exit 0
 fi
 chmod 644 "$tmp"
 mv "$tmp" "$out"

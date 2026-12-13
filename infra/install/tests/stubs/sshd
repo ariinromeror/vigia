@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+printf 'passwordauthentication %s\npermitrootlogin %s\n' "${STUB_SSH_PASSWORD-no}" "${STUB_SSH_ROOT-no}"

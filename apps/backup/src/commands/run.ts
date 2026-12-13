@@ -18,7 +18,8 @@ export interface RunDeps {
   config: BackupConfig;
   db: Db;
   run: RunCommand;
-  r2: Pick<R2Client, 'putObject'>;
+  /** Undefined when R2 is not configured: the copy stays local. */
+  r2: Pick<R2Client, 'putObject'> | undefined;
   now: () => Date;
   log?: (message: string) => void;
 }
@@ -59,7 +60,7 @@ export async function runBackup(deps: RunDeps): Promise<RunResult> {
   const outcome = await upload(deps, encrypted);
   const sizeBytes = (await stat(encrypted)).size;
   await recordRun(db, {
-    serverId: config.serverId, status: outcome.status, sizeBytes, offsite: outcome.status === 'ok',
+    serverId: config.serverId, status: outcome.status, sizeBytes, offsite: outcome.offsite,
     items, startedAt, finishedAt: now(), ...outcome.error,
   });
   return { status: outcome.status, file: encrypted };
@@ -70,11 +71,14 @@ async function buildEncryptedFile(
 ): Promise<string> {
   const { config, run } = deps;
   await mkdir(work, { recursive: true });
-  const names = ['vigia.dump', 'jobs.db'];
+  const names = ['vigia.dump'];
   await dumpPostgres(run, config.databaseUrl, join(work, 'vigia.dump'));
   items['postgres'] = true;
-  await copySqlite(join(config.jobopsDataDir, 'jobs.db'), join(work, 'jobs.db'));
-  items['sqlite'] = true;
+  // No job-ops on this server (an installation by someone else): nothing to copy.
+  const jobsDb = join(config.jobopsDataDir, 'jobs.db');
+  items['sqlite'] = existsSync(jobsDb);
+  if (items['sqlite']) names.push('jobs.db');
+  if (items['sqlite']) await copySqlite(jobsDb, join(work, 'jobs.db'));
   items['codexHome'] = false;
   if (config.codexHomeDir && existsSync(config.codexHomeDir)) {
     await cp(config.codexHomeDir, join(work, 'codex-home'), { recursive: true });
@@ -92,12 +96,13 @@ async function buildEncryptedFile(
 
 async function upload(
   deps: RunDeps, file: string,
-): Promise<{ status: 'ok' | 'local_only'; error?: Pick<RunRecord, 'errorCode' | 'errorMessage'> }> {
+): Promise<{ status: 'ok' | 'local_only'; offsite: boolean; error?: Pick<RunRecord, 'errorCode' | 'errorMessage'> }> {
+  if (!deps.r2) return { status: 'ok', offsite: false };
   try {
     await deps.r2.putObject(basename(file), await readFile(file));
-    return { status: 'ok' };
+    return { status: 'ok', offsite: true };
   } catch (err) {
     const message = err instanceof BackupError ? err.message : String(err);
-    return { status: 'local_only', error: { errorCode: 'BACKUP_UPLOAD_FAILED', errorMessage: message.slice(0, 500) } };
+    return { status: 'local_only', offsite: false, error: { errorCode: 'BACKUP_UPLOAD_FAILED', errorMessage: message.slice(0, 500) } };
   }
 }

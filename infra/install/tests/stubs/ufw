@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "ufw $*" >>"${STUB_LOG:-/dev/null}"
+echo "Status: ${STUB_UFW-active}"

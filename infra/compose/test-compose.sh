@@ -91,6 +91,9 @@ check "only the gatekeeper mounts the docker socket" \
 check "sample-app is labeled vigia.manageable=true" \
   '.services["sample-app"] | select(.labels["vigia.manageable"] != "true") | "sample-app"'
 
+check "caddy reads the certificates folder read-only" \
+  '.services.caddy | select(([.volumes[]? | select(.target == "/certs" and .read_only == true)] | length) != 1) | "caddy"'
+
 if ((failures > 0)); then
   die "$failures rule(s) failed"
 fi

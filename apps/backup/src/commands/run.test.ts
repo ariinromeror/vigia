@@ -91,13 +91,26 @@ describe('runBackup', () => {
     expect(await readdir(config.backupDir)).toEqual([]);
   });
 
-  it('a missing jobs.db records BACKUP_SQLITE_FAILED', async () => {
+  it('a missing jobs.db is skipped and the backup is still ok', async () => {
     const { d, config, r2 } = await setup();
     await rm(join(dir, 'jobops/jobs.db'));
     const { run } = fakeRun(fakeToolchain());
-    await expect(runBackup({ config, db: d, run, r2, now })).rejects.toMatchObject({
-      code: 'BACKUP_SQLITE_FAILED',
-    });
+    const result = await runBackup({ config, db: d, run, r2, now });
+    const [row] = await d.select().from(backupRuns);
+    expect(result.status).toBe('ok');
+    expect(row?.items).toMatchObject({ postgres: true, sqlite: false });
+  });
+
+  it('with no R2 configured the run is ok and offsite is false', async () => {
+    const { d, config } = await setup();
+    const { run } = fakeRun(fakeToolchain());
+    const withoutR2 = { ...config };
+    delete withoutR2.r2;
+    const result = await runBackup({ config: withoutR2, db: d, run, r2: undefined, now });
+    const [row] = await d.select().from(backupRuns);
+    expect(result.status).toBe('ok');
+    expect(row).toMatchObject({ status: 'ok', offsite: false, errorCode: null });
+    expect(existsSync(join(config.backupDir, 'vigia-2026-12-13.tar.age'))).toBe(true);
   });
 
   it('database down after a good copy fails with BACKUP_RECORD_FAILED and keeps the file', async () => {

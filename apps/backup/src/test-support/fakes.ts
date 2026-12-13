@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import type { CommandOptions, CommandResult, RunCommand } from '../exec/run-command.ts';
-import type { BackupConfig } from '../config.ts';
+import type { BackupConfig, R2Config } from '../config.ts';
 
 export interface Call {
   cmd: string;
@@ -32,16 +32,18 @@ export function fakeToolchain(): Handler {
   };
 }
 
+export const testR2: R2Config = {
+  endpoint: 'https://acct.r2.example.test',
+  bucket: 'bucket-test',
+  accessKeyId: 'R2_TESTONLY_ID',
+  secretAccessKey: 'R2_TESTONLY_SECRET',
+};
+
 export function testConfig(dir: string): BackupConfig {
   return {
     databaseUrl: 'postgres://u:p@db/vigia',
     ageRecipient: 'age1testonlyrecipient',
-    r2: {
-      endpoint: 'https://acct.r2.example.test',
-      bucket: 'bucket-test',
-      accessKeyId: 'R2_TESTONLY_ID',
-      secretAccessKey: 'R2_TESTONLY_SECRET',
-    },
+    r2: testR2,
     backupDir: `${dir}/backups`,
     jobopsDataDir: `${dir}/jobops`,
     serverId: '00000000-0000-0000-0000-000000000001',

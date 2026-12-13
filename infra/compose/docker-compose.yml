@@ -229,10 +229,12 @@ services:
     environment:
       VIGIA_DOMAIN: ${VIGIA_DOMAIN}
       VIGIA_TS_IP: ${VIGIA_TS_IP}
-      CF_API_TOKEN: ${CF_API_TOKEN}
-      ACME_EMAIL: ${ACME_EMAIL}
+      CF_API_TOKEN: ${CF_API_TOKEN:-}
+      ACME_EMAIL: ${ACME_EMAIL:-}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Tailscale mode only: tls.crt and tls.key written by the vigia-tls-cert timer.
+      - ./certs:/certs:ro
       - caddy_data:/data
       - caddy_config:/config
     read_only: true
@@ -260,10 +262,10 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgres://vigia_backup:${VIGIA_BACKUP_DB_PASSWORD}@db:5432/vigia
       VIGIA_BACKUP_AGE_RECIPIENT: ${VIGIA_BACKUP_AGE_RECIPIENT}
-      VIGIA_R2_ENDPOINT: ${VIGIA_R2_ENDPOINT}
-      VIGIA_R2_BUCKET: ${VIGIA_R2_BUCKET}
-      VIGIA_R2_ACCESS_KEY_ID: ${VIGIA_R2_ACCESS_KEY_ID}
-      VIGIA_R2_SECRET_ACCESS_KEY: ${VIGIA_R2_SECRET_ACCESS_KEY}
+      VIGIA_R2_ENDPOINT: ${VIGIA_R2_ENDPOINT:-}
+      VIGIA_R2_BUCKET: ${VIGIA_R2_BUCKET:-}
+      VIGIA_R2_ACCESS_KEY_ID: ${VIGIA_R2_ACCESS_KEY_ID:-}
+      VIGIA_R2_SECRET_ACCESS_KEY: ${VIGIA_R2_SECRET_ACCESS_KEY:-}
       BACKUP_DIR: /backups
       JOBOPS_DATA_DIR: /jobops-data
       SERVER_ID: ${VIGIA_SERVER_ID}
@@ -278,7 +280,7 @@ services:
       # Read-write on purpose: a hot copy of a SQLite database in WAL mode needs to open
       # the -shm/-wal files, which fails on a read-only mount. Try :ro later; if the copy
       # fails with a "readonly database" error, that is why.
-      - /home/arin/job-ops/data:/jobops-data
+      - ${VIGIA_JOBOPS_DATA_DIR:?set VIGIA_JOBOPS_DATA_DIR in .env}:/jobops-data
     read_only: true
     tmpfs:
       - /tmp:size=256m

@@ -1,0 +1,22 @@
+# Tailscale mode: the certificate comes from `tailscale cert` (vigia-tls-cert timer) and is
+# read from /certs. It listens only on the Tailscale IP, and nothing is opened on :80.
+{
+	admin off
+	auto_https disable_redirects
+	default_bind {$VIGIA_TS_IP}
+}
+
+{$VIGIA_DOMAIN} {
+	tls /certs/tls.crt /certs/tls.key
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Ingest is for the gatekeeper over vigia_net only; never reachable from outside.
+	handle /api/internal/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy 172.30.0.10:3000
+	}
+}

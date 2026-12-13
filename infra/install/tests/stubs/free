@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+printf '              total        used        free\nMem:    %s     100     200\n' "${STUB_MEM_BYTES-4120000000}"

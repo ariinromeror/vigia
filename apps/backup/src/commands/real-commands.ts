@@ -15,7 +15,7 @@ export function realCommands(): Commands {
       const db = await createDb({ databaseUrl: config.databaseUrl, nodeEnv: 'production' });
       try {
         await runBackup({
-          config, db, run: runCommand, r2: createR2Client(config.r2), now: () => new Date(),
+          config, db, run: runCommand, r2: config.r2 ? createR2Client(config.r2) : undefined, now: () => new Date(),
           log: (m) => { console.error(m); },
         });
       } finally {
@@ -26,6 +26,8 @@ export function realCommands(): Commands {
       const config = loadConfig(env);
       if (!config.restoreDatabaseUrl)
         throw new BackupError('BACKUP_CONFIG_INVALID', 'backup config: RESTORE_DATABASE_URL is missing');
+      if (!config.r2)
+        throw new BackupError('BACKUP_CONFIG_INVALID', 'backup config: restore-test needs the four VIGIA_R2_* variables');
       const db = await createDb({ databaseUrl: config.databaseUrl, nodeEnv: 'production' });
       const restoreDb = await createDb({ databaseUrl: config.restoreDatabaseUrl, nodeEnv: 'production' });
       try {

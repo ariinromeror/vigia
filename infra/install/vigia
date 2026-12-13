@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# The `vigia` order installed at /usr/local/bin/vigia.
+#   vigia check        look at this server and show what Vigia advises (changes nothing)
+#   vigia setup-code   make a new one-time code for the first-run wizard
+# update and uninstall arrive in a later step.
+# Test hooks: VIGIA_DIR, VIGIA_LIB_DIR.
+set -euo pipefail
+
+VIGIA_DIR="${VIGIA_DIR:-/opt/vigia}"
+lib_dir="${VIGIA_LIB_DIR:-$VIGIA_DIR/lib}"
+for lib in ui preflight hardening compose; do
+  # shellcheck disable=SC1090
+  source "$lib_dir/$lib.sh"
+done
+
+usage() {
+  info "Usage: vigia <command>"
+  info "  check        look at this server and show advice (changes nothing)"
+  info "  setup-code   make a new one-time code for the first-run wizard"
+}
+
+require_installed() {
+  [[ -f "$VIGIA_DIR/.env" ]] || die VIGIA_NOT_INSTALLED "$VIGIA_DIR/.env not found; install first with install.sh"
+}
+
+cmd_check() {
+  require_installed
+  info "Release: $(env_value VIGIA_RELEASE)  (images: $(env_value VIGIA_VERSION))"
+  vigia_compose ps || warn "could not list the containers"
+  run_hardening
+}
+
+env_value() { { grep -m1 "^$1=" "$VIGIA_DIR/.env" || true; } | cut -d= -f2-; }
+
+cmd_setup_code() {
+  require_installed
+  local out
+  out="$(vigia_compose exec -T api node apps/api/src/cli/setup-code.ts)" || die SETUP_CODE_FAILED "could not create a code (is the stack running? has a user already been created?)"
+  info "Code:    $(sed -n 1p <<<"$out")"
+  info "Expires: $(sed -n 2p <<<"$out")"
+}
+
+case "${1:-}" in
+  check) cmd_check ;;
+  setup-code) cmd_setup_code ;;
+  update | uninstall) printf 'VIGIA_NOT_AVAILABLE: "%s" is not installed in this version yet\n' "$1" >&2; exit 2 ;;
+  *) usage >&2; exit 2 ;;
+esac

@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+[[ -z "${STUB_DISK-vda}" ]] || echo "/dev/${STUB_DISK-vda} disk"
