@@ -15,6 +15,7 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/worker/package.json apps/worker/
 COPY apps/gatekeeper/package.json apps/gatekeeper/
+COPY apps/backup/package.json apps/backup/
 COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \

@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { loadConfig } from './config.ts';
+import { BackupError } from './errors.ts';
+
+const env = {
+  DATABASE_URL: 'postgres://u:p@db/vigia',
+  VIGIA_BACKUP_AGE_RECIPIENT: 'age1testonly',
+  VIGIA_R2_ENDPOINT: 'https://acct.r2.example.test',
+  VIGIA_R2_BUCKET: 'b',
+  VIGIA_R2_ACCESS_KEY_ID: 'R2_TESTONLY_ID',
+  VIGIA_R2_SECRET_ACCESS_KEY: 'R2_TESTONLY_SECRET',
+  BACKUP_DIR: '/var/backups/vigia',
+  JOBOPS_DATA_DIR: '/data/jobops',
+  SERVER_ID: '00000000-0000-0000-0000-000000000001',
+};
+
+describe('backup config', () => {
+  it('reads every variable', () => {
+    const cfg = loadConfig(env);
+    expect(cfg.r2.bucket).toBe('b');
+    expect(cfg.backupDir).toBe('/var/backups/vigia');
+    expect(cfg.codexHomeDir).toBeUndefined();
+  });
+
+  it('reads the optional variables', () => {
+    const cfg = loadConfig({ ...env, CODEX_HOME_DIR: '/c', RESTORE_DATABASE_URL: 'postgres://r' });
+    expect(cfg.codexHomeDir).toBe('/c');
+    expect(cfg.restoreDatabaseUrl).toBe('postgres://r');
+  });
+
+  it('fails with BACKUP_CONFIG_INVALID naming the variable but not leaking values', () => {
+    const { VIGIA_R2_SECRET_ACCESS_KEY: _omit, ...rest } = env;
+    try {
+      loadConfig({ ...rest, SERVER_ID: 'not-a-uuid' });
+      expect.unreachable();
+    } catch (err) {
+      expect(err).toBeInstanceOf(BackupError);
+      const e = err as BackupError;
+      expect(e.code).toBe('BACKUP_CONFIG_INVALID');
+      expect(e.message).toContain('VIGIA_R2_SECRET_ACCESS_KEY');
+      expect(e.message).toContain('SERVER_ID');
+      expect(e.message).not.toContain('R2_TESTONLY_ID');
+    }
+  });
+});

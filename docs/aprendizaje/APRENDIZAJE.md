@@ -558,3 +558,9 @@
 1. **¿Por qué el aviso de retraso son 26 horas y no 24?** La copia va cada 24 horas; con 24 saltaría una falsa alarma por unos minutos de diferencia. Dos horas de margen evitan avisos tontos y siguen avisando el mismo día.
 2. **¿Por qué una copia que no subió a la nube cuenta como fallo?** Solo en casa no protege si roban o se rompe el portátil. Se guarda como «solo local» y se avisa para que Arin lo arregle.
 3. **¿Por qué el vigilante nunca lanza error?** Si el vigilante se cae, nadie vigila a quien vigila. Atrapa sus propios fallos, los registra y sigue en la siguiente vuelta.
+
+## Bloque 8 · Paso 3 — Programa de copias
+**Qué y por qué:** ya existe el programa que hace la copia de noche: vuelca la base de Vigía, copia en caliente la base de job-ops, lo junta, lo cifra y lo sube a la nube. Anota el resultado en la base para que el panel avise. También sabe restaurar la última copia en una base temporal para comprobar que sirve.
+1. **¿Por qué se copia la base de job-ops con su propia función de copia y no copiando el archivo?** Mientras job-ops escribe, un archivo copiado a mitad puede quedar roto. La copia en caliente da una versión coherente y se comprueba con una revisión de integridad.
+2. **¿Por qué si la nube falla la copia queda «solo local» y no «fallida»?** La copia de casa sí existe y es válida; marcarla fallida mentiría. Se guarda y se avisa para arreglar la subida.
+3. **¿Por qué la clave privada entra por la entrada estándar?** Así nunca se escribe en disco ni en un registro del servidor; solo vive en memoria mientras se restaura.

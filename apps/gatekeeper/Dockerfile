@@ -15,6 +15,7 @@ COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY apps/worker/package.json apps/worker/
 COPY apps/gatekeeper/package.json apps/gatekeeper/
+COPY apps/backup/package.json apps/backup/
 COPY packages/shared/package.json packages/shared/
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile --prod --filter @vigia/gatekeeper...
@@ -23,6 +24,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 # tree (a rm in the final stage would keep them in a layer).
 FROM base AS source
 COPY apps/gatekeeper/package.json apps/gatekeeper/
+COPY apps/backup/package.json apps/backup/
 COPY apps/gatekeeper/src apps/gatekeeper/src
 COPY packages/shared/package.json packages/shared/
 COPY packages/shared/src packages/shared/src
