@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Caddy with the Cloudflare DNS plugin (DNS challenge, nothing on port 80).
 
-FROM caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac305ee41e11405873e5931f37 AS builder
+FROM caddy:2.11.9-builder-alpine@sha256:eb9c50343f779a125fd9d5fc3fbafcde2bafb6d61454af0bdad174f3a4eb6ae6 AS builder
 # golang.org/x/net and klauspost/compress are raised to the releases that fix
 # CVE-2026-78661 and CVE-2026-116591 (Trivy HIGH).
 RUN xcaddy build v2.11.9 \
