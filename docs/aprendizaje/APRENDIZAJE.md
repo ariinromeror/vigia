@@ -541,3 +541,8 @@
 2. **¿Por qué el campo de la clave se vacía al guardar?** Así la clave no se queda en pantalla ni en la memoria de la página; tras guardar solo queda «termina en 4f2a».
 3. **¿Por qué un código de conexión equivocado no cierra la sesión?** El cliente web cerraba la sesión ante cualquier 401; se añadió una excepción para los códigos `CONNECTION_CODE_*`, igual que ya existía para las acciones, para que un código mal escrito solo muestre el aviso.
 
+## Bloque 7 · Paso 8 — La IA no respondía: tres fallos seguidos
+**Qué y por qué:** el botón de explicar no hacía nada. Mirando los registros del servidor aparecieron tres causas una detrás de otra: al worker no le llegaba la clave maestra, el modelo de Groq ya estaba retirado y el registro no decía el motivo del fallo. Se arregló cada una con una prueba que fallaba antes, y se añadió el motivo al registro (sin claves) para que la siguiente vez se vea al instante.
+1. **¿Por qué un fallo silencioso es peor que uno ruidoso?** Porque el botón parecía roto y no había pista de dónde mirar. Un mensaje que dice qué proveedor falló y con qué código ahorra horas.
+2. **¿Cómo se evita que un servicio externo cambie y rompa la app sin avisar?** Poniendo el nombre del modelo en un solo sitio, con una prueba que lo fija y una nota con la fecha de revisión, y registrando el código de respuesta (aquí un 404).
+3. **¿Por qué comprobar el compose con una prueba y no a ojo?** Una variable que falta en el archivo solo se nota en producción. Una prueba que lea el archivo avisa antes de desplegar.
