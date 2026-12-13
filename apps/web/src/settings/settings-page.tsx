@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ConnectionsSection } from './connections/connections-section.tsx';
 import { MaintenanceSection } from './maintenance-section.tsx';
 import { NotificationsSection } from './notifications-section.tsx';
 
@@ -15,6 +16,7 @@ export function SettingsPage() {
       </div>
       <div className="settings-body">
         <NotificationsSection />
+        <ConnectionsSection />
         <MaintenanceSection />
       </div>
     </>

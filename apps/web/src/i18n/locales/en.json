@@ -53,6 +53,10 @@
       "aria": "Memory used in the last 24 hours, in GB",
       "empty": "No memory readings yet.",
       "more": "Details on memory, processor, disk and network are in"
+    },
+    "summary": {
+      "title": "Today's summary",
+      "foot": "AI summary ({{provider}}), day {{day}}."
     }
   },
   "server": {
@@ -342,7 +346,11 @@
       "ACTION_FAILED": "The server could not do it. Check the app status and try again.",
       "AUDIT_WRITE_FAILED": "The action could not be recorded, so it was not done. Try again in a moment.",
       "network_error": "Can't reach the server. Check your connection and try again.",
-      "generic": "Something went wrong. Try again in a moment."
+      "generic": "Something went wrong. Try again in a moment.",
+      "CONNECTION_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
+      "CONNECTION_CODE_USED": "That code was already used. Wait for the next one.",
+      "CONNECTION_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
+      "CONNECTION_KEY_INVALID": "The key does not look right. Check that you pasted all of it."
     }
   },
   "appDetail": {
@@ -729,7 +737,25 @@
       "back": "See all problems"
     },
     "loading": "Loading…",
-    "loadFailed": "The problem could not be loaded. Try again in a moment."
+    "loadFailed": "The problem could not be loaded. Try again in a moment.",
+    "explanation": {
+      "title": "What is happening",
+      "howLabel": "How to explain it",
+      "simple": "Explain it simply",
+      "technical": "Technical version",
+      "loading": "Looking for the explanation…",
+      "loadFailed": "The explanation could not be loaded. Try again in a moment.",
+      "pending": "The explanation is being prepared. It usually takes less than a minute.",
+      "no-quota": "The AI has reached its limit for now. This problem stays unexplained until there is room again.",
+      "off": "The AI is off. Paste a key in Settings, under Connections.",
+      "ask": "Ask for it in {{language}}",
+      "foot": "Explained by {{provider}}. Confidence: {{confidence}}.",
+      "confidence": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      }
+    }
   },
   "settings": {
     "heading": "Settings",
@@ -796,6 +822,39 @@
       "extend": "Extend 30 min",
       "endFailed": "Maintenance could not be ended. Try again.",
       "extendFailed": "Maintenance could not be extended. Try again."
+    },
+    "connections": {
+      "title": "Connections",
+      "intro": "The keys for the AI that explains problems. They are stored encrypted and only the last 4 characters are shown here.",
+      "key": "Paste the key",
+      "newKey": "Paste the new key",
+      "save": "Save key",
+      "saved": "Key saved: ends in {{last4}}",
+      "saveTitle": "Save the {{name}} key",
+      "saveText": "Enter the 6-digit code from your authenticator app to save it.",
+      "removeTitle": "Remove the {{name}} key",
+      "removeText": "The AI will stop using this key. Enter your 6-digit code to confirm.",
+      "testButton": "Test",
+      "change": "Change",
+      "remove": "Remove",
+      "test": {
+        "testing": "Testing…",
+        "ok": "The key works.",
+        "failed": "The key did not work. Check it or change it."
+      },
+      "language": "Language of explanations",
+      "summary": "Daily summary",
+      "summaryHint": "Every morning, a short summary of the last 24 hours of problems.",
+      "groq": {
+        "name": "Groq",
+        "about": "Main one, free.",
+        "hint": "Starts with gsk_. Created in the Groq console."
+      },
+      "claude": {
+        "name": "Claude",
+        "about": "Optional: backup if Groq fails, capped at 5 € a month.",
+        "hint": "Starts with sk-ant-. Created in the Anthropic console."
+      }
     }
   },
   "alerts": {

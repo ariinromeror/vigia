@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fakeHostApi } from './support/fake-host-api.ts';
+import { fakeAiApi } from './support/fake-ai-api.ts';
 import { fakeSettingsApi } from './support/fake-settings-api.ts';
 
 const THEMES = ['light', 'dark'] as const;
@@ -18,9 +19,13 @@ for (const theme of THEMES) {
     }, theme);
     await fakeHostApi(page);
     await fakeSettingsApi(page);
+    await fakeAiApi(page);
     await page.goto('/settings');
     await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Notificaciones' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Conexiones' })).toBeVisible();
+    await expect(page.getByText('termina en 4f2a')).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Resumen diario' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Mantenimiento' })).toBeVisible();
     await expect(page.getByText('Los avisos de seguridad sí llegan')).toBeVisible();
     await noSidewaysScroll(page);

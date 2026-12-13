@@ -3,6 +3,7 @@ import { useLive } from '../live/use-live.ts';
 import { StatusLight } from '../status-light/status-light.tsx';
 import { useTrafficLight } from '../status-light/use-traffic-light.ts';
 import { HomeKpis } from './home-kpis.tsx';
+import { SummaryCard } from './summary-card.tsx';
 import { HomeMemoryChart } from './home-memory-chart.tsx';
 
 export function HomePage() {
@@ -33,6 +34,7 @@ export function HomePage() {
           <p>{t('home.emptyText')}</p>
         </section>
       )}
+      <SummaryCard />
       <HomeMemoryChart host={host} />
     </>
   );

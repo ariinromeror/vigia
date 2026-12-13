@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fakeAiApi, SIMPLE_TEXT } from './support/fake-ai-api.ts';
 import { fakeHostApi } from './support/fake-host-api.ts';
 import { fakeProblemsApi } from './support/fake-problems-api.ts';
 
@@ -20,6 +21,7 @@ for (const theme of THEMES) {
     }, theme);
     await fakeHostApi(page);
     await fakeProblemsApi(page);
+    await fakeAiApi(page);
     await page.goto(`/problems/${ID}`);
     await expect(
       page.getByRole('heading', { name: 'Memoria alta en nube', level: 1 }),
@@ -27,6 +29,9 @@ for (const theme of THEMES) {
     await expect(page.getByRole('button', { name: 'Marcar como resuelto' })).toBeVisible();
     await expect(page.getByText('Happened after uploading the trip photos.')).toBeVisible();
     await expect(page.getByText('Esto escribiste la última vez')).toBeVisible();
+    await expect(page.getByText(SIMPLE_TEXT)).toBeVisible();
+    await page.getByRole('radio', { name: 'Versión técnica' }).click();
+    await expect(page.getByText(/cron\.php/)).toBeVisible();
     await noSidewaysScroll(page);
     if (SHOTS)
       await page.screenshot({ path: `${SHOTS}/problem-detail-${theme}.png`, fullPage: true });

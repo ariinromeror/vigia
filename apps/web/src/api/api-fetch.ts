@@ -63,9 +63,9 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-const NAMED_CODE = /^(ACTION|AUDIT)_[A-Z_]+$/;
+const NAMED_CODE = /^(ACTION|AUDIT|CONNECTION|AI)_[A-Z_]+$/;
 
-/** Action and audit errors carry their own names, which ApiError does not list. */
+/** Action, audit, connection and AI errors carry their own names, which ApiError does not list. */
 function namedCode(body: unknown): string | undefined {
   const code = (body as { error?: unknown } | null | undefined)?.error;
   return typeof code === 'string' && NAMED_CODE.test(code) ? code : undefined;
@@ -93,7 +93,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<un
   }
   if (response.ok) return response.status === 204 ? undefined : readJson(response);
   const failure = await toRequestError(response);
-  const wrongActionCode = failure.code?.startsWith('ACTION_CODE_') === true;
+  const wrongActionCode =
+    failure.code?.startsWith('ACTION_CODE_') === true ||
+    failure.code?.startsWith('CONNECTION_CODE_') === true;
   if (response.status === 401 && csrfToken !== null && path !== LOGIN_PATH && !wrongActionCode) {
     expireSession();
   }

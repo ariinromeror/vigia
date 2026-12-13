@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { fakeAiApi } from './support/fake-ai-api.ts';
 import { fakeHostApi } from './support/fake-host-api.ts';
 
 const THEMES = ['light', 'dark'] as const;
@@ -16,7 +17,9 @@ for (const theme of THEMES) {
         localStorage.setItem('vigia.theme', value);
       }, theme);
       await fakeHostApi(page);
+      await fakeAiApi(page);
       await page.goto(screen.path);
+      if (screen.path === '/') await expect(page.getByText('Noche tranquila')).toBeVisible();
       await expect(page.getByRole('heading', { name: screen.heading, level: 1 })).toBeAttached();
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(page.locator('.time-chart canvas, .time-chart .u-over').first()).toBeVisible();

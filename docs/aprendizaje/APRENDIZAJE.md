@@ -533,3 +533,11 @@
 1. **¿Por qué el worker revisa cada minuto en vez de que la API le encole el trabajo?** La API no tiene cola; añadirle una era más código y más memoria. Con la revisión, un problema nuevo se explica en menos de un minuto y un fallo de la IA nunca toca la entrada de errores.
 2. **¿Por qué lo que falla se recuerda una hora?** Sin esa memoria, una respuesta mala se reintentaría cada minuto sin fin y gastaría cupo; así se reintenta una vez por hora como mucho.
 3. **¿Por qué la función de explicar solo recibe título, muestra y sujeto?** Las notas de Arin y los eventos crudos no entran en esa función, así que es imposible que salgan por descuido; además todo pasa por el filtro de secretos antes de salir.
+
+## Bloque 7 · Paso 7 — Web: Conexiones y explicación
+**Qué y por qué:** en Ajustes ya hay una sección «Conexiones» para pegar, probar, cambiar y quitar las claves de IA (solo se ven las últimas 4 letras y hace falta el código de 6 cifras). En cada problema aparece «Qué está pasando» con dos pestañas, simple y técnica. En Ajustes se elige el idioma y el resumen diario, y el resumen sale en Inicio. Para esto se añadió una ruta pequeña en la API para leer y cambiar esos dos ajustes.
+
+1. **¿Por qué el texto de la IA se pinta como texto y no como HTML?** Una IA puede devolver etiquetas por error o por un log hostil; React las muestra como letras y no las ejecuta, así que no hay forma de colar código en el panel.
+2. **¿Por qué el campo de la clave se vacía al guardar?** Así la clave no se queda en pantalla ni en la memoria de la página; tras guardar solo queda «termina en 4f2a».
+3. **¿Por qué un código de conexión equivocado no cierra la sesión?** El cliente web cerraba la sesión ante cualquier 401; se añadió una excepción para los códigos `CONNECTION_CODE_*`, igual que ya existía para las acciones, para que un código mal escrito solo muestre el aviso.
+

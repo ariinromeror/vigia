@@ -53,6 +53,10 @@
       "aria": "Memoria usada en las últimas 24 horas, en GB",
       "empty": "Aún no hay medidas de memoria.",
       "more": "Los detalles de memoria, procesador, disco y red están en"
+    },
+    "summary": {
+      "title": "Resumen de hoy",
+      "foot": "Resumen de la IA ({{provider}}), día {{day}}."
     }
   },
   "server": {
@@ -342,7 +346,11 @@
       "ACTION_FAILED": "El servidor no pudo hacerlo. Mira el estado de la app y prueba otra vez.",
       "AUDIT_WRITE_FAILED": "No se pudo apuntar la acción, así que no se hizo. Prueba en un momento.",
       "network_error": "No hay conexión con el servidor. Mira tu conexión y prueba otra vez.",
-      "generic": "Algo ha fallado. Prueba otra vez en un momento."
+      "generic": "Algo ha fallado. Prueba otra vez en un momento.",
+      "CONNECTION_CODE_INVALID": "El código no es correcto. Mira el nuevo en tu app de códigos.",
+      "CONNECTION_CODE_USED": "Ese código ya se usó. Espera al siguiente.",
+      "CONNECTION_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos.",
+      "CONNECTION_KEY_INVALID": "La clave no tiene el formato correcto. Revisa que la has pegado entera."
     }
   },
   "appDetail": {
@@ -729,7 +737,25 @@
       "back": "Ver todos los problemas"
     },
     "loading": "Cargando…",
-    "loadFailed": "No se ha podido cargar el problema. Vuelve a probar en un momento."
+    "loadFailed": "No se ha podido cargar el problema. Vuelve a probar en un momento.",
+    "explanation": {
+      "title": "Qué está pasando",
+      "howLabel": "Cómo explicarlo",
+      "simple": "Explícamelo simple",
+      "technical": "Versión técnica",
+      "loading": "Buscando la explicación…",
+      "loadFailed": "No se ha podido cargar la explicación. Vuelve a probar en un momento.",
+      "pending": "La explicación se está preparando. Suele tardar menos de un minuto.",
+      "no-quota": "La IA ha llegado a su límite por ahora. Este problema se queda sin explicación hasta que haya cupo.",
+      "off": "La IA está apagada. Pega una clave en Ajustes, en Conexiones.",
+      "ask": "Pedirla en {{language}}",
+      "foot": "Explicado por {{provider}}. Confianza: {{confidence}}.",
+      "confidence": {
+        "high": "alta",
+        "medium": "media",
+        "low": "baja"
+      }
+    }
   },
   "settings": {
     "heading": "Ajustes",
@@ -796,6 +822,39 @@
       "extend": "Alargar 30 min",
       "endFailed": "No se ha podido terminar el mantenimiento. Vuelve a probar.",
       "extendFailed": "No se ha podido alargar el mantenimiento. Vuelve a probar."
+    },
+    "connections": {
+      "title": "Conexiones",
+      "intro": "Las claves de la IA que explica los problemas. Se guardan cifradas y aquí solo se ven las últimas 4 letras.",
+      "key": "Pega la clave",
+      "newKey": "Pega la clave nueva",
+      "save": "Guardar clave",
+      "saved": "Clave guardada: termina en {{last4}}",
+      "saveTitle": "Guardar la clave de {{name}}",
+      "saveText": "Escribe el código de 6 cifras de tu app de códigos para guardarla.",
+      "removeTitle": "Quitar la clave de {{name}}",
+      "removeText": "La IA dejará de usar esta clave. Escribe tu código de 6 cifras para confirmar.",
+      "testButton": "Probar",
+      "change": "Cambiar",
+      "remove": "Quitar",
+      "test": {
+        "testing": "Probando…",
+        "ok": "La clave funciona.",
+        "failed": "La clave no ha funcionado. Revísala o cámbiala."
+      },
+      "language": "Idioma de las explicaciones",
+      "summary": "Resumen diario",
+      "summaryHint": "Cada mañana, un resumen corto de los problemas de las últimas 24 horas.",
+      "groq": {
+        "name": "Groq",
+        "about": "Principal y gratuita.",
+        "hint": "Empieza por gsk_. Se crea en la consola de Groq."
+      },
+      "claude": {
+        "name": "Claude",
+        "about": "Opcional: respaldo si Groq falla, con tope de 5 € al mes.",
+        "hint": "Empieza por sk-ant-. Se crea en la consola de Anthropic."
+      }
     }
   },
   "alerts": {

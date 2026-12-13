@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
+import { ExplanationSection } from './explanation/explanation-section.tsx';
 import { NoteSection } from './note-section.tsx';
 import { OccurrencesTable } from './occurrences-table.tsx';
 import { ProblemDetailHeader } from './problem-detail-header.tsx';
@@ -25,6 +26,7 @@ export function ProblemDetailPage() {
       <ProblemFacts problem={problem} />
       <div className="problem-split">
         <div className="section">
+          <ExplanationSection problemId={id} />
           {problem.sample !== '' && <pre className="log-excerpt">{problem.sample}</pre>}
           <OccurrencesTable events={events} />
         </div>
