@@ -589,3 +589,10 @@
 1. **¿Por qué probar cada opción de blindaje por separado?** Porque así, si la app se rompe, se sabe cuál fue la causa y solo se quita esa. Aquí funcionaron todas menos cambiar de usuario.
 2. **¿Por qué fijar la imagen por huella (digest) y no por «latest»?** «latest» cambia sola y puede traer una versión rota o comprometida sin avisar. La huella garantiza que arranca exactamente lo que se probó.
 3. **¿Para qué sirve un script de auditoría con excepciones?** Convierte «creo que está blindado» en una comprobación repetible. Las excepciones, con motivo, evitan que un fallo nuevo pase desapercibido entre los conocidos.
+
+## Bloque 8 · Paso 8 — Medición, simulador en real y cierre
+**Qué y por qué:** el panel entero gasta unos 232 MB (límite 500), medido 10 minutos en el servidor real. Se lanzó el simulador y el panel detectó los fallos y los explicó con IA. Al mirar de cerca salió un hueco: un cierre con reinicio rápido no aparecía en la línea de tiempo, y se arregló sin tocar las alertas. Los avisos al móvil estaban apagados, así que esa parte queda por probar.
+1. **¿Por qué se mide durante 10 minutos y no una sola vez?** Una sola muestra puede pillar un momento raro. Con muchas muestras se ve la media y el pico, y el pico es lo que decide si se llega al límite.
+2. **¿Por qué no se cambió la función que detecta caídas, aunque era lo más fácil?** Las alertas usan esa misma función: cambiarla habría avisado por cada reinicio. Se añadió una función aparte solo para la línea de tiempo, y una prueba lo detectó a tiempo.
+3. **¿Por qué no se encendieron los avisos al móvil para probarlos?** Los había apagado Arin; encenderlos manda avisos reales a su teléfono. Se anota como pendiente y se pide permiso, en vez de decidir por él.
+
