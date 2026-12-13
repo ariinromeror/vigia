@@ -5,7 +5,7 @@ import { BackupError } from '../errors.ts';
 export async function encryptFile(run: RunCommand, path: string, recipient: string): Promise<string> {
   const out = `${path}.age`;
   const r = await run('age', ['-r', recipient, '-o', out, path]);
-  if (r.code !== 0) throw new BackupError('BACKUP_ENCRYPT_FAILED', `age encrypt exited ${r.code}: ${r.stderr}`);
+  if (r.code !== 0) throw new BackupError('BACKUP_ENCRYPT_FAILED', `age encrypt exited ${String(r.code)}: ${r.stderr}`);
   return out;
 }
 
@@ -15,5 +15,5 @@ export async function encryptFile(run: RunCommand, path: string, recipient: stri
  */
 export async function decryptFile(run: RunCommand, encPath: string, outPath: string, identity: string): Promise<void> {
   const r = await run('age', ['-d', '-i', '-', '-o', outPath, encPath], { stdin: identity });
-  if (r.code !== 0) throw new BackupError('RESTORE_DECRYPT_FAILED', `age decrypt exited ${r.code}: ${r.stderr}`);
+  if (r.code !== 0) throw new BackupError('RESTORE_DECRYPT_FAILED', `age decrypt exited ${String(r.code)}: ${r.stderr}`);
 }

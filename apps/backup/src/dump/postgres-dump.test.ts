@@ -14,7 +14,7 @@ describe('dumpPostgres', () => {
     const { run } = fakeRun(() => ({ code: 1, stderr: 'connection refused' }));
     await expect(dumpPostgres(run, 'postgres://x', '/w/a')).rejects.toMatchObject({
       code: 'BACKUP_DUMP_FAILED',
-      message: expect.stringContaining('connection refused'),
+      message: expect.stringContaining('connection refused') as string,
     });
   });
 });

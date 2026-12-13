@@ -23,7 +23,7 @@ export function createR2Client(cfg: R2Config, fetchFn: FetchFn = fetch): R2Clien
     async putObject(key, body) {
       try {
         const res = await send(`${base}/${key}`, { method: 'PUT', body: Uint8Array.from(body) });
-        if (!res.ok) throw new Error(`status ${res.status}`);
+        if (!res.ok) throw new Error(`status ${String(res.status)}`);
       } catch (err) {
         throw new BackupError('BACKUP_UPLOAD_FAILED', `r2 upload of ${key} failed: ${String(err)}`, { cause: err });
       }
@@ -32,12 +32,12 @@ export function createR2Client(cfg: R2Config, fetchFn: FetchFn = fetch): R2Clien
     async getLatestObject(prefix) {
       try {
         const list = await send(`${base}?list-type=2&prefix=${encodeURIComponent(prefix)}`, { method: 'GET' });
-        if (!list.ok) throw new Error(`list status ${list.status}`);
+        if (!list.ok) throw new Error(`list status ${String(list.status)}`);
         const keys = [...(await list.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1] ?? '');
         const key = keys.sort().at(-1);
         if (!key) throw new Error('no objects in the bucket');
         const res = await send(`${base}/${key}`, { method: 'GET' });
-        if (!res.ok) throw new Error(`get status ${res.status}`);
+        if (!res.ok) throw new Error(`get status ${String(res.status)}`);
         return { key, body: Buffer.from(await res.arrayBuffer()) };
       } catch (err) {
         throw new BackupError('RESTORE_DOWNLOAD_FAILED', `r2 download failed: ${String(err)}`, { cause: err });

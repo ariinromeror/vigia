@@ -23,8 +23,8 @@ export const runCommand: RunCommand = (cmd, args, options = {}) =>
     child.stderr.on('data', (chunk: Buffer) => {
       if (stderr.length < 4000) stderr += chunk.toString();
     });
-    child.on('error', (err) => resolve({ code: 127, stderr: `${cmd}: ${err.message}` }));
-    child.on('close', (code) => resolve({ code: code ?? 1, stderr: stderr.trim() }));
+    child.on('error', (err) => { resolve({ code: 127, stderr: `${cmd}: ${err.message}` }); });
+    child.on('close', (code) => { resolve({ code: code ?? 1, stderr: stderr.trim() }); });
     child.stdin.on('error', () => undefined);
     child.stdin.end(options.stdin ?? '');
   });

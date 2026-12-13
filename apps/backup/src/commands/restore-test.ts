@@ -29,7 +29,7 @@ export interface RestoreDeps {
 
 const TABLES: Record<string, PgTable> = { problems, audit_log: auditLog, backup_runs: backupRuns };
 const countOf = async (db: Db, table: PgTable): Promise<number> =>
-  Number((await db.select({ n: count() }).from(table))[0]?.n ?? 0);
+  (await db.select({ n: count() }).from(table))[0]?.n ?? 0;
 
 /** Restores the newest R2 copy into the throwaway database and compares it with the live one. */
 export async function restoreTest(deps: RestoreDeps): Promise<{ status: 'ok' }> {
@@ -68,7 +68,7 @@ async function restoreAndCheck(deps: RestoreDeps, work: string): Promise<Record<
   await mkdir(out);
   await unpackTar(run, join(work, 'latest.tar'), out);
   const pg = await run('pg_restore', ['--no-owner', '--exit-on-error', `--dbname=${deps.restoreUrl}`, join(out, 'vigia.dump')]);
-  if (pg.code !== 0) throw new BackupError('RESTORE_CHECK_FAILED', `pg_restore exited ${pg.code}: ${pg.stderr}`);
+  if (pg.code !== 0) throw new BackupError('RESTORE_CHECK_FAILED', `pg_restore exited ${String(pg.code)}: ${pg.stderr}`);
 
   const checks: Record<string, unknown> = { file: latest.key };
   for (const [name, table] of Object.entries(TABLES)) {

@@ -33,9 +33,10 @@ async function setup(uploadFails = false) {
   const [server] = await db.select().from(servers);
   const uploads: string[] = [];
   const r2 = {
-    putObject: async (key: string): Promise<void> => {
-      if (uploadFails) throw new BackupError('BACKUP_UPLOAD_FAILED', 'r2 down');
+    putObject: (key: string): Promise<void> => {
+      if (uploadFails) return Promise.reject(new BackupError('BACKUP_UPLOAD_FAILED', 'r2 down'));
       uploads.push(key);
+      return Promise.resolve();
     },
   };
   const config = { ...testConfig(dir), serverId: server?.id ?? '' };

@@ -37,9 +37,7 @@ describe('r2 client', () => {
   });
 
   it('upload failure maps a network error to BACKUP_UPLOAD_FAILED', async () => {
-    const fetchFn = async (): Promise<Response> => {
-      throw new Error('ECONNRESET');
-    };
+    const fetchFn = (): Promise<Response> => Promise.reject(new Error('ECONNRESET'));
     await expect(createR2Client(cfg, fetchFn).putObject('k', Buffer.from('x'))).rejects.toMatchObject({
       code: 'BACKUP_UPLOAD_FAILED',
     });
@@ -69,9 +67,7 @@ describe('r2 client', () => {
     await expect(createR2Client(cfg, bad.fetchFn).getLatestObject('vigia-')).rejects.toMatchObject({
       code: 'RESTORE_DOWNLOAD_FAILED',
     });
-    const down = async (): Promise<Response> => {
-      throw new Error('offline');
-    };
+    const down = (): Promise<Response> => Promise.reject(new Error('offline'));
     await expect(createR2Client(cfg, down).getLatestObject('vigia-')).rejects.toMatchObject({
       code: 'RESTORE_DOWNLOAD_FAILED',
     });

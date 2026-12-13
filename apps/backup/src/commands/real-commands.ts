@@ -16,7 +16,7 @@ export function realCommands(): Commands {
       try {
         await runBackup({
           config, db, run: runCommand, r2: createR2Client(config.r2), now: () => new Date(),
-          log: (m) => console.error(m),
+          log: (m) => { console.error(m); },
         });
       } finally {
         await closeDb(db);

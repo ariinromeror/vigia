@@ -7,7 +7,7 @@ export interface Call {
   args: string[];
   stdin: string | undefined;
 }
-type Handler = (call: Call) => Promise<CommandResult | void> | CommandResult | void;
+type Handler = (call: Call) => Promise<CommandResult | undefined> | CommandResult | undefined;
 
 const OK: CommandResult = { code: 0, stderr: '' };
 const after = (args: string[], flag: string): string => args[args.indexOf(flag) + 1] ?? '';

@@ -16,7 +16,7 @@ describe('copySqlite', () => {
   it('sqlite copy of a db with open wal passes integrity_check', async () => {
     const src = new DatabaseSync(join(dir, 'jobs.db'));
     src.exec('PRAGMA journal_mode = WAL; CREATE TABLE jobs (id INTEGER PRIMARY KEY, t TEXT);');
-    for (let i = 0; i < 50; i++) src.prepare('INSERT INTO jobs (t) VALUES (?)').run(`job ${i}`);
+    for (let i = 0; i < 50; i++) src.prepare('INSERT INTO jobs (t) VALUES (?)').run(`job ${String(i)}`);
     // The source stays open with a pending WAL while the copy runs.
     await copySqlite(join(dir, 'jobs.db'), join(dir, 'copy.db'));
     src.close();
@@ -43,6 +43,6 @@ describe('copySqlite', () => {
 describe('countSqliteRows', () => {
   it('fails with RESTORE_CHECK_FAILED when the file is not a database', async () => {
     await writeFile(join(dir, 'bad.db'), 'garbage '.repeat(100));
-    expect(() => countSqliteRows(join(dir, 'bad.db'))).toThrowError(expect.objectContaining({ code: 'RESTORE_CHECK_FAILED' }));
+    expect(() => countSqliteRows(join(dir, 'bad.db'))).toThrow(expect.objectContaining({ code: 'RESTORE_CHECK_FAILED' }));
   });
 });

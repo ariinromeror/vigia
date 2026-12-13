@@ -8,11 +8,11 @@ import { recordRun } from './report/record-run.ts';
 function harness(commands: Partial<Commands>) {
   const err: string[] = [];
   const full: Commands = {
-    run: async () => undefined,
-    restoreTest: async () => undefined,
+    run: () => Promise.resolve(),
+    restoreTest: () => Promise.resolve(),
     ...commands,
   };
-  const io = { stderr: (s: string) => err.push(s), readStdin: async () => 'AGE-SECRET-KEY-TESTONLY' };
+  const io = { stderr: (s: string) => err.push(s), readStdin: () => Promise.resolve('AGE-SECRET-KEY-TESTONLY') };
   return { err, call: (argv: string[]) => main(argv, {}, io, full) };
 }
 
@@ -38,23 +38,24 @@ describe('main', () => {
 
   it('passes the identity from stdin to restore-test', async () => {
     let got = '';
-    const { call } = harness({ restoreTest: async (_env, identity) => void (got = identity) });
+    const { call } = harness({ restoreTest: (_env, identity) => {
+        got = identity;
+        return Promise.resolve();
+      } });
     expect(await call(['restore-test'])).toBe(0);
     expect(got).toBe('AGE-SECRET-KEY-TESTONLY');
   });
 
   it('names the error code of any BackupError', async () => {
     const { err, call } = harness({
-      restoreTest: async () => {
-        throw new BackupError('RESTORE_DECRYPT_FAILED', 'wrong key');
-      },
+      restoreTest: () => Promise.reject(new BackupError('RESTORE_DECRYPT_FAILED', 'wrong key')),
     });
     expect(await call(['restore-test'])).toBe(1);
     expect(err.join('')).toContain('RESTORE_DECRYPT_FAILED: wrong key');
   });
 
   it('reports unknown errors without hiding them', async () => {
-    const { err, call } = harness({ run: async () => { throw new Error('boom'); } });
+    const { err, call } = harness({ run: () => Promise.reject(new Error('boom')) });
     expect(await call(['run'])).toBe(1);
     expect(err.join('')).toContain('boom');
   });

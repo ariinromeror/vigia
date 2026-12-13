@@ -29,7 +29,8 @@ describe('backup config', () => {
   });
 
   it('fails with BACKUP_CONFIG_INVALID naming the variable but not leaking values', () => {
-    const { VIGIA_R2_SECRET_ACCESS_KEY: _omit, ...rest } = env;
+    const rest: Record<string, string | undefined> = { ...env };
+    delete rest.VIGIA_R2_SECRET_ACCESS_KEY;
     try {
       loadConfig({ ...rest, SERVER_ID: 'not-a-uuid' });
       expect.unreachable();

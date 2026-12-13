@@ -46,7 +46,7 @@ const restoreToolchain = () =>
   });
 
 const LATEST_NAME = ['vigia', '2026-12-13.tar.age'].join('-');
-const r2 = { getLatestObject: async () => ({ key: LATEST_NAME, body: Buffer.from('CIPHER') }) };
+const r2 = { getLatestObject: () => Promise.resolve({ key: LATEST_NAME, body: Buffer.from('CIPHER') }) };
 
 async function setup(liveRuns: number, restoredRuns: number) {
   const live = await newDb();
@@ -94,7 +94,7 @@ describe('restoreTest', () => {
 
   it('a download failure is recorded and rethrown by name', async () => {
     const { live, restored, config } = await setup(1, 1);
-    const down = { getLatestObject: async () => { throw new BackupError('RESTORE_DOWNLOAD_FAILED', 'empty'); } };
+    const down = { getLatestObject: () => Promise.reject(new BackupError('RESTORE_DOWNLOAD_FAILED', 'empty')) };
     const { run } = restoreToolchain();
     await expect(
       restoreTest({ config, db: live, restoreDb: restored, restoreUrl: 'postgres://r', run, r2: down, identity: IDENTITY, now: () => at }),
