@@ -40,6 +40,6 @@ it('asks for the explanation in the current language', async () => {
     [`GET ${URL_ES}`]: () => ({ status: 200, body: { status: 'pending' } }),
     [`POST /api/problems/${ID}/explain?lang=es`]: () => ({ status: 202, body: { status: 'pending' } }),
   });
-  await userEvent.click(await screen.findByRole('button', { name: 'Pedirla en Español' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Explicar el error' }));
   expect(callsTo(fetchMock, `POST /api/problems/${ID}/explain?lang=es`)).toHaveLength(1);
 });

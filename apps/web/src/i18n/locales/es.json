@@ -748,7 +748,7 @@
       "pending": "La explicación se está preparando. Suele tardar menos de un minuto.",
       "no-quota": "La IA ha llegado a su límite por ahora. Este problema se queda sin explicación hasta que haya cupo.",
       "off": "La IA está apagada. Pega una clave en Ajustes, en Conexiones.",
-      "ask": "Pedirla en {{language}}",
+      "ask": "Explicar el error",
       "foot": "Explicado por {{provider}}. Confianza: {{confidence}}.",
       "confidence": {
         "high": "alta",

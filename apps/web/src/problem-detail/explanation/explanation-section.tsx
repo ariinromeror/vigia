@@ -59,7 +59,7 @@ export function ExplanationSection({ problemId }: Props) {
           <p>{t(`problemDetail.explanation.${status}`)}</p>
           {status === 'pending' && (
             <button type="button" className="btn btn-secondary" onClick={ask}>
-              {t('problemDetail.explanation.ask', { language: lang === 'en' ? 'English' : 'Español' })}
+              {t('problemDetail.explanation.ask')}
             </button>
           )}
         </div>

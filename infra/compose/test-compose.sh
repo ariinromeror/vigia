@@ -69,6 +69,8 @@ check "api never sees the VAPID private key" \
   '.services.api.environment // {} | keys[] | select(. == "VAPID_PRIVATE_KEY")'
 check "worker has the VAPID and heartbeat variables" \
   '["VAPID_PUBLIC_KEY","VAPID_PRIVATE_KEY","VAPID_SUBJECT","VIGIA_HEARTBEAT_URL"] - (.services.worker.environment // {} | keys) | .[]'
+check "worker has the master key (the AI jobs need it to open the stored keys)" \
+  '["VIGIA_MASTER_KEY"] - (.services.worker.environment // {} | keys) | .[]'
 check "worker limit is 128m" \
   '.services.worker | select((.mem_limit | tostring) != "134217728") | "worker"'
 check "worker publishes no ports" \

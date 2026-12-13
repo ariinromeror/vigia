@@ -748,7 +748,7 @@
       "pending": "The explanation is being prepared. It usually takes less than a minute.",
       "no-quota": "The AI has reached its limit for now. This problem stays unexplained until there is room again.",
       "off": "The AI is off. Paste a key in Settings, under Connections.",
-      "ask": "Ask for it in {{language}}",
+      "ask": "Explain the error",
       "foot": "Explained by {{provider}}. Confidence: {{confidence}}.",
       "confidence": {
         "high": "high",
