@@ -67,7 +67,7 @@ async function restoreAndCheck(deps: RestoreDeps, work: string): Promise<Record<
   const out = join(work, 'out');
   await mkdir(out);
   await unpackTar(run, join(work, 'latest.tar'), out);
-  const pg = await run('pg_restore', ['--no-owner', '--exit-on-error', `--dbname=${deps.restoreUrl}`, join(out, 'vigia.dump')]);
+  const pg = await run('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${deps.restoreUrl}`, join(out, 'vigia.dump')]);
   if (pg.code !== 0) throw new BackupError('RESTORE_CHECK_FAILED', `pg_restore exited ${String(pg.code)}: ${pg.stderr}`);
 
   const checks: Record<string, unknown> = { file: latest.key };

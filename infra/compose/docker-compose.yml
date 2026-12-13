@@ -239,6 +239,10 @@ services:
       SERVER_ID: ${VIGIA_SERVER_ID}
       # Always set; only the restore-test command uses it, `run` ignores it.
       RESTORE_DATABASE_URL: postgres://restore@restore-db:5432/restore
+    # On some home networks two of Cloudflare's addresses for R2 are answered by a fake
+    # middlebox (bad certificate). Pin R2 to a good address; set VIGIA_R2_HOST in .env.
+    extra_hosts:
+      - "${VIGIA_R2_HOST:-r2.invalid}:${VIGIA_R2_PIN_IP:-162.159.140.1}"
     volumes:
       - /var/backups/vigia:/backups
       # Read-write on purpose: a hot copy of a SQLite database in WAL mode needs to open

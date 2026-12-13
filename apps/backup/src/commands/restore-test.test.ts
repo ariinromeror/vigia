@@ -67,6 +67,7 @@ describe('restoreTest', () => {
     expect(row?.status).toBe('ok');
     expect(row?.checks).toMatchObject({ backup_runs: { live: 3, restored: 2, ok: true }, jobsDbRows: 1 });
     expect(calls.find((c) => c.cmd === 'pg_restore')?.args).toContain('--dbname=postgres://restore');
+    expect(calls.find((c) => c.cmd === 'pg_restore')?.args).toContain('--no-privileges');
   });
 
   it('restore reads identity from stdin and never writes it', async () => {

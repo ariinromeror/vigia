@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Adds the backup settings to /opt/vigia/.env, only the ones that are missing.
 # Values arrive on stdin as KEY=VALUE lines (never as arguments). Accepted keys:
-#   VIGIA_BACKUP_AGE_RECIPIENT, VIGIA_R2_ENDPOINT, VIGIA_R2_BUCKET,
+#   VIGIA_BACKUP_AGE_RECIPIENT, VIGIA_R2_ENDPOINT, VIGIA_R2_HOST, VIGIA_R2_BUCKET,
 #   VIGIA_R2_ACCESS_KEY_ID, VIGIA_R2_SECRET_ACCESS_KEY
 # VIGIA_SERVER_ID is read from the database (first row of table servers).
 # Only the names of the added keys are printed, never the values.
@@ -15,7 +15,7 @@ die() { echo "add-backup-secrets: $1" >&2; exit 1; }
 env_file=/opt/vigia/.env
 [[ -f "$env_file" ]] || die "$env_file does not exist; run init-secrets.sh first"
 
-allowed=" VIGIA_BACKUP_AGE_RECIPIENT VIGIA_R2_ENDPOINT VIGIA_R2_BUCKET VIGIA_R2_ACCESS_KEY_ID VIGIA_R2_SECRET_ACCESS_KEY "
+allowed=" VIGIA_BACKUP_AGE_RECIPIENT VIGIA_R2_ENDPOINT VIGIA_R2_HOST VIGIA_R2_BUCKET VIGIA_R2_ACCESS_KEY_ID VIGIA_R2_SECRET_ACCESS_KEY "
 declare -A given=()
 
 while IFS= read -r line || [[ -n "$line" ]]; do
