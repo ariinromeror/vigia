@@ -3,8 +3,8 @@ import { AiError } from './ai-error.ts';
 import type { Completer } from './ai-types.ts';
 
 const URL = 'https://api.groq.com/openai/v1/chat/completions';
-// Production model on Groq's list (checked 2026-12-13); change here if Groq retires it.
-export const GROQ_MODEL = 'llama-3.3-70b-versatile';
+// Groq retired llama-3.3-70b-versatile on 2026-08-16; this is the replacement it recommends. Change here if retired.
+export const GROQ_MODEL = 'openai/gpt-oss-120b';
 const TIMEOUT_MS = 20_000;
 
 const Reply = z.object({

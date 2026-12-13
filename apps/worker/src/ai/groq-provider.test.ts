@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createGroqCompleter } from './groq-provider.ts';
+import { GROQ_MODEL, createGroqCompleter } from './groq-provider.ts';
 
 const KEY = 'gsk_TESTONLYfakefakefakefakefake';
 const req = { system: 'sys', user: 'usr', maxTokens: 500, json: true };
@@ -9,6 +9,10 @@ function reply(status: number, body: unknown): typeof fetch {
 }
 
 describe('createGroqCompleter', () => {
+  it('uses a model Groq still serves (llama-3.3-70b-versatile was shut down 2026-08-16)', () => {
+    expect(GROQ_MODEL).toBe('openai/gpt-oss-120b');
+  });
+
   it('sends no tool fields and puts the key only in the header', async () => {
     let seen: { url: string; init: RequestInit } | undefined;
     const fetchFn = ((url: string, init: RequestInit) => {
