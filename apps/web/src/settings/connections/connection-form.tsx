@@ -22,28 +22,32 @@ export function ConnectionForm({ provider, replacing, onSave }: Props) {
   }
 
   return (
-    <form className="field" onSubmit={submit}>
-      <label className="field-label" htmlFor={id}>
-        {t(replacing ? 'settings.connections.newKey' : 'settings.connections.key')}
-      </label>
-      <input
-        className="input"
-        id={id}
-        type="password"
-        autoComplete="off"
-        spellCheck={false}
-        value={key}
-        onChange={(event) => {
-          setKey(event.target.value.trim());
-        }}
-      />
-      <p className="field-hint">{t(`settings.connections.${provider}.hint`)}</p>
-      <button type="submit" className="btn btn-primary" disabled={key === ''}>
-        {t('settings.connections.save')}
-      </button>
+    <>
+      <form className="field" onSubmit={submit}>
+        <label className="field-label" htmlFor={id}>
+          {t(replacing ? 'settings.connections.newKey' : 'settings.connections.key')}
+        </label>
+        <input
+          className="input"
+          id={id}
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={key}
+          onChange={(event) => {
+            setKey(event.target.value.trim());
+          }}
+        />
+        <p className="field-hint">{t(`settings.connections.${provider}.hint`)}</p>
+        <button type="submit" className="btn btn-primary" disabled={key === ''}>
+          {t('settings.connections.save')}
+        </button>
+      </form>
       {asking && (
         <CodeDialog
-          title={t('settings.connections.saveTitle', { name: t(`settings.connections.${provider}.name`) })}
+          title={t('settings.connections.saveTitle', {
+            name: t(`settings.connections.${provider}.name`),
+          })}
           text={t('settings.connections.saveText')}
           confirmLabel={t('settings.connections.save')}
           onConfirm={async (code) => {
@@ -55,6 +59,6 @@ export function ConnectionForm({ provider, replacing, onSave }: Props) {
           }}
         />
       )}
-    </form>
+    </>
   );
 }
