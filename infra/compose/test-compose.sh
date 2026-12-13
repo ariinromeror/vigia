@@ -34,7 +34,7 @@ check() {
 long_lived='.services | to_entries[] | select(.key != "migrate")'
 
 check "expected services exist" \
-  '["db","migrate","api","worker","gatekeeper","test-app","caddy"] - (.services | keys) | .[]'
+  '["db","migrate","api","worker","gatekeeper","sample-app","caddy"] - (.services | keys) | .[]'
 check "no service publishes ports" \
   '.services | to_entries[] | select(.value.ports != null) | .key'
 check "every service has mem_limit" \
@@ -88,8 +88,8 @@ check "gatekeeper mounts the journal relay directory read-only" \
 check "only the gatekeeper mounts the docker socket" \
   '.services | to_entries[] | select(.key != "gatekeeper")
    | select([.value.volumes[]? | select(.source == "/var/run/docker.sock")] | length > 0) | .key'
-check "test-app is labeled vigia.manageable=true" \
-  '.services["test-app"] | select(.labels["vigia.manageable"] != "true") | "test-app"'
+check "sample-app is labeled vigia.manageable=true" \
+  '.services["sample-app"] | select(.labels["vigia.manageable"] != "true") | "sample-app"'
 
 if ((failures > 0)); then
   die "$failures rule(s) failed"

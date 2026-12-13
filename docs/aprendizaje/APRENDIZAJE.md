@@ -576,3 +576,10 @@
 1. **¿Por qué se hace una prueba de restauración y no basta con que la copia exista?** Una copia que nunca se ha abierto es una esperanza, no una copia. La prueba la abre en una base temporal y compara los datos con los reales; solo así se sabe que sirve.
 2. **¿Por qué falló la restauración la primera vez y qué se hizo?** El volcado incluía permisos para usuarios que no existen en la base temporal. Se restauró sin permisos (`--no-privileges`): para comprobar los datos no hacen falta.
 3. **¿Por qué fijar la dirección de R2 en el servicio de copias?** En esa red dos direcciones de Cloudflare las contestaba un aparato con un certificado falso y la subida fallaba con «fetch failed». Cloudflare tiene más direcciones válidas; fijar una buena evita el aparato, y si algún día cambia, la copia queda «solo local» y el panel avisa.
+
+## Bloque 8 · Paso 6 — App de prueba y simulador de visitas
+**Qué y por qué:** ya hay una app de prueba propia que puede fallar a propósito (errores, base de datos caída, lentitud, memoria llena, cierre) y un simulador que le manda visitas. Así el panel se puede probar con problemas reales y controlados, algo que no se puede hacer con job-ops. Las rutas de fallo solo existen si se encienden con una variable.
+1. **¿Por qué las rutas de fallo dan «no existe» si no se encienden?** Una app con botones de romperse nunca debe poder romperse por accidente. Apagadas, ni siquiera se sabe que existen.
+2. **¿Por qué el simulador corre en el servidor y no en el Mint?** La red privada solo deja pasar del Mint al servidor el acceso remoto y la web. El simulador, dentro del servidor, llega a la app de prueba sin abrir nada nuevo.
+3. **¿Por qué la prueba de memoria tiene un tope?** Sin tope, la prueba podría llenar la memoria del servidor entero. Con tope se provoca el fallo dentro del límite del contenedor y no afecta a nada más.
+

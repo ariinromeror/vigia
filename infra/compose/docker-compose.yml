@@ -1,10 +1,11 @@
-# Vigía production stack: db, migrate (one-shot), api, worker, gatekeeper, test-app, caddy.
+# Vigía production stack: db, migrate (one-shot), api, worker, gatekeeper, sample-app, caddy.
 # Values come from /opt/vigia/.env through ${...} interpolation. There is no
 # env_file on purpose, so each service sees only the variables listed for it.
 # Nothing publishes ports: Caddy uses the host network, the rest stay on vigia_net.
 # The gatekeeper is the only service that mounts the Docker socket and the host
 # read-only views (/proc, /sys, /); the API asks it over vigia_net, signed with
-# VIGIA_GATEKEEPER_SECRET. test-app is a throwaway target the panel may manage.
+# VIGIA_GATEKEEPER_SECRET. sample-app is a demo target the panel may manage.
+# traffic-sim (profile sim) sends fake traffic to sample-app when started by hand.
 # backup (profile backup) and restore-db (profile restore) are not started by `up -d`:
 # the nightly systemd timer runs `backup run`, and restore-test.sh starts restore-db
 # (an in-memory Postgres that lives seconds) for the restore test.
@@ -173,15 +174,36 @@ services:
     security_opt:
       - no-new-privileges:true
 
-  test-app:
-    # TODO: bump the tag and digest together when updating.
-    image: traefik/whoami:v1.12.0@sha256:c4717a8d1f0134a7444e24f881160e033991f23027c6c5a9a3f8fd22e70d1d44
+  sample-app:
+    image: ghcr.io/ariinromeror/vigia-sample:${VIGIA_VERSION}
     restart: unless-stopped
     # Unprivileged port: it runs with every capability dropped.
-    command: ["--port", "8080"]
     user: "65534:65534"
     labels:
       vigia.manageable: "true"
+    environment:
+      PORT: "8080"
+      # on = the /chaos/* routes exist (demo failures); off = they answer 404.
+      SAMPLE_CHAOS: ${SAMPLE_CHAOS:-on}
+      SAMPLE_MEMORY_CAP_MB: "200"
+    networks:
+      vigia_net:
+        ipv4_address: 172.30.0.40
+    read_only: true
+    mem_limit: 96m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  # Started by hand: docker compose --profile sim run --rm traffic-sim node tools/traffic-sim/src/main.ts errors --target http://sample-app:8080
+  traffic-sim:
+    image: ghcr.io/ariinromeror/vigia-sample:${VIGIA_VERSION}
+    profiles: [sim]
+    restart: "no"
+    user: "65534:65534"
+    command: ["node", "tools/traffic-sim/src/main.ts", "normal", "--target", "http://sample-app:8080"]
+    depends_on:
+      - sample-app
     networks:
       - vigia_net
     read_only: true
