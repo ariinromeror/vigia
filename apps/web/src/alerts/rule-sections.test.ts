@@ -9,6 +9,9 @@ it('lists the rules of each section in order', () => {
     'expiry',
     'updates',
     'trends',
+    'backup-failed',
+    'backup-late',
+    'restore-due',
   ]);
 });
 

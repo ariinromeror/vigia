@@ -13,6 +13,7 @@ export const LIMITS: Record<string, readonly [min: number, max: number]> = {
   certDays: [1, 365],
   domainDays: [1, 365],
   days: [1, 365],
+  hours: [1, 720],
 };
 
 export interface LimitError {

@@ -960,7 +960,19 @@
       "action-done": {
         "title": "Acción hecha",
         "text": "Avisa cuando alguien reinicia, para o arranca una app."
-      }
+      },
+        "backup-failed": {
+          "title": "Copia fallida",
+          "text": "Avisa si una copia de seguridad falla o no se sube fuera de casa."
+        },
+        "backup-late": {
+          "title": "Copia retrasada",
+          "text": "Avisa si pasan muchas horas sin una copia de seguridad buena."
+        },
+        "restore-due": {
+          "title": "Probar restauración",
+          "text": "Te recuerda probar que una copia se puede restaurar."
+        }
     },
     "field": {
       "silenceMin": "No repetir en",
@@ -975,7 +987,8 @@
       "loopRestarts": "Bucle si se reinicia",
       "certDays": "Certificado, avisar con",
       "domainDays": "Dominio, avisar con",
-      "days": "Avisar tras"
+      "days": "Avisar tras",
+      "hours": "Avisar tras"
     },
     "unit": {
       "silenceMin": "min",
@@ -990,7 +1003,8 @@
       "loopRestarts": "veces",
       "certDays": "días antes",
       "domainDays": "días antes",
-      "days": "días"
+      "days": "días",
+      "hours": "horas"
     }
   },
   "audit": {

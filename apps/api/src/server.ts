@@ -7,6 +7,7 @@ import { createCodeLock } from './actions/code-lock.ts';
 import { registerActionsRoutes } from './actions/actions-routes.ts';
 import { startVigiaWatch } from './alerts/producers/vigia-watch.ts';
 import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
+import { registerBackupsRoutes } from './backups/backups-routes.ts';
 import { registerAuditRoutes } from './audit/audit-routes.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerConnectionsRoutes } from './connections/connections-routes.ts';
@@ -104,6 +105,7 @@ export async function buildServer(
   registerAiSettingsRoutes(app, { db, serverId, clock });
   registerTimelineRoutes(app, { db, serverId, clock });
   registerAuditRoutes(app, { db, serverId, clock });
+  registerBackupsRoutes(app, { db, serverId, clock });
   registerAlertsRoutes(app, { db, serverId, clock, vapidPublicKey: config.vapidPublicKey, onChanged: hub.notify });
   registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.

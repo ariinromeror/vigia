@@ -49,4 +49,13 @@ describe('alert rules', () => {
     expect(RULES['action-done'].defaultEnabled).toBe(true);
     expect(RULES['disk-high'].defaults).toEqual({ limitPct: 85, silenceMin: 360 });
   });
+
+  it('backup rules follow the plan', () => {
+    expect(RULES['backup-failed'].section).toBe('system');
+    expect(RULES['backup-failed'].level).toBe('warning');
+    expect(RULES['backup-late'].defaults).toEqual({ hours: 26, silenceMin: 1440 });
+    expect(RULES['restore-due'].level).toBe('info');
+    expect(RULES['restore-due'].defaults).toEqual({ days: 35, silenceMin: 10080 });
+    expect(RULES['backup-late'].params.safeParse({ hours: 0, silenceMin: 5 }).success).toBe(false);
+  });
 });

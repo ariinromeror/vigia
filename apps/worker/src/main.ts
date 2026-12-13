@@ -7,6 +7,8 @@ import {
   TRENDS,
   startBoss,
 } from './boss.ts';
+import { runBackupWatch } from './backups/backup-watch.ts';
+import { startBackupCron } from './backups/backup-cron.ts';
 import { runCleanup } from './cleanup/cleanup.ts';
 import { runDueChecks } from './checks/run-due-checks.ts';
 import { WorkerConfigError, loadConfig } from './config.ts';
@@ -97,6 +99,7 @@ async function main(): Promise<void> {
     heartbeatOnce({ db, serverId: server.id, url: config.heartbeatUrl ?? null, fetch, now }),
   );
   const stopMaintenance = startMaintenanceCron(() => closeEndedMaintenance(db, server.id, now()));
+  const stopBackups = startBackupCron(() => runBackupWatch({ db, serverId: server.id, now: now(), log }));
 
   let stopping = false;
   const stop = async (): Promise<void> => {
@@ -106,6 +109,7 @@ async function main(): Promise<void> {
     stopPush();
     stopHeartbeat();
     stopMaintenance();
+    stopBackups();
     await boss.stop();
     await closeDb(db);
   };

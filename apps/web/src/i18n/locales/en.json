@@ -960,7 +960,19 @@
       "action-done": {
         "title": "Action done",
         "text": "Tells you when someone restarts, stops or starts an app."
-      }
+      },
+        "backup-failed": {
+          "title": "Backup failed",
+          "text": "Tells you if a backup fails or is not uploaded off-site."
+        },
+        "backup-late": {
+          "title": "Backup late",
+          "text": "Tells you if many hours pass without a good backup."
+        },
+        "restore-due": {
+          "title": "Restore test due",
+          "text": "Reminds you to test that a backup can be restored."
+        }
     },
     "field": {
       "silenceMin": "Do not repeat within",
@@ -975,7 +987,8 @@
       "loopRestarts": "Loop if it restarts",
       "certDays": "Certificate, warn",
       "domainDays": "Domain, warn",
-      "days": "Warn after"
+      "days": "Warn after",
+      "hours": "Warn after"
     },
     "unit": {
       "silenceMin": "min",
@@ -990,7 +1003,8 @@
       "loopRestarts": "times",
       "certDays": "days before",
       "domainDays": "days before",
-      "days": "days"
+      "days": "days",
+      "hours": "hours"
     }
   },
   "audit": {

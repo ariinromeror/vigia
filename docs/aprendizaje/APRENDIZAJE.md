@@ -552,3 +552,9 @@
 1. **¿Por qué el servidor solo tiene la clave pública de las copias?** Con la pública se puede cifrar pero no abrir. Si roban el portátil o alguien entra, las copias, también las de casa, siguen siendo ilegibles; la privada está en papel y en el ordenador de Arin.
 2. **¿Por qué la copia la lanza un temporizador del sistema y no el worker?** El worker está siempre encendido y no debe tocar archivos del servidor ni guardar la clave de R2. Un contenedor de un solo uso gasta 0 MB el resto del día y tiene solo los permisos que necesita.
 3. **¿Qué se hace para que un atacante con el servidor no borre las copias externas?** El token de R2 solo sirve para un bucket, y se activa el bloqueo del bucket con retención para que nadie pueda borrar los objetos antes de tiempo, ni siquiera con ese token.
+
+## Bloque 8 · Paso 2 — Tablas, API y avisos de copias
+**Qué y por qué:** la base ya guarda cada copia nocturna y cada prueba de restauración. La API las muestra a la pantalla y el worker mira cada 15 minutos si la última copia falló, quedó solo en casa o se retrasó más de 26 horas, y avisa. Así un fallo de copia nunca pasa en silencio.
+1. **¿Por qué el aviso de retraso son 26 horas y no 24?** La copia va cada 24 horas; con 24 saltaría una falsa alarma por unos minutos de diferencia. Dos horas de margen evitan avisos tontos y siguen avisando el mismo día.
+2. **¿Por qué una copia que no subió a la nube cuenta como fallo?** Solo en casa no protege si roban o se rompe el portátil. Se guarda como «solo local» y se avisa para que Arin lo arregle.
+3. **¿Por qué el vigilante nunca lanza error?** Si el vigilante se cae, nadie vigila a quien vigila. Atrapa sus propios fallos, los registra y sigue en la siguiente vuelta.

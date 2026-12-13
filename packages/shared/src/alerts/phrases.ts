@@ -48,6 +48,18 @@ const PHRASES: Record<AlertRuleId, Record<AlertLang, string>> = {
   },
   'tailscale-device': { es: 'Aparato nuevo en Tailscale.', en: 'New device on Tailscale.' },
   'action-done': { es: 'Acción hecha: {action} en {app}.', en: 'Action done: {action} on {app}.' },
+  'backup-failed': {
+    es: 'La copia de seguridad no se ha hecho bien.',
+    en: 'The backup did not finish properly.',
+  },
+  'backup-late': {
+    es: 'Hace más de {hours} horas que no hay una copia de seguridad buena.',
+    en: 'There has been no good backup for more than {hours} hours.',
+  },
+  'restore-due': {
+    es: 'Hace más de {days} días que no pruebas restaurar una copia.',
+    en: 'It has been more than {days} days since you tested a restore.',
+  },
 };
 
 const SUFFIX: Record<AlertLang, (n: number) => string> = {

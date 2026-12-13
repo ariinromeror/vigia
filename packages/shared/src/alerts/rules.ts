@@ -19,6 +19,9 @@ export const ALERT_RULE_IDS = [
   'ssh-failed',
   'tailscale-device',
   'action-done',
+  'backup-failed',
+  'backup-late',
+  'restore-due',
 ] as const;
 export type AlertRuleId = (typeof ALERT_RULE_IDS)[number];
 
@@ -54,6 +57,7 @@ const shape = {
   certDays: () => int(1, 365),
   domainDays: () => int(1, 365),
   days: () => int(1, 365),
+  hours: () => int(1, 720),
 };
 
 /** Builds the strict zod object and the defaults from one list of defaults. */
@@ -96,6 +100,10 @@ export const RULES: Record<AlertRuleId, RuleDef> = {
   'ssh-failed': rule('security', 'critical', true, { limit: 5, windowMin: 10, silenceMin: 30 }),
   'tailscale-device': rule('security', 'critical', true, { silenceMin: 0 }),
   'action-done': rule('security', 'info', true, { silenceMin: 30 }),
+  // One notice per failed run: the watch only looks at recent runs and the silence outlasts that window.
+  'backup-failed': rule('system', 'warning', true, { silenceMin: 10080 }),
+  'backup-late': rule('system', 'warning', true, { hours: 26, silenceMin: 1440 }),
+  'restore-due': rule('system', 'info', true, { days: 35, silenceMin: 10080 }),
 };
 
 export const AlertRuleIdSchema = z.enum(ALERT_RULE_IDS);

@@ -43,3 +43,4 @@ export { ActionRequestSchema, AppAction } from './actions.ts';
 export type { ActionRequest, ActionResult } from './actions.ts';
 export { redactSecrets } from './redact/index.ts';
 export type { RedactResult } from './redact/index.ts';
+export * from './backups/index.ts';
