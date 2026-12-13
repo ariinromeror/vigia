@@ -16,6 +16,7 @@ die() { echo "restore-test: $1" >&2; exit 1; }
 [[ ! -t 0 ]] || die "stdin is a terminal; pipe the age private key file into this script"
 
 compose=(docker compose --project-directory /opt/vigia -f /opt/vigia/docker-compose.yml --env-file /opt/vigia/.env)
+# shellcheck disable=SC2329  # called by the EXIT trap below
 
 cleanup() {
   "${compose[@]}" --profile restore rm -sf restore-db >/dev/null 2>&1 || true
