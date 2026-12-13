@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { AppInfo } from '@vigia/shared';
 import { detectAppDowns } from './app-transitions.ts';
 
-function app(name: string, state: AppInfo['state'], manageable = true): AppInfo {
+function app(name: string, state: AppInfo['state'], manageable = true, restartCount = 0): AppInfo {
   return {
     name,
     image: 'img',
     state,
     health: 'none',
     manageable,
-    restartCount: 0,
+    restartCount,
     startedAt: null,
     cpuPct: null,
     memBytes: null,
@@ -39,5 +39,25 @@ describe('detectAppDowns', () => {
 
   it('first snapshot does nothing', () => {
     expect(detectAppDowns(null, [app('web', 'exited')])).toEqual({ opened: [], closed: [] });
+  });
+
+  it('running to restarting opens', () => {
+    const r = detectAppDowns([app('web', 'running')], [app('web', 'restarting')]);
+    expect(r).toEqual({ opened: ['web'], closed: [] });
+  });
+
+  it('restarting back to running closes', () => {
+    const r = detectAppDowns([app('web', 'restarting')], [app('web', 'running')]);
+    expect(r).toEqual({ opened: [], closed: ['web'] });
+  });
+
+  it('a quick restart between snapshots opens and closes', () => {
+    const r = detectAppDowns([app('web', 'running', true, 2)], [app('web', 'running', true, 3)]);
+    expect(r).toEqual({ opened: ['web'], closed: ['web'] });
+  });
+
+  it('same restart count while running does nothing', () => {
+    const r = detectAppDowns([app('web', 'running', true, 2)], [app('web', 'running', true, 2)]);
+    expect(r).toEqual({ opened: [], closed: [] });
   });
 });

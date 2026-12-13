@@ -58,7 +58,7 @@ En español e inglés, para móvil y ordenador.
 
 | | Resultado |
 |---|---|
-| Memoria que gasta todo el panel | **89 MB**, con un límite de 500 |
+| Memoria que gasta todo el panel | **232 MB** de media (237 de pico), con un límite de 500; [medición](docs/medicion/memoria.md) |
 | Nota de seguridad del equipo (Lynis) | de **60** a **70** |
 | Comprobaciones de seguridad | **34** bien, **0** mal |
 
