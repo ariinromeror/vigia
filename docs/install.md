@@ -127,6 +127,8 @@ console, and "Use Tailscale DNS settings" on in the device's Tailscale app); if 
 resolve, that is the reason. First it asks for the **setup code** (spaces, dashes and
 capitals do not matter). Then seven steps:
 
+![Setup code screen](img/install/01-codigo.png)
+
 1. **Address**: confirms the address you chose in the installer.
 2. **User**: choose a user name and a password.
 3. **Code**: scan the QR with an authenticator app (or copy the key) and type the 6-digit code.
@@ -136,6 +138,8 @@ capitals do not matter). Then seven steps:
 6. **Watcher** (optional): an `https://` link from a monitoring service (for example Healthchecks)
    that Vigia pings, so you are warned if the whole server goes silent.
 7. **Done**: shows the status light.
+
+![The status light after the wizard](img/install/06-semaforo.png)
 
 Steps 4 to 6 can be skipped and done later in **Settings**. Green means everything is healthy; if it is
 not green it lists the reasons and lets you in anyway.
@@ -178,7 +182,8 @@ sudo vigia uninstall --purge   # removes the data too
 
 The first removes containers, the network, Vigia's systemd units and the `vigia` command, and keeps
 the Docker volumes (the database), `/opt/vigia/.env` and `/var/backups/vigia`, telling you where they
-are. `--purge` also deletes those and asks you to type `delete everything`. Neither touches Docker or
+are. After the first form the `vigia` command is gone, so `--purge` is no longer available: delete
+those by hand, or use `--purge` from the start. `--purge` also deletes those and asks you to type `delete everything`. Neither touches Docker or
 Tailscale. To install again after the first form, delete `/opt/vigia/.env` only if you want a clean
 start (this also loses access to the old data: the secrets in it protect the database).
 
