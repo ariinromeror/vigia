@@ -24,6 +24,8 @@ bundle, so it only proves the download was not damaged, not who made it.
 - **`vigia update` downloads the images the new compose file names**, not the ones the old file names. Otherwise
   an update between two digest releases would pull nothing, and the safety "download first, change nothing if it
   fails" would stop working.
+  It reads a scratch copy of `.env` that already has the secrets the new release adds, because compose
+  interpolates the whole file even to pull; the real `.env` is not touched until the download worked.
 - **The way back does not depend on the compose file format.** `rollback.sh` puts the saved compose file and the old
   `VIGIA_VERSION` back; a tag compose and a digest compose both work (tested in both directions).
 

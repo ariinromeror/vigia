@@ -11,7 +11,7 @@ Updated 2026-12-15 (block 10, step 5). Decision record: `docs/adr/0014-release-i
 | Base images (`node`, `postgres`, `caddy`) | Version and `@sha256:` digest in every `FROM` and in the compose file. Dependabot proposes new digests. |
 | GitHub Actions | Every `uses:` points to a 40-character commit SHA with the version in a comment. Checked with a grep over `.github/workflows/`. |
 | CI tools (gitleaks, Trivy) | Downloaded by exact version and checked with `sha256sum -c` before running. |
-| Own images in a release | In the bundle's compose file each image is `<image>:<sha>@sha256:<digest>`. The digest is the one of the image CI scanned and pushed for the tagged commit. |
+| Own images in a release | In the bundle's compose file each image is `<image>:<sha>@sha256:<digest>`. The digest is read at release time from the image that the commit's short-sha tag points to (CI scanned and pushed it; the release stops if it is missing). |
 | The release files | `vigia-bundle.tar.gz` and `install.sh` have a GitHub provenance attestation; `SHA256SUMS` is published next to them. The bundle is byte-for-byte reproducible from the same input (bats test). |
 | Demo publishing | Wrangler is installed by exact version (`4.173.1`) in an empty folder at publish time. See "Remaining risk". |
 
@@ -51,4 +51,9 @@ sha256sum --check SHA256SUMS
   packages to the workspace root), so its own dependencies are not pinned. The Cloudflare token it receives only has
   "Pages · Edit" on one account and lives in the `demo` environment, limited to `main`. Idea for later: a small folder
   with its own `package-lock.json` installed with `npm ci` (see `docs/IDEAS.md`).
-- **Tags are still published next to digests** (`:<sha>`, `:main`). Only the digest is trusted by the installed stack.
+- **First install still uses two tags.** Before the stack starts, the installer makes the backup key
+  (`vigia-backup:<sha>`, `age-keygen`) and the phone-alert keys (`vigia-worker:<sha>`) with `docker run` by tag, not
+  by digest. Everything that runs afterwards, and every update, uses the digests of the bundle's compose file. A moved
+  tag would matter only at that first install. Idea for later: read those two references from the bundle's compose
+  file (see `docs/IDEAS.md`).
+- **Tags are still published next to digests** (`:<sha>`, `:main`).

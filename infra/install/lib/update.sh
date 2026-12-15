@@ -29,6 +29,19 @@ save_previous() {
   cp "$VIGIA_DIR/docker-compose.yml" "$VIGIA_DIR/Caddyfile" "$UPDATE_DIR/previous/"
 }
 
+# pull_release_images: the new compose file decides which images (tags in older releases, digests from
+# v1.0.0-rc.2). It may need secrets the release adds, so it reads a scratch copy of .env that has them.
+pull_release_images() {
+  local scratch status=0
+  scratch="$(mktemp)"
+  cp "$VIGIA_DIR/.env" "$scratch"
+  add_missing_env "$scratch" >/dev/null
+  VIGIA_COMPOSE_FILE="$RELEASE_DIR/compose/docker-compose.yml" VIGIA_ENV_FILE="$scratch" VIGIA_VERSION="$IMAGE_TAG" \
+    vigia_compose pull --quiet || status=$?
+  rm -f "$scratch"
+  return "$status"
+}
+
 apply_release() {
   local mode
   mode="$(env_get "$VIGIA_DIR/.env" VIGIA_TLS_MODE)"
@@ -54,8 +67,7 @@ run_update() {
     return 0
   fi
   info "Updating to $RELEASE"
-  # The new file decides which images: tags in older releases, digests from v1.0.0-rc.2 on.
-  VIGIA_COMPOSE_FILE="$RELEASE_DIR/compose/docker-compose.yml" VIGIA_VERSION="$IMAGE_TAG" vigia_compose pull --quiet \
+  pull_release_images \
     || die UPDATE_DOWNLOAD_FAILED "could not download the images for $RELEASE; nothing was changed"
   UPDATE_DIR="$VIGIA_DIR/updates"
   UPDATE_DUMP="$UPDATE_DIR/pre-update.dump"

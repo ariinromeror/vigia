@@ -44,7 +44,7 @@ jobs:
           sha="${GITHUB_SHA::7}"
           : >digests.txt
           for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample; do
-            digest="$(docker buildx imagetools inspect "$REGISTRY/$image:$sha" --format '{{json .Manifest}}' | jq -r .digest)"
+            digest="$(docker buildx imagetools inspect "$REGISTRY/$image:$sha" --format '{{json .Manifest}}' | jq -r .digest || true)"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $REGISTRY/$image:$sha"; exit 1; }
             echo "$image $digest" >>digests.txt
           done

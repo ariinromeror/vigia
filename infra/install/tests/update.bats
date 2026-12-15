@@ -95,3 +95,18 @@ teardown() { common_teardown; }
   pull_line="$(grep ' pull ' "$STUB_LOG")"
   [[ "$pull_line" == *"-f $VIGIA_DIR/releases/v1.0.0-rc.1/compose/docker-compose.yml"* ]] || { echo "$pull_line"; return 1; }
 }
+
+@test "update downloads with the secrets the new release adds, and keeps the real .env until the pull worked" {
+  sed -i '/^VIGIA_API_DB_PASSWORD=/d' "$VIGIA_DIR/.env"
+  STUB_PULL_NEEDS=VIGIA_API_DB_PASSWORD run_update
+  [ "$status" -eq 0 ]
+  [[ "$output" != *UPDATE_DOWNLOAD_FAILED* ]]
+  [ "$(grep -c 'secrets added' <<<"$output")" -eq 1 ]
+}
+
+@test "a failed pull leaves no new secrets in the real .env" {
+  sed -i '/^VIGIA_API_DB_PASSWORD=/d' "$VIGIA_DIR/.env"
+  STUB_PULL_FAIL=new2222 run_update
+  [ "$status" -ne 0 ]
+  ! grep -q '^VIGIA_API_DB_PASSWORD=' "$VIGIA_DIR/.env"
+}
