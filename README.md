@@ -1,100 +1,130 @@
-<img src="docs/img/portada.png" alt="Vigía, un panel para cuidar un servidor casero sin abrir ni un puerto a internet" width="100%">
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
+# Vigía
+
+**A dashboard that watches a home server, explains its errors in plain words and tells your phone when something is wrong, with no port open to the internet.**
+
+Vigía runs on an old laptop (4 GB of RAM) that works as a home server. It shows a green, amber or red light, groups the errors into problems, explains each one with AI, and lets you restart an app with a code from your phone. The first rule is security: nobody reaches it from the internet, only your own devices on a private network.
 
 <p align="center">
-  <a href="docs/superpowers/specs/2026-11-29-panel-homelab-design.md">Diseño completo</a> ·
-  <a href="docs/adr">Decisiones</a> ·
-  <a href="docs/seguridad/blindaje.md">Cómo se protegió el servidor</a> ·
-  <a href="docs/DESPLIEGUE.md">Instalación</a>
+  <a href="https://vigia.mimbri.com/?lang=en"><b>Try the live demo</b></a> (simulated data, nothing connects to a real server) ·
+  <a href="docs/install.md">Install it</a> ·
+  <a href="docs/seguridad/modelo-amenazas.md">Threat model</a> ·
+  <a href="docs/adr">Decisions</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml"><img src="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado de las pruebas"></a>
-  <img src="https://img.shields.io/badge/estado-en_desarrollo-4fb3c8" alt="En desarrollo">
-  <img src="https://img.shields.io/badge/TypeScript-estricto-3178C6?logo=typescript&logoColor=white" alt="TypeScript estricto">
+  <a href="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml"><img src="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/release-v1.0.0--rc.2-4fb3c8" alt="Release v1.0.0-rc.2">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="Strict TypeScript">
   <img src="https://img.shields.io/badge/PostgreSQL-18-316192?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
   <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
 </p>
 
-## Un portátil viejo, cuidado como un servidor de verdad
+## What it looks like
 
-Vigía corre en un portátil con 4 GB de memoria que hace de servidor en casa. Cuando esté terminado, dirá si todo va bien, juntará los errores y los explicará con palabras sencillas.
+Screenshots taken from the [public demo](https://vigia.mimbri.com/?lang=en), which uses simulated data.
 
-La primera regla es la seguridad: **desde internet no hay ninguna puerta**. Solo entran los dispositivos de una red privada, con contraseña y un código del móvil.
+| Home, desktop, light | A problem with its AI explanation, desktop, light |
+|---|---|
+| ![Home screen on desktop in light theme: all good, memory, disk and temperature](docs/img/readme/en-home-desktop-light.png) | ![Problem detail on desktop in light theme with the simple explanation](docs/img/readme/en-problem-desktop-light.png) |
 
-> **En desarrollo.** El acceso al panel ya funciona en el servidor. Ahora estoy construyendo la parte que lee el estado del equipo.
+| Home, phone, dark | A problem with its AI explanation, phone, dark |
+|---|---|
+| <img src="docs/img/readme/en-home-mobile-dark.png" alt="Home screen on a phone in dark theme" width="300"> | <img src="docs/img/readme/en-problem-mobile-dark.png" alt="Problem detail on a phone in dark theme with the simple explanation" width="300"> |
 
-## Cómo se protege
+It works in English and Spanish, on phone and desktop, in light and dark.
+
+## How it is built
 
 ```mermaid
 flowchart LR
-    I((Internet)) -. sin puertos abiertos .-x C
-    M[Móvil u ordenador<br>de casa] -->|Tailscale| C[Caddy]
-    subgraph S[El portátil]
-      C --> A[API]
+    I((Internet)) -. no open ports .-x C
+    M[Your phone or computer<br>on the private network] -->|Tailscale| C[Caddy]
+    subgraph S[The laptop]
+      C --> A[API and web]
       A --> D[(PostgreSQL)]
-      A ==>|peticiones firmadas| P[Portero]
-      P -->|solo lectura| H[Estado del equipo]
+      A ==>|signed requests| P[Gatekeeper]
+      P -->|closed list,<br>read only| H[Host status,<br>Docker, journal]
+      W[Worker] --> D
+      B[Backup job] --> D
     end
-    style P stroke-dasharray: 5 5
+    W -->|redacted text| G[Groq<br>AI explanations]
+    W -->|alerts| F[Phone push]
+    B -->|encrypted copies| R[(Cloudflare R2)]
 ```
 
-El **portero** es la pieza clave, y la que está en construcción. Es el único programa que puede mirar el equipo por dentro. Por eso es muy pequeño: tiene una lista cerrada de cosas que sabe hacer y rechaza todo lo demás. Si alguien robara el acceso a la web, no podría dar órdenes al servidor.
+The **gatekeeper** is the key piece. It is the only program that can look inside the machine, so it is tiny: a closed list of things it can do, and it refuses everything else. Every request to it is signed (HMAC), expires in 30 seconds and cannot be replayed. If someone stole the web session, they still could not give orders to the server. Restarting an app also needs a one-time code from the owner's phone, and every action goes to an append-only audit log.
 
-- Cada petición va firmada (HMAC), caduca a los 30 segundos y no se puede repetir.
-- Solo acepta peticiones desde la dirección de la API.
-- No ejecuta comandos: solo lee archivos.
+## Key decisions
 
-[Por qué se hizo así](docs/adr/0003-gatekeeper-host-access.md)
+Each one has a short record (ADR) with the options that were rejected.
 
-## Así se ve
-
-| Entrada, en claro | Aviso de sesión caducada, en oscuro |
+| Decision | Record |
 |---|---|
-| ![Pantalla de entrada en tema claro](docs/img/entrar-claro.png) | ![Sesión caducada en tema oscuro](docs/img/sesion-caducada.png) |
+| One TypeScript monorepo with a shared contract between all parts | [0001](docs/adr/0001-monorepo-typescript.md) |
+| Caddy listens only on the Tailscale address; certificates need no inbound port | [0002](docs/adr/0002-caddy-host-network.md) |
+| A separate gatekeeper is the only part that touches the host | [0003](docs/adr/0003-gatekeeper-host-access.md) |
+| Web checks, and how free services that sleep are told apart from real outages | [0004](docs/adr/0004-render-checks.md) |
+| The journal is read through a read-only systemd socket, with no code on the host | [0005](docs/adr/0005-journald-relay.md) |
+| Errors are grouped into problems as they arrive, by a single writer | [0006](docs/adr/0006-problems-grouping.md) |
+| Alerts go through a database outbox; the API holds no push key | [0007](docs/adr/0007-alerts-outbox.md) |
+| Host facts come from a root timer; expiry and trends run in the worker | [0008](docs/adr/0008-host-facts-expiry-trends.md) |
+| The audit log is append-only, enforced by a database role and a trigger | [0009](docs/adr/0009-audit-append-only.md) |
+| What is sent to the AI provider and what never is (secrets are redacted first) | [0010](docs/adr/0010-ai-data-policy.md) |
+| Nightly backups, encrypted with `age`, local and off-site | [0011](docs/adr/0011-backups.md) |
+| A one-command installer, updates and rollback | [0012](docs/adr/0012-installer.md) |
+| A public demo that is the same web app with a simulated network | [0013](docs/adr/0013-public-demo.md) |
+| Releases pin the images by digest and carry an attestation | [0014](docs/adr/0014-release-integrity.md) |
 
-En español e inglés, para móvil y ordenador.
+## How it was protected
 
-## Medido en el servidor
+- [Server hardening log](docs/seguridad/blindaje.md): firewall, SSH keys only, private network lock, automatic updates, Lynis before and after.
+- [Threat model](docs/seguridad/modelo-amenazas.md): one section per area, with what stops each threat, where to check it and the risk that is left, including what was **not** done.
+- [External scan](docs/seguridad/escaneo-externo.md): **not run yet.** It needs a network outside the house and none was available. The page says so, and lists what was checked from inside instead.
+- [Supply chain](docs/seguridad/cadena-suministro.md): pinned versions, scanned images, releases pinned by digest with an attestation.
+- [What to do in an emergency](docs/seguridad/emergencia.md).
 
-| | Resultado |
+## Measured numbers
+
+| | Result | Where it comes from |
+|---|---|---|
+| Memory of the whole stack | **243 MB** idle, **264 MB** at the peak under load (limit: 500 MB) | [consumption](docs/medicion/consumo.md) |
+| CPU of the whole stack | **2 %** of the machine on average under load, **6 %** at the peak (limit: 10 %) | [consumption](docs/medicion/consumo.md) |
+| Hardening score (Lynis) | from **60** to **70**, no warnings left | [hardening log](docs/seguridad/blindaje.md) |
+| Hardening checks | **34 of 34** passed when the hardening ended; the two cable checks fail while the server runs on WiFi only | [hardening log](docs/seguridad/blindaje.md) |
+| Automated tests | **1,774** unit and integration tests in 335 files, plus **111** shell tests for the installer | run on 2026-12-15 |
+| Ports open to the internet | none on the server's side, checked from inside (firewall and listening sockets); an outside scan is still pending | [external scan](docs/seguridad/escaneo-externo.md) |
+
+The memory and CPU figures were measured for 10 minutes on the real 4 GB laptop, once idle and once with simulated traffic. The page lists the limits of that method.
+
+## Install it
+
+You need a Linux server (Ubuntu or Debian), Docker and Tailscale. The guide takes one command and a short first-run wizard: [docs/install.md](docs/install.md).
+
+Status: release candidate **v1.0.0-rc.2**. The final `v1.0.0` comes after the project has run four weeks in a row and someone other than the author has followed the install guide.
+
+## Tech stack
+
+TypeScript (strict) on Node 26 · Fastify · React 19 and Vite · PostgreSQL 18 · pg-boss · Caddy · Tailscale · Docker Compose · Groq for the AI explanations · age and Cloudflare R2 for backups · Cloudflare Pages for the demo · Vitest, Playwright and bats for tests · GitHub Actions with Trivy, gitleaks and build attestations.
+
+## Look inside
+
+| Folder | What is there |
 |---|---|
-| Consumo de todo el panel | **243 MB** de memoria en reposo (264 de pico con carga), con un límite de 500, y **2 %** de la máquina de CPU de media con carga (6 % de pico), con un límite de 10 %; [medición](docs/medicion/consumo.md) |
-| Nota de seguridad del equipo (Lynis) | de **60** a **70** |
-| Comprobaciones de seguridad | **34** bien, **0** mal |
-
-Quedan por hacer las pruebas que piden estar delante del portátil, como un reinicio completo.
-
-## Por dónde va
-
-- [x] **1. Proteger el servidor**
-- [x] **2. Diseño, acceso y base del panel**
-- [ ] **3. El portero y el estado en vivo** (ahora)
-- [ ] **4. Errores agrupados**
-- [ ] **5. Avisos al móvil**
-- [ ] **6. Reiniciar una app desde el panel**
-- [ ] **7. IA que explica los errores**
-- [ ] **8. Apps reales y copias de seguridad**
-- [ ] **9. Que otra persona pueda instalarlo**
-- [ ] **10. Demo pública**
-
-## ¿Por qué no usar Grafana?
-
-Para solo mirar gráficas, Grafana es mejor. Vigía existe para construir algo seguro de principio a fin: separar permisos, medir lo que gasta y explicar cada decisión.
-
-## Verlo por dentro
-
-| Carpeta | Qué hay |
-|---|---|
-| [`apps/api`](apps/api) | El servidor del panel |
-| [`apps/web`](apps/web) | Las pantallas |
-| [`apps/gatekeeper`](apps/gatekeeper) | El portero |
-| [`packages/shared`](packages/shared) | Las reglas comunes y las firmas |
-| [`infra`](infra) | La protección del servidor y la instalación |
+| [`apps/api`](apps/api) | The panel's server |
+| [`apps/web`](apps/web) | The screens, and the demo entry |
+| [`apps/gatekeeper`](apps/gatekeeper) | The only part that touches the host |
+| [`apps/worker`](apps/worker) | Alerts, web checks, trends and the AI explanations |
+| [`apps/backup`](apps/backup) | Encrypted backups |
+| [`packages/shared`](packages/shared) | The shared contract, signing and secret redaction |
+| [`infra`](infra) | Server hardening, installer and compose files |
+| [`docs`](docs) | Decisions, security, measurements and the install guide |
 
 <details>
-<summary><b>Pasar las pruebas en tu ordenador</b></summary>
+<summary><b>Run the tests on your computer</b></summary>
 
-Necesitas Node 26 y pnpm.
+You need Node 26 and pnpm.
 
 ```bash
 pnpm install
@@ -104,6 +134,10 @@ pnpm test
 
 </details>
 
+## Why not Grafana?
+
+For just looking at charts, Grafana is better. Vigía exists to build something secure from end to end: separated permissions, measured resource use, and every decision explained.
+
 ---
 
-Hecho por **Arin Romero**, aprendiendo por su cuenta y con IA como herramienta · [GitHub](https://github.com/ariinromeror)
+Made by **Arin Romero**, learning on their own with AI as a tool · [GitHub](https://github.com/ariinromeror)
