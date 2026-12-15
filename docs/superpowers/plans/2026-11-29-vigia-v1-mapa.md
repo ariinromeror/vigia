@@ -346,7 +346,7 @@ Lo mismo con la **frase de paso** de la llave: Arin la escribe una vez por sesi�
 **Contenido:**
 - **Demo (F9):** la misma web en «modo demo», bilingüe, con datos simulados realistas (errores y explicaciones de ejemplo, acciones simuladas), aviso visible, **sin ninguna conexión al servidor**, en Cloudflare Pages en `vigia.mimbri.com`.
 - **README** en inglés + `README.es.md`: qué es, captura, diagrama, decisiones, cómo se protegió, cifras medidas.
-- **ADRs** en `docs/adr/`; **modelo de amenazas final** en `docs/seguridad/amenazas.md`.
+- **ADRs** en `docs/adr/`; **modelo de amenazas final** en `docs/seguridad/modelo-amenazas.md`.
 - **Escaneo externo de puertos** documentado (0 puertos).
 - Revisión final de la cadena de suministro.
 - **Video** de 2–3 minutos: error real → aviso → explicación IA → reinicio con TOTP.

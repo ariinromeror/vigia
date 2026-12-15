@@ -314,7 +314,7 @@ Todas son de **solo mirar y avisar**: ninguna añade acciones sobre el servidor.
 ### 9.1 Principios
 - Cero puertos públicos. Mínimo privilegio. Separación de privilegios (panel ≠ portero). Defensa en capas. Todo registrado. Secretos fuera del repo.
 
-### 9.2 Modelo de amenazas (resumen; versión completa en `docs/seguridad/amenazas.md`)
+### 9.2 Modelo de amenazas (resumen; versión completa en `docs/seguridad/modelo-amenazas.md`)
 | Amenaza | Defensa |
 |---|---|
 | Alguien en internet escanea la IP | No hay puertos abiertos; todo vía Tailscale |
@@ -468,7 +468,7 @@ vigia/
 │  └─ traffic-sim/ # simulador de visitas y errores
 ├─ docs/
 │  ├─ adr/        # registros de decisiones (por qué TS, por qué portero, por qué pg-boss…)
-│  ├─ seguridad/  # blindaje.md, amenazas.md
+│  ├─ seguridad/  # blindaje.md, modelo-amenazas.md
 │  ├─ aprendizaje/# APRENDIZAJE.md: lo que Arin entendió por fase
 │  └─ superpowers/specs/
 ├─ BITACORA.md

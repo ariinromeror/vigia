@@ -1,6 +1,7 @@
 # Server hardening log
 
 No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the server).
+Scan from outside the house: `escaneo-externo.md`. What is protected and what is not: `modelo-amenazas.md`.
 
 ## Step 2 — Repo with gitleaks and SSH key
 
@@ -136,7 +137,7 @@ No secrets, IPs or usernames here (those live in `~/blindaje/local.env` on the s
 
 ## Block 8 Step 7: container audit and job-ops hardening (2026-12-13)
 
-- **job-ops** now runs with `infra/apps/job-ops/compose.override.yml`: image pinned by digest, `mem_limit` 768m, `cpus` 1.5, `pids_limit` 200, `cap_drop: ALL`, `no-new-privileges`, `read_only` with `/tmp` as tmpfs, log rotation, label `vigia.manageable`. All of them were tried one by one; the app stayed healthy and `http://100.76.24.46:3005/` answered 200. Not possible: non-root user (root-owned data, Codex session and Tectonic cache under `/root`): exception with reason in `infra/compose/audit-exceptions.txt`.
+- **job-ops** now runs with `infra/apps/job-ops/compose.override.yml`: image pinned by digest, `mem_limit` 768m, `cpus` 1.5, `pids_limit` 200, `cap_drop: ALL`, `no-new-privileges`, `read_only` with `/tmp` as tmpfs, log rotation, label `vigia.manageable`. All of them were tried one by one; the app stayed healthy and `http://<tailscale-ip>:3005/` answered 200. Not possible: non-root user (root-owned data, Codex session and Tectonic cache under `/root`): exception with reason in `infra/compose/audit-exceptions.txt`.
 - **CPU limits** added to every service in `docker-compose.yml`. The deploy of that file waits for Step 8 (the new compose needs the `vigia-sample` image, which does not exist for the deployed version `9862861`); meanwhile the running containers got the same limits with `docker update --cpus`.
 - **`infra/compose/audit-containers.sh`** (needs `jq`, installed on the server) output on the server:
 
@@ -148,5 +149,5 @@ EXC   vigia-db-1             user (runs as root)
 audit-containers: all containers pass
 ```
 
-- **Listening ports** (`ss -ltn`): `127.0.0.x:53`, `100.76.24.46:22`, `:443`, `:3005` and Tailscale internals. No `0.0.0.0` from Docker.
+- **Listening ports** (`ss -ltn`): `127.0.0.x:53`, `<tailscale-ip>:22`, `:443`, `:3005` and Tailscale internals. No `0.0.0.0` from Docker.
 - **Memory now:** job-ops 300 MiB of 768; Vigía stack about 220 MiB.

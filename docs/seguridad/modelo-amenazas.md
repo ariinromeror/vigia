@@ -1,17 +1,179 @@
 # Threat model
 
-Short list of what can go wrong and what stops it. One section per area; no secrets here.
+What can go wrong with Vigía and the server it runs on, what stops it, where you can check that, and what is left.
+The repository is public, so this model assumes the attacker has read all of it. No secrets or real addresses here.
 
-## AI (block 7)
+Final version for v1, 2026-12-15 (block 10, step 6). Every row was checked against the code, the live server or the
+hardening log (`blindaje.md`) before it was written. What was not done is said as it is.
 
-Updated 2026-12-12. Provider terms: see `docs/adr/0010-ai-data-policy.md`.
+**How to read "Where to check":** paths are from the repository root; "live" means it was looked at on the running
+server on 2026-12-15.
 
-| Threat | What stops it |
-| --- | --- |
-| Data goes to a third party (Groq, optionally Anthropic) | Only title, short sample and subject leave, after `redactSecrets`. Notes never leave. Groq says it keeps no inference data by default, with up to 30 days of troubleshooting/abuse logs unless Zero Data Retention is on (read 2026-12-12). Data kept there sits in the US. |
-| A secret in a log reaches the provider | Redactor with one test per pattern; unknown long tokens are cut. Residual risk: a secret with a short, common shape. |
-| Prompt injection through a log line ("ignore your instructions") | Logs go in a marked data block; no tools, no `tool_choice`; output validated with Zod, cut to 1500 characters, shown as text. The AI can only write words. |
-| The AI key leaks | Stored encrypted (`key_cipher`), shown only as last 4 characters, never in logs, audit or API answers. Changing or deleting it needs the 6-digit code and leaves an audit line. |
-| Surprise spending | Per-minute and per-day quota on Groq; monthly cap of 5 EUR on Claude counted in `ai_usage`. At the cap there is no call and the web says so. |
-| AI failure breaks the panel | Errors in the AI job never stop ingestion; the problem just stays "without explanation". |
-| Provider changes its terms | ADR 0010 says to re-read and, if worse, switch the feature off. |
+## What is being protected
+
+1. Control of the server (root, or the Docker socket, which is the same thing).
+2. The other devices at home.
+3. The secrets: panel password and second factor, AI key, DNS and backup tokens, signing keys.
+4. The data: problems, notes, audit log, and the job-ops data that is backed up with them.
+
+**Trusted:** the owner, their own devices, Tailscale, GitHub, Cloudflare, and the Ubuntu, Docker, Postgres, Node and
+Caddy projects. **Out of scope:** someone with root on the server, and an attack aimed at those providers.
+
+## Open points at a glance
+
+These are the weak spots known today, worst first.
+
+| Open point | Since | Section |
+| --- | --- | --- |
+| The disk is not encrypted: a stolen laptop can be read | Accepted, block 1 | [Physical theft](#physical-theft) |
+| The home router was never hardened (UPnP, WPS, admin password, remote management) | Not done (R1–R7) | [Home network](#home-network-and-router) |
+| No BIOS password, and Secure Boot is off | Password: decided against. Secure Boot: off, live | [Physical theft](#physical-theft) |
+| The phone alerts master switch is off on the live panel, so security alerts are not sent | Live | [Access](#access-and-sessions) |
+| A signed-in session can make the worker request internal addresses | `docs/IDEAS.md` | [Web checks](#web-checks) |
+| The off-site copies' 30-day rule and deletion lock were never confirmed | Block 8 | [Backups](#backups-and-data-loss) |
+
+## Internet and network
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| Someone on the internet scans the home address | The server listens only on its Tailscale address; the firewall drops everything that does not come in through `tailscale0`. | `infra/blindaje/10-firewall.sh`; live `ss -tulpn` and firewall rules read over SSH on 2026-12-15. No scan from outside the house has been run yet, see `docs/seguridad/escaneo-externo.md` | The router itself, see below. |
+| The same over IPv6, which skips the router's address translation | The firewall's IPv6 input policy is also "drop", with the same single exception. The server has no public IPv6 address or route today. | Live `nft list ruleset`, `ip -6 addr` | If the provider turns IPv6 on, the firewall is the only barrier. Repeat the scan then. |
+| Docker opens a port behind the firewall's back | Vigía's services publish no ports. Docker's default bind address is `127.0.0.1`. Every container is checked for `0.0.0.0`. | `infra/compose/docker-compose.yml`; `infra/blindaje/09-docker.sh`; `infra/compose/audit-containers.sh` (live: all pass) | A future container published on purpose on every address. |
+| The one port that does listen everywhere (Tailscale, UDP 41641) is attacked | It only answers WireGuard peers with a known key. | Live `ss -tulpn` | A flaw in Tailscale itself. Its updates are not part of the automatic security updates. |
+| A new or stolen device joins the private network | Tailnet Lock: a new device needs a signature from the workstation or the server, even if the Tailscale account is stolen. | `blindaje.md` step 6; live `tailscale lock status` | Whoever holds one of those two machines can sign. |
+| A device on the private network reaches more than it should | Access rules only allow chosen ports on the server, and the server cannot start connections to the others. Funnel is not allowed. | `infra/tailscale/policy.hujson`; live packet filter | The live rules also open port 3005 (job-ops), which the repository copy does not show. Copy and console must be brought in line. |
+
+## Home network and router
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| Someone gets into the home Wi-Fi | The server answers nothing from the home network; the panel is HTTPS inside an encrypted tunnel. | `blindaje.md` steps 7, 10 and 12 | They can disturb the connection, not read it. |
+| Someone who broke into the server jumps to phones, TVs or PCs | The server and its containers cannot talk to the home network, except the router for DNS and DHCP. | `infra/blindaje/10-firewall.sh` (`ufw` and `DOCKER-USER`); live counters show dropped packets | Link-local IPv6 (`fe80::`) is not blocked. Root on the server could remove the rules. |
+| A device at home opens a port on the router by itself (UPnP), or the router is attacked | **Nothing done by this project.** The router checks R1–R7 (admin password, UPnP, WPS, port forwards, DMZ, remote management, guest network) are **not done**: the printed password does not open its panel. | `infra/blindaje/CHECKLIST.md`, group R | The server does not trust the router, so it stays closed. The other devices at home are not covered. |
+| The home connection answers with a false certificate | It happened: two addresses of the backup storage got one. TLS refused it, and the upload is pinned to a good address. | `infra/compose/docker-compose.yml` (`extra_hosts` in `backup`) | The cause was not found. If the pinned address changes, the copy stays on the server and is marked `local_only`. |
+
+## Access and sessions
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| Guessing the panel password | Argon2id; the second factor is mandatory; from the 5th failure the account locks, doubling up to 60 minutes; 10 tries a minute per address. Unknown users take the same time. | `apps/api/src/auth/{login,lockout,password,routes}.ts` | Someone on the private network can lock the owner out for up to an hour at a time. |
+| The password is stolen | It is useless without the 6-digit code, and each code works once. | `apps/api/src/auth/totp.ts` (`totpLastStep`) | A fake page could relay password and code live. The panel has no passkeys (`docs/IDEAS.md`). |
+| A session is stolen | Cookie `HttpOnly`, `Secure`, `SameSite=Strict`; only its hash is stored; it dies after 30 idle minutes or 12 hours. | `apps/api/src/auth/{routes,sessions}.ts` | Until then the thief reads everything and can change rules, notes and web checks. There is no "close all sessions" button. |
+| A stolen session restarts apps or changes the AI key | Both need a fresh code; 5 wrong codes in 10 minutes lock them for 15 minutes. | `apps/api/src/actions/{run-action,code-lock}.ts`; `apps/api/src/connections/confirm-code.ts` | The lock lives in memory: restarting the API clears it. |
+| Another website acts through the owner's browser | Origin check, a token per session, strict cookies, and an origin check on the live socket. A strict CSP and `frame-ancestors 'none'`. | `apps/api/src/security/{csrf,headers}.ts`; `apps/api/src/live/live-route.ts` | Nothing known. |
+| Somebody gets in and nobody notices | Rules for panel and SSH logins, repeated failures and new Tailscale devices; every login is in the audit log. | `packages/shared/src/alerts/rules.ts`; `apps/api/src/auth/login-alerts.ts` | **The phone alerts switch is off on the live panel**, so today these are only visible by opening it. |
+| Somebody hides their tracks | The audit log cannot be edited or emptied: limited database role plus a trigger. If the request cannot be logged, the action does not run. | ADR 0009; `packages/db/src/roles/ensure-api-role.ts`; `apps/api/src/actions/run-action.ts` | A database superuser can remove the trigger. |
+| SSH is attacked | Keys only, one user, no root, 3 tries, and only on the Tailscale address; fail2ban on top. | `infra/blindaje/{07-ssh,08-system}.sh`; live `sshd -T` | Whoever has the unlocked workstation has the key. Its passphrase protects only the file. |
+
+## API and gatekeeper
+
+The gatekeeper is the only part of Vigía that touches Docker and the host. Design: ADR 0003.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| A flaw in the API lets someone run things on the server | The API has no Docker socket and no host folders. It can only ask for seven fixed operations, none of which runs a command. | `packages/shared/src/gatekeeper-ops.ts`; `docker-compose.yml` | Whoever controls the API can read every container's log and skip the 6-digit code, because the API is what checks it. |
+| It stops or restarts something important | The gatekeeper only touches containers labelled `vigia.manageable`; the API also refuses Vigía's own. | `apps/gatekeeper/src/docker/app-actions.ts`; `apps/api/src/actions/action-guard.ts` | Labelled apps can be stopped. |
+| Another container pretends to be the API, or repeats an old request | Source address, HMAC signature, 30-second window and single-use number, in that order, with a 16 KB limit. | `apps/gatekeeper/src/server/http-server.ts`; `packages/shared/src/signing/verify.ts` | One shared secret for both directions. The traffic is signed but not encrypted inside the Docker network. |
+| Someone sends false measurements from outside | Caddy answers 404 to `/api/internal/*` (live: 404), and the API asks for the same signature. | `infra/compose/Caddyfile`; `apps/api/src/ingest/signed-guard.ts` | No rate limit on those routes (`docs/IDEAS.md`). |
+| The gatekeeper itself is taken over | Small: no framework, one route, one internal dependency, non-root, no published port. | `apps/gatekeeper/src/server/` | **Equal to root on the server.** The socket has no filter in front, and it can read the host's disk as far as its user allows. |
+
+## Containers and host
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| A container is broken into and tries to get out | Read-only files, no capabilities, no new privileges, non-root, memory and CPU limits. Audited live: all pass, with written exceptions. | `infra/compose/audit-containers.sh`, `audit-exceptions.txt` | Exceptions: job-ops runs as root; the Postgres entrypoint starts as root and drops; Caddy lacks `no-new-privileges`. A kernel flaw breaks any container. |
+| One container attacks another | job-ops lives in its own network. The database asks for a password. | Live `docker network inspect`; `docker-compose.yml` | Vigía's services, the sample app and a test app share one network, so any of them can knock on the database and the API. |
+| job-ops, which Vigía did not write, is attacked | Reachable only over Tailscale, pinned by digest, limited. | `infra/apps/job-ops/compose.override.yml` | Its code and its own access control were not reviewed here. |
+| Old software with known flaws | Security updates install themselves, with a restart at 04:30 if needed; the panel shows pending ones. | `infra/blindaje/08-system.sh`; `infra/host/facts/` | Docker and Tailscale come from their own repositories and are **not** updated by themselves (both had a newer version waiting on 2026-12-15). Images are updated by hand with `vigia update`. |
+| The admin user becomes root without a password | The user is not in the `docker` group; `sudo` asks for a password. | `infra/blindaje/09-docker.sh`; live `id` | The user is still in the `lxd` group, which would equal root if LXD were installed. It is not, and its installer is off. |
+
+## Accounts
+
+Second factors were reviewed by hand in block 1 (`blindaje.md` step 4). They cannot be checked from the code.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| Google is stolen (it recovers the others) | Passkey and authenticator app, no SMS, backup codes on paper. | `blindaje.md` step 4 | Whoever has the unlocked phone has most second factors. |
+| GitHub is stolen (it also opens Tailscale and Groq) | Authenticator app or passkey, no SMS. `main` refuses force pushes and deletion. Tailnet Lock still stops new devices. | `blindaje.md` steps 4 and 6; GitHub settings, read live | The thief could publish a malicious release. Pull requests are not required (one maintainer). |
+| Cloudflare or its DNS token is stolen | Second factor on the account. The token only edits the DNS of one zone and expires; it is in a root-only file and is only given to Caddy. | `docker-compose.yml`; live: `.env` is `600 root` | With it someone can change the domain's DNS and obtain certificates for it. They still do not reach the server. |
+| A fake e-mail asks for a login | Passkeys do not work on false sites. | `blindaje.md` step 4 | Codes from an app can still be typed into a false site. |
+| The outside watchdog (Healthchecks.io) is taken over | It only receives a "still alive" signal. | `apps/worker/src/heartbeat/` | No second factor was set when it was created. The worst case is a missed "server is down" e-mail. |
+
+## Physical theft
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| The server laptop is stolen | An emergency sheet (kept out of the repository) says what to revoke and in which order. Copies exist outside the house. | `blindaje.md` step 11 | **The disk is not encrypted** (accepted: it must start alone after a power cut). Assume every secret on it is read, including the key that protects the AI key. |
+| Someone starts it from a USB stick | **Nothing.** The BIOS password was decided against (home laptop, unencrypted disk, risk of losing the password). Secure Boot is off. | Live `mokutil --sb-state`: disabled | Anyone with minutes alone with the laptop can read or change it. |
+| The phone is stolen | Its own lock. The device can be removed from Tailscale. Actions still need a code. | Emergency sheet | The codes live on the same phone. Unlocked, it is the panel and the second factor together. |
+
+## Public DNS
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| The panel's public name shows the server's Tailscale address | That range is not routed on the internet: the address alone opens nothing. | Live DNS answer | Accepted. It tells the world a panel exists. |
+| Certificates list the name in public logs | The same: knowing the name does not give access. | `docs/install.md`, step 3 warns about it | With Tailscale certificates, the private network's name becomes public. |
+
+## Wizard and installer
+
+Design: ADR 0012.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| Someone on the private network finishes the first-run wizard before the owner | It answers only to Tailscale addresses and asks for a code shown in the server's terminal: one use, 24 hours, burnt after 10 wrong tries. Only its hash is stored. | `apps/api/src/setup/` | Whoever reads that terminal. |
+| The wizard is opened again later | Once there is a user it answers `SETUP_ALREADY_DONE`. | `apps/api/src/setup/setup-guard.ts` | Nothing known. |
+| The installer leaves secrets in sight | They are generated on the machine, saved in a `600` file, and only their names are printed. | `infra/install/lib/secrets.sh` | Root can read the file. The backup key is shown once on screen, on purpose. |
+| The installer runs on a badly protected server | It warns about SSH passwords, root login, no firewall, no updates and open containers. | `infra/install/lib/hardening.sh` | It only warns. The hardening in `blindaje.md` is not part of the installer. |
+| A failed update breaks the panel | Images are downloaded first, the database is dumped, and it goes back by itself. | `infra/install/lib/{update,rollback}.sh` | During an update there is an unencrypted dump, readable by root only. Going back after a real database change was never rehearsed. |
+
+## Backups and data loss
+
+Design: ADR 0011.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| The disk dies or the laptop disappears | A nightly copy on the server (14 days) and another at Cloudflare R2. Last one: 2026-12-15, off-site, ok. | `infra/host/vigia-backup.timer`; live `backup_runs` | Up to a day of data. |
+| Someone reads a copy | It is encrypted before it leaves, and the server only has the public key. | `apps/backup/`; ADR 0011 | Losing the private key loses every copy. |
+| The copies do not work when needed | A restore test: one passed on 2026-12-13. A reminder after 35 days. | Live `restore_tests` | One good test so far. job-ops was never restored on a new server. |
+| Whoever controls the server deletes the off-site copies | The token only reaches that bucket. A deletion lock is part of the design. | ADR 0011 | **The lock and the 30-day rule were never confirmed in Cloudflare.** Assume the token can delete. It has not been rotated since it was created. |
+
+## Supply chain
+
+Detail and decisions: `cadena-suministro.md` and ADR 0014.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| A poisoned npm package | Lockfile, audit on every CI run, Dependabot. Containers limit what it could do. | `.github/workflows/ci.yml`; `pnpm-lock.yaml` | A new malicious version that nobody has reported yet. |
+| An image or a CI action is swapped | Third-party images by digest, actions by commit, CI tools by checksum, own images by digest in a release. | `.github/workflows/`; `infra/install/make-bundle.sh` | The first install still makes two keys with images named by tag. Wrangler's own dependencies are not pinned. |
+| A release is altered | `SHA256SUMS` and a GitHub attestation of where it was built. | ADR 0014; `.github/workflows/release.yml` | The installer only checks the sums, which come from the same place. The attestation is optional, and does not help if GitHub is taken over. |
+| A secret reaches the public repository | gitleaks before each commit and over the whole history in CI; GitHub's push protection. | `.githooks/pre-commit`; `ci.yml`; GitHub settings, read live | Secrets with an unknown shape. The server's Tailscale address is in older documents (low risk, see [Public DNS](#public-dns)). |
+
+## AI
+
+Reviewed with the provider's terms of 2026-12-12: ADR 0010.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| Data goes to a third party (Groq, optionally Anthropic) | Only title, short sample and subject leave, after `redactSecrets`. Notes never leave. | `apps/worker/src/ai/build-prompt.ts` | Groq says it keeps no inference data by default, but up to 30 days of logs for faults or abuse unless Zero Data Retention is on. Kept data sits in the US. |
+| A secret in a log reaches the provider | A redactor with one test per pattern; unknown long tokens are cut. | `packages/shared/src/redact/` | A secret with a short, common shape. |
+| Prompt injection through a log line ("ignore your instructions") | Logs go in a marked block; no tools; the answer is validated, cut to 1500 characters and shown as text. | `apps/worker/src/ai/{build-prompt,parse-output}.ts` | The AI can only write words, but they can be wrong or misleading. |
+| The AI key leaks | Stored encrypted; only the last 4 characters are shown; changing it needs a code and is audited. | `packages/shared/src/crypto/`; `apps/api/src/connections/` | The key that decrypts it is on the same unencrypted disk. |
+| Surprise spending | Per-minute and per-day limits on Groq; 5 EUR a month on Claude. | `apps/worker/src/ai/quota.ts` | Prices are written in the code and can go out of date. |
+| The AI fails | The problem just stays "without explanation"; nothing else stops. | `apps/worker/src/ai/jobs/explain-job.ts` | None. |
+| A provider changes its terms | ADR 0010 says to read them again and, if worse, switch it off. | ADR 0010 | It depends on someone remembering. |
+
+## Public demo
+
+Design: ADR 0013.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| The demo is a way into the real server | It is static files at Cloudflare with made-up data. The browser is told to connect to nothing else (`connect-src 'self'`, live), and tests demand zero outside requests. | `apps/web/src/demo/`; `e2e/demo/` | Nothing known. |
+| Real data slips into it | The build is searched for real addresses, names and domains before publishing. | `apps/web/demo-build/check-demo-build.ts` | Data with a shape nobody listed. |
+| The token that publishes it is stolen | It only edits Pages and is only given to `main`. | `.github/workflows/demo.yml`; `cadena-suministro.md` | Someone could put a false page on the demo's address. The token does not expire. |
+
+## Web checks
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| A check is pointed at an internal address to look around (SSRF) | Creating one needs a session and leaves an audit line. Only `GET`, only http or https, at most 3 redirects. The page is never read: only status, time and error are kept. The home network is blocked by the firewall. | `apps/api/src/checks/checks-routes.ts`; `apps/worker/src/checks/run-check.ts`; `infra/blindaje/10-firewall.sh` | **The address is not validated and no code is asked.** A stolen session can learn which internal services answer, and send a `GET` to them. Noted in `docs/IDEAS.md`. |
