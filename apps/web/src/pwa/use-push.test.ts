@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getNetwork, setNetwork } from '../api/network.ts';
 import { usePush } from './use-push.ts';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit Safari/604.1';
@@ -32,6 +33,11 @@ function stubEnvironment(options: {
   }
 }
 
+const savedNetwork = getNetwork();
+afterEach(() => {
+  setNetwork(savedNetwork);
+});
+
 describe('usePush', () => {
   it('iphone safari tab needs install', async () => {
     stubEnvironment({ userAgent: IPHONE, standalone: false, withPush: false });
@@ -59,6 +65,15 @@ describe('usePush', () => {
     const { result } = renderHook(() => usePush());
     await waitFor(() => {
       expect(result.current.status).toBe('denied');
+    });
+  });
+
+  it('usePush reports unsupported when the network has no service worker', async () => {
+    stubEnvironment({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', standalone: false });
+    setNetwork({ ...getNetwork(), serviceWorker: null });
+    const { result } = renderHook(() => usePush());
+    await waitFor(() => {
+      expect(result.current.status).toBe('unsupported');
     });
   });
 });

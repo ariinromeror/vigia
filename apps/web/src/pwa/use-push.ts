@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { getNetwork } from '../api/network.ts';
 import { isIphone, isStandalone } from './device.ts';
 
 export type PushStatus = 'checking' | 'unsupported' | 'needs-install' | 'denied' | 'off' | 'on';
@@ -6,10 +7,11 @@ export type PushStatus = 'checking' | 'unsupported' | 'needs-install' | 'denied'
 async function detectStatus(): Promise<Exclude<PushStatus, 'checking'>> {
   // An iPhone browser tab has no push at all; the fix is installing the app, so say that first.
   if (isIphone() && !isStandalone()) return 'needs-install';
-  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
+  const serviceWorker = getNetwork().serviceWorker;
+  if (serviceWorker === null || !('PushManager' in window) || !('Notification' in window))
     return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await serviceWorker.ready;
   const subscription = await registration.pushManager.getSubscription();
   return Notification.permission === 'granted' && subscription ? 'on' : 'off';
 }

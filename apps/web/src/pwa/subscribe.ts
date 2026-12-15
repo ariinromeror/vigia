@@ -1,5 +1,6 @@
 import { PushSubscriptionInput } from '@vigia/shared';
 import { apiFetch } from '../api/api-fetch.ts';
+import { getNetwork } from '../api/network.ts';
 import { i18n } from '../i18n/index.ts';
 import { deviceLabel } from './device.ts';
 
@@ -27,11 +28,13 @@ async function readPublicKey(): Promise<string> {
  * browsers (iOS above all) refuse the permission prompt otherwise.
  */
 export async function subscribeToPush(): Promise<void> {
+  const serviceWorker = getNetwork().serviceWorker;
+  if (serviceWorker === null) throw new PushSubscribeError('this browser has no service worker');
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') throw new PushSubscribeError(`permission was ${permission}`);
 
   const publicKey = await readPublicKey();
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await serviceWorker.ready;
   const subscription = await registration.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: keyToBytes(publicKey),

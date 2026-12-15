@@ -1,4 +1,5 @@
 import { LiveServerMessage, type LiveTopic } from '@vigia/shared';
+import { getNetwork } from '../api/network.ts';
 import { nextDelayMs } from './reconnect-delay.ts';
 
 export type LiveStatus = 'connecting' | 'open' | 'closed';
@@ -29,7 +30,7 @@ export function topicOf(message: LiveServerMessage): string | null {
 }
 
 export function createLiveClient(options: LiveClientOptions): LiveClient {
-  const Impl = options.WebSocketImpl ?? WebSocket;
+  const Impl = options.WebSocketImpl ?? getNetwork().WebSocket;
   const handlers = new Map<string, Set<LiveHandler>>();
   const listeners = new Set<(status: LiveStatus) => void>();
   let socket: WebSocket | null = null;

@@ -1,4 +1,5 @@
 import { ApiError } from '@vigia/shared';
+import { getNetwork } from './network.ts';
 
 /** A request that failed. status 0 means the server could not be reached. */
 export class ApiRequestError extends Error {
@@ -87,7 +88,7 @@ async function toRequestError(response: Response): Promise<ApiRequestError> {
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetch(path, buildInit(init));
+    response = await getNetwork().fetch(path, buildInit(init));
   } catch {
     throw new ApiRequestError(0, 'network_error');
   }

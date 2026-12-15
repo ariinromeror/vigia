@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { mockApi, callsTo } from '../test/fetch-mock.ts';
 import {
   ApiRequestError,
@@ -7,7 +7,9 @@ import {
   expireSession,
   setCsrfToken,
 } from './api-fetch.ts';
+import { getNetwork, setNetwork, type Network } from './network.ts';
 
+const savedNetwork = getNetwork();
 const navigate = vi.fn();
 const clearSession = vi.fn();
 
@@ -16,6 +18,9 @@ beforeEach(() => {
   clearSession.mockClear();
   configureApi({ navigate, clearSession });
   setCsrfToken(null);
+});
+afterEach(() => {
+  setNetwork(savedNetwork);
 });
 
 describe('apiFetch session expiry', () => {
@@ -83,6 +88,20 @@ describe('apiFetch requests', () => {
     await apiFetch('/api/x');
     const init = callsTo(fetchMock, 'GET /api/x')[0]?.[1];
     expect(new Headers(init?.headers).get('x-csrf-token')).toBeNull();
+  });
+});
+
+describe('apiFetch network door', () => {
+  it('apiFetch goes through getNetwork().fetch', async () => {
+    const globalFetch = mockApi({});
+    const networkFetch = vi.fn<Network['fetch']>(() =>
+      Promise.resolve(new Response('{"ok":true}')),
+    );
+    setNetwork({ ...getNetwork(), fetch: networkFetch });
+    await expect(apiFetch('/api/x')).resolves.toEqual({ ok: true });
+    expect(networkFetch).toHaveBeenCalledOnce();
+    expect(networkFetch.mock.calls[0]?.[0]).toBe('/api/x');
+    expect(globalFetch).not.toHaveBeenCalled();
   });
 });
 

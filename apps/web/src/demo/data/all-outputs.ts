@@ -1,0 +1,42 @@
+import { demoAiSettings, demoConnections, demoExplanation } from './ai.ts';
+import { demoAlertRules } from './alerts.ts';
+import { demoAppLogLine, demoApps, demoUptime, demoWebChecks } from './apps.ts';
+import { demoAudit } from './audit.ts';
+import { demoBackups, type BackupsScenario } from './backups.ts';
+import { HOST_RANGES, demoHostHistory, demoHostStatus, demoTrafficLight } from './host.ts';
+import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemEvents, demoProblemNote, demoProblems } from './problems.ts';
+import { demoMaintenance, demoNotifySettings, demoPushDevices } from './settings.ts';
+import { demoTimeline } from './timeline.ts';
+
+const STORIES: BackupsScenario[] = ['healthy', 'failed', 'local-only', 'empty'];
+
+/**
+ * Everything the demo can ever answer, built once, for the tests that scan all of it
+ * (schemas, addresses, forbidden words). Not used by the demo itself.
+ */
+export function allDemoOutputs(now: number) {
+  const ids = [...DEMO_PROBLEM_IDS];
+  return {
+    hostStatus: demoHostStatus(now),
+    hostHistories: HOST_RANGES.map((range) => demoHostHistory(range, now)),
+    trafficLight: demoTrafficLight(),
+    apps: demoApps(now),
+    webChecks: demoWebChecks(),
+    uptimes: ['nube', 'tienda-demo'].map((name) => demoUptime(name, now)),
+    logLine: demoAppLogLine(now),
+    problems: demoProblems(now),
+    problemDetails: ids.map((id) => demoProblemDetail(id, now)),
+    problemEvents: ids.flatMap((id) => demoProblemEvents(id, now)),
+    problemNote: demoProblemNote(ids[0] ?? '', now),
+    explanations: ids.flatMap((id) => [demoExplanation(id, 'es'), demoExplanation(id, 'en')]),
+    aiSettings: [demoAiSettings('es', now), demoAiSettings('en', now)],
+    connections: demoConnections(now),
+    timeline: demoTimeline(now),
+    audit: demoAudit(now),
+    backups: STORIES.map((story) => demoBackups(story, now)),
+    alertRules: demoAlertRules(),
+    notify: demoNotifySettings(),
+    pushDevices: demoPushDevices(),
+    maintenance: demoMaintenance(),
+  };
+}

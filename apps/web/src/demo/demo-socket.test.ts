@@ -1,0 +1,138 @@
+import { LiveServerMessage } from '@vigia/shared';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLiveClient } from '../live/live-client.ts';
+import { DemoSocket, DemoWebSocket } from './demo-socket.ts';
+
+const WebSocketImpl = DemoWebSocket;
+const frame = (type: string, topic: string) => JSON.stringify({ type, topic });
+
+/** A socket plus every message it sent out, each checked against the shared schema. */
+function openSocket() {
+  const socket = new DemoSocket('ws://demo.invalid/api/live');
+  const messages: LiveServerMessage[] = [];
+  socket.onmessage = (event) => {
+    const parsed = LiveServerMessage.safeParse(JSON.parse(event.data));
+    expect(parsed.success).toBe(true);
+    if (parsed.success) messages.push(parsed.data);
+  };
+  vi.advanceTimersByTime(0);
+  return { socket, messages };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 14, 10, 7, 13) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('DemoSocket', () => {
+  it('opens by itself on the next tick', () => {
+    const socket = new DemoSocket('ws://demo.invalid/api/live');
+    const onopen = vi.fn();
+    socket.onopen = onopen;
+    expect(socket.readyState).toBe(0);
+    vi.advanceTimersByTime(0);
+    expect(socket.readyState).toBe(1);
+    expect(onopen).toHaveBeenCalledOnce();
+  });
+
+  it('has the WebSocket state constants', () => {
+    expect([DemoSocket.CONNECTING, DemoSocket.OPEN, DemoSocket.CLOSING, DemoSocket.CLOSED]).toEqual([0, 1, 2, 3]);
+  });
+
+  it('DemoSocket feeds createLiveClient host messages', () => {
+    const client = createLiveClient({ url: 'ws://demo.invalid/api/live', onExpired: vi.fn(), WebSocketImpl });
+    const handler = vi.fn();
+    client.subscribe('host', handler);
+    expect(client.getStatus()).toBe('connecting');
+    vi.advanceTimersByTime(0);
+    expect(client.getStatus()).toBe('open');
+    expect(handler).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(5000);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(handler.mock.calls[0]?.[0]).toMatchObject({ type: 'host', data: { cpuPct: expect.any(Number) as number } });
+    client.close();
+  });
+
+  it('host sends a status every 5 s with small variations', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'host'));
+    vi.advanceTimersByTime(15_000);
+    expect(messages.map((message) => message.type)).toEqual(['host', 'host', 'host']);
+    const cpu = messages.map((message) => (message.type === 'host' ? message.data.cpuPct : -1));
+    expect(new Set(cpu).size).toBeGreaterThan(1);
+    expect(cpu.every((value) => Math.abs(value - 14) <= 6)).toBe(true);
+  });
+
+  it('logs:<app> sends an example line every 3 s for that app', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'logs:nube'));
+    vi.advanceTimersByTime(9000);
+    expect(messages).toHaveLength(3);
+    expect(messages[0]).toMatchObject({ type: 'log', app: 'nube', line: { text: 'worker restarted' } });
+  });
+
+  it('a topic that is not host or logs makes no messages', () => {
+    const { socket, messages } = openSocket();
+    for (const topic of ['apps', 'traffic-light', 'problems', 'timeline']) socket.send(frame('subscribe', topic));
+    vi.advanceTimersByTime(60_000);
+    expect(messages).toEqual([]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('subscribing twice does not double the messages, and unsubscribe stops them', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'host'));
+    socket.send(frame('subscribe', 'host'));
+    vi.advanceTimersByTime(5000);
+    expect(messages).toHaveLength(1);
+    socket.send(frame('unsubscribe', 'host'));
+    vi.advanceTimersByTime(20_000);
+    expect(messages).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('frames that are not a valid subscribe are ignored', () => {
+    const { socket, messages } = openSocket();
+    socket.send('not json');
+    socket.send(frame('subscribe', 'nonsense'));
+    vi.advanceTimersByTime(20_000);
+    expect(messages).toEqual([]);
+  });
+
+  it('close stops the timers', () => {
+    const { socket, messages } = openSocket();
+    const onclose = vi.fn();
+    socket.onclose = onclose;
+    socket.send(frame('subscribe', 'host'));
+    socket.send(frame('subscribe', 'logs:blog'));
+    vi.advanceTimersByTime(5000);
+    const before = messages.length;
+    socket.close();
+    vi.advanceTimersByTime(60_000);
+    expect(messages).toHaveLength(before);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(socket.readyState).toBe(3);
+    expect(onclose).toHaveBeenCalledOnce();
+    expect(onclose).toHaveBeenCalledWith({ code: 1000 });
+  });
+
+  it('closing before the first tick never opens the socket', () => {
+    const socket = new DemoSocket('ws://demo.invalid/api/live');
+    const onopen = vi.fn();
+    socket.onopen = onopen;
+    socket.close();
+    vi.advanceTimersByTime(10);
+    expect(onopen).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('closing the live client closes the demo socket and leaves no timers', () => {
+    const client = createLiveClient({ url: 'ws://demo.invalid/api/live', onExpired: vi.fn(), WebSocketImpl });
+    client.subscribe('host', vi.fn());
+    vi.advanceTimersByTime(0);
+    client.close();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

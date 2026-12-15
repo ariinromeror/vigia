@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
+import { getNetwork } from '../api/network.ts';
 
 /** Same-origin paths only: "/x" yes, "//evil.com" and "https://evil.com" no. */
 function isRelativePath(url: unknown): url is string {
@@ -24,16 +25,17 @@ export function useSwNavigation(): void {
       .catch(() => undefined);
   }, [navigate]);
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
+    const serviceWorker = getNetwork().serviceWorker;
+    if (serviceWorker === null) return;
     const onMessage = (event: MessageEvent<unknown>) => {
       const data = event.data as { type?: unknown; url?: unknown } | null;
       if (data?.type === 'vigia:navigate' && isRelativePath(data.url)) {
         void navigate(data.url);
       }
     };
-    navigator.serviceWorker.addEventListener('message', onMessage);
+    serviceWorker.addEventListener('message', onMessage);
     return () => {
-      navigator.serviceWorker.removeEventListener('message', onMessage);
+      serviceWorker.removeEventListener('message', onMessage);
     };
   }, [navigate]);
 }

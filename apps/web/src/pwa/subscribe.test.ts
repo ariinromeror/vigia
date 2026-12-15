@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getNetwork, setNetwork } from '../api/network.ts';
 import { applyLanguage } from '../i18n/index.ts';
 import { subscribeToPush } from './subscribe.ts';
 
@@ -17,6 +18,11 @@ const fetchMock = vi.fn((url: string, init?: RequestInit) =>
     }),
   ),
 );
+
+const savedNetwork = getNetwork();
+afterEach(() => {
+  setNetwork(savedNetwork);
+});
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -54,6 +60,12 @@ describe('subscribeToPush', () => {
 
   it('refuses when permission is not granted', async () => {
     requestPermission.mockResolvedValueOnce('denied');
+    await expect(subscribeToPush()).rejects.toThrow('PushSubscribeError');
+    expect(subscribe).not.toHaveBeenCalled();
+  });
+
+  it('fails with a named error when the network has no service worker', async () => {
+    setNetwork({ ...getNetwork(), serviceWorker: null });
     await expect(subscribeToPush()).rejects.toThrow('PushSubscribeError');
     expect(subscribe).not.toHaveBeenCalled();
   });

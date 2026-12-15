@@ -23,7 +23,7 @@ for (const theme of THEMES) {
     await expect(page.getByRole('heading', { name: 'Línea de tiempo', level: 1 })).toBeVisible();
     await expect(page.getByText('Sin internet en casa.')).toBeVisible();
     await expect(page.getByRole('link', { name: /Memoria alta en nube/ })).toBeVisible();
-    await expect(page.getByText('Entrada de arin por SSH')).toBeVisible();
+    await expect(page.getByText('Entrada de deploy por SSH')).toBeVisible();
     await noSidewaysScroll(page);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/timeline-${theme}.png`, fullPage: true });
   });

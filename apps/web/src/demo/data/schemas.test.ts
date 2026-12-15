@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import {
+  AlertRuleConfig,
+  AppsSnapshot,
+  AuditEvent,
+  AuditKind,
+  AuditResult,
+  AUDIT_KIND_OF,
+  BackupsOverviewSchema,
+  CheckResult,
+  HostStatus,
+  LogLine,
+  MaintenanceWindow,
+  NotifySettings,
+  ProblemDetail,
+  ProblemNote,
+  ProblemOccurrence,
+  ProblemSummary,
+  TimelineEvent,
+  TrafficLight,
+  WebCheck,
+  type AuditEntry,
+} from '@vigia/shared';
+import { allDemoOutputs } from './all-outputs.ts';
+
+const NOW = Date.UTC(2026, 11, 14, 10, 7, 13);
+const out = allDemoOutputs(NOW);
+
+function parses(schema: { safeParse: (value: unknown) => { success: boolean } }, value: unknown) {
+  return schema.safeParse(value).success;
+}
+
+/** AuditEntry is only a type in shared; its fields are checked one by one with the shared enums. */
+function auditEntryIsValid(entry: AuditEntry): boolean {
+  return (
+    parses(AuditEvent, entry.event) &&
+    parses(AuditKind, entry.kind) &&
+    parses(AuditResult, entry.result) &&
+    AUDIT_KIND_OF[entry.event] === entry.kind &&
+    !Number.isNaN(Date.parse(entry.at))
+  );
+}
+
+describe('every builder output parses with its shared schema', () => {
+  it('host status, traffic light, apps, checks and log line', () => {
+    expect(parses(HostStatus, out.hostStatus)).toBe(true);
+    expect(parses(TrafficLight, out.trafficLight)).toBe(true);
+    expect(parses(AppsSnapshot, out.apps)).toBe(true);
+    for (const check of out.webChecks) expect(parses(WebCheck, check)).toBe(true);
+    expect(parses(LogLine, out.logLine)).toBe(true);
+    for (const uptime of out.uptimes) expect(parses(CheckResult, uptime.last)).toBe(true);
+  });
+
+  it('problems, details, events and notes', () => {
+    for (const problem of out.problems) expect(parses(ProblemSummary, problem)).toBe(true);
+    for (const detail of out.problemDetails) expect(parses(ProblemDetail, detail)).toBe(true);
+    for (const event of out.problemEvents) expect(parses(ProblemOccurrence, event)).toBe(true);
+    expect(parses(ProblemNote, out.problemNote)).toBe(true);
+  });
+
+  it('timeline, audit and the four backup stories', () => {
+    for (const event of out.timeline) expect(parses(TimelineEvent, event)).toBe(true);
+    for (const entry of out.audit) expect(auditEntryIsValid(entry)).toBe(true);
+    for (const overview of out.backups) expect(parses(BackupsOverviewSchema, overview)).toBe(true);
+  });
+
+  it('alert rules, notifications and maintenance', () => {
+    for (const rule of out.alertRules) expect(parses(AlertRuleConfig, rule)).toBe(true);
+    expect(parses(NotifySettings, out.notify)).toBe(true);
+    for (const window of out.maintenance) expect(parses(MaintenanceWindow, window)).toBe(true);
+  });
+
+  it('the checks above are not empty, so the loops prove something', () => {
+    expect(out.webChecks.length).toBeGreaterThan(0);
+    expect(out.problems.length).toBeGreaterThan(0);
+    expect(out.timeline.length).toBeGreaterThan(0);
+    expect(out.audit.length).toBeGreaterThan(0);
+    expect(out.backups).toHaveLength(4);
+    expect(out.alertRules.length).toBeGreaterThan(0);
+  });
+});

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { getNetwork, setNetwork } from '../api/network.ts';
 import { FakeSocket } from './fake-socket.ts';
 import { createLiveClient } from './live-client.ts';
 
@@ -48,4 +49,15 @@ it('live client unsubscribes when the last handler leaves', () => {
     frame('subscribe', 'host'),
     frame('unsubscribe', 'host'),
   ]);
+});
+
+it('live client uses getNetwork().WebSocket when no implementation is given', () => {
+  const saved = getNetwork();
+  setNetwork({ ...saved, WebSocket: WebSocketImpl });
+  try {
+    createLiveClient({ url: 'ws://x/api/live', onExpired: vi.fn() });
+    expect(FakeSocket.instances).toHaveLength(1);
+  } finally {
+    setNetwork(saved);
+  }
 });

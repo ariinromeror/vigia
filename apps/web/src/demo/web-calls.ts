@@ -1,0 +1,61 @@
+import { DEMO_CHECK_ID } from './data/apps.ts';
+import { DEMO_PROBLEM_IDS } from './data/problems.ts';
+
+const PROBLEM = DEMO_PROBLEM_IDS[0];
+
+/**
+ * Every API call the web makes (found with `grep -rn "apiFetch(" apps/web/src`), as [method, path].
+ * If the web gets a new call, add it here: the test then tells whether the demo knows it.
+ */
+export const WEB_CALLS: [method: string, path: string][] = [
+  ['GET', '/api/session'],
+  ['POST', '/api/auth/login'],
+  ['POST', '/api/auth/logout'],
+  ['GET', '/api/setup/state'],
+  ['POST', '/api/setup/unlock'],
+  ['GET', '/api/setup/address'],
+  ['POST', '/api/setup/user'],
+  ['GET', '/api/setup/totp'],
+  ['POST', '/api/setup/totp'],
+  ['POST', '/api/setup/finish'],
+  ['PUT', '/api/settings/heartbeat'],
+  ['GET', '/api/status/traffic-light'],
+  ['GET', '/api/host/status'],
+  ['GET', '/api/metrics/host?range=24h'],
+  ['GET', '/api/apps'],
+  ['GET', '/api/apps/nube/uptime'],
+  ['POST', '/api/apps/blog/actions'],
+  ['GET', '/api/checks'],
+  ['POST', '/api/checks'],
+  ['DELETE', `/api/checks/${DEMO_CHECK_ID}`],
+  ['GET', '/api/problems'],
+  ['GET', '/api/problems?status=open&page=1'],
+  ['GET', `/api/problems/${PROBLEM}`],
+  ['PATCH', `/api/problems/${PROBLEM}`],
+  ['GET', `/api/problems/${PROBLEM}/events`],
+  ['GET', `/api/problems/${PROBLEM}/note`],
+  ['PUT', `/api/problems/${PROBLEM}/note`],
+  ['DELETE', `/api/problems/${PROBLEM}/note`],
+  ['GET', `/api/problems/${PROBLEM}/explanation?lang=es`],
+  ['POST', `/api/problems/${PROBLEM}/explain?lang=en`],
+  ['GET', '/api/timeline?from=2026-12-07T00:00:00.000Z'],
+  ['GET', '/api/audit?range=7d'],
+  ['GET', '/api/backups'],
+  ['GET', '/api/alerts/rules'],
+  ['PUT', '/api/alerts/rules'],
+  ['GET', '/api/settings/notify'],
+  ['PUT', '/api/settings/notify'],
+  ['GET', '/api/settings/ai'],
+  ['PUT', '/api/settings/ai'],
+  ['GET', '/api/settings/connections'],
+  ['PUT', '/api/settings/connections/groq'],
+  ['DELETE', '/api/settings/connections/groq'],
+  ['POST', '/api/settings/connections/groq/test'],
+  ['GET', '/api/maintenance'],
+  ['POST', '/api/maintenance'],
+  ['PATCH', '/api/maintenance/some-id'],
+  ['GET', '/api/push/config'],
+  ['GET', '/api/push/subscriptions'],
+  ['POST', '/api/push/subscriptions'],
+  ['POST', '/api/push/test'],
+];

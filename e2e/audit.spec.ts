@@ -21,7 +21,7 @@ for (const theme of THEMES) {
     await fakeAuditApi(page);
     await page.goto('/audit');
     await expect(page.getByRole('heading', { name: 'Auditoría', level: 1 })).toBeVisible();
-    await expect(page.getByText('Reinició la app web, con código')).toBeVisible();
+    await expect(page.getByText('Reinició la app blog, con código')).toBeVisible();
     await expect(
       page.getByText('Terminó el mantenimiento de todo el servidor (fin automático)'),
     ).toBeVisible();

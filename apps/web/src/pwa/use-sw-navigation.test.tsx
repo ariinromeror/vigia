@@ -2,7 +2,8 @@ import { renderHook } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router';
 import { act } from 'react';
 import { waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getNetwork, setNetwork } from '../api/network.ts';
 import { useSwNavigation } from './use-sw-navigation.ts';
 
 function useBoth() {
@@ -47,5 +48,20 @@ describe('useSwNavigation', () => {
     });
     expect(del).toHaveBeenCalledWith('/pending-nav');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('useSwNavigation network door', () => {
+  const savedNetwork = getNetwork();
+  afterEach(() => {
+    setNetwork(savedNetwork);
+  });
+
+  it('listens on nothing when the network has no service worker', () => {
+    const listen = vi.spyOn(navigator.serviceWorker, 'addEventListener');
+    setNetwork({ ...getNetwork(), serviceWorker: null });
+    renderHook(useBoth, { wrapper: ({ children }) => <MemoryRouter>{children}</MemoryRouter> });
+    expect(listen).not.toHaveBeenCalled();
+    listen.mockRestore();
   });
 });
