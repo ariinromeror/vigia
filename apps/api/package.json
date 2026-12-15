@@ -6,7 +6,6 @@
     "typecheck": "tsc -p tsconfig.json",
     "start": "node src/main.ts",
     "test": "vitest run",
-    "create-user": "node src/cli/create-user.ts",
     "setup-code": "node src/cli/setup-code.ts",
     "start:e2e": "node src/e2e-server.ts",
     "start:e2e-setup": "node src/e2e-setup-server.ts"

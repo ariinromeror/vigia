@@ -2,12 +2,16 @@ name: Release
 
 # Creating a tag v* publishes a release: the install bundle, its checksums and install.sh.
 # The images already exist in GHCR (CI pushes them on every commit to main, tagged with the short sha).
+# The bundle pins each own image by digest, and GitHub signs a provenance attestation for the bundle
+# and install.sh (check it with: gh attestation verify vigia-bundle.tar.gz --repo ariinromeror/vigia).
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -34,8 +38,25 @@ jobs:
           sudo apt-get install -y bats shellcheck
           shellcheck -x infra/install/*.sh infra/install/vigia infra/install/lib/*.sh
           bats infra/install/tests
+      - name: Read the digest of each own image
+        run: |
+          set -euo pipefail
+          sha="${GITHUB_SHA::7}"
+          : >digests.txt
+          for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample; do
+            digest="$(docker buildx imagetools inspect "$REGISTRY/$image:$sha" --format '{{json .Manifest}}' | jq -r .digest)"
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $REGISTRY/$image:$sha"; exit 1; }
+            echo "$image $digest" >>digests.txt
+          done
+          cat digests.txt
       - name: Build the bundle
-        run: bash infra/install/make-bundle.sh "${GITHUB_SHA::7}" "$GITHUB_REF_NAME" dist
+        run: bash infra/install/make-bundle.sh "${GITHUB_SHA::7}" "$GITHUB_REF_NAME" dist --digests digests.txt
+      - name: Attest the bundle and install.sh
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/vigia-bundle.tar.gz
+            dist/install.sh
       - name: Publish the release
         run: |
           set -euo pipefail

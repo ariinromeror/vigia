@@ -76,6 +76,18 @@ curl -fsSL https://github.com/ariinromeror/vigia/releases/download/v1.0.0-rc.1/i
 sudo bash install.sh --version v1.0.0-rc.1
 ```
 
+**Optional: prove who built the release** (from `v1.0.0-rc.2`). Each release has a GitHub attestation for
+`install.sh` and the bundle. With the [GitHub CLI](https://cli.github.com/) on any computer:
+
+```bash
+base=https://github.com/ariinromeror/vigia/releases/download/v1.0.0-rc.2
+curl -fsSLO "$base/vigia-bundle.tar.gz" && curl -fsSLO "$base/install.sh"
+gh attestation verify vigia-bundle.tar.gz --repo ariinromeror/vigia
+gh attestation verify install.sh --repo ariinromeror/vigia
+```
+
+The installer itself checks only `SHA256SUMS`, which catches a damaged download but not a swapped file.
+
 The installer downloads the bundle, checks it against `SHA256SUMS` (it stops with
 `INSTALL_BUNDLE_CHECKSUM` if they differ) and then, in order:
 

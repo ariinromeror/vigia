@@ -3,6 +3,7 @@
 
 : "${VIGIA_DIR:=/opt/vigia}"
 
+# VIGIA_COMPOSE_FILE: another compose file (an update downloads the images the NEW file names).
 vigia_compose() {
-  docker compose --project-directory "$VIGIA_DIR" -f "$VIGIA_DIR/docker-compose.yml" --env-file "$VIGIA_DIR/.env" "$@"
+  docker compose --project-directory "$VIGIA_DIR" -f "${VIGIA_COMPOSE_FILE:-$VIGIA_DIR/docker-compose.yml}" --env-file "$VIGIA_DIR/.env" "$@"
 }

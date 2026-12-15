@@ -54,7 +54,8 @@ run_update() {
     return 0
   fi
   info "Updating to $RELEASE"
-  VIGIA_VERSION="$IMAGE_TAG" vigia_compose pull --quiet \
+  # The new file decides which images: tags in older releases, digests from v1.0.0-rc.2 on.
+  VIGIA_COMPOSE_FILE="$RELEASE_DIR/compose/docker-compose.yml" VIGIA_VERSION="$IMAGE_TAG" vigia_compose pull --quiet \
     || die UPDATE_DOWNLOAD_FAILED "could not download the images for $RELEASE; nothing was changed"
   UPDATE_DIR="$VIGIA_DIR/updates"
   UPDATE_DUMP="$UPDATE_DIR/pre-update.dump"

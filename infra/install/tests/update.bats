@@ -88,3 +88,10 @@ teardown() { common_teardown; }
   run_update
   [[ "$output" == *VIGIA_NOT_INSTALLED* ]]
 }
+
+@test "update downloads the images that the new compose file names" {
+  run_update
+  [ "$status" -eq 0 ]
+  pull_line="$(grep ' pull ' "$STUB_LOG")"
+  [[ "$pull_line" == *"-f $VIGIA_DIR/releases/v1.0.0-rc.1/compose/docker-compose.yml"* ]] || { echo "$pull_line"; return 1; }
+}

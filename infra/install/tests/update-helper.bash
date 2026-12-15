@@ -26,7 +26,7 @@ make_bundle() {
   printf '#!/usr/bin/env bash\n' >"$PKG/src/setup.sh"
   printf '#!/usr/bin/env bash\n# new vigia command\n' >"$PKG/src/vigia"
   cp -r "$LIB" "$PKG/src/lib"
-  echo "compose-v2" >"$PKG/src/compose/docker-compose.yml"
+  echo "${BUNDLE_COMPOSE:-compose-v2}" >"$PKG/src/compose/docker-compose.yml"
   echo "caddy-v2" >"$PKG/src/compose/Caddyfile"
   echo "caddy-ts-v2" >"$PKG/src/compose/Caddyfile.tailscale"
   tar -czf "$PKG/vigia-bundle.tar.gz" -C "$PKG/src" .

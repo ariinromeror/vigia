@@ -49,3 +49,25 @@ teardown() { common_teardown; }
   [ "$status" -eq 4 ]
   [[ "$output" == *UPDATE_ROLLBACK_FAILED* ]]
 }
+
+DIGEST_COMPOSE='image: ghcr.io/ariinromeror/vigia-api:new2222@sha256:0000000000000000000000000000000000000000000000000000000000000001'
+
+@test "update from a tag compose to a digest compose keeps rollback working" {
+  BUNDLE_COMPOSE="$DIGEST_COMPOSE" make_bundle v1.0.0-rc.2 new2222
+  STUB_UP_FAIL=new2222 run_update
+  [ "$status" -eq 3 ]
+  [[ "$output" == *UPDATE_ROLLED_BACK* ]]
+  [ "$(env_of VIGIA_VERSION)" = old1111 ]
+  [ "$(env_of VIGIA_RELEASE)" = v1.0.0-rc.0 ]
+  [ "$(cat "$VIGIA_DIR/docker-compose.yml")" = compose-v1 ]
+  [ "$(grep -c " up -d" "$STUB_LOG")" -eq 2 ]
+}
+
+@test "update from a digest compose to a digest compose keeps rollback working" {
+  echo "$DIGEST_COMPOSE" | sed 's/new2222/old1111/' >"$VIGIA_DIR/docker-compose.yml"
+  BUNDLE_COMPOSE="$DIGEST_COMPOSE" make_bundle v1.0.0-rc.3 new2222
+  STUB_UP_FAIL=new2222 run_update
+  [ "$status" -eq 3 ]
+  grep -q 'vigia-api:old1111@sha256:' "$VIGIA_DIR/docker-compose.yml"
+  [ "$(env_of VIGIA_RELEASE)" = v1.0.0-rc.0 ]
+}
