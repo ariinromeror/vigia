@@ -52,10 +52,17 @@ jobs:
           "$RUNNER_TEMP/gitleaks" dir --redact --verbose apps/web/dist-demo
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e:demo
+      # Wrangler is installed outside the repo: pnpm refuses to add packages to the workspace root.
+      - name: Prepare an empty folder for Wrangler
+        run: mkdir "$RUNNER_TEMP/wrangler" && echo '{"private":true}' > "$RUNNER_TEMP/wrangler/package.json"
       - name: Publish to Cloudflare Pages
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: '4.173.1'
-          command: pages deploy apps/web/dist-demo --project-name=vigia-demo --branch=main
+          packageManager: npm
+          workingDirectory: ${{ runner.temp }}/wrangler
+          command: >-
+            pages deploy ${{ github.workspace }}/apps/web/dist-demo
+            --project-name=vigia-demo --branch=main --commit-hash=${{ github.sha }}
