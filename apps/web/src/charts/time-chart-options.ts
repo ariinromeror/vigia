@@ -1,7 +1,9 @@
 import type uPlot from 'uplot';
 import { formatClock, formatValue } from './format.ts';
 
-export type SeriesColor = 'accent' | 'muted' | 'ok' | 'warn' | 'bad';
+/** Each one is the token `--color-<name>` of design/tokens.css. */
+export const SERIES_COLORS = ['accent', 'text-muted', 'ok', 'warn', 'bad'] as const;
+export type SeriesColor = (typeof SERIES_COLORS)[number];
 
 export interface ChartSeries {
   label: string;

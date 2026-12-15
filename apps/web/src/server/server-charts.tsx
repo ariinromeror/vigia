@@ -37,7 +37,7 @@ export function ServerCharts({ host, series, period }: Props) {
       ],
       net: [
         { label: t('server.charts.network.rx'), color: 'accent' as const, values: series.rxKb },
-        { label: t('server.charts.network.tx'), color: 'muted' as const, values: series.txKb },
+        { label: t('server.charts.network.tx'), color: 'text-muted' as const, values: series.txKb },
       ],
       load: [
         { label: t('server.charts.load.title'), color: 'accent' as const, values: series.load1 },
