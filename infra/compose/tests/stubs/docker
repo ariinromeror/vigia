@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Fake docker for measure-usage tests: `docker stats` answers with the next sample file
+# ($STUB_SAMPLES_DIR/1, 2, ...; the last one repeats) and counts its calls.
+[[ "$1" == "stats" ]] || exit 0
+counter="$STUB_SAMPLES_DIR/.calls"
+n=$(( $(cat "$counter" 2>/dev/null || echo 0) + 1 ))
+echo "$n" >"$counter"
+[[ -f "$STUB_SAMPLES_DIR/$n" ]] || n="$(find "$STUB_SAMPLES_DIR" -maxdepth 1 -name '[0-9]*' | wc -l)"
+cat "$STUB_SAMPLES_DIR/$n"

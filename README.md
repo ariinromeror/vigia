@@ -58,7 +58,7 @@ En español e inglés, para móvil y ordenador.
 
 | | Resultado |
 |---|---|
-| Memoria que gasta todo el panel | **232 MB** de media (237 de pico), con un límite de 500; [medición](docs/medicion/memoria.md) |
+| Consumo de todo el panel | **243 MB** de memoria en reposo (264 de pico con carga), con un límite de 500, y **2 %** de la máquina de CPU de media con carga (6 % de pico), con un límite de 10 %; [medición](docs/medicion/consumo.md) |
 | Nota de seguridad del equipo (Lynis) | de **60** a **70** |
 | Comprobaciones de seguridad | **34** bien, **0** mal |
 

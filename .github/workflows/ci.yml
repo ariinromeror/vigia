@@ -39,7 +39,7 @@ jobs:
       - name: Lint the installer and host scripts
         run: shellcheck -x infra/install/*.sh infra/install/vigia infra/install/lib/*.sh infra/install/tests/stubs/* infra/host/*.sh infra/host/*/*.sh infra/host/smart/vigia-smart-run infra/host/tls/vigia-tls-cert-run
       - name: Test the installer
-        run: sudo apt-get install -y bats && bats infra/install/tests
+        run: sudo apt-get install -y bats && bats infra/install/tests infra/compose/tests
 
   gitleaks:
     runs-on: ubuntu-latest
