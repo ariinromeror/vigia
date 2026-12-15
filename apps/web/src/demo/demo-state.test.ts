@@ -17,6 +17,11 @@ describe('createDemoState', () => {
     expect(state.notes.has(DEMO_PROBLEM_IDS[0])).toBe(true);
   });
 
+  it('starts the AI texts in the language of the visitor', () => {
+    expect(createDemoState(() => NOW, 'en').ai.language).toBe('en');
+    expect(createDemoState(() => NOW).ai.language).toBe('es');
+  });
+
   it('keeps the first problem note flag in step with the notes', () => {
     const state = createDemoState(() => NOW);
     expect(state.problems[0]?.hasNote).toBe(true);

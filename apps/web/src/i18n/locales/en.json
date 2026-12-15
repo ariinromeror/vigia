@@ -3,6 +3,11 @@
     "name": "Vigía",
     "server": "homelab"
   },
+  "demo": {
+    "notice": "Demo with simulated data: nothing connects to a real server.",
+    "repo": "View the code",
+    "regionLabel": "Demo notice"
+  },
   "session": {
     "checking": "Checking your session"
   },

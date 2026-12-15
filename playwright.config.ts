@@ -12,6 +12,7 @@ import {
 
 export default defineConfig({
   testDir: 'e2e',
+  testIgnore: 'demo/**', // the public-demo specs run with playwright.demo.config.ts
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
@@ -23,7 +24,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'chromium', testIgnore: 'setup.spec.ts', use: { browserName: 'chromium' } },
+    { name: 'chromium', testIgnore: ['setup.spec.ts', 'demo/**'], use: { browserName: 'chromium' } },
     {
       name: 'setup',
       testMatch: 'setup.spec.ts',

@@ -48,18 +48,29 @@ describe('DemoSocket', () => {
     expect(client.getStatus()).toBe('connecting');
     vi.advanceTimersByTime(0);
     expect(client.getStatus()).toBe('open');
-    expect(handler).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(handler, 'the first status comes at once, so no screen opens empty').toHaveBeenCalledOnce();
     vi.advanceTimersByTime(5000);
-    expect(handler).toHaveBeenCalledOnce();
+    expect(handler).toHaveBeenCalledTimes(2);
     expect(handler.mock.calls[0]?.[0]).toMatchObject({ type: 'host', data: { cpuPct: expect.any(Number) as number } });
     client.close();
   });
 
-  it('host sends a status every 5 s with small variations', () => {
+  it('a screen that subscribes when the socket is already open still gets the first status', () => {
+    const client = createLiveClient({ url: 'ws://demo.invalid/api/live', onExpired: vi.fn(), WebSocketImpl });
+    vi.advanceTimersByTime(0);
+    const handler = vi.fn();
+    client.subscribe('host', handler);
+    vi.advanceTimersByTime(0);
+    expect(handler).toHaveBeenCalledOnce();
+    client.close();
+  });
+
+  it('host sends a status at once and then every 5 s with small variations', () => {
     const { socket, messages } = openSocket();
     socket.send(frame('subscribe', 'host'));
     vi.advanceTimersByTime(15_000);
-    expect(messages.map((message) => message.type)).toEqual(['host', 'host', 'host']);
+    expect(messages.map((message) => message.type)).toEqual(['host', 'host', 'host', 'host']);
     const cpu = messages.map((message) => (message.type === 'host' ? message.data.cpuPct : -1));
     expect(new Set(cpu).size).toBeGreaterThan(1);
     expect(cpu.every((value) => Math.abs(value - 14) <= 6)).toBe(true);
@@ -86,10 +97,10 @@ describe('DemoSocket', () => {
     socket.send(frame('subscribe', 'host'));
     socket.send(frame('subscribe', 'host'));
     vi.advanceTimersByTime(5000);
-    expect(messages).toHaveLength(1);
+    expect(messages, 'the one sent at once and the one at 5 s').toHaveLength(2);
     socket.send(frame('unsubscribe', 'host'));
     vi.advanceTimersByTime(20_000);
-    expect(messages).toHaveLength(1);
+    expect(messages).toHaveLength(2);
     expect(vi.getTimerCount()).toBe(0);
   });
 

@@ -5,7 +5,9 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "build": "vite build"
+    "build": "vite build",
+    "build:demo": "vite build --config vite.demo.config.ts && node demo-build/check-demo-build.ts dist-demo",
+    "preview:demo": "vite preview --config vite.demo.config.ts --port 4174 --strictPort"
   },
   "dependencies": {
     "@vigia/shared": "workspace:*",

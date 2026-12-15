@@ -1,5 +1,5 @@
 import type { ProblemDetail, ProblemNote } from '@vigia/shared';
-import { demoConnections } from './data/ai.ts';
+import { demoConnections, type DemoLang } from './data/ai.ts';
 import { demoAlertRules } from './data/alerts.ts';
 import { demoWebChecks } from './data/apps.ts';
 import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemNote } from './data/problems.ts';
@@ -9,7 +9,7 @@ import type { DemoState } from './demo-state-types.ts';
 export type { DemoPushDevice, DemoState } from './demo-state-types.ts';
 
 /** A fresh in-memory world for one demo tab. `now` is read when it is built, so dates stay close to the visit. */
-export function createDemoState(now: () => number): DemoState {
+export function createDemoState(now: () => number, language: DemoLang = 'es'): DemoState {
   const start = now();
   const problems = DEMO_PROBLEM_IDS.flatMap((id) => demoProblemDetail(id, start) ?? []);
   const notes = new Map<string, ProblemNote>();
@@ -25,7 +25,7 @@ export function createDemoState(now: () => number): DemoState {
     checks: demoWebChecks(),
     maintenance: demoMaintenance(),
     notify: demoNotifySettings(),
-    ai: { language: 'es', summary: true },
+    ai: { language, summary: true },
     connections: demoConnections(start),
     pushDevices: [],
   };

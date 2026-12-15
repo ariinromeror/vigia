@@ -18,6 +18,7 @@ docs/seguridad/emergencia.md
 # Build and test output
 node_modules/
 dist/
+dist-demo/
 coverage/
 .data/
 playwright-report/

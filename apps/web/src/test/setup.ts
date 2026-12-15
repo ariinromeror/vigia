@@ -4,6 +4,8 @@ import { afterEach, vi } from 'vitest';
 import { applyLanguage } from '../i18n/index.ts';
 
 afterEach(() => {
+  // demo-build tests run in the node environment: there is no DOM to reset.
+  if (typeof document === 'undefined') return;
   cleanup();
   vi.unstubAllGlobals();
   localStorage.clear();
