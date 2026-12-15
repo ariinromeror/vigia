@@ -23,6 +23,30 @@ describe('demo host data', () => {
     expect(times).toEqual([...times].sort((a, b) => a - b));
   });
 
+  it('history is a smooth curve, not a sawtooth, and ends at the current reading', () => {
+    const now = NOWS[0] ?? 0;
+    const status = demoHostStatus(now);
+    for (const range of HOST_RANGES) {
+      const { points } = demoHostHistory(range, now);
+      const series = {
+        cpu: { values: points.map((point) => point.cpu), current: status.cpuPct },
+        mem: { values: points.map((point) => point.mem), current: status.memUsedBytes },
+        temp: { values: points.map((point) => point.temp), current: status.tempC },
+        rx: { values: points.map((point) => point.rx), current: status.netRxBps },
+      };
+      for (const [name, { values, current }] of Object.entries(series)) {
+        const height = Math.max(...values) - Math.min(...values);
+        const steps = values.slice(1).map((value, index) => Math.abs(value - (values[index] ?? 0)));
+        // A jump between neighbours stays small next to the whole curve (1h has only 60 points).
+        expect(Math.max(...steps), `${name} ${range}`).toBeLessThan(height / 5);
+        expect(height, `${name} ${range} is not flat`).toBeGreaterThan(0);
+        expect(values.at(-1), `${name} ${range}`).toBeCloseTo(current ?? 0, 5);
+      }
+      expect(Math.max(...points.map((point) => point.mem))).toBeLessThan(status.memTotalBytes);
+      expect(Math.min(...points.map((point) => point.cpu))).toBeGreaterThan(0);
+    }
+  });
+
   it('host status is stamped with now and nothing is hidden behind null', () => {
     const status = demoHostStatus(NOWS[0] ?? 0);
     expect(status.at).toBe(new Date(NOWS[0] ?? 0).toISOString());

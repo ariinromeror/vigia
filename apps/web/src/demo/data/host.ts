@@ -1,5 +1,6 @@
 import type { HostStatus, TrafficLight } from '@vigia/shared';
 import { DAY_MS, GB, isoAt } from './time.ts';
+import { wave } from './wave.ts';
 
 /** The periods of the Servidor screen, with the points a bucket holds (same table as the API). */
 const RANGES = {
@@ -55,23 +56,28 @@ export function demoHostStatus(now: number): HostStatus {
   };
 }
 
-/** One point per bucket; the last bucket starts at most one bucket before `now`, so charts never look old. */
+/** One point per bucket; the last bucket starts at most one bucket before `now`, so charts never look old.
+ * Each curve moves around the reading of `demoHostStatus` and ends exactly on it. */
 export function demoHostHistory(range: DemoHostRange, now: number): DemoHostHistory {
   const { durationS, bucketS } = RANGES[range];
   const count = durationS / bucketS;
   const lastStartMs = Math.floor(now / 1000 / bucketS) * bucketS * 1000;
-  const points = Array.from({ length: count }, (_, index) => ({
-    t: isoAt(lastStartMs - (count - 1 - index) * bucketS * 1000),
-    cpu: 10 + (index % 7),
-    mem: (2.5 + (index % 5) / 10) * GB,
-    swap: 0,
-    disk: 60 * GB,
-    temp: 48 + (index % 6),
-    load1: 0.2 + (index % 4) / 10,
-    rx: 1500 + (index % 48) * 10,
-    tx: 800 + (index % 48) * 5,
-    battery: null,
-  }));
+  const current = demoHostStatus(now);
+  const points = Array.from({ length: count }, (_, index) => {
+    const position = index / (count - 1);
+    return {
+      t: isoAt(lastStartMs - (count - 1 - index) * bucketS * 1000),
+      cpu: current.cpuPct + 3 * wave(position, 0.4),
+      mem: current.memUsedBytes + 0.2 * GB * wave(position, 1.9),
+      swap: 0,
+      disk: current.diskUsedBytes,
+      temp: 52 + 2 * wave(position, 0.9),
+      load1: current.load1 + 0.1 * wave(position, 0.4),
+      rx: current.netRxBps + 500 * wave(position, 3.1),
+      tx: current.netTxBps + 250 * wave(position, 2.6),
+      battery: null,
+    };
+  });
   return { range, bucketS, points };
 }
 
