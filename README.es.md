@@ -17,7 +17,7 @@ Vigía corre en un portátil viejo (4 GB de memoria) que hace de servidor en cas
 
 <p align="center">
   <a href="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml"><img src="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado de las pruebas"></a>
-  <img src="https://img.shields.io/badge/versión-v1.0.0--rc.2-4fb3c8" alt="Versión v1.0.0-rc.2">
+  <img src="https://img.shields.io/badge/versión-v1.0.0-4fb3c8" alt="Versión v1.0.0">
   <img src="https://img.shields.io/badge/TypeScript-estricto-3178C6?logo=typescript&logoColor=white" alt="TypeScript estricto">
   <img src="https://img.shields.io/badge/PostgreSQL-18-316192?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
   <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
@@ -83,9 +83,9 @@ Cada una tiene una ficha corta (ADR, en inglés) con las opciones que se descart
 
 - [Diario del blindaje del servidor](docs/seguridad/blindaje.md): cortafuegos, SSH solo con claves, bloqueo de la red privada, actualizaciones automáticas, Lynis antes y después.
 - [Modelo de amenazas](docs/seguridad/modelo-amenazas.md): un apartado por área, con lo que frena cada amenaza, dónde comprobarlo y el riesgo que queda, incluido lo que **no** se hizo.
-- [Escaneo externo](docs/seguridad/escaneo-externo.md): **todavía no hecho.** Hace falta una red de fuera de casa y no hubo ninguna. La página lo dice y apunta lo que se comprobó desde dentro.
+- [Escaneo externo](docs/seguridad/escaneo-externo.md): **sin resultado guardado.** El autor hizo uno desde otra red, pero no guardó la salida, así que no se afirma nada a partir de él. La página lo dice y apunta lo que se comprobó desde dentro.
 - [Cadena de suministro](docs/seguridad/cadena-suministro.md): versiones fijadas, imágenes analizadas, versiones fijadas por huella con atestación.
-- [Qué hacer en una emergencia](docs/seguridad/emergencia.md).
+- Hay una hoja de emergencia (móvil perdido, servidor robado, clave filtrada…), que se guarda en privado.
 
 ## Cifras medidas
 
@@ -96,7 +96,7 @@ Cada una tiene una ficha corta (ADR, en inglés) con las opciones que se descart
 | Nota de seguridad del equipo (Lynis) | de **60** a **70**, sin avisos | [diario del blindaje](docs/seguridad/blindaje.md) |
 | Comprobaciones de seguridad | **34 de 34** bien al terminar el blindaje; las dos del cable fallan mientras el servidor va solo por WiFi | [diario del blindaje](docs/seguridad/blindaje.md) |
 | Pruebas automáticas | **1.774** pruebas de código en 335 archivos, más **111** pruebas del instalador | hechas el 2026-12-15 |
-| Puertos abiertos a internet | ninguno por parte del servidor, comprobado desde dentro (cortafuegos y puertos que escuchan); falta el escaneo desde fuera | [escaneo externo](docs/seguridad/escaneo-externo.md) |
+| Puertos abiertos a internet | ninguno por parte del servidor, comprobado desde dentro (cortafuegos y puertos que escuchan); no hay resultado guardado de un escaneo desde fuera | [escaneo externo](docs/seguridad/escaneo-externo.md) |
 
 Memoria y CPU se midieron 10 minutos en el portátil real de 4 GB, una vez en reposo y otra con tráfico simulado. La página explica los límites de ese método.
 
@@ -104,7 +104,7 @@ Memoria y CPU se midieron 10 minutos en el portátil real de 4 GB, una vez en re
 
 Hace falta un servidor Linux (Ubuntu o Debian), Docker y Tailscale. La guía lleva un solo comando y un asistente corto de primer uso: [docs/install.md](docs/install.md) (en inglés).
 
-Estado: versión candidata **v1.0.0-rc.2**. La definitiva `v1.0.0` llegará cuando el proyecto lleve cuatro semanas seguidas funcionando y otra persona haya seguido la guía de instalación.
+Estado: **v1.0.0**. Se cerró antes de cumplir algunas de sus metas: todavía no lleva cuatro semanas seguidas funcionando, nadie más que el autor ha seguido la guía de instalación y aún no hay video. [Cómo quedó la v1 frente a sus metas](docs/v1-success-metrics.md) (en inglés).
 
 ## Tecnología
 

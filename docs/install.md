@@ -69,18 +69,18 @@ curl -fsSL https://github.com/ariinromeror/vigia/releases/latest/download/instal
 sudo bash install.sh
 ```
 
-To pin a version (and for a pre-release such as `v1.0.0-rc.1`, which is never "latest"):
+To pin a version (and for a pre-release, which is never "latest"):
 
 ```bash
-curl -fsSL https://github.com/ariinromeror/vigia/releases/download/v1.0.0-rc.1/install.sh -o install.sh
-sudo bash install.sh --version v1.0.0-rc.1
+curl -fsSL https://github.com/ariinromeror/vigia/releases/download/v1.0.0/install.sh -o install.sh
+sudo bash install.sh --version v1.0.0
 ```
 
 **Optional: prove who built the release** (from `v1.0.0-rc.2`). Each release has a GitHub attestation for
 `install.sh` and the bundle. With the [GitHub CLI](https://cli.github.com/) on any computer:
 
 ```bash
-base=https://github.com/ariinromeror/vigia/releases/download/v1.0.0-rc.2
+base=https://github.com/ariinromeror/vigia/releases/download/v1.0.0
 curl -fsSLO "$base/vigia-bundle.tar.gz" && curl -fsSLO "$base/install.sh"
 gh attestation verify vigia-bundle.tar.gz --repo ariinromeror/vigia
 gh attestation verify install.sh --repo ariinromeror/vigia

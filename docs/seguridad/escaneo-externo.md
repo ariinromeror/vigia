@@ -1,12 +1,12 @@
 # External scan
 
-Status: **not run yet.** This page records what was planned, why it is pending and what has been checked instead. It will be filled in when the scan is done.
+Status: **no result on record.** The author reports having run a scan from another network on or before 2026-12-15, but the output was not kept. Which commands were used, against which address and what they returned is unknown, so nothing is claimed from it. This page records what was planned and what has been checked instead.
 
-## Why it is pending
+## Why there is no result
 
-A scan of the home address only means something when it starts outside the house. The plan was to put the laptop on a phone hotspot. On 2026-12-15 the phone's mobile plan did not allow sharing its connection, so no outside network was available. No scan was run and no result is claimed.
+A scan of the home address only means something when it starts outside the house. The plan was to put the laptop on a phone hotspot. On 2026-12-15 the phone's mobile plan did not allow sharing its connection, so no outside network was available. No scan was run in that session. The later one, reported by the author, left no output.
 
-## What will be run
+## What to run
 
 From a network that is not the home one, after checking that the public address is no longer the home one (`curl -4`, and `curl -6` to see whether that network gives IPv6):
 
@@ -33,9 +33,9 @@ Read over SSH on 2026-12-15, not a substitute for the scan:
 ## What this does not tell us
 
 - Whether the home address is shared with other customers by the provider (CGNAT) is undetermined. Ping gets no reply and the route goes silent after the router. If it is shared, a scan would reach the provider's equipment, not the house.
-- Anything about the router's own exposed services, until the scan is run.
+- Anything about the router's own exposed services, until a scan is run and its output kept.
 - Rules read from inside show what the server is configured to do, not what the router lets through.
 
 ## To finish
 
-Run the commands above from another network, replace this page with the real table (IPv4 TCP, IPv4 UDP, IPv6) and update the first row of `modelo-amenazas.md`.
+Run the commands above from another network, save the output (`-oN <file>`), replace this page with the real table (IPv4 TCP, IPv4 UDP, IPv6) and update the first row of `modelo-amenazas.md`.

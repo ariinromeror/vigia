@@ -15,7 +15,7 @@ Vigía runs on an old laptop (4 GB of RAM) that works as a home server. It shows
 
 <p align="center">
   <a href="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml"><img src="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/release-v1.0.0--rc.2-4fb3c8" alt="Release v1.0.0-rc.2">
+  <img src="https://img.shields.io/badge/release-v1.0.0-4fb3c8" alt="Release v1.0.0">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="Strict TypeScript">
   <img src="https://img.shields.io/badge/PostgreSQL-18-316192?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
   <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
@@ -81,9 +81,9 @@ Each one has a short record (ADR) with the options that were rejected.
 
 - [Server hardening log](docs/seguridad/blindaje.md): firewall, SSH keys only, private network lock, automatic updates, Lynis before and after.
 - [Threat model](docs/seguridad/modelo-amenazas.md): one section per area, with what stops each threat, where to check it and the risk that is left, including what was **not** done.
-- [External scan](docs/seguridad/escaneo-externo.md): **not run yet.** It needs a network outside the house and none was available. The page says so, and lists what was checked from inside instead.
+- [External scan](docs/seguridad/escaneo-externo.md): **no result on record.** The author ran one from another network but did not keep the output, so nothing is claimed from it. The page says so, and lists what was checked from inside instead.
 - [Supply chain](docs/seguridad/cadena-suministro.md): pinned versions, scanned images, releases pinned by digest with an attestation.
-- [What to do in an emergency](docs/seguridad/emergencia.md).
+- An emergency sheet (phone lost, server stolen, leaked key…) exists and is kept private.
 
 ## Measured numbers
 
@@ -94,7 +94,7 @@ Each one has a short record (ADR) with the options that were rejected.
 | Hardening score (Lynis) | from **60** to **70**, no warnings left | [hardening log](docs/seguridad/blindaje.md) |
 | Hardening checks | **34 of 34** passed when the hardening ended; the two cable checks fail while the server runs on WiFi only | [hardening log](docs/seguridad/blindaje.md) |
 | Automated tests | **1,774** unit and integration tests in 335 files, plus **111** shell tests for the installer | run on 2026-12-15 |
-| Ports open to the internet | none on the server's side, checked from inside (firewall and listening sockets); an outside scan is still pending | [external scan](docs/seguridad/escaneo-externo.md) |
+| Ports open to the internet | none on the server's side, checked from inside (firewall and listening sockets); no outside scan result is on record | [external scan](docs/seguridad/escaneo-externo.md) |
 
 The memory and CPU figures were measured for 10 minutes on the real 4 GB laptop, once idle and once with simulated traffic. The page lists the limits of that method.
 
@@ -102,7 +102,7 @@ The memory and CPU figures were measured for 10 minutes on the real 4 GB laptop,
 
 You need a Linux server (Ubuntu or Debian), Docker and Tailscale. The guide takes one command and a short first-run wizard: [docs/install.md](docs/install.md).
 
-Status: release candidate **v1.0.0-rc.2**. The final `v1.0.0` comes after the project has run four weeks in a row and someone other than the author has followed the install guide.
+Status: **v1.0.0**. It was closed before some of its own goals were met: it has not yet run four weeks in a row, nobody other than the author has followed the install guide, and there is no demo video yet. [How v1 did against its goals](docs/v1-success-metrics.md).
 
 ## Tech stack
 

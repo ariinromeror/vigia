@@ -28,7 +28,7 @@ These are the weak spots known today, worst first.
 | The disk is not encrypted: a stolen laptop can be read | Accepted, block 1 | [Physical theft](#physical-theft) |
 | The home router was never hardened (UPnP, WPS, admin password, remote management) | Not done (R1–R7) | [Home network](#home-network-and-router) |
 | No BIOS password, and Secure Boot is off | Password: decided against. Secure Boot: off, live | [Physical theft](#physical-theft) |
-| The phone alerts master switch is off on the live panel, so security alerts are not sent | Live | [Access](#access-and-sessions) |
+| Phone alerts for panel logins, SSH logins and failed SSH attempts are turned off, so nobody is told about them | Live | [Access](#access-and-sessions) |
 | A signed-in session can make the worker request internal addresses | `docs/IDEAS.md` | [Web checks](#web-checks) |
 | The off-site copies' 30-day rule and deletion lock were never confirmed | Block 8 | [Backups](#backups-and-data-loss) |
 
@@ -36,7 +36,7 @@ These are the weak spots known today, worst first.
 
 | Threat | What stops it | Where to check | What is left |
 | --- | --- | --- | --- |
-| Someone on the internet scans the home address | The server listens only on its Tailscale address; the firewall drops everything that does not come in through `tailscale0`. | `infra/blindaje/10-firewall.sh`; live `ss -tulpn` and firewall rules read over SSH on 2026-12-15. No scan from outside the house has been run yet, see `docs/seguridad/escaneo-externo.md` | The router itself, see below. |
+| Someone on the internet scans the home address | The server listens only on its Tailscale address; the firewall drops everything that does not come in through `tailscale0`. | `infra/blindaje/10-firewall.sh`; live `ss -tulpn` and firewall rules read over SSH on 2026-12-15. No result of a scan from outside the house is on record, see `docs/seguridad/escaneo-externo.md` | The router itself, see below. |
 | The same over IPv6, which skips the router's address translation | The firewall's IPv6 input policy is also "drop", with the same single exception. The server has no public IPv6 address or route today. | Live `nft list ruleset`, `ip -6 addr` | If the provider turns IPv6 on, the firewall is the only barrier. Repeat the scan then. |
 | Docker opens a port behind the firewall's back | Vigía's services publish no ports. Docker's default bind address is `127.0.0.1`. Every container is checked for `0.0.0.0`. | `infra/compose/docker-compose.yml`; `infra/blindaje/09-docker.sh`; `infra/compose/audit-containers.sh` (live: all pass) | A future container published on purpose on every address. |
 | The one port that does listen everywhere (Tailscale, UDP 41641) is attacked | It only answers WireGuard peers with a known key. | Live `ss -tulpn` | A flaw in Tailscale itself. Its updates are not part of the automatic security updates. |
@@ -61,7 +61,7 @@ These are the weak spots known today, worst first.
 | A session is stolen | Cookie `HttpOnly`, `Secure`, `SameSite=Strict`; only its hash is stored; it dies after 30 idle minutes or 12 hours. | `apps/api/src/auth/{routes,sessions}.ts` | Until then the thief reads everything and can change rules, notes and web checks. There is no "close all sessions" button. |
 | A stolen session restarts apps or changes the AI key | Both need a fresh code; 5 wrong codes in 10 minutes lock them for 15 minutes. | `apps/api/src/actions/{run-action,code-lock}.ts`; `apps/api/src/connections/confirm-code.ts` | The lock lives in memory: restarting the API clears it. |
 | Another website acts through the owner's browser | Origin check, a token per session, strict cookies, and an origin check on the live socket. A strict CSP and `frame-ancestors 'none'`. | `apps/api/src/security/{csrf,headers}.ts`; `apps/api/src/live/live-route.ts` | Nothing known. |
-| Somebody gets in and nobody notices | Rules for panel and SSH logins, repeated failures and new Tailscale devices; every login is in the audit log. | `packages/shared/src/alerts/rules.ts`; `apps/api/src/auth/login-alerts.ts` | **The phone alerts switch is off on the live panel**, so today these are only visible by opening it. |
+| Somebody gets in and nobody notices | Rules for panel and SSH logins, repeated failures and new Tailscale devices; every login is in the audit log. | `packages/shared/src/alerts/rules.ts`; `apps/api/src/auth/login-alerts.ts` | **The alerts for panel logins, SSH logins and failed SSH attempts are turned off on the live panel** (the general switch is on), so today these are only visible by opening it. |
 | Somebody hides their tracks | The audit log cannot be edited or emptied: limited database role plus a trigger. If the request cannot be logged, the action does not run. | ADR 0009; `packages/db/src/roles/ensure-api-role.ts`; `apps/api/src/actions/run-action.ts` | A database superuser can remove the trigger. |
 | SSH is attacked | Keys only, one user, no root, 3 tries, and only on the Tailscale address; fail2ban on top. | `infra/blindaje/{07-ssh,08-system}.sh`; live `sshd -T` | Whoever has the unlocked workstation has the key. Its passphrase protects only the file. |
 

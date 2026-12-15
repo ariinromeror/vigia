@@ -13,8 +13,8 @@ Follow [install.md](install.md).
 On the server:
 
 ```
-sudo vigia update v1.0.0-rc.1     # a release tag; without a tag it takes the latest release
-sudo vigia check                  # version, containers and hardening advice
+sudo vigia update v1.0.0     # a release tag; without a tag it takes the latest release
+sudo vigia check             # version, containers and hardening advice
 ```
 
 `vigia update` downloads the release bundle, checks its checksum, saves a safety copy of the database,
