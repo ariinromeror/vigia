@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1
 # Caddy with the Cloudflare DNS plugin (DNS challenge, nothing on port 80).
 
-FROM caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac305ee41e11405873e5931f37 AS builder
+FROM caddy:2.11.9-builder-alpine@sha256:9b3b78b3c3217d80a9c3b1ed0bef225f88a08b13b6ab49d2acb9c25236ce2d8b AS builder
 # golang.org/x/net and klauspost/compress are raised to the releases that fix
-# CVE-2026-78661 and CVE-2026-116591 (Trivy HIGH).
+# CVE-2026-78661, CVE-2026-97044, CVE-2026-97047 and CVE-2026-116591 (Trivy HIGH).
+# The builder brings Go 1.27.5, which fixes CVE-2026-97044, 97047, 97048, 97049 and 97053.
 RUN xcaddy build v2.11.9 \
     --with github.com/caddy-dns/cloudflare@v0.2.4 \
-    --replace golang.org/x/net=golang.org/x/net@v0.62.0 \
+    --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
     --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
 
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
