@@ -13,14 +13,14 @@ afterEach(() => rm(dir, { recursive: true, force: true }));
 
 describe('archive', () => {
   it('packs files and folders and unpacks them again', async () => {
-    await mkdir(join(dir, 'in/codex-home'), { recursive: true });
+    await mkdir(join(dir, 'in/folder'), { recursive: true });
     await writeFile(join(dir, 'in/vigia.dump'), 'dump');
-    await writeFile(join(dir, 'in/codex-home/token'), 'tok');
-    await packTar(runCommand, join(dir, 'in'), ['vigia.dump', 'codex-home'], join(dir, 'a.tar'));
+    await writeFile(join(dir, 'in/folder/token'), 'tok');
+    await packTar(runCommand, join(dir, 'in'), ['vigia.dump', 'folder'], join(dir, 'a.tar'));
     await mkdir(join(dir, 'out'));
     await unpackTar(runCommand, join(dir, 'a.tar'), join(dir, 'out'));
     expect(await readFile(join(dir, 'out/vigia.dump'), 'utf8')).toBe('dump');
-    expect(await readFile(join(dir, 'out/codex-home/token'), 'utf8')).toBe('tok');
+    expect(await readFile(join(dir, 'out/folder/token'), 'utf8')).toBe('tok');
   });
 
   it('fails with BACKUP_DUMP_FAILED when a file is missing', async () => {

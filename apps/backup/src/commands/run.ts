@@ -1,11 +1,9 @@
-import { existsSync } from 'node:fs';
-import { cp, mkdir, readFile, rm, stat } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { Db } from '@vigia/db';
 import type { BackupConfig } from '../config.ts';
 import { encryptFile } from '../crypto/age.ts';
 import { dumpPostgres } from '../dump/postgres-dump.ts';
-import { copySqlite } from '../dump/sqlite-copy.ts';
 import { BackupError, codeOf } from '../errors.ts';
 import type { RunCommand } from '../exec/run-command.ts';
 import type { R2Client } from '../offsite/r2-client.ts';
@@ -28,7 +26,7 @@ export interface RunResult {
   file: string;
 }
 
-/** Nightly backup: dump + hot sqlite copy -> tar -> age -> local file -> R2 -> result row. */
+/** Nightly backup: dump -> tar -> age -> local file -> R2 -> result row. */
 export async function runBackup(deps: RunDeps): Promise<RunResult> {
   const { config, db, now } = deps;
   const startedAt = now();
@@ -71,23 +69,11 @@ async function buildEncryptedFile(
 ): Promise<string> {
   const { config, run } = deps;
   await mkdir(work, { recursive: true });
-  const names = ['vigia.dump'];
   await dumpPostgres(run, config.databaseUrl, join(work, 'vigia.dump'));
   items['postgres'] = true;
-  // No job-ops on this server (an installation by someone else): nothing to copy.
-  const jobsDb = join(config.jobopsDataDir, 'jobs.db');
-  items['sqlite'] = existsSync(jobsDb);
-  if (items['sqlite']) names.push('jobs.db');
-  if (items['sqlite']) await copySqlite(jobsDb, join(work, 'jobs.db'));
-  items['codexHome'] = false;
-  if (config.codexHomeDir && existsSync(config.codexHomeDir)) {
-    await cp(config.codexHomeDir, join(work, 'codex-home'), { recursive: true });
-    names.push('codex-home');
-    items['codexHome'] = true;
-  }
   const tarPath = join(config.backupDir, tarName);
   try {
-    await packTar(run, work, names, tarPath);
+    await packTar(run, work, ['vigia.dump'], tarPath);
     return await encryptFile(run, tarPath, config.ageRecipient);
   } finally {
     await rm(tarPath, { force: true });

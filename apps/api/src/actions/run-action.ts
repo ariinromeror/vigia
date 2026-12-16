@@ -1,10 +1,10 @@
 import { AuditWriteError, insertTimelineEvent, raiseAlert, writeAudit } from '@vigia/db';
 import type { Db } from '@vigia/db';
+import { isPanelContainer } from '@vigia/shared';
 import type { ActionResult, AppAction, AuditEntry } from '@vigia/shared';
 import type { GatekeeperDeps } from '../gatekeeper-client/index.ts';
 import { verifyActionCode } from '../auth/verify-action-code.ts';
 import { ActionError } from './action-errors.ts';
-import { isProtectedApp } from './action-guard.ts';
 import type { CodeLock } from './code-lock.ts';
 import { callActionOp } from './gatekeeper-step.ts';
 
@@ -92,7 +92,7 @@ async function afterDone(deps: RunActionDeps, i: ActionInput): Promise<void> {
 
 /** Restart, stop or start one app after a fresh code. The order of the checks is the safety of the panel. */
 export async function runAction(deps: RunActionDeps, i: ActionInput): Promise<ActionResult> {
-  if (isProtectedApp(i.app)) throw new ActionError('ACTION_NOT_ALLOWED', `${i.app} belongs to the panel`);
+  if (isPanelContainer(i.app)) throw new ActionError('ACTION_NOT_ALLOWED', `${i.app} belongs to the panel`);
   if (deps.lock.isLocked(i.userId, deps.now())) throw new ActionError('ACTION_CODE_LOCKED', 'actions are locked');
   const code = await verifyActionCode({ db: deps.db, masterKey: deps.masterKey, now: deps.now() }, i.userId, i.code);
   if (code !== 'ok') return onWrongCode(deps, i, code);

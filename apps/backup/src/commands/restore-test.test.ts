@@ -1,7 +1,6 @@
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { backupRuns, closeDb, createDb, restoreTests, runMigrations, servers } from '@vigia/db';
 import type { Db } from '@vigia/db';
@@ -15,9 +14,6 @@ let dir = '';
 const dbs: Db[] = [];
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'vigia-restore-'));
-  const jobs = new DatabaseSync(join(dir, 'fixture.db'));
-  jobs.exec('CREATE TABLE jobs (id INTEGER PRIMARY KEY); INSERT INTO jobs DEFAULT VALUES;');
-  jobs.close();
 });
 afterEach(async () => {
   for (const d of dbs.splice(0)) await closeDb(d).catch(() => undefined);
@@ -38,11 +34,11 @@ async function addRuns(d: Db, n: number): Promise<string> {
   return serverId;
 }
 
-/** Emulates age -d and tar -x by writing the files the real tools would produce. */
-const restoreToolchain = () =>
+/** Emulates age -d by writing the tar; `inCopy` are extra files that tar -x leaves behind. */
+const restoreToolchain = (inCopy: string[] = []) =>
   fakeRun(async ({ cmd, args }) => {
     if (cmd === 'age') await writeFile(args[args.indexOf('-o') + 1] ?? '', 'TAR');
-    if (cmd === 'tar') await copyFile(join(dir, 'fixture.db'), join(args[args.indexOf('-C') + 1] ?? '', 'jobs.db'));
+    if (cmd === 'tar') for (const name of inCopy) await writeFile(join(args[args.indexOf('-C') + 1] ?? '', name), 'old data');
   });
 
 const LATEST_NAME = ['vigia', '2026-12-13.tar.age'].join('-');
@@ -65,9 +61,17 @@ describe('restoreTest', () => {
     const [row] = await live.select().from(restoreTests);
     expect(result.status).toBe('ok');
     expect(row?.status).toBe('ok');
-    expect(row?.checks).toMatchObject({ backup_runs: { live: 3, restored: 2, ok: true }, jobsDbRows: 1 });
+    expect(row?.checks).toMatchObject({ backup_runs: { live: 3, restored: 2, ok: true } });
+    expect(row?.checks).not.toHaveProperty('jobsDbRows');
     expect(calls.find((c) => c.cmd === 'pg_restore')?.args).toContain('--dbname=postgres://restore');
     expect(calls.find((c) => c.cmd === 'pg_restore')?.args).toContain('--no-privileges');
+  });
+
+  it('an old copy that still brings jobs.db restores the same', async () => {
+    const { live, restored, config } = await setup(1, 1);
+    const { run } = restoreToolchain(['jobs.db']);
+    const result = await restoreTest({ config, db: live, restoreDb: restored, restoreUrl: 'postgres://r', run, r2, identity: IDENTITY, now: () => at });
+    expect(result.status).toBe('ok');
   });
 
   it('restore reads identity from stdin and never writes it', async () => {

@@ -41,6 +41,7 @@ export {
 export type { AuditDetail, AuditEntry, AuditQuery } from './audit.ts';
 export { ActionRequestSchema, AppAction } from './actions.ts';
 export type { ActionRequest, ActionResult } from './actions.ts';
+export { PANEL_PROJECT, PANEL_SERVICES, isPanelContainer } from './panel-containers.ts';
 export { redactSecrets } from './redact/index.ts';
 export type { RedactResult } from './redact/index.ts';
 export * from './backups/index.ts';

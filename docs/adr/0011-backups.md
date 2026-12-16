@@ -62,9 +62,10 @@ not.
 1. Fetch the copy: the newest `vigia-*.tar.age` from `/var/backups/vigia` or from R2.
 2. Decrypt, giving the private key on stdin (type or paste it; do not save it in a file):
    `age -d -i - -o vigia.tar vigia-YYYY-MM-DD.tar.age`
-3. `tar -xf vigia.tar` gives `vigia.dump`, `jobs.db` and (if present) `codex-home/`.
+3. `tar -xf vigia.tar` gives `vigia.dump`. A copy made before v2 also gives `jobs.db` and maybe
+   `codex-home/`: they belonged to job-ops and Vigía does not need them.
 4. PostgreSQL: `pg_restore --no-owner --clean --if-exists --dbname=<target url> vigia.dump`.
-5. job-ops: stop it, put `jobs.db` in its data folder, start it.
+5. Open the panel and check that the recent data is there.
 
 The monthly check `docker run ... vigia-backup restore-test` does steps 1 to 4 against a
 throwaway PostgreSQL (`RESTORE_DATABASE_URL`), compares row counts of `problems`,
@@ -80,3 +81,12 @@ identity is read from stdin: `ssh ... 'docker run -i ... restore-test' < key-fil
 - The image carries `pg_dump` 18, `age` and `tar`; Trivy scans it in CI like the others.
 - The row-count check is simple on purpose: it proves the dump restores and has data, not
   that every row is correct.
+
+## Update (v2)
+
+job-ops was removed from the server in block 1 of v2. A copy now holds only the Vigía
+database: no SQLite copy, no `codex-home/`, no data folder of another app mounted in the
+backup container, and `BACKUP_SQLITE_FAILED` no longer exists. The restore test compares the
+three PostgreSQL tables only. An older copy that still brings `jobs.db` restores the same:
+the extra files are ignored. The text above records the v1 decision, except steps 3 and 5 of
+"How to restore".

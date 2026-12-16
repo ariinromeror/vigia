@@ -253,7 +253,7 @@ services:
     profiles: [backup]
     command: ["run"]
     restart: "no"
-    # uid 1000 is arin on the server: it owns /var/backups/vigia and reads job-ops data.
+    # uid 1000 is arin on the server: it owns /var/backups/vigia.
     user: "1000:1000"
     depends_on:
       db:
@@ -267,7 +267,6 @@ services:
       VIGIA_R2_ACCESS_KEY_ID: ${VIGIA_R2_ACCESS_KEY_ID:-}
       VIGIA_R2_SECRET_ACCESS_KEY: ${VIGIA_R2_SECRET_ACCESS_KEY:-}
       BACKUP_DIR: /backups
-      JOBOPS_DATA_DIR: /jobops-data
       SERVER_ID: ${VIGIA_SERVER_ID}
       # Always set; only the restore-test command uses it, `run` ignores it.
       RESTORE_DATABASE_URL: postgres://restore@restore-db:5432/restore
@@ -277,10 +276,6 @@ services:
       - "${VIGIA_R2_HOST:-r2.invalid}:${VIGIA_R2_PIN_IP:-162.159.140.1}"
     volumes:
       - /var/backups/vigia:/backups
-      # Read-write on purpose: a hot copy of a SQLite database in WAL mode needs to open
-      # the -shm/-wal files, which fails on a read-only mount. Try :ro later; if the copy
-      # fails with a "readonly database" error, that is why.
-      - ${VIGIA_JOBOPS_DATA_DIR:?set VIGIA_JOBOPS_DATA_DIR in .env}:/jobops-data
     read_only: true
     tmpfs:
       - /tmp:size=256m

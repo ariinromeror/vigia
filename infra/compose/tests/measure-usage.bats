@@ -8,9 +8,9 @@ setup() {
   export STUB_SAMPLES_DIR="$TMP"
   export PATH="$BATS_TEST_DIRNAME/stubs:$PATH"
   printf '%s\n' 'vigia-api-1 10.00% 100MiB / 1GiB' 'vigia-db-1 20.00% 1GiB / 2GiB' \
-    'vigia-test-app-1 1.00% 3MiB / 1GiB' 'job-ops-1 50.00% 300MiB / 1GiB' >"$TMP/1"
+    'vigia-test-app-1 1.00% 3MiB / 1GiB' 'other-app-1 50.00% 300MiB / 1GiB' >"$TMP/1"
   printf '%s\n' 'vigia-api-1 30.00% 200MiB / 1GiB' 'vigia-db-1 40.00% 1GiB / 2GiB' \
-    'vigia-test-app-1 1.00% 3MiB / 1GiB' 'job-ops-1 70.00% 310MiB / 1GiB' >"$TMP/2"
+    'vigia-test-app-1 1.00% 3MiB / 1GiB' 'other-app-1 70.00% 310MiB / 1GiB' >"$TMP/2"
 }
 
 teardown() { rm -rf "$TMP"; }
@@ -37,7 +37,7 @@ row() { grep -E "^$1 " <<<"$output" | head -1; }
   run bash "$SCRIPT" 2 1
   # api 150 + db 1024 MiB on average; CPU: (10+20)=30 then (30+40)=70 -> avg 50, peak 70.
   [[ "$(row 'TOTAL vigia stack')" =~ 1174\.0[[:space:]]+1224\.0[[:space:]]+50\.0[[:space:]]+70\.0$ ]]
-  # job-ops: 305 / 310 MiB, CPU avg 60, peak 70.
+  # other-app: 305 / 310 MiB, CPU avg 60, peak 70.
   [[ "$(row 'TOTAL others')" =~ 305\.0[[:space:]]+310\.0[[:space:]]+60\.0[[:space:]]+70\.0$ ]]
 }
 

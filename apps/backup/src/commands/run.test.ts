@@ -1,8 +1,7 @@
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { backupRuns, closeDb, createDb, runMigrations, servers } from '@vigia/db';
 import type { Db } from '@vigia/db';
@@ -14,10 +13,6 @@ let dir = '';
 let db: Db | undefined;
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'vigia-run-'));
-  await mkdir(join(dir, 'jobops'));
-  const jobs = new DatabaseSync(join(dir, 'jobops/jobs.db'));
-  jobs.exec('CREATE TABLE jobs (id INTEGER PRIMARY KEY); INSERT INTO jobs DEFAULT VALUES;');
-  jobs.close();
 });
 afterEach(async () => {
   if (db) await closeDb(db).catch(() => undefined);
@@ -46,12 +41,15 @@ async function setup(uploadFails = false) {
 describe('runBackup', () => {
   it('run writes ok row with size and offsite=true', async () => {
     const { d, config, r2, uploads } = await setup();
-    const { run } = fakeRun(fakeToolchain());
+    const { run, calls } = fakeRun(fakeToolchain());
     const result = await runBackup({ config, db: d, run, r2, now });
     const [row] = await d.select().from(backupRuns);
     expect(result.status).toBe('ok');
     expect(row).toMatchObject({ status: 'ok', offsite: true, sizeBytes: 'AGE-CIPHERTEXT'.length });
-    expect(row?.items).toMatchObject({ postgres: true, sqlite: true, codexHome: false });
+    expect(row?.items).toEqual({ postgres: true });
+    const packed = calls.find((c) => c.cmd === 'tar')?.args;
+    expect(packed).toContain('vigia.dump');
+    expect(packed).not.toContain('jobs.db');
     expect(uploads).toEqual(['vigia-2026-12-13.tar.age']);
     // Only the encrypted file stays; the working folder and the plain tar are gone.
     expect(await readdir(config.backupDir)).toEqual(['vigia-2026-12-13.tar.age']);
@@ -67,16 +65,6 @@ describe('runBackup', () => {
     expect(existsSync(join(config.backupDir, 'vigia-2026-12-13.tar.age'))).toBe(true);
   });
 
-  it('includes the codex-home folder when it exists', async () => {
-    const { d, config, r2 } = await setup();
-    await mkdir(join(dir, 'codex'));
-    await writeFile(join(dir, 'codex/token'), 't');
-    const { run, calls } = fakeRun(fakeToolchain());
-    await runBackup({ config: { ...config, codexHomeDir: join(dir, 'codex') }, db: d, run, r2, now });
-    expect(calls.find((c) => c.cmd === 'tar')?.args).toContain('codex-home');
-    expect((await d.select().from(backupRuns))[0]?.items).toMatchObject({ codexHome: true });
-  });
-
   it('a failed dump records a failed row, cleans up and rethrows', async () => {
     const { d, config, r2, uploads } = await setup();
     const { run } = fakeRun(({ cmd }) =>
@@ -89,16 +77,6 @@ describe('runBackup', () => {
     expect(row).toMatchObject({ status: 'failed', errorCode: 'BACKUP_DUMP_FAILED', offsite: false });
     expect(uploads).toEqual([]);
     expect(await readdir(config.backupDir)).toEqual([]);
-  });
-
-  it('a missing jobs.db is skipped and the backup is still ok', async () => {
-    const { d, config, r2 } = await setup();
-    await rm(join(dir, 'jobops/jobs.db'));
-    const { run } = fakeRun(fakeToolchain());
-    const result = await runBackup({ config, db: d, run, r2, now });
-    const [row] = await d.select().from(backupRuns);
-    expect(result.status).toBe('ok');
-    expect(row?.items).toMatchObject({ postgres: true, sqlite: false });
   });
 
   it('with no R2 configured the run is ok and offsite is false', async () => {

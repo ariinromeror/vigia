@@ -24,11 +24,11 @@ Checked over SSH on 2026-12-15: the server has no public IPv6 address and no def
 
 ## What was checked instead (from inside)
 
-Read over SSH on 2026-12-15, not a substitute for the scan:
+Read over SSH on 2026-12-15 (TCP ports read again on 2026-12-16, after job-ops was removed), not a substitute for the scan:
 
-- Listening sockets: SSH, HTTPS and the job-ops port only on the Tailscale address; Tailscale's own UDP port on all interfaces; the rest local.
+- Listening sockets: SSH and HTTPS only on the Tailscale address; Tailscale's own UDP port on all interfaces; the rest local.
 - `ufw`: active, default deny incoming, only `tailscale0` allowed.
-- From the laptop over Tailscale: ports 22, 443 and the job-ops port open; 80 and 5432 closed.
+- From the laptop over Tailscale: ports 22 and 443 open; 80 and 5432 closed.
 
 ## What this does not tell us
 

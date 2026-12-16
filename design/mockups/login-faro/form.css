@@ -1,0 +1,62 @@
+/* Colours (registered so they can fade) and the form, shared by both layouts */
+@property --text{syntax:'<color>';inherits:true;initial-value:#e8eef0}
+@property --muted{syntax:'<color>';inherits:true;initial-value:#b4c4cb}
+@property --field{syntax:'<color>';inherits:true;initial-value:#0c1a22}
+@property --edge{syntax:'<color>';inherits:true;initial-value:#7f98a2}
+@property --sky{syntax:'<color>';inherits:true;initial-value:#0e1a24}
+@property --onsky{syntax:'<color>';inherits:true;initial-value:#e8eef0}
+@property --sea{syntax:'<color>';inherits:true;initial-value:#0c303d}
+@property --sea2{syntax:'<color>';inherits:true;initial-value:#114250}
+@property --beam{syntax:'<color>';inherits:true;initial-value:#22404d}
+@property --wall{syntax:'<color>';inherits:true;initial-value:#1c3844}
+@property --tower{syntax:'<color>';inherits:true;initial-value:#c9d6da}
+@property --band{syntax:'<color>';inherits:true;initial-value:#2a7183}
+@property --land{syntax:'<color>';inherits:true;initial-value:#1b3f38}
+@property --land2{syntax:'<color>';inherits:true;initial-value:#132f2a}
+@property --iron{syntax:'<color>';inherits:true;initial-value:#060d12}
+@property --lampedge{syntax:'<color>';inherits:true;initial-value:#b98a33}
+@property --focus{syntax:'<color>';inherits:true;initial-value:#f2c56b}
+@property --bad{syntax:'<color>';inherits:true;initial-value:#ffb4a6}
+:root{--lamp:#f2c56b;--ink:#1d1708;color-scheme:dark;transition:--text .9s,--muted .9s,--field .9s,--edge .9s,--sky .9s,--onsky .9s,--sea .9s,--sea2 .9s,--beam .9s,--wall .9s,--tower .9s,--band .9s,--land .9s,--land2 .9s,--iron .9s,--lampedge .9s,--focus .9s,--bad .9s;transition-timing-function:ease-in-out}
+:root[data-theme=light]{color-scheme:light;--text:#10262a;--muted:#2b4347;--field:#ffffff;--edge:#45626a;--sky:#a9c8d2;--onsky:#10262a;--sea:#3f7787;--sea2:#2f6575;--beam:#c6dde3;--wall:#e4edee;--tower:#f4f8f9;--band:#1f687a;--land:#a6c4ad;--land2:#6f947b;--iron:#12303a;--lampedge:#7a5716;--focus:#0a4c5d;--bad:#7f190d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--land2)}
+body{color:var(--text);font:16px/1.5 system-ui,Ubuntu,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.page{position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;background:var(--sky)}
+.bar{position:absolute;inset:0 0 auto;z-index:6;display:flex;justify-content:space-between;align-items:start;padding:12px 20px;color:var(--onsky);pointer-events:none}
+.hint{max-width:17ch;margin:10px 0 0;font-size:14px;line-height:1.35;transition:opacity .4s}.used .hint{opacity:0}
+.lang{pointer-events:auto;min-height:44px;padding:0 4px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.sea{position:absolute;z-index:1;inset:auto 0 0;background:linear-gradient(var(--sea) 0 45%,var(--sea2) 45%)}
+.stars{position:absolute;z-index:0;inset:0 0 auto;width:100%;height:340px;fill:#dfe9ec;transition:opacity .9s}[data-theme=light] .stars{opacity:0}
+/* The lamp is the theme switch */
+.lamp{cursor:pointer;outline:none}.hit{fill:transparent}.glass{fill:var(--lamp)}.ring{fill:none;stroke:transparent;stroke-width:3}
+.lamp:focus-visible .ring{stroke:var(--focus)}@media(hover:hover){.lamp:hover .ring{stroke:var(--focus)}}
+.ray{fill:var(--beam);transform-box:view-box;animation:open 1.1s cubic-bezier(.2,.7,.2,1) both}
+.turn .ray{animation:turn 1s ease-in-out}.flick .glass{animation:flick .5s steps(1)}
+@keyframes flick{0%,35%,70%{fill:#6b5a33}20%,55%,100%{fill:var(--lamp)}}
+@keyframes open{from{transform:scaleY(.05);opacity:0}}
+@keyframes turn{45%{transform:rotate(8deg)}}
+/* Form */
+h1{margin:0;font-size:44px;line-height:1;letter-spacing:-.03em}.say{margin:8px 0 20px;color:var(--muted)}
+.pass{display:none}.usepass .pass{display:block}.usepass .face,.usepass .say{display:none}
+.ico{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.in{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:0 16px 0 0;border:0;border-radius:6px;overflow:hidden;text-align:left;color:var(--ink);background:var(--lamp);box-shadow:0 6px 0 var(--lampedge);transition:transform .12s,box-shadow .12s}
+.in:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--lampedge)}.in:active,.in[aria-busy=true]{transform:translateY(6px);box-shadow:none}
+.in:focus-visible{outline-offset:8px}
+.cell{align-self:stretch;width:64px;flex:none;display:grid;place-items:center;border-right:2px solid #b98a33}
+.in strong{display:block;font-size:20px;line-height:1.2}.in small{display:block;font-size:14px;line-height:1.3}
+.other{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:16px;padding:0;border:0;background:none;text-align:left}
+.other span{border-bottom:2px solid var(--edge);line-height:1.4}.other:hover span{border-color:var(--focus)}
+.f{margin-bottom:12px}.f label{display:block;font-size:14px;line-height:1.4;margin-bottom:4px}
+.f input{display:block;width:100%;height:46px;padding:0 12px;border:1px solid var(--edge);border-bottom-width:3px;border-radius:4px;background:var(--field);color:var(--text)}
+.f input:focus{outline:0;border-color:var(--focus)}
+.row{position:relative}.row input{padding-right:64px}.see{position:absolute;right:0;top:0;height:44px;min-width:56px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.boxes{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.boxes i{height:46px;display:grid;place-items:center;font:600 20px/1 ui-monospace,"DejaVu Sans Mono",monospace;background:var(--field);border:1px solid var(--edge);border-bottom-width:3px;border-radius:4px}
+.boxes input{position:absolute;inset:0;opacity:0}.boxes:focus-within i.on{border-color:var(--focus);box-shadow:inset 0 0 0 2px var(--focus)}
+.err{margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--bad)}.err:empty{display:none}
+.bad input,.bad i{border-color:var(--bad)}
+.pass .in{margin-top:16px;min-height:56px}.pass .other{margin-top:12px}
+@media(prefers-reduced-motion:reduce){:root,.stars,.in,.hint{transition:none}.ray,.turn .ray,.flick .glass{animation:none}}

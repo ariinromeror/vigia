@@ -1,4 +1,5 @@
 import type { AppInfo } from '@vigia/shared';
+import { isPanelPiece } from './panel-guard.ts';
 
 /** The part of `GET /containers/{name}/json` this module reads. */
 export interface InspectResult {
@@ -32,7 +33,7 @@ export function appInfoFromInspect(inspect: InspectResult, base?: { name: string
     image: base?.image ?? inspect.Config?.Image ?? '',
     state: appState(base?.state ?? state.Status ?? '', state.Restarting === true),
     health: HEALTHS.find((h) => h === state.Health?.Status) ?? 'none',
-    manageable: inspect.Config?.Labels?.['vigia.manageable'] === 'true',
+    manageable: !isPanelPiece(inspect) && inspect.Config?.Labels?.['vigia.manageable'] === 'true',
     restartCount: inspect.RestartCount ?? 0,
     startedAt,
     cpuPct: null,

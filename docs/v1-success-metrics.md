@@ -44,9 +44,11 @@ Four weeks end on 2027-01-10. One real app, `job-ops`, runs on the server next t
 
 Server-wide readings, history and alerts are not affected. Not fixed in v1.
 
+**Update (v2):** `job-ops` was removed from the server in block 1 of v2. It was the only real app, so the four-week count with real apps starts again when the author's repositories are deployed there. The figures above are left as they were read.
+
 ## 4. Tests and coverage
 
-Full suite (`pnpm test:coverage`) on 2026-12-15: 335 files, 1,774 tests, 0 failed. CI was green on `main` at `66cbf21`, the commit of `v1.0.0-rc.2`.
+Full suite (`pnpm test:coverage`) on 2026-12-15: 335 files, 1,774 tests, 0 failed. CI was green on `main` at `31acb7b`, the commit of `v1.0.0`.
 
 | Area | Lines | Functions | Branches | Statements |
 |---|---:|---:|---:|---:|

@@ -14,10 +14,7 @@ export interface BackupConfig {
   /** Absent = no off-site copy: the backup stays local and encrypted. */
   r2?: R2Config;
   backupDir: string;
-  jobopsDataDir: string;
   serverId: string;
-  /** Folder of the job-ops codex-home volume; skipped when unset. */
-  codexHomeDir?: string;
   /** Throwaway PostgreSQL used only by restore-test. */
   restoreDatabaseUrl?: string;
 }
@@ -36,9 +33,7 @@ const schema = z.object({
   VIGIA_R2_ACCESS_KEY_ID: optional,
   VIGIA_R2_SECRET_ACCESS_KEY: optional,
   BACKUP_DIR: required,
-  JOBOPS_DATA_DIR: required,
   SERVER_ID: z.preprocess(blankIsMissing, z.string().regex(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, 'must be a uuid')),
-  CODEX_HOME_DIR: optional,
   RESTORE_DATABASE_URL: optional,
 }).superRefine((e, ctx) => {
   // Either none of the four R2 variables or all of them.
@@ -69,9 +64,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): BackupConfig {
         }
       : {}),
     backupDir: e.BACKUP_DIR,
-    jobopsDataDir: e.JOBOPS_DATA_DIR,
     serverId: e.SERVER_ID,
-    ...(e.CODEX_HOME_DIR ? { codexHomeDir: e.CODEX_HOME_DIR } : {}),
     ...(e.RESTORE_DATABASE_URL ? { restoreDatabaseUrl: e.RESTORE_DATABASE_URL } : {}),
   };
 }

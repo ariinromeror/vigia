@@ -185,6 +185,13 @@ had changed it. Exit code 3 and `UPDATE_ROLLED_BACK` mean "it failed and you are
 Exit code 4, `UPDATE_ROLLBACK_FAILED`, means going back failed too; the message gives the path of your
 database copy: keep it and ask for help.
 
+Coming from or going back to v1.0.0:
+
+- v1.0.0 could also back up another app's folder, set in `VIGIA_JOBOPS_DATA_DIR`. Later versions ignore that line and
+  back up only Vigia's database: if yours pointed to real data, back that folder up another way before updating.
+- v1.0.0 does not start without that line. If you first installed a later version, add
+  `VIGIA_JOBOPS_DATA_DIR=` with the path of an empty folder to `/opt/vigia/.env` before `sudo vigia update v1.0.0`.
+
 ## Uninstalling
 
 ```bash

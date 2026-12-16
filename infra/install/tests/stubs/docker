@@ -35,6 +35,13 @@ case "$1" in
       [[ -n "${STUB_COMPOSE_VERSION-2.29.7}" ]] || exit 1
       echo "${STUB_COMPOSE_VERSION-2.29.7}"
     fi ;;
+  build)
+    ls "${@: -1}" >>"${STUB_LOG:-/dev/null}.context"   # what the image could copy
+    [[ -z "${STUB_BUILD_FAIL-}" || "$*" != *"/$STUB_BUILD_FAIL:"* ]] || exit 1 ;;
+  save)
+    [[ -z "${STUB_SAVE_FAIL-}" ]] || exit 1
+    # Like docker: the file it writes is only readable by its owner.
+    [[ "$*" =~ -o\ ([^ ]+) ]] && (umask 077; echo IMAGES >"${BASH_REMATCH[1]}") ;;
   ps) printf '%s' "${STUB_DOCKER_PS-}" ;;
   run) printf '%s\n' "${STUB_AGE_KEYGEN-}" ;;
 esac

@@ -4,17 +4,18 @@ What can go wrong with Vigía and the server it runs on, what stops it, where yo
 The repository is public, so this model assumes the attacker has read all of it. No secrets or real addresses here.
 
 Final version for v1, 2026-12-15 (block 10, step 6). Every row was checked against the code, the live server or the
-hardening log (`blindaje.md`) before it was written. What was not done is said as it is.
+hardening log (`blindaje.md`) before it was written. Updated on 2026-12-16 (v2, block 1), when job-ops was removed
+from the server. What was not done is said as it is.
 
 **How to read "Where to check":** paths are from the repository root; "live" means it was looked at on the running
-server on 2026-12-15.
+server on 2026-12-15, unless the row gives another date.
 
 ## What is being protected
 
 1. Control of the server (root, or the Docker socket, which is the same thing).
 2. The other devices at home.
 3. The secrets: panel password and second factor, AI key, DNS and backup tokens, signing keys.
-4. The data: problems, notes, audit log, and the job-ops data that is backed up with them.
+4. The data: problems, notes and audit log, and their backups.
 
 **Trusted:** the owner, their own devices, Tailscale, GitHub, Cloudflare, and the Ubuntu, Docker, Postgres, Node and
 Caddy projects. **Out of scope:** someone with root on the server, and an attack aimed at those providers.
@@ -28,7 +29,7 @@ These are the weak spots known today, worst first.
 | The disk is not encrypted: a stolen laptop can be read | Accepted, block 1 | [Physical theft](#physical-theft) |
 | The home router was never hardened (UPnP, WPS, admin password, remote management) | Not done (R1–R7) | [Home network](#home-network-and-router) |
 | No BIOS password, and Secure Boot is off | Password: decided against. Secure Boot: off, live | [Physical theft](#physical-theft) |
-| Phone alerts for panel logins, SSH logins and failed SSH attempts are turned off, so nobody is told about them | Live | [Access](#access-and-sessions) |
+| Phone alerts for panel logins, SSH logins and failed SSH attempts are turned off, so nobody is told about them | Owner's choice: too many alerts | [Access](#access-and-sessions) |
 | A signed-in session can make the worker request internal addresses | `docs/IDEAS.md` | [Web checks](#web-checks) |
 | The off-site copies' 30-day rule and deletion lock were never confirmed | Block 8 | [Backups](#backups-and-data-loss) |
 
@@ -41,7 +42,7 @@ These are the weak spots known today, worst first.
 | Docker opens a port behind the firewall's back | Vigía's services publish no ports. Docker's default bind address is `127.0.0.1`. Every container is checked for `0.0.0.0`. | `infra/compose/docker-compose.yml`; `infra/blindaje/09-docker.sh`; `infra/compose/audit-containers.sh` (live: all pass) | A future container published on purpose on every address. |
 | The one port that does listen everywhere (Tailscale, UDP 41641) is attacked | It only answers WireGuard peers with a known key. | Live `ss -tulpn` | A flaw in Tailscale itself. Its updates are not part of the automatic security updates. |
 | A new or stolen device joins the private network | Tailnet Lock: a new device needs a signature from the workstation or the server, even if the Tailscale account is stolen. | `blindaje.md` step 6; live `tailscale lock status` | Whoever holds one of those two machines can sign. |
-| A device on the private network reaches more than it should | Access rules only allow chosen ports on the server, and the server cannot start connections to the others. Funnel is not allowed. | `infra/tailscale/policy.hujson`; live packet filter | The live rules also open port 3005 (job-ops), which the repository copy does not show. Copy and console must be brought in line. |
+| A device on the private network reaches more than it should | Access rules only allow chosen ports on the server, and the server cannot start connections to the others. Funnel is not allowed. | `infra/tailscale/policy.hujson`; live packet filter (2026-12-16: only 22 and 443, as in the repository copy) | The console is edited by hand: nothing warns if it drifts from the repository copy. |
 
 ## Home network and router
 
@@ -72,7 +73,8 @@ The gatekeeper is the only part of Vigía that touches Docker and the host. Desi
 | Threat | What stops it | Where to check | What is left |
 | --- | --- | --- | --- |
 | A flaw in the API lets someone run things on the server | The API has no Docker socket and no host folders. It can only ask for seven fixed operations, none of which runs a command. | `packages/shared/src/gatekeeper-ops.ts`; `docker-compose.yml` | Whoever controls the API can read every container's log and skip the 6-digit code, because the API is what checks it. |
-| It stops or restarts something important | The gatekeeper only touches containers labelled `vigia.manageable`; the API also refuses Vigía's own. | `apps/gatekeeper/src/docker/app-actions.ts`; `apps/api/src/actions/action-guard.ts` | Labelled apps can be stopped. |
+| It stops or restarts something important | The gatekeeper only touches containers labelled `vigia.manageable`. | `apps/gatekeeper/src/docker/app-actions.ts` | Labelled apps can be stopped. |
+| Someone asks to stop a piece of the panel (API, worker, gatekeeper, database, Caddy), by name, by container id, or because it got the label by mistake | One fixed list, checked twice: the API by the name it was asked for, the gatekeeper by the real container (name and Compose labels). The list wins over the label. | ADR 0015; `packages/shared/src/panel-containers.ts`; `apps/gatekeeper/src/docker/panel-guard.ts`; tests in `run-action.test.ts`, `app-actions.test.ts` and `panel-guard.test.ts` | A new service must be added to the list by hand. Whoever has root on the server can still stop anything. |
 | Another container pretends to be the API, or repeats an old request | Source address, HMAC signature, 30-second window and single-use number, in that order, with a 16 KB limit. | `apps/gatekeeper/src/server/http-server.ts`; `packages/shared/src/signing/verify.ts` | One shared secret for both directions. The traffic is signed but not encrypted inside the Docker network. |
 | Someone sends false measurements from outside | Caddy answers 404 to `/api/internal/*` (live: 404), and the API asks for the same signature. | `infra/compose/Caddyfile`; `apps/api/src/ingest/signed-guard.ts` | No rate limit on those routes (`docs/IDEAS.md`). |
 | The gatekeeper itself is taken over | Small: no framework, one route, one internal dependency, non-root, no published port. | `apps/gatekeeper/src/server/` | **Equal to root on the server.** The socket has no filter in front, and it can read the host's disk as far as its user allows. |
@@ -81,9 +83,8 @@ The gatekeeper is the only part of Vigía that touches Docker and the host. Desi
 
 | Threat | What stops it | Where to check | What is left |
 | --- | --- | --- | --- |
-| A container is broken into and tries to get out | Read-only files, no capabilities, no new privileges, non-root, memory and CPU limits. Audited live: all pass, with written exceptions. | `infra/compose/audit-containers.sh`, `audit-exceptions.txt` | Exceptions: job-ops runs as root; the Postgres entrypoint starts as root and drops; Caddy lacks `no-new-privileges`. A kernel flaw breaks any container. |
-| One container attacks another | job-ops lives in its own network. The database asks for a password. | Live `docker network inspect`; `docker-compose.yml` | Vigía's services, the sample app and a test app share one network, so any of them can knock on the database and the API. |
-| job-ops, which Vigía did not write, is attacked | Reachable only over Tailscale, pinned by digest, limited. | `infra/apps/job-ops/compose.override.yml` | Its code and its own access control were not reviewed here. |
+| A container is broken into and tries to get out | Read-only files, no capabilities, no new privileges, non-root, memory and CPU limits. Audited live: all pass, with written exceptions. | `infra/compose/audit-containers.sh`, `audit-exceptions.txt` | Exceptions: the Postgres entrypoint starts as root and drops; Caddy lacks `no-new-privileges`. A kernel flaw breaks any container. |
+| One container attacks another | The database asks for a password. | Live `docker network inspect`; `docker-compose.yml` | Vigía's services and the sample app share one network, so any of them can knock on the database and the API. |
 | Old software with known flaws | Security updates install themselves, with a restart at 04:30 if needed; the panel shows pending ones. | `infra/blindaje/08-system.sh`; `infra/host/facts/` | Docker and Tailscale come from their own repositories and are **not** updated by themselves (both had a newer version waiting on 2026-12-15). Images are updated by hand with `vigia update`. |
 | The admin user becomes root without a password | The user is not in the `docker` group; `sudo` asks for a password. | `infra/blindaje/09-docker.sh`; live `id` | The user is still in the `lxd` group, which would equal root if LXD were installed. It is not, and its installer is off. |
 
@@ -134,7 +135,7 @@ Design: ADR 0011.
 | --- | --- | --- | --- |
 | The disk dies or the laptop disappears | A nightly copy on the server (14 days) and another at Cloudflare R2. Last one: 2026-12-15, off-site, ok. | `infra/host/vigia-backup.timer`; live `backup_runs` | Up to a day of data. |
 | Someone reads a copy | It is encrypted before it leaves, and the server only has the public key. | `apps/backup/`; ADR 0011 | Losing the private key loses every copy. |
-| The copies do not work when needed | A restore test: one passed on 2026-12-13. A reminder after 35 days. | Live `restore_tests` | One good test so far. job-ops was never restored on a new server. |
+| The copies do not work when needed | A restore test: one passed on 2026-12-13. A reminder after 35 days. | Live `restore_tests` | One good test so far. |
 | Whoever controls the server deletes the off-site copies | The token only reaches that bucket. A deletion lock is part of the design. | ADR 0011 | **The lock and the 30-day rule were never confirmed in Cloudflare.** Assume the token can delete. It has not been rotated since it was created. |
 
 ## Supply chain

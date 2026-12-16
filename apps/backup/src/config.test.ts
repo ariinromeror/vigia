@@ -10,7 +10,6 @@ const env = {
   VIGIA_R2_ACCESS_KEY_ID: 'R2_TESTONLY_ID',
   VIGIA_R2_SECRET_ACCESS_KEY: 'R2_TESTONLY_SECRET',
   BACKUP_DIR: '/var/backups/vigia',
-  JOBOPS_DATA_DIR: '/data/jobops',
   SERVER_ID: '00000000-0000-0000-0000-000000000001',
 };
 
@@ -19,13 +18,15 @@ describe('backup config', () => {
     const cfg = loadConfig(env);
     expect(cfg.r2?.bucket).toBe('b');
     expect(cfg.backupDir).toBe('/var/backups/vigia');
-    expect(cfg.codexHomeDir).toBeUndefined();
   });
 
   it('reads the optional variables', () => {
-    const cfg = loadConfig({ ...env, CODEX_HOME_DIR: '/c', RESTORE_DATABASE_URL: 'postgres://r' });
-    expect(cfg.codexHomeDir).toBe('/c');
+    const cfg = loadConfig({ ...env, RESTORE_DATABASE_URL: 'postgres://r' });
     expect(cfg.restoreDatabaseUrl).toBe('postgres://r');
+  });
+
+  it('an old .env that still has JOBOPS_DATA_DIR loads the same', () => {
+    expect(loadConfig({ ...env, JOBOPS_DATA_DIR: '/data/old' })).toEqual(loadConfig(env));
   });
 
   it('R2 is optional: with the four variables empty there is no off-site copy', () => {

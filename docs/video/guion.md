@@ -20,7 +20,7 @@ Se graba con el móvil de Arin (la app instalada). Lo que hace Claude no sale en
 | 2 | Móvil bloqueado a la vista | Deja el móvil sobre la mesa y espera | Ya lanzó en la escena 1 un contenedor de usar y tirar que, a los 30 s, escribe 10 errores con un texto que nunca se ha visto (ver «Comando del error»). Un texto nuevo es un problema nuevo: no lo frena la regla de 60 min | 20 s |
 | 3 | Llega el aviso al iPhone bloqueado | Enseña el aviso y lo pulsa | Nada | 20 s |
 | 4 | El problema nuevo y la explicación de la IA | Lee en voz alta el título y la explicación en lenguaje llano | Nada | 35 s |
-| 5 | Acción «Reiniciar» sobre `job-ops` con el código de 6 cifras | Entra en Apps, job-ops, pulsa Reiniciar, escribe el código de su app de códigos y confirma | Comprueba que `job-ops` vuelve a estar sano (tarda unos segundos en estar «healthy») | 30 s |
+| 5 | Acción «Reiniciar» sobre `sample-app` con el código de 6 cifras | Entra en Apps, sample-app, pulsa Reiniciar, escribe el código de su app de códigos y confirma | Comprueba que `sample-app` vuelve a estar sano (tarda unos segundos en estar «healthy») | 30 s |
 | 6 | Línea de tiempo y auditoría | Abre la línea de tiempo y luego la auditoría: se ven el error, el aviso y el reinicio | Nada | 25 s |
 | — | Cierre: semáforo en verde otra vez | Dice la frase de cierre | Nada | 10 s |
 
@@ -44,5 +44,5 @@ Un contenedor de alpine sin red y con 16 MB que espera 30 s y escribe 10 líneas
 - El error nuevo apareció como problema 1,5 s después de la primera línea; el aviso salió al móvil 2 s más tarde, y la explicación de la IA estaba lista 3 s después del problema.
 - El aviso de prueba y el de «problema nuevo» llegaron al iPhone. Llegaron también varios avisos de acceso al servidor (los de las conexiones de Claude).
 - El reinicio de `job-ops` con el código quedó en la línea de tiempo (`restart job-ops`) y en la auditoría (`action.requested` y `action.done`, resultado `ok`).
-- `sample-app` no se puede reiniciar desde el panel: la guarda del panel bloquea todo nombre que empieza por `vigia-` (apuntado en `docs/IDEAS.md`). Por eso la escena 5 usa `job-ops`.
+- Ese día `sample-app` no se podía reiniciar desde el panel (la guarda bloqueaba todo nombre que empieza por `vigia-`). La v2 cambia esa protección (Bloque 1) y job-ops ya no está: por eso la escena 5 usa `sample-app`. Grabar con la v2 ya instalada.
 - Lo que el ensayo no comprobó: el tiempo real de cada escena grabando, y que Arin vea toda la escena 4 en el móvil con calma.

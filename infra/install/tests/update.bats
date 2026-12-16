@@ -38,6 +38,12 @@ teardown() { common_teardown; }
   [ "$(stat -c %a "$VIGIA_DIR/.env")" = 600 ]
 }
 
+@test "update keeps VIGIA_JOBOPS_DATA_DIR from an old .env, so going back to v1.0.0 still works" {
+  run_update
+  [ "$status" -eq 0 ]
+  [ "$(env_of VIGIA_JOBOPS_DATA_DIR)" = old-VIGIA_JOBOPS_DATA_DIR ]
+}
+
 @test "failed pull stops before touching the files or the db" {
   STUB_PULL_FAIL=new2222 run_update
   [ "$status" -ne 0 ]
@@ -94,6 +100,13 @@ teardown() { common_teardown; }
   [ "$status" -eq 0 ]
   pull_line="$(grep ' pull ' "$STUB_LOG")"
   [[ "$pull_line" == *"-f $VIGIA_DIR/releases/v1.0.0-rc.1/compose/docker-compose.yml"* ]] || { echo "$pull_line"; return 1; }
+}
+
+@test "update does not download images the server already has" {
+  run_update
+  [ "$status" -eq 0 ]
+  pull_line="$(grep ' pull ' "$STUB_LOG")"
+  [[ "$pull_line" == *" pull --quiet --policy missing"* ]] || { echo "$pull_line"; return 1; }
 }
 
 @test "update downloads with the secrets the new release adds, and keeps the real .env until the pull worked" {

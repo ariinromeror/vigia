@@ -3,7 +3,7 @@
 # only the NAMES of what was added are shown. Test hooks: VIGIA_DIR, VIGIA_STATE_DIR, VIGIA_DOCKER_GID.
 
 ENV_FILE_NAME=.env
-GENERATED_KEYS=(VIGIA_MASTER_KEY POSTGRES_PASSWORD VIGIA_GATEKEEPER_SECRET VIGIA_API_DB_PASSWORD VIGIA_BACKUP_DB_PASSWORD VIGIA_DOCKER_GID VIGIA_JOBOPS_DATA_DIR)
+GENERATED_KEYS=(VIGIA_MASTER_KEY POSTGRES_PASSWORD VIGIA_GATEKEEPER_SECRET VIGIA_API_DB_PASSWORD VIGIA_BACKUP_DB_PASSWORD VIGIA_DOCKER_GID)
 
 env_get() { { grep -m1 "^$2=" "$1" || true; } | cut -d= -f2-; }
 env_has() { grep -q "^$2=." "$1"; }
@@ -27,7 +27,6 @@ generated_value() {
       gid="${VIGIA_DOCKER_GID:-$(getent group docker | cut -d: -f3)}"
       [[ -n "$gid" ]] || die INSTALL_NO_DOCKER "the docker group does not exist; install Docker first"
       printf '%s\n' "$gid" ;;
-    VIGIA_JOBOPS_DATA_DIR) printf '%s/no-jobops\n' "${VIGIA_STATE_DIR:-/var/lib/vigia}" ;;
   esac
 }
 
@@ -38,7 +37,6 @@ add_missing_env() {
     env_has "$file" "$key" && continue
     value="$(generated_value "$key")" || return 1
     env_put "$file" "$key" "$value"
-    [[ "$key" != VIGIA_JOBOPS_DATA_DIR ]] || mkdir -p "$value"
     added+=("$key")
   done
   info "secrets added: ${added[*]:-nothing (already present)} (values not shown)"

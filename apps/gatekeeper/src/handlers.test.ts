@@ -21,11 +21,11 @@ describe('buildHandlers', () => {
 
   it('actions answer {ok:true} and read the name from the body', async () => {
     fake = await startFakeDocker({
-      'GET /containers/vigia-api/json': { status: 200, body: dockerFixture('inspect-vigia-api.json') },
-      'POST /containers/vigia-api/stop': { status: 204 },
+      'GET /containers/vigia-sample-app-1/json': { status: 200, body: dockerFixture('inspect-sample-app.json') },
+      'POST /containers/vigia-sample-app-1/stop': { status: 204 },
     });
     const handlers = buildHandlers(sampler, fake.socket);
-    expect(await handlers.stopApp?.({ name: 'vigia-api' })).toEqual({ ok: true });
+    expect(await handlers.stopApp?.({ name: 'vigia-sample-app-1' })).toEqual({ ok: true });
     expect(await handlers.getHostStatus?.({})).toEqual({ marker: 'host' });
   });
 

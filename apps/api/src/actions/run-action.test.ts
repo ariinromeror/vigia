@@ -42,11 +42,17 @@ describe('runAction', () => {
 
   it('vigia containers are not allowed', async () => {
     kit = await buildActionKit();
-    for (const app of ['vigia-api', 'vigia-db', 'vigia-gatekeeper', 'caddy']) {
+    for (const app of ['vigia-api-1', 'vigia-worker-1', 'vigia-gatekeeper-1', 'vigia-db-1', 'vigia-caddy-1', 'caddy']) {
       expect(await codeOf(run(app, good()))).toBe('ACTION_NOT_ALLOWED');
     }
     expect(kit.calls).toEqual([]);
     expect(await events()).toEqual([]);
+  });
+
+  it('the sample app of the stack can be restarted', async () => {
+    kit = await buildActionKit();
+    expect(await run('vigia-sample-app-1', good())).toEqual({ app: 'vigia-sample-app-1', action: 'restart', ok: true });
+    expect(kit.calls).toHaveLength(1);
   });
 
   it('app without label is rejected by the gatekeeper', async () => {

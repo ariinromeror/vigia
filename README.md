@@ -76,6 +76,7 @@ Each one has a short record (ADR) with the options that were rejected.
 | A one-command installer, updates and rollback | [0012](docs/adr/0012-installer.md) |
 | A public demo that is the same web app with a simulated network | [0013](docs/adr/0013-public-demo.md) |
 | Releases pin the images by digest and carry an attestation | [0014](docs/adr/0014-release-integrity.md) |
+| The panel's own pieces cannot be stopped from the panel: one list, checked twice | [0015](docs/adr/0015-panel-protection-list.md) |
 
 ## How it was protected
 

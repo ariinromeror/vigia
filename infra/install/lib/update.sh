@@ -37,7 +37,7 @@ pull_release_images() {
   cp "$VIGIA_DIR/.env" "$scratch"
   add_missing_env "$scratch" >/dev/null
   VIGIA_COMPOSE_FILE="$RELEASE_DIR/compose/docker-compose.yml" VIGIA_ENV_FILE="$scratch" VIGIA_VERSION="$IMAGE_TAG" \
-    vigia_compose pull --quiet || status=$?
+    vigia_compose pull --quiet --policy missing || status=$?
   rm -f "$scratch"
   return "$status"
 }

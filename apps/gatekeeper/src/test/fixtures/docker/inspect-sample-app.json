@@ -1,0 +1,20 @@
+{
+  "RestartCount": 0,
+  "Name": "/vigia-sample-app-1",
+  "State": {
+    "Status": "running",
+    "Restarting": false,
+    "StartedAt": "2026-12-11T08:00:00.123456789Z",
+    "Health": {
+      "Status": "healthy"
+    }
+  },
+  "Config": {
+    "Labels": {
+      "com.docker.compose.project": "vigia",
+      "com.docker.compose.service": "sample-app",
+      "vigia.manageable": "true"
+    },
+    "Image": "vigia/sample:1"
+  }
+}

@@ -26,7 +26,7 @@ describe('listApps', () => {
       image: 'vigia/api:1',
       state: 'running',
       health: 'healthy',
-      manageable: true,
+      manageable: false,
       restartCount: 0,
       startedAt: '2026-12-11T08:00:00.123456789Z',
       cpuPct: null,
@@ -41,10 +41,19 @@ describe('listApps', () => {
     expect(worker?.restartCount).toBe(5);
   });
 
-  it('manageable from label', async () => {
+  it('panel pieces are never manageable, label or not', async () => {
     fake = await startFakeDocker(routes());
     const apps = await listApps(fake.socket);
-    expect(apps.map((a) => a.manageable)).toEqual([true, true, false]);
+    expect(apps.map((a) => a.manageable)).toEqual([false, false, false]);
+  });
+
+  it('manageable from label for the sample app of the stack', async () => {
+    const entry = { Names: ['/vigia-sample-app-1'], Image: 'vigia/sample:1', State: 'running' };
+    fake = await startFakeDocker({
+      'GET /containers/json?all=1': { status: 200, body: [entry] },
+      'GET /containers/vigia-sample-app-1/json': { status: 200, body: dockerFixture('inspect-sample-app.json') },
+    });
+    expect((await listApps(fake.socket)).map((a) => a.manageable)).toEqual([true]);
   });
 
   it('health none when no healthcheck', async () => {

@@ -45,7 +45,6 @@ export function testConfig(dir: string): BackupConfig {
     ageRecipient: 'age1testonlyrecipient',
     r2: testR2,
     backupDir: `${dir}/backups`,
-    jobopsDataDir: `${dir}/jobops`,
     serverId: '00000000-0000-0000-0000-000000000001',
   };
 }

@@ -27,8 +27,9 @@ teardown() { common_teardown; }
   grep -qx 'VIGIA_DOMAIN=box.tail1234.ts.net' "$ENV_FILE"
   grep -qx 'VIGIA_TS_IP=100.64.0.7' "$ENV_FILE"
   grep -qx 'VIGIA_DOCKER_GID=998' "$ENV_FILE"
-  grep -qx "VIGIA_JOBOPS_DATA_DIR=$VIGIA_STATE_DIR/no-jobops" "$ENV_FILE"
-  [ -d "$VIGIA_STATE_DIR/no-jobops" ]
+  run grep -c JOBOPS "$ENV_FILE"
+  [ "$output" = 0 ]
+  [ ! -e "$VIGIA_STATE_DIR/no-jobops" ]
 }
 
 @test "write_env refuses with INSTALL_ALREADY_INSTALLED when the env file exists" {

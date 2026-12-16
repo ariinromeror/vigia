@@ -1,6 +1,8 @@
 # Shared by the update and rollback tests: an installed Vigia (v1) and a v2 bundle to update to.
 load helper
 
+# A v1.0.0 .env. VIGIA_JOBOPS_DATA_DIR is no longer generated, but v1.0.0 still requires it,
+# so an update must leave the line in place for the way back.
 OLD_KEYS=(VIGIA_MASTER_KEY POSTGRES_PASSWORD VIGIA_GATEKEEPER_SECRET VIGIA_API_DB_PASSWORD VIGIA_BACKUP_DB_PASSWORD VIGIA_DOCKER_GID VIGIA_JOBOPS_DATA_DIR)
 
 update_setup() {

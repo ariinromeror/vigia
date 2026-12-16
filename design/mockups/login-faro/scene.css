@@ -1,0 +1,18 @@
+/* The login stands on the headland, next to the lighthouse */
+.page{display:flex;flex-direction:column}
+.scene{position:relative;flex:1;min-height:250px}
+.scene .sea{height:calc(27% + 60px);bottom:-60px}
+.far,.near{position:absolute;right:6%;bottom:-18px;width:44%;height:calc(100% - 46px);max-height:400px;overflow:visible}
+.far{z-index:0}.near{z-index:3}
+.land{position:relative;z-index:2;padding:64px 24px 28px;background:linear-gradient(transparent 55px,var(--land) 55px)}
+.land .ground{position:absolute;z-index:-1;inset:0;width:100%;height:56px}
+.wide{display:none}
+.form{max-width:420px}
+.usepass h1{font-size:32px;margin-bottom:12px}
+@media(min-width:768px){
+ .page{display:block;min-height:max(100dvh,700px)}
+ .scene{position:absolute;inset:0}.scene .sea{height:38%;bottom:0}
+ .far,.near{right:auto;left:56%;bottom:33%;width:26%;height:56%;max-height:none}
+ .land{position:absolute;inset:0;z-index:2;display:flex;align-items:end;padding:0 0 48px clamp(32px,7vw,120px);background:none}
+ .tallland{display:none}.land .wide{display:block;height:100%}.form{width:min(360px,40vw)}
+}

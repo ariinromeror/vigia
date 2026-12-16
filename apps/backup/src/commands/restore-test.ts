@@ -6,7 +6,6 @@ import { auditLog, backupRuns, problems } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import type { BackupConfig } from '../config.ts';
 import { decryptFile } from '../crypto/age.ts';
-import { countSqliteRows } from '../dump/sqlite-count.ts';
 import { BackupError, codeOf } from '../errors.ts';
 import type { RunCommand } from '../exec/run-command.ts';
 import type { R2Client } from '../offsite/r2-client.ts';
@@ -77,7 +76,6 @@ async function restoreAndCheck(deps: RestoreDeps, work: string): Promise<Record<
     // The copy is older than the live data, so it can only have fewer rows; empty is fine only if live is empty.
     checks[name] = { live, restored, ok: restored <= live && (live === 0 || restored > 0) };
   }
-  checks['jobsDbRows'] = countSqliteRows(join(out, 'jobs.db'));
   return checks;
 }
 
