@@ -102,6 +102,8 @@ check "every service has a card kind and group" \
   '.services | to_entries[]
    | select(.value.labels["vigia.kind"] == null or .value.labels["vigia.group"] == null) | .key' \
   "$all_services"
+# $all is a jq variable, so the single quotes are on purpose.
+# shellcheck disable=SC2016
 check "the panel services are kind panel" \
   '. as $all | ["db","migrate","api","worker","gatekeeper","caddy","backup","restore-db"][]
    | select($all.services[.].labels["vigia.kind"] != "panel")' \
