@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { AppInfo } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo } from '@vigia/shared';
 import { callsTo, mockApi } from '../test/fetch-mock.ts';
 import { AppActions } from './app-actions.tsx';
 
@@ -16,6 +16,7 @@ function app(over: Partial<AppInfo> = {}): AppInfo {
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
     ...over,
   };
 }

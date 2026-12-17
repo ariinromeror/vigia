@@ -64,6 +64,13 @@
       "when": 1797187287710,
       "tag": "0008_setup_state",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797525274748,
+      "tag": "0009_app_cards",
+      "breakpoints": true
     }
   ]
 }

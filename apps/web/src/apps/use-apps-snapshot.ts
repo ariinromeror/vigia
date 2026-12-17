@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AppInfo, AppsSnapshot } from '@vigia/shared';
-import { apiFetch } from '../api/api-fetch.ts';
+import { apiFetch, ApiRequestError } from '../api/api-fetch.ts';
 import { useLive } from '../live/use-live.ts';
+
+/** The API answers this until the gatekeeper has sent its first report. */
+function isNoData(error: unknown): boolean {
+  if (!(error instanceof ApiRequestError)) return false;
+  return (error.body as { error?: unknown } | undefined)?.error === 'NO_DATA';
+}
 
 /** Containers from the live feed; GET /api/apps fills in until the first live message arrives. */
 export function useAppsSnapshot(): {
   apps: AppInfo[] | null;
   failed: boolean;
+  /** Failed only because no report has arrived yet. */
+  noData: boolean;
   retry: () => void;
 } {
   const live = useLive('apps').data;
   const [fallback, setFallback] = useState<AppsSnapshot | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<'noData' | 'error' | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -20,10 +28,10 @@ export function useAppsSnapshot(): {
       .then((body) => {
         if (!active) return;
         setFallback((body as { snapshot: AppsSnapshot }).snapshot);
-        setFailed(false);
+        setFailure(null);
       })
-      .catch(() => {
-        if (active) setFailed(true);
+      .catch((error: unknown) => {
+        if (active) setFailure(isNoData(error) ? 'noData' : 'error');
       });
     return () => {
       active = false;
@@ -34,5 +42,10 @@ export function useAppsSnapshot(): {
     setAttempt((n) => n + 1);
   }, []);
   const snapshot = live ?? fallback;
-  return { apps: snapshot?.apps ?? null, failed: snapshot === null && failed, retry };
+  return {
+    apps: snapshot?.apps ?? null,
+    failed: snapshot === null && failure !== null,
+    noData: snapshot === null && failure === 'noData',
+    retry,
+  };
 }

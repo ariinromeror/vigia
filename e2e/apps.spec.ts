@@ -23,7 +23,7 @@ for (const theme of THEMES) {
   test(`Apps list at 375 px in the ${theme} theme`, async ({ page }) => {
     await open(page, theme, '/apps');
     await expect(page.getByRole('heading', { name: 'Apps', level: 1 })).toBeVisible();
-    await expect(page.getByText('En Render')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Webs fuera del servidor' })).toBeVisible();
     await expect(page.getByText('Dormida').first()).toBeVisible();
     await expect(page.getByText('Reiniciándose')).toBeVisible();
     await noSidewaysScroll(page);
@@ -59,10 +59,28 @@ test('deleting a web asks naming it', async ({ page }) => {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/delete.png` });
 });
 
-test('Apps list at 1280 px keeps its table inside the page', async ({ page }) => {
+test('boxes stack one per row at 375 px', async ({ page }) => {
+  await open(page, 'light', '/apps');
+  const webs = page.getByRole('region', { name: 'Webs fuera del servidor' });
+  await expect(webs).toBeVisible();
+  const boxes = await page.locator('.box').evaluateAll((all) =>
+    all.map((box) => {
+      const { x, y, width, height } = box.getBoundingClientRect();
+      return { x, y, width, height, full: box.parentElement?.clientWidth };
+    }),
+  );
+  expect(boxes.length).toBeGreaterThan(1);
+  boxes.forEach((box, i) => {
+    expect(box.width).toBe(box.full);
+    const above = boxes[i - 1];
+    if (above) expect(box.y).toBeGreaterThanOrEqual(above.y + above.height);
+  });
+});
+
+test('Apps boxes at 1280 px stay inside the page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, 'light', '/apps');
-  await expect(page.getByText('En Render')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Webs fuera del servidor' })).toBeVisible();
   await noSidewaysScroll(page);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/apps-wide.png`, fullPage: true });
   await page.goto('/apps/tienda-demo');

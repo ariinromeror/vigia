@@ -2,6 +2,7 @@ import { type IncomingMessage, request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signRequest } from '@vigia/shared/signing';
+import { createUsageTracker } from '../docker/app-usage.ts';
 import { GatekeeperError } from '../errors.ts';
 import { buildHandlers } from '../handlers.ts';
 import { type FakeDocker, startFakeDocker } from '../test/docker-fake.ts';
@@ -64,7 +65,8 @@ describe('gatekeeper http server streams', () => {
       },
     });
     const sampler = { sample: () => Promise.resolve({} as never) };
-    h = await startHarness({ handlers: buildHandlers(sampler, fake.socket) });
+    const usage = { tracker: createUsageTracker(180_000), now: Date.now };
+    h = await startHarness({ handlers: buildHandlers(sampler, fake.socket, usage) });
     const res = await open(true);
     const first = await new Promise<string>((resolve) => res.once('data', (c: Buffer) => {
         resolve(c.toString('utf8'));

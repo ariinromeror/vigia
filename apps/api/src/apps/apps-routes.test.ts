@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { AppInfo } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo } from '@vigia/shared';
 import { startFakeGatekeeper } from '../gatekeeper-client/fake-gatekeeper.ts';
 import type { FakeGatekeeper } from '../gatekeeper-client/fake-gatekeeper.ts';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
@@ -16,6 +16,7 @@ const web: AppInfo = {
   startedAt: '2026-12-11T09:00:00.000Z',
   cpuPct: 1.5,
   memBytes: 1024,
+  card: DEFAULT_APP_CARD,
 };
 
 function refusal(status: number, code: string): [number, unknown] {

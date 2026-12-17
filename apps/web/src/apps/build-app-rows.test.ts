@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { AppInfo, CheckStatus, WebCheck } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo, type CheckStatus, type WebCheck } from '@vigia/shared';
 import { buildAppRows, type AppRow, filterAppRows } from './build-app-rows.ts';
 
 function app(name: string, patch: Partial<AppInfo> = {}): AppInfo {
@@ -13,6 +13,7 @@ function app(name: string, patch: Partial<AppInfo> = {}): AppInfo {
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
     ...patch,
   };
 }
@@ -99,4 +100,40 @@ it('search filters by name or image', () => {
   expect(filterAppRows(rows, 'NUBE').map((r) => r.name)).toEqual(['nube']);
   expect(filterAppRows(rows, 'nextcloud').map((r) => r.name)).toEqual(['nube']);
   expect(filterAppRows(rows, '  ')).toHaveLength(2);
+});
+
+const card = (patch: Partial<AppInfo['card']>): AppInfo['card'] => ({ ...DEFAULT_APP_CARD, ...patch });
+
+it('a row takes the name, box and kind of its card', () => {
+  const rows = buildAppRows(
+    [app('vigia-api-1', { card: card({ name: 'Vigía API', group: 'Vigía', kind: 'panel' }) })],
+    [],
+    NO_STATUS,
+  );
+  expect(rows[0]).toMatchObject({ displayName: 'Vigía API', group: 'Vigía', appKind: 'panel' });
+});
+
+it('a row without card name shows the container name', () => {
+  const [row] = buildAppRows([app('copias')], [], NO_STATUS);
+  expect(row).toMatchObject({ displayName: 'copias', group: null, appKind: 'real' });
+});
+
+it('apps are ordered by the name on screen', () => {
+  const rows = buildAppRows(
+    [app('a-1', { card: card({ name: 'Zeta' }) }), app('z-1', { card: card({ name: 'Alfa' }) })],
+    [],
+    NO_STATUS,
+  );
+  expect(rows.map((r) => r.displayName)).toEqual(['Alfa', 'Zeta']);
+});
+
+it('search also matches the name on screen and the box', () => {
+  const rows = buildAppRows(
+    [app('n1', { card: card({ name: 'Nube', group: 'Casa' }) }), app('caddy')],
+    [],
+    NO_STATUS,
+  );
+  expect(filterAppRows(rows, 'nube').map((r) => r.name)).toEqual(['n1']);
+  expect(filterAppRows(rows, 'casa').map((r) => r.name)).toEqual(['n1']);
+  expect(filterAppRows(rows, 'n1').map((r) => r.name)).toEqual(['n1']);
 });

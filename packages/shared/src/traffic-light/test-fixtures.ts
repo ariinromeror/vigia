@@ -1,4 +1,5 @@
 import type { AppInfo, HostStatus } from '../metrics.ts';
+import { DEFAULT_APP_CARD } from '../app-card.ts';
 
 export const healthyHost: HostStatus = {
   at: '2026-12-11T10:00:00.000Z',
@@ -32,6 +33,7 @@ export function app(overrides: Partial<AppInfo> = {}): AppInfo {
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
     ...overrides,
   };
 }

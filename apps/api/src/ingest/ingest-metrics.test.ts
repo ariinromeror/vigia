@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
 import { appMetricMinutes, hostMetricMinutes } from '@vigia/db';
+import { DEFAULT_APP_CARD } from '@vigia/shared';
 import { buildTestApp } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost, validApps, validHost } from '../../test/ingest.ts';
@@ -25,6 +26,7 @@ const webApp = {
   startedAt: null,
   cpuPct: 5,
   memBytes: 9,
+  card: DEFAULT_APP_CARD,
 };
 
 it('stores the first minute once a report of the next minute arrives', async () => {

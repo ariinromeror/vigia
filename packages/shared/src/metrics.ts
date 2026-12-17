@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AppCard, DEFAULT_APP_CARD } from './app-card.ts';
 
 const nonNegative = z.number().nonnegative();
 const percent = z.number().min(0).max(100);
@@ -58,6 +59,8 @@ export const AppInfo = z.object({
   startedAt: z.string().nullable(),
   cpuPct: z.number().nullable(),
   memBytes: z.number().nullable(),
+  // A report from a gatekeeper older than the cards carries none.
+  card: AppCard.default(() => ({ ...DEFAULT_APP_CARD })),
 });
 export type AppInfo = z.infer<typeof AppInfo>;
 

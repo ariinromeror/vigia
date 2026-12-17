@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AppInfo } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo } from '@vigia/shared';
 import { evaluateApps, newAppState } from './app-alerts.ts';
 
 const T0 = Date.parse('2026-12-12T10:00:00Z');
@@ -16,6 +16,7 @@ function app(over: Partial<AppInfo> = {}): AppInfo {
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
     ...over,
   };
 }

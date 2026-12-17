@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { expect, it, vi } from 'vitest';
-import type { AppInfo } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo } from '@vigia/shared';
 import { LiveContext } from '../live/live-context.ts';
 import { fakeLiveClient } from '../test/fake-live-client.ts';
 import { mockApi, type MockRoutes } from '../test/fetch-mock.ts';
@@ -18,6 +18,7 @@ const NUBE: AppInfo = {
   startedAt: '2030-01-01T00:00:00Z',
   cpuPct: 12,
   memBytes: 1024 ** 3,
+  card: DEFAULT_APP_CARD,
 };
 const RENDER_CHECK = {
   id: '7',
@@ -149,4 +150,17 @@ it('app detail hides the card without open problems', async () => {
   await screen.findByLabelText('Filtrar');
   expect(screen.queryByRole('heading', { name: 'Problema abierto' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Ver el problema' })).toBeNull();
+});
+
+it('the header shows the card name, the container name and the card', async () => {
+  const card = { ...DEFAULT_APP_CARD, name: 'Nube de casa', group: 'Casa' };
+  renderDetail('nube', {
+    'GET /api/apps': () => ({
+      status: 200,
+      body: { snapshot: { at: 'x', apps: [{ ...NUBE, card }] }, receivedAt: 'x' },
+    }),
+  });
+  expect(await screen.findByRole('heading', { level: 1, name: 'Nube de casa' })).toBeVisible();
+  expect(screen.getByText('nube', { selector: '.title-sub' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Ficha' })).toHaveTextContent('Casa');
 });

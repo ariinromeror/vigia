@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../icons/icon.tsx';
-import { ListError, SearchEmpty } from './apps-states.tsx';
-import { AppsTable } from './apps-table.tsx';
+import { AppBoxes } from './app-boxes.tsx';
+import { ListError, NoAppData, SearchEmpty } from './apps-states.tsx';
 import { buildAppRows, filterAppRows } from './build-app-rows.ts';
 import { useAppsSnapshot } from './use-apps-snapshot.ts';
 import { useCheckStatuses } from './use-check-statuses.ts';
@@ -10,10 +10,10 @@ import { useChecks } from './use-checks.ts';
 import { AddWebDrawer } from '../web-checks/add-web-drawer.tsx';
 import { AddedToast } from '../web-checks/added-toast.tsx';
 
-/** The Apps screen: containers plus the Render webs, problems first. */
+/** The Apps screen: containers and Render webs by boxes, problems first. */
 export function AppsPage() {
   const { t } = useTranslation();
-  const { apps, failed, retry } = useAppsSnapshot();
+  const { apps, failed, noData, retry } = useAppsSnapshot();
   const { checks, reload } = useChecks();
   const [query, setQuery] = useState('');
   const [adding, setAdding] = useState(false);
@@ -35,7 +35,9 @@ export function AppsPage() {
     [apps, checks, statuses],
   );
   const shown = filterAppRows(rows, query);
-  const noData = apps === null;
+  const loading = apps === null;
+  const searching = query.trim() !== '';
+  const nothingYet = noData || (!loading && rows.length === 0);
   return (
     <>
       <div className="page-head">
@@ -68,29 +70,20 @@ export function AppsPage() {
           />
         </label>
       </div>
-      <section className="card card--flush" aria-labelledby="h-apps">
-        <h2 className="sr-only" id="h-apps">
-          {t('apps.listTitle')}
-        </h2>
-        <AppsTable rows={shown}>
-          {failed && <ListError onRetry={retry} />}
-          {!failed && !noData && shown.length === 0 && query.trim() !== '' && (
-            <SearchEmpty
-              query={query}
-              onClear={() => {
-                setQuery('');
-              }}
-            />
-          )}
-        </AppsTable>
-        <div className="card-foot">
-          <span className="meta" role="status">
-            {noData
-              ? t('apps.count.none')
-              : t('apps.count.of', { shown: shown.length, total: rows.length })}
-          </span>
-        </div>
-      </section>
+      <AppBoxes rows={rows} shown={shown} />
+      {failed && !noData && <ListError onRetry={retry} />}
+      {nothingYet && <NoAppData onRetry={retry} />}
+      {!failed && !loading && searching && shown.length === 0 && rows.length > 0 && (
+        <SearchEmpty
+          query={query}
+          onClear={() => {
+            setQuery('');
+          }}
+        />
+      )}
+      <p className="sr-only" role="status">
+        {loading ? t('apps.count.none') : t('apps.count.of', { shown: shown.length, total: rows.length })}
+      </p>
       {adding && (
         <AddWebDrawer
           containers={(apps ?? []).map((app) => app.name)}

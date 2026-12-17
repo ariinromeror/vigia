@@ -249,24 +249,10 @@
     "title": "Apps",
     "subtitle": "Los programas que corren en homelab. Entra en una para ver sus registros.",
     "addWeb": "Añadir web",
-    "listTitle": "Lista de apps",
     "none": "—",
-    "onRender": "En Render",
-    "memorySub": "{{memory}} de memoria",
     "search": {
       "label": "Buscar",
-      "placeholder": "Nombre o imagen"
-    },
-    "columns": {
-      "app": "App",
-      "status": "Estado",
-      "statusSort": ", primero las que tienen problemas",
-      "check": "Comprobación",
-      "cpu": "Procesador",
-      "memory": "Memoria",
-      "restarts": "Reinicios",
-      "running": "Encendida",
-      "open": "Abrir"
+      "placeholder": "Nombre, imagen o caja"
     },
     "status": {
       "running": "Funciona",
@@ -280,29 +266,12 @@
       "down": "Caída",
       "unknown": "Sin comprobar"
     },
-    "renderSub": {
-      "up": "Responde",
-      "asleep": "Dormida, despierta con la primera visita",
-      "down": "No responde",
-      "unknown": "Sin comprobar"
-    },
     "check": {
-      "responds": "Responde",
-      "noResponse": "Sin respuesta",
-      "asleep": "Dormida",
       "unchecked": "Sin comprobar"
-    },
-    "uptime": {
-      "days_one": "{{count}} día",
-      "days_other": "{{count}} días",
-      "hours_one": "{{count}} hora",
-      "hours_other": "{{count}} horas",
-      "minutes_one": "{{count}} minuto",
-      "minutes_other": "{{count}} minutos"
     },
     "empty": {
       "title": "Ninguna app coincide con «{{query}}»",
-      "text": "Busca por el nombre de la app o de su imagen, por ejemplo «nube» o «nginx».",
+      "text": "Busca por el nombre, el contenedor, la imagen o la caja, por ejemplo «nube» o «Casa».",
       "clear": "Borrar la búsqueda"
     },
     "error": {
@@ -313,6 +282,29 @@
     "count": {
       "none": "Sin datos",
       "of": "{{shown}} de {{total}} apps"
+    },
+    "kind": {
+      "test": "prueba"
+    },
+    "box": {
+      "unclassified": "Sin clasificar",
+      "webs": "Webs fuera del servidor",
+      "count_one": "{{count}} app",
+      "count_other": "{{count}} apps",
+      "spend": "{{memory}} · {{cpu}} % CPU",
+      "noSpend": "Sin datos de gasto",
+      "measuring": "midiendo…",
+      "status": {
+        "bad": "Problema",
+        "warn": "Atención",
+        "ok": "Todo bien",
+        "info": "Dormida",
+        "none": "Parada"
+      }
+    },
+    "noData": {
+      "title": "Aún no hay datos de las apps",
+      "text": "Aparecerán aquí en cuanto el servidor mande su primer informe."
     }
   },
   "actions": {
@@ -437,6 +429,19 @@
       "title": "Problema abierto",
       "since": "Desde {{when}}",
       "view": "Ver el problema"
+    },
+    "card": {
+      "title": "Ficha",
+      "about": "Para qué sirve",
+      "noAbout": "Sin descripción",
+      "group": "Caja",
+      "kind": "Tipo",
+      "kinds": {
+        "real": "Real",
+        "test": "Prueba",
+        "panel": "Pieza de Vigía"
+      },
+      "repo": "Código"
     }
   },
   "webChecks": {

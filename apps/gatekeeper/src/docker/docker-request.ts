@@ -6,7 +6,7 @@ export function dockerRequest(
   socket: string,
   method: string,
   path: string,
-  opts: { signal?: AbortSignal } = {},
+  opts: { signal?: AbortSignal | undefined } = {},
 ): Promise<IncomingMessage> {
   return new Promise((resolve, reject) => {
     const req = request({ socketPath: socket, method, path, signal: opts.signal }, resolve);
@@ -31,9 +31,9 @@ export async function dockerJson<T = unknown>(
   socket: string,
   method: string,
   path: string,
-  opts: { accept?: number[] } = {},
+  opts: { accept?: number[]; signal?: AbortSignal } = {},
 ): Promise<T> {
-  const res = await dockerRequest(socket, method, path);
+  const res = await dockerRequest(socket, method, path, { signal: opts.signal });
   const status = res.statusCode ?? 0;
   const text = await readAll(res);
   if (status === 404) throw new GatekeeperError('GK_APP_NOT_FOUND', `docker: ${method} ${path} found nothing`);

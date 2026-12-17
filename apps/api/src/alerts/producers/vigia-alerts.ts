@@ -6,7 +6,7 @@ import type { RuleParams } from './rule-params.ts';
 export interface VigiaAlertState {
   /** When the API started: stands in for the age of the host data until the first sample arrives. */
   startedAt: number;
-  /** When the Vigía containers went over their memory limit without a break. */
+  /** When the panel containers went over their memory limit without a break. */
   heavySince: number | null;
 }
 
@@ -29,7 +29,10 @@ const alert = (rule: AlertInput['rule']): AlertInput => ({
   url: '/server',
 });
 
-/** Notices about Vigía itself: the gatekeeper went quiet, or the panel eats too much memory. */
+/**
+ * Notices about Vigía itself: the gatekeeper went quiet, or the panel eats too much memory.
+ * "The panel" is every app whose card says `panel`.
+ */
 export function evaluateVigia(
   state: VigiaAlertState,
   input: VigiaInput,
@@ -44,7 +47,7 @@ export function evaluateVigia(
   if (ageS >= param(rules, 'gatekeeper-silent', 'forMin') * 60) alerts.push(alert('gatekeeper-silent'));
 
   const usedBytes = input.apps
-    .filter((a) => a.name.startsWith('vigia-'))
+    .filter((a) => a.card.kind === 'panel')
     .reduce((sum, a) => sum + (a.memBytes ?? 0), 0);
   const over = usedBytes >= param(rules, 'panel-heavy', 'limitMb') * 1024 * 1024;
   const heavySince = over ? (state.heavySince ?? nowMs) : null;

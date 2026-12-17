@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { timelineEvents } from '@vigia/db';
+import { DEFAULT_APP_CARD } from '@vigia/shared';
 import { buildTestApp } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost } from '../../test/ingest.ts';
@@ -24,6 +25,7 @@ function snapshot(state: string) {
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
   };
   return { at: new Date(t.clock.now).toISOString(), apps: [app] };
 }

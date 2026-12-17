@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_APP_CARD } from './app-card.ts';
 import { AppInfo, AppsSnapshot, HostFacts, HostStatus, LogLine } from './metrics.ts';
 
 const valid = {
@@ -113,6 +114,16 @@ describe('AppInfo', () => {
 });
 
 describe('AppsSnapshot and LogLine', () => {
+  it('an app without card gets the default card', () => {
+    const parsed = AppsSnapshot.parse({ at: '2026-12-11T10:00:00.000Z', apps: [app] });
+    expect(parsed.apps[0]?.card).toEqual(DEFAULT_APP_CARD);
+  });
+
+  it('an app with a bad card is refused', () => {
+    const card = { ...DEFAULT_APP_CARD, kind: 'x' };
+    expect(AppInfo.safeParse({ ...app, card }).success).toBe(false);
+  });
+
   it('accepts a snapshot of apps', () => {
     expect(AppsSnapshot.safeParse({ at: '2026-12-11T10:00:00.000Z', apps: [app] }).success).toBe(true);
     expect(AppsSnapshot.safeParse({ at: 'yesterday', apps: [] }).success).toBe(false);

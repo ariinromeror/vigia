@@ -1,6 +1,8 @@
 import type { AppActionBody, GetAppMetricsBody, StreamLogsBody } from '@vigia/shared';
 import { restartApp, startApp, stopApp } from './docker/app-actions.ts';
 import { getAppMetrics } from './docker/app-metrics.ts';
+import type { UsageTracker } from './docker/app-usage.ts';
+import { withUsage } from './docker/apps-sampler.ts';
 import { listApps } from './docker/list-apps.ts';
 import { streamLogs } from './docker/stream-logs.ts';
 import type { HostSampler } from './host/host-sampler.ts';
@@ -10,15 +12,19 @@ import { streamResult } from './server/stream-result.ts';
 const OK = { ok: true } as const;
 
 /** Wires every op to the code that serves it. Bodies were already validated by the op schemas. */
-export function buildHandlers(sampler: HostSampler, dockerSocket: string): OpHandlers {
+export function buildHandlers(
+  sampler: HostSampler,
+  dockerSocket: string,
+  usage: { tracker: UsageTracker; now: () => number },
+): OpHandlers {
   const action = (run: (socket: string, name: string) => Promise<void>) => async (body: unknown) => {
     await run(dockerSocket, (body as AppActionBody).name);
     return OK;
   };
   return {
     getHostStatus: () => sampler.sample(),
-    listApps: () => listApps(dockerSocket),
-    getAppMetrics: (body) => getAppMetrics(dockerSocket, (body as GetAppMetricsBody).name),
+    listApps: async () => (await listApps(dockerSocket)).map((a) => withUsage(a, usage.tracker, usage.now())),
+    getAppMetrics: (body) => getAppMetrics(dockerSocket, (body as GetAppMetricsBody).name, usage.tracker, usage.now()),
     restartApp: action(restartApp),
     stopApp: action(stopApp),
     startApp: action(startApp),

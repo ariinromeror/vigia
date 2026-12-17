@@ -28,6 +28,12 @@ volumes:
 services:
   db:
     image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía DB"
+      vigia.about.es: "Guarda las medidas, los problemas y los ajustes del panel."
+      vigia.about.en: "Keeps the panel's readings, problems and settings."
     restart: unless-stopped
     environment:
       POSTGRES_USER: vigia
@@ -60,6 +66,13 @@ services:
 
   migrate:
     image: ghcr.io/ariinromeror/vigia-api:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía migrate"
+      vigia.about.es: "Prepara la base de datos al instalar o actualizar. Se para sola al acabar."
+      vigia.about.en: "Prepares the database on install or update. Stops by itself when done."
+      vigia.repo: ariinromeror/vigia
     command: ["node", "packages/db/src/migrate.ts"]
     restart: "no"
     depends_on:
@@ -87,6 +100,13 @@ services:
 
   api:
     image: ghcr.io/ariinromeror/vigia-api:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía API"
+      vigia.about.es: "Atiende al panel: datos, avisos y acciones con código."
+      vigia.about.en: "Serves the panel: data, alerts and code-approved actions."
+      vigia.repo: ariinromeror/vigia
     restart: unless-stopped
     depends_on:
       db:
@@ -120,6 +140,13 @@ services:
 
   worker:
     image: ghcr.io/ariinromeror/vigia-worker:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía worker"
+      vigia.about.es: "Hace las tareas de fondo: comprobar webs, enviar avisos y limpiar."
+      vigia.about.en: "Runs the background jobs: web checks, alerts and clean-up."
+      vigia.repo: ariinromeror/vigia
     restart: unless-stopped
     depends_on:
       db:
@@ -152,6 +179,13 @@ services:
 
   gatekeeper:
     image: ghcr.io/ariinromeror/vigia-gatekeeper:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía gatekeeper"
+      vigia.about.es: "Mide el servidor y es la única pieza que toca Docker."
+      vigia.about.en: "Measures the server and is the only piece that touches Docker."
+      vigia.repo: ariinromeror/vigia
     restart: unless-stopped
     # UID 1000 plus the host docker group, so it can use the socket without root.
     user: "1000:${VIGIA_DOCKER_GID}"
@@ -185,6 +219,12 @@ services:
     # Unprivileged port: it runs with every capability dropped.
     user: "65534:65534"
     labels:
+      vigia.kind: test
+      vigia.group: "Vigía"
+      vigia.name: "Sample app"
+      vigia.about.es: "App de prueba para provocar fallos a propósito."
+      vigia.about.en: "Test app to cause failures on purpose."
+      vigia.repo: ariinromeror/vigia
       vigia.manageable: "true"
     environment:
       PORT: "8080"
@@ -204,6 +244,13 @@ services:
   # Started by hand: docker compose --profile sim run --rm traffic-sim node tools/traffic-sim/src/main.ts errors --target http://sample-app:8080
   traffic-sim:
     image: ghcr.io/ariinromeror/vigia-sample:${VIGIA_VERSION}
+    labels:
+      vigia.kind: test
+      vigia.group: "Vigía"
+      vigia.name: "Traffic simulator"
+      vigia.about.es: "Manda visitas falsas a la app de prueba."
+      vigia.about.en: "Sends fake visits to the test app."
+      vigia.repo: ariinromeror/vigia
     profiles: [sim]
     restart: "no"
     user: "65534:65534"
@@ -221,6 +268,13 @@ services:
 
   caddy:
     image: ghcr.io/ariinromeror/vigia-caddy:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Caddy"
+      vigia.about.es: "Abre el panel por la red privada, con candado."
+      vigia.about.en: "Serves the panel over the private network, with HTTPS."
+      vigia.repo: ariinromeror/vigia
     restart: unless-stopped
     network_mode: host
     depends_on:
@@ -250,6 +304,13 @@ services:
 
   backup:
     image: ghcr.io/ariinromeror/vigia-backup:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía backup"
+      vigia.about.es: "Hace la copia de seguridad cada noche y se para al acabar."
+      vigia.about.en: "Makes the nightly backup and stops when done."
+      vigia.repo: ariinromeror/vigia
     profiles: [backup]
     command: ["run"]
     restart: "no"
@@ -293,6 +354,12 @@ services:
   restore-db:
     # Same image as db. Lives only in memory for the restore test and is removed after it.
     image: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía restore test"
+      vigia.about.es: "Base de datos de un solo uso para probar que las copias se recuperan."
+      vigia.about.en: "Single-use database to prove the backups can be restored."
     profiles: [restore]
     restart: "no"
     environment:

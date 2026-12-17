@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { alertOutbox } from '@vigia/db';
+import { DEFAULT_APP_CARD } from '@vigia/shared';
 import { buildTestApp } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost, validHost } from '../../test/ingest.ts';
@@ -30,7 +31,7 @@ it('ingest of a host on mains queues nothing', async () => {
 });
 
 it('an app that stops queues an app-down row', async () => {
-  const app = { name: 'web', image: 'i', state: 'running', health: 'none', manageable: true, restartCount: 0, startedAt: null, cpuPct: null, memBytes: null };
+  const app = { name: 'web', image: 'i', state: 'running', health: 'none', manageable: true, restartCount: 0, startedAt: null, cpuPct: null, memBytes: null, card: DEFAULT_APP_CARD };
   const at = new Date(t.clock.now).toISOString();
   await signedPost(t, '/api/internal/ingest/apps', { at, apps: [app] });
   await signedPost(t, '/api/internal/ingest/apps', { at, apps: [{ ...app, state: 'exited' }] });

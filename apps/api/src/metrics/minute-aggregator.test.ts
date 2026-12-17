@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appMetricMinutes, closeDb, hostMetricMinutes } from '@vigia/db';
 import type { Db } from '@vigia/db';
-import type { AppInfo, HostStatus } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo, type HostStatus } from '@vigia/shared';
 import { validHost } from '../../test/ingest.ts';
 import { createTestDb } from '../../test/db.ts';
 import { ensureServer } from './ensure-server.ts';
@@ -29,6 +29,7 @@ const app = (over: Partial<AppInfo>): AppInfo => ({
   startedAt: null,
   cpuPct: 1,
   memBytes: 1,
+  card: DEFAULT_APP_CARD,
   ...over,
 });
 
@@ -133,5 +134,12 @@ describe('minute aggregator (apps)', () => {
     await agg.flush();
     const rows = await db.select().from(appMetricMinutes);
     expect(rows.map((r) => r.appName)).toStrictEqual(['c']);
+  });
+
+  it('an app with memory but no cpu writes no row', async () => {
+    const agg = createMinuteAggregator(db, serverId);
+    await agg.addApps({ at: '2026-12-11T10:00:10.000Z', apps: [app({ cpuPct: null, memBytes: 500 })] });
+    await agg.flush();
+    expect(await db.select().from(appMetricMinutes)).toEqual([]);
   });
 });

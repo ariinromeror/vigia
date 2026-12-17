@@ -13,7 +13,10 @@
     "Labels": {
       "com.docker.compose.project": "vigia",
       "com.docker.compose.service": "sample-app",
-      "vigia.manageable": "true"
+      "vigia.manageable": "true",
+      "vigia.kind": "test",
+      "vigia.group": "Vigía",
+      "vigia.name": "Sample app"
     },
     "Image": "vigia/sample:1"
   }

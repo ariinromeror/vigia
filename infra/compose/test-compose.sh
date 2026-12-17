@@ -16,12 +16,16 @@ docker compose version >/dev/null 2>&1 || die "docker compose is not installed"
 
 config="$(docker compose -f "$compose_file" --env-file "$env_file" config --format json)" \
   || die "docker compose config failed"
+# The card rules also cover the services behind a profile (backup, restore-db, traffic-sim).
+all_services="$(docker compose -f "$compose_file" --env-file "$env_file" --profile '*' config --no-interpolate --format json)" \
+  || die "docker compose config failed with every profile"
 
 failures=0
 # $1: rule name. $2: jq filter that prints the services breaking the rule (nothing = ok).
+# $3: the config to read; without it, the services started by default.
 check() {
   local bad
-  bad="$(jq -r "$2" <<<"$config" | tr '\n' ' ')"
+  bad="$(jq -r "$2" <<<"${3:-$config}" | tr '\n' ' ')"
   if [[ -n "${bad// /}" ]]; then
     echo "FAIL $1: $bad"
     failures=$((failures + 1))
@@ -93,6 +97,15 @@ check "sample-app is labeled vigia.manageable=true" \
 
 check "caddy reads the certificates folder read-only" \
   '.services.caddy | select(([.volumes[]? | select(.target == "/certs" and .read_only == true)] | length) != 1) | "caddy"'
+
+check "every service has a card kind and group" \
+  '.services | to_entries[]
+   | select(.value.labels["vigia.kind"] == null or .value.labels["vigia.group"] == null) | .key' \
+  "$all_services"
+check "the panel services are kind panel" \
+  '. as $all | ["db","migrate","api","worker","gatekeeper","caddy","backup","restore-db"][]
+   | select($all.services[.].labels["vigia.kind"] != "panel")' \
+  "$all_services"
 
 if ((failures > 0)); then
   die "$failures rule(s) failed"

@@ -6,6 +6,7 @@ import { useAppsSnapshot } from '../apps/use-apps-snapshot.ts';
 import { useChecks } from '../apps/use-checks.ts';
 import { DeleteWeb } from '../web-checks/delete-web.tsx';
 import { AppActions } from './app-actions.tsx';
+import { CardFacts } from './card-facts.tsx';
 import { CheckCard } from './check-card.tsx';
 import { matchingChecks } from './check-status.ts';
 import { ContainerCard } from './container-card.tsx';
@@ -44,6 +45,7 @@ export function AppDetailPage() {
     <>
       <DetailHeader name={name} row={row} />
       {!known && <p role="status">{t('appDetail.loading')}</p>}
+      {container && <CardFacts card={container.card} />}
       {container && <ContainerCard app={container} />}
       {container && <AppActions app={container} onDone={retry} />}
       {check && (

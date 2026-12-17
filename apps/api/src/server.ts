@@ -9,6 +9,7 @@ import { startVigiaWatch } from './alerts/producers/vigia-watch.ts';
 import { registerAlertsRoutes } from './alerts/register-alerts-routes.ts';
 import { registerBackupsRoutes } from './backups/backups-routes.ts';
 import { registerAuditRoutes } from './audit/audit-routes.ts';
+import { createAppCardSync } from './app-cards/sync-app-cards.ts';
 import { registerAppsRoutes } from './apps/apps-routes.ts';
 import { registerConnectionsRoutes } from './connections/connections-routes.ts';
 import { registerHeartbeatUrlRoutes } from './connections/heartbeat-url-routes.ts';
@@ -119,6 +120,7 @@ export async function buildServer(
       gatekeeperIp: config.gatekeeperIp,
       latest,
       aggregator,
+      cards: createAppCardSync(db, serverId, clock),
       db,
       serverId,
       onChanged: hub.notify,

@@ -8,6 +8,8 @@ export type IconName =
   | 'home'
   | 'server'
   | 'box'
+  | 'shield'
+  | 'help'
   | 'warn'
   | 'clock'
   | 'bell'

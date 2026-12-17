@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AppInfo } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo } from '@vigia/shared';
 import { detectAppDowns, detectQuickRestarts } from './app-transitions.ts';
 
 function app(name: string, state: AppInfo['state'], manageable = true, restartCount = 0): AppInfo {
@@ -13,6 +13,7 @@ function app(name: string, state: AppInfo['state'], manageable = true, restartCo
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
   };
 }
 

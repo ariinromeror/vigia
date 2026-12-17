@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { AppsSnapshot, HostStatus } from '@vigia/shared';
 import { createNonceStore } from '@vigia/shared/signing';
+import type { AppCardSync } from '../app-cards/sync-app-cards.ts';
 import { IngestError, sendIngestError } from './errors.ts';
 import type { LatestStore } from './latest-store.ts';
 import type { MinuteAggregator } from '../metrics/minute-aggregator.ts';
@@ -20,6 +21,7 @@ export interface IngestDeps {
   gatekeeperIp: string;
   latest: LatestStore;
   aggregator: MinuteAggregator;
+  cards: AppCardSync;
   db: Db;
   serverId: string;
   onChanged?: ((topic: ChangedTopic) => void) | undefined;
@@ -60,6 +62,9 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
       deps.latest.setApps(parsed.data);
       await deps.aggregator.addApps(parsed.data).catch((err: unknown) => {
         request.log.error({ err }, 'ingest: metrics write failed');
+      });
+      await deps.cards.sync(parsed.data.apps).catch((err: unknown) => {
+        request.log.error({ err }, 'ingest: app cards write failed');
       });
       await recordAppTransitions(deps, previous, parsed.data).catch((err: unknown) => {
         request.log.error({ err }, 'ingest: timeline write failed');

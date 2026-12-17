@@ -79,6 +79,7 @@ Cada una tiene una ficha corta (ADR, en inglés) con las opciones que se descart
 | Una demo pública que es la misma web con una red simulada | [0013](docs/adr/0013-public-demo.md) |
 | Las versiones fijan las imágenes por huella y llevan una atestación | [0014](docs/adr/0014-release-integrity.md) |
 | Las piezas del panel no se pueden parar desde el panel: una lista, comprobada dos veces | [0015](docs/adr/0015-panel-protection-list.md) |
+| Cada app se presenta con etiquetas de Docker, validadas en un solo sitio | [0016](docs/adr/0016-app-card-labels.md) |
 
 ## Cómo se protegió
 

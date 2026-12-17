@@ -43,5 +43,3 @@
 .pager { display: flex; gap: var(--space-2); }
 .pager .btn { padding-inline: var(--space-3); font-size: var(--text-sm); }
 
-/* The "En Render" tag sits beside the name with a gap. */
-@media (min-width: 560px) { .render-tag { margin-inline-start: var(--space-2); } }

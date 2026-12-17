@@ -249,24 +249,10 @@
     "title": "Apps",
     "subtitle": "The programs running on homelab. Open one to see its logs.",
     "addWeb": "Add web",
-    "listTitle": "App list",
     "none": "—",
-    "onRender": "On Render",
-    "memorySub": "{{memory}} of memory",
     "search": {
       "label": "Search",
-      "placeholder": "Name or image"
-    },
-    "columns": {
-      "app": "App",
-      "status": "Status",
-      "statusSort": ", problems first",
-      "check": "Check",
-      "cpu": "CPU",
-      "memory": "Memory",
-      "restarts": "Restarts",
-      "running": "Running for",
-      "open": "Open"
+      "placeholder": "Name, image or box"
     },
     "status": {
       "running": "Running",
@@ -280,29 +266,12 @@
       "down": "Down",
       "unknown": "Not checked"
     },
-    "renderSub": {
-      "up": "Responding",
-      "asleep": "Asleep, wakes on the first visit",
-      "down": "Not responding",
-      "unknown": "Not checked"
-    },
     "check": {
-      "responds": "Responding",
-      "noResponse": "No response",
-      "asleep": "Asleep",
       "unchecked": "Not checked"
-    },
-    "uptime": {
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
-      "hours_one": "{{count}} hour",
-      "hours_other": "{{count}} hours",
-      "minutes_one": "{{count}} minute",
-      "minutes_other": "{{count}} minutes"
     },
     "empty": {
       "title": "No app matches “{{query}}”",
-      "text": "Search by the app name or its image, for example “cloud” or “nginx”.",
+      "text": "Search by name, container, image or box, for example “cloud” or “Casa”.",
       "clear": "Clear the search"
     },
     "error": {
@@ -313,6 +282,29 @@
     "count": {
       "none": "No data",
       "of": "{{shown}} of {{total}} apps"
+    },
+    "kind": {
+      "test": "test"
+    },
+    "box": {
+      "unclassified": "Unclassified",
+      "webs": "Websites outside the server",
+      "count_one": "{{count}} app",
+      "count_other": "{{count}} apps",
+      "spend": "{{memory}} · {{cpu}} % CPU",
+      "noSpend": "No usage data yet",
+      "measuring": "measuring…",
+      "status": {
+        "bad": "Problem",
+        "warn": "Needs attention",
+        "ok": "All good",
+        "info": "Asleep",
+        "none": "Stopped"
+      }
+    },
+    "noData": {
+      "title": "No app data yet",
+      "text": "It will show up here as soon as the server sends its first report."
     }
   },
   "actions": {
@@ -437,6 +429,19 @@
       "title": "Open problem",
       "since": "Since {{when}}",
       "view": "See the problem"
+    },
+    "card": {
+      "title": "App card",
+      "about": "What it is for",
+      "noAbout": "No description",
+      "group": "Box",
+      "kind": "Type",
+      "kinds": {
+        "real": "Real",
+        "test": "Test",
+        "panel": "Part of Vigía"
+      },
+      "repo": "Code"
     }
   },
   "webChecks": {

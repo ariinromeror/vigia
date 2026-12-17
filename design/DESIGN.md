@@ -259,3 +259,57 @@ Built only from existing tokens; batch 1 did not change (pixel-compared). Styles
 - **Backup strip.** The uptime strip reused for nights: ok full height, warn and bad at 55 %,
   with a square legend.
 - **Toast** drawn as §9 says: bottom, full width on the phone, 400 px bottom-right from 768 px.
+
+## 14. Apps by boxes (v2, approved 2026-12-17)
+
+The Apps screen keeps the **List** pattern; the rows are grouped into one card per box. It is the
+contract for block 2 step 5. Mockup: [`mockups/apps.html`](mockups/apps.html), styles in
+`mockups/styles/boxes.css`, built only from existing tokens.
+
+- **Page:** heading, subtitle, "Añadir web", search. The search stays in every state and looks in
+  name, container, image and box.
+- **Box** (`card`): every box is as wide as the page, one under another. Header on the 3 % tint:
+  icon, title (`--text-lg`), number of apps, total usage ("340 MB · 3 % CPU") and status badge at
+  the far right; below 768 px the number and the usage drop to a second line. No app with data:
+  "Sin datos de gasto". The webs box shows no usage at all. A box with `warn` or `bad` takes the
+  35 % status border of §3.
+- **Box status:** the worst of its apps (bad, warn, ok, asleep, stopped), so a stopped app never
+  greys a box that has other apps. Words: "Problema", "Atención", "Todo bien", "Dormida",
+  "Parada".
+- **Row** (the whole row links to the app): name (`--text-md` 500, accent), "prueba" tag when it
+  is a test app, container name (mono `--text-xs`, only if it differs from the name; address for
+  webs), then status (icon + word) at the left and memory at the right, chevron. "—" when stopped
+  or restarting, "midiendo…" until the first reading, nothing for webs.
+- **Columns:** inside each box the apps are equal cells with hairlines: one column below 768 px,
+  two from 768 px, three from 1280 px. Every cell keeps the container-name line, hidden when it
+  repeats the name, so all cells have the same height.
+- **Icons:** shield if any app of the box is a `panel` app; question mark for "Sin clasificar";
+  globe for the webs; box for the rest.
+- **Order:** boxes with `bad` first, then `warn`, then the rest by title; "Sin clasificar" and
+  "Webs fuera del servidor" always last, in that order. Inside a box, apps with problems first,
+  then by name.
+- **States** (`?state=`): `default`, `nodata`, `error` ("Reintentar"), `empty` (search without
+  results, clears the search). `?lang=es|en` translates the screen (the shared menu is not part of
+  this mockup).
+
+| Key | es | en |
+|---|---|---|
+| `apps.box.unclassified` | Sin clasificar | Unclassified |
+| `apps.box.webs` | Webs fuera del servidor | Websites outside the server |
+| `apps.box.count_one` | {{count}} app | {{count}} app |
+| `apps.box.count_other` | {{count}} apps | {{count}} apps |
+| `apps.box.spend` | {{memory}} · {{cpu}} % CPU | {{memory}} · {{cpu}} % CPU |
+| `apps.box.noSpend` | Sin datos de gasto | No usage data yet |
+| `apps.box.measuring` | midiendo… | measuring… |
+| `apps.kind.test` | prueba | test |
+| `apps.search.placeholder` | Nombre, imagen o caja | Name, image or box |
+| `apps.empty.text` | Busca por el nombre, el contenedor, la imagen o la caja, por ejemplo «nube» o «Casa». | Search by name, container, image or box, for example “cloud” or “Casa”. |
+| `apps.noData.title` | Aún no hay datos de las apps | No app data yet |
+| `apps.noData.text` | Aparecerán aquí en cuanto el servidor mande su primer informe. | It will show up here as soon as the server sends its first report. |
+| `appDetail.card.title` | Ficha | App card |
+| `appDetail.card.about` | Para qué sirve | What it is for |
+| `appDetail.card.noAbout` | Sin descripción | No description |
+| `appDetail.card.group` | Caja | Box |
+| `appDetail.card.kind` | Tipo | Type |
+| `appDetail.card.kinds.real` / `test` / `panel` | Real / Prueba / Pieza de Vigía | Real / Test / Part of Vigía |
+| `appDetail.card.repo` | Código | Code |

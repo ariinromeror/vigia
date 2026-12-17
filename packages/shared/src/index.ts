@@ -9,6 +9,16 @@ export {
   OpName,
   StreamLogsBody,
 } from './gatekeeper-ops.ts';
+export {
+  APP_CARD_LABELS,
+  APP_KINDS,
+  AppCard,
+  AppKind,
+  CARD_LIMITS,
+  DEFAULT_APP_CARD,
+  REPO_PATTERN,
+  appCardFromLabels,
+} from './app-card.ts';
 export { AppInfo, AppsSnapshot, HostFacts, HostStatus, LogLine } from './metrics.ts';
 export { LiveClientMessage, LiveServerMessage, LiveTopic, TrafficLight } from './live.ts';
 export { CheckKind, CheckResult, CheckStatus, WebCheck, WebCheckInput } from './checks.ts';

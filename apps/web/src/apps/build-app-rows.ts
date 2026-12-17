@@ -1,4 +1,4 @@
-import type { AppInfo, CheckStatus, WebCheck } from '@vigia/shared';
+import type { AppInfo, AppKind, CheckStatus, WebCheck } from '@vigia/shared';
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'none';
 export type ContainerStatusKey = 'running' | 'restarting' | 'stopped' | 'unhealthy';
@@ -9,6 +9,10 @@ export type CheckKey = CheckStatus | 'none';
 export interface ContainerRow {
   kind: 'container';
   name: string;
+  /** The name people read: the card name, or the container name. */
+  displayName: string;
+  group: string | null;
+  appKind: AppKind;
   linkName: string;
   image: string;
   statusKey: ContainerStatusKey;
@@ -23,6 +27,7 @@ export interface ContainerRow {
 export interface RenderRow {
   kind: 'render';
   name: string;
+  displayName: string;
   linkName: string;
   url: string;
   statusKey: RenderStatusKey;
@@ -58,6 +63,9 @@ function containerRow(app: AppInfo, checks: WebCheck[], statuses: CheckStatuses)
   return {
     kind: 'container',
     name: app.name,
+    displayName: app.card.name ?? app.name,
+    group: app.card.group,
+    appKind: app.card.kind,
     linkName: app.name,
     image: app.image,
     statusKey,
@@ -76,6 +84,7 @@ function renderRow(check: WebCheck, statuses: CheckStatuses): RenderRow {
   return {
     kind: 'render',
     name: check.name,
+    displayName: check.name,
     linkName,
     url: check.url,
     statusKey,
@@ -93,15 +102,19 @@ export function buildAppRows(
     ...apps.map((app) => containerRow(app, checks, statuses)),
     ...checks.filter((check) => check.kind === 'render').map((c) => renderRow(c, statuses)),
   ];
-  return rows.sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone] || a.name.localeCompare(b.name));
+  return rows.sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone] || a.displayName.localeCompare(b.displayName));
 }
 
-/** Search box: matches the app name or its image (or URL for Render webs), ignoring case. */
+function searchedText(row: AppRow): (string | null)[] {
+  const names = [row.displayName, row.name];
+  return row.kind === 'container' ? [...names, row.image, row.group] : [...names, row.url];
+}
+
+/** Search box: matches the names, the image and the box (or URL for Render webs), ignoring case. */
 export function filterAppRows(rows: AppRow[], query: string): AppRow[] {
   const needle = query.trim().toLowerCase();
   if (needle === '') return rows;
-  return rows.filter((row) => {
-    const other = row.kind === 'container' ? row.image : row.url;
-    return row.name.toLowerCase().includes(needle) || other.toLowerCase().includes(needle);
-  });
+  return rows.filter((row) =>
+    searchedText(row).some((text) => text?.toLowerCase().includes(needle)),
+  );
 }

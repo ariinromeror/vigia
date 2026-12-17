@@ -1,0 +1,67 @@
+/* Vigía mockups: apps grouped in boxes (DESIGN.md §14). Values come from design/tokens.css. */
+
+/* Every box is as wide as the page; the columns are inside it, so boxes never leave holes. */
+.boxes { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+
+/* A box with a problem borrows the traffic-light border (§3). */
+.box--warn { border-color: color-mix(in srgb, var(--color-warn) 35%, var(--color-border)); }
+.box--bad { border-color: color-mix(in srgb, var(--color-bad) 35%, var(--color-border)); }
+
+.box-head {
+  display: grid; align-items: center; gap: var(--space-2) var(--space-3);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon title badge" "meta meta meta";
+  padding: var(--space-3) var(--space-4);
+  background: color-mix(in srgb, var(--color-text) 3%, var(--color-surface));
+  border-bottom: 1px solid var(--color-border);
+}
+.box-head > .icon { grid-area: icon; color: var(--color-text-muted); }
+.box-head > h2 { grid-area: title; font-size: var(--text-lg); overflow-wrap: anywhere; }
+.box-head > .badge { grid-area: badge; }
+.box-meta {
+  grid-area: meta; display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: var(--space-1) var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted);
+}
+@media (min-width: 768px) {
+  .box-head { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "icon title meta badge"; }
+}
+.box-spend { color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+/* Equal cells with hairlines; the -1px hides the outer lines under the card border. */
+.box-rows { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 0 -1px -1px; }
+@media (min-width: 768px) { .box-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .box-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.box-rows > li { display: grid; min-width: 0; border-bottom: 1px solid var(--color-border); border-left: 1px solid var(--color-border); }
+.box-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  column-gap: var(--space-2); min-height: 56px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  color: var(--color-text); text-decoration: none;
+}
+.box-row:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)); }
+.box-row:hover .box-row-name { text-decoration: underline; }
+.box-row:focus-visible { outline-offset: -2px; }
+.box-row > .icon { grid-column: 2; grid-row: 1 / span 2; color: var(--color-text-muted); }
+.box-row-id { grid-column: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
+.box-row-name { font-weight: var(--weight-medium); color: var(--color-accent); overflow-wrap: anywhere; }
+.box-row-sub {
+  flex-basis: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-xs); line-height: var(--leading-meta); color: var(--color-text-muted);
+}
+.box-row-side {
+  grid-column: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font-size: var(--text-sm);
+}
+.box-row-memory { font-size: var(--text-sm); }
+.box-row-sub--same { visibility: hidden; } /* keeps every cell the same height */
+.box-tag {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  font-size: var(--text-xs); line-height: var(--leading-meta); color: var(--color-text-muted);
+}
+.status-text--info .icon { color: var(--color-info); }
+
+.state .btn { justify-self: start; }
+
+/* The "nodata" mockup state (the other states are declared in base.css). */
+html[data-state="nodata"] [data-view]:not([data-view~="nodata"]) { display: none !important; }

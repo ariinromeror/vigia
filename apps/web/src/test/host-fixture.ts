@@ -1,4 +1,4 @@
-import type { AppsSnapshot, HostStatus } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppsSnapshot, type HostStatus } from '@vigia/shared';
 
 const GB = 1024 ** 3;
 
@@ -34,6 +34,7 @@ function app(name: string, state: 'running' | 'exited'): AppsSnapshot['apps'][nu
     startedAt: null,
     cpuPct: null,
     memBytes: null,
+    card: DEFAULT_APP_CARD,
   };
 }
 

@@ -1,3 +1,4 @@
+import { DEFAULT_APP_CARD } from '@vigia/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GatekeeperError } from '../errors.ts';
 import { type FakeDocker, type FakeRoutes, dockerFixture, startFakeDocker } from '../test/docker-fake.ts';
@@ -31,6 +32,7 @@ describe('listApps', () => {
       startedAt: '2026-12-11T08:00:00.123456789Z',
       cpuPct: null,
       memBytes: null,
+      card: { ...DEFAULT_APP_CARD, kind: 'panel' },
     });
   });
 
@@ -53,7 +55,9 @@ describe('listApps', () => {
       'GET /containers/json?all=1': { status: 200, body: [entry] },
       'GET /containers/vigia-sample-app-1/json': { status: 200, body: dockerFixture('inspect-sample-app.json') },
     });
-    expect((await listApps(fake.socket)).map((a) => a.manageable)).toEqual([true]);
+    const apps = await listApps(fake.socket);
+    expect(apps.map((a) => a.manageable)).toEqual([true]);
+    expect(apps[0]?.card.kind).toBe('test');
   });
 
   it('health none when no healthcheck', async () => {

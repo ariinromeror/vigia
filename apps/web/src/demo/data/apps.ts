@@ -1,4 +1,4 @@
-import type { AppInfo, AppsSnapshot, CheckResult, LogLine, WebCheck } from '@vigia/shared';
+import { DEFAULT_APP_CARD, type AppInfo, type AppsSnapshot, type CheckResult, type LogLine, type WebCheck } from '@vigia/shared';
 import { DAY_MS, daysAgo, isoAt } from './time.ts';
 
 export const DEMO_CHECK_ID = '11111111-1111-4111-8111-111111111111';
@@ -28,7 +28,23 @@ const app = (now: number, name: string, image: string, state: AppInfo['state'], 
   startedAt: daysAgo(now, 3),
   cpuPct: 2,
   memBytes: 88 * 1024 ** 2,
+  card: DEFAULT_APP_CARD,
   ...extra,
+});
+
+const card = (group: string, extra: Partial<AppInfo['card']> = {}): AppInfo['card'] => ({
+  ...DEFAULT_APP_CARD,
+  group,
+  ...extra,
+});
+
+const NUBE_CARD = card('Casa', {
+  aboutEs: 'Guarda las fotos y los documentos de casa.',
+  aboutEn: 'Keeps the photos and documents of the house.',
+});
+const BLOG_CARD = card('Casa', {
+  aboutEs: 'El blog de recetas de la familia.',
+  aboutEn: 'The family recipe blog.',
 });
 
 /** The containers of the demo server: generic names, one of each state worth showing. */
@@ -36,11 +52,14 @@ export function demoApps(now: number): AppsSnapshot {
   return {
     at: isoAt(now),
     apps: [
-      app(now, 'caddy', 'caddy:2.8-alpine', 'running'),
-      app(now, 'nube', 'nextcloud:29-apache', 'restarting', { restartCount: 4 }),
-      app(now, 'blog', 'ghost:5-alpine', 'running', { manageable: true }),
-      app(now, 'copias', 'restic/restic:0.17.3', 'exited', { cpuPct: 0, memBytes: 0 }),
-      app(now, 'sample-app', 'sample-app:1.0', 'running', { manageable: true }),
+      app(now, 'caddy', 'caddy:2.8-alpine', 'running', { card: card('Red') }),
+      app(now, 'nube', 'nextcloud:29-apache', 'restarting', { restartCount: 4, card: NUBE_CARD }),
+      app(now, 'blog', 'ghost:5-alpine', 'running', { manageable: true, card: BLOG_CARD }),
+      app(now, 'copias', 'restic/restic:0.17.3', 'exited', { cpuPct: null, memBytes: null }),
+      app(now, 'sample-app', 'sample-app:1.0', 'running', {
+        manageable: true,
+        card: card('Vigía', { kind: 'test' }),
+      }),
     ],
   };
 }
