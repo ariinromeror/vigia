@@ -118,6 +118,12 @@
 .segmented > button:focus-visible {
   outline-offset: -3px;
 }
+/* Four labels ("Reales", "De prueba", ...) must fit 375 px even with a wider fallback font. */
+@media (max-width: 480px) {
+  .segmented > button {
+    padding-inline: var(--space-2);
+  }
+}
 @media (min-width: 768px) {
   .segmented--fill-narrow {
     display: inline-flex;
