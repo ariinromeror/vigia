@@ -9,17 +9,18 @@ export interface ExpiryCheckOptions {
   serverId: string;
   now: Date;
   domain: string;
-  caddyHost: string;
   fetchFn: typeof fetch;
   log: (message: string) => void;
   /** Replaceable in tests; defaults to reading the certificate served by Caddy. */
-  certDays?: () => Promise<number | null>;
+  certDays?: (target: { host: string; servername: string }) => Promise<number | null>;
 }
 
 /** Reads cert and domain days left, saves them, and raises 'expiry' when under the limits. Never throws. */
 export async function runExpiryCheck(o: ExpiryCheckOptions): Promise<void> {
   try {
-    const cert = await (o.certDays ?? (() => certDaysLeft({ host: o.caddyHost, servername: o.domain, now: o.now, log: o.log })))();
+    // Caddy uses the server network: the worker reaches it by the panel domain, not by a name in vigia_net.
+    const read = o.certDays ?? ((target) => certDaysLeft({ ...target, now: o.now, log: o.log }));
+    const cert = await read({ host: o.domain, servername: o.domain });
     const domain = await domainDaysLeft(o.domain, o.fetchFn, o.now);
     const value = { at: o.now.toISOString(), certDaysLeft: cert, domainDaysLeft: domain };
     await o.db

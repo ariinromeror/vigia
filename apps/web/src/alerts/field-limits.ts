@@ -8,6 +8,7 @@ export const LIMITS: Record<string, readonly [min: number, max: number]> = {
   forMin: [1, 1440],
   windowMin: [1, 1440],
   loopWindowMin: [1, 1440],
+  limitS: [1, 120],
   limit: [1, 100],
   loopRestarts: [1, 100],
   certDays: [1, 365],

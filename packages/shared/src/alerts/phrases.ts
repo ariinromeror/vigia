@@ -12,6 +12,10 @@ const PHRASES: Record<AlertRuleId, Record<AlertLang, string>> = {
   },
   'battery-low': { es: 'Batería baja ({pct} %).', en: 'Battery is low ({pct} %).' },
   'app-down': { es: '{app} se ha parado.', en: '{app} has stopped.' },
+  'web-slow': {
+    es: 'La web {name} tarda más de {seconds} s en responder.',
+    en: 'The website {name} takes more than {seconds} s to answer.',
+  },
   'problem-new': { es: 'Problema nuevo en {app}.', en: 'New problem in {app}.' },
   'memory-high': { es: 'Memoria alta ({pct} %).', en: 'Memory is high ({pct} %).' },
   'disk-high': { es: 'Disco casi lleno ({pct} %).', en: 'Disk is almost full ({pct} %).' },
@@ -45,6 +49,10 @@ const PHRASES: Record<AlertRuleId, Record<AlertLang, string>> = {
   'ssh-failed': {
     es: 'Varios intentos fallidos de entrada por SSH.',
     en: 'Several failed SSH login attempts.',
+  },
+  'new-device': {
+    es: 'Entrada desde un aparato nuevo: {device}.',
+    en: 'Login from a new device: {device}.',
   },
   'tailscale-device': { es: 'Aparato nuevo en Tailscale.', en: 'New device on Tailscale.' },
   'action-done': { es: 'Acción hecha: {action} en {app}.', en: 'Action done: {action} on {app}.' },

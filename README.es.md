@@ -80,6 +80,7 @@ Cada una tiene una ficha corta (ADR, en inglés) con las opciones que se descart
 | Las versiones fijan las imágenes por huella y llevan una atestación | [0014](docs/adr/0014-release-integrity.md) |
 | Las piezas del panel no se pueden parar desde el panel: una lista, comprobada dos veces | [0015](docs/adr/0015-panel-protection-list.md) |
 | Cada app se presenta con etiquetas de Docker, validadas en un solo sitio | [0016](docs/adr/0016-app-card-labels.md) |
+| Las reglas de ruido callan errores repetidos solo tras una aprobación, y nunca uno crítico | [0017](docs/adr/0017-noise-rules.md) |
 
 ## Cómo se protegió
 

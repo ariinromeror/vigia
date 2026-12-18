@@ -50,6 +50,13 @@ describe('evaluateApps', () => {
     expect(r.alerts).toEqual([]);
   });
 
+  it('a test app that stops does not alert', () => {
+    const card = { ...DEFAULT_APP_CARD, kind: 'test' as const };
+    let r = evaluateApps(newAppState(), [app({ card })], {}, min(0));
+    r = evaluateApps(r.state, [app({ card, state: 'exited', restartCount: 5 })], {}, min(1));
+    expect(r.alerts).toEqual([]);
+  });
+
   it('non manageable is ignored', () => {
     let r = evaluateApps(newAppState(), [app({ manageable: false })], {}, min(0));
     r = evaluateApps(r.state, [app({ manageable: false, state: 'exited', restartCount: 5 })], {}, min(1));

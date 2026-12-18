@@ -118,6 +118,11 @@ export function auditPhrase(entry: AuditEntry, t: TFunction): string {
       return t('audit.phrase.heartbeat.saved');
     case 'heartbeat.removed':
       return t('audit.phrase.heartbeat.removed');
+    case 'noise.proposed':
+    case 'noise.approved':
+    case 'noise.rejected':
+    case 'noise.removed':
+      return t(`audit.phrase.${entry.event}`);
     case 'problem.status':
       return t('audit.phrase.problem', {
         title: text(detail.title),

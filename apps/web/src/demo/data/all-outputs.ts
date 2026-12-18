@@ -5,6 +5,7 @@ import { demoAudit } from './audit.ts';
 import { demoBackups, type BackupsScenario } from './backups.ts';
 import { HOST_RANGES, demoHostHistory, demoHostStatus, demoTrafficLight } from './host.ts';
 import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemEvents, demoProblemNote, demoProblems } from './problems.ts';
+import { demoNoiseRules } from './noise-rules.ts';
 import { demoMaintenance, demoNotifySettings, demoPushDevices } from './settings.ts';
 import { demoTimeline } from './timeline.ts';
 
@@ -19,7 +20,7 @@ export function allDemoOutputs(now: number) {
   return {
     hostStatus: demoHostStatus(now),
     hostHistories: HOST_RANGES.map((range) => demoHostHistory(range, now)),
-    trafficLight: demoTrafficLight(),
+    trafficLight: [demoTrafficLight(), demoTrafficLight(3)],
     apps: demoApps(now),
     webChecks: demoWebChecks(),
     uptimes: ['nube', 'tienda-demo'].map((name) => demoUptime(name, now)),
@@ -38,5 +39,6 @@ export function allDemoOutputs(now: number) {
     notify: demoNotifySettings(),
     pushDevices: demoPushDevices(),
     maintenance: demoMaintenance(),
+    noiseRules: demoNoiseRules(now),
   };
 }

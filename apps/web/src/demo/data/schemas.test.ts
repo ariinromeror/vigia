@@ -11,6 +11,7 @@ import {
   HostStatus,
   LogLine,
   MaintenanceWindow,
+  NoiseRuleView,
   NotifySettings,
   ProblemDetail,
   ProblemNote,
@@ -44,7 +45,7 @@ function auditEntryIsValid(entry: AuditEntry): boolean {
 describe('every builder output parses with its shared schema', () => {
   it('host status, traffic light, apps, checks and log line', () => {
     expect(parses(HostStatus, out.hostStatus)).toBe(true);
-    expect(parses(TrafficLight, out.trafficLight)).toBe(true);
+    for (const light of out.trafficLight) expect(parses(TrafficLight, light)).toBe(true);
     expect(parses(AppsSnapshot, out.apps)).toBe(true);
     for (const check of out.webChecks) expect(parses(WebCheck, check)).toBe(true);
     expect(parses(LogLine, out.logLine)).toBe(true);
@@ -68,6 +69,7 @@ describe('every builder output parses with its shared schema', () => {
     for (const rule of out.alertRules) expect(parses(AlertRuleConfig, rule)).toBe(true);
     expect(parses(NotifySettings, out.notify)).toBe(true);
     for (const window of out.maintenance) expect(parses(MaintenanceWindow, window)).toBe(true);
+    for (const rule of out.noiseRules) expect(parses(NoiseRuleView, rule)).toBe(true);
   });
 
   it('the checks above are not empty, so the loops prove something', () => {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { DEMO_MUTE_REASON } from './noise-rules.ts';
 import {
   DEMO_PROBLEM_IDS,
+  countsForLight,
   demoProblemDetail,
   demoProblemEvents,
   demoProblemNote,
@@ -19,6 +21,16 @@ describe('demo problems', () => {
         expect(age, problem.title).toBeLessThanOrEqual(DAY_MS);
       }
     }
+  });
+
+  it('the groups are 3 real and open, 1 test, 1 at startup and 1 muted with its reason', () => {
+    const now = NOWS[0] ?? 0;
+    const list = demoProblems(now);
+    expect(list.filter(countsForLight)).toHaveLength(3);
+    for (const scope of ['test', 'startup', 'muted'] as const)
+      expect(list.filter((problem) => problem.scope === scope), scope).toHaveLength(1);
+    const muted = list.find((problem) => problem.scope === 'muted');
+    expect(demoProblemDetail(muted?.id ?? '', now)?.mutedReason).toBe(DEMO_MUTE_REASON);
   });
 
   it('every listed problem has a detail, events and the first one a note', () => {

@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   addExplainRequest,
@@ -84,6 +85,16 @@ describe('sweepExplanations', () => {
     const { run, seen } = runner();
     await sweepExplanations(deps(d, serverId, run), new Map());
     expect(seen).toHaveLength(0);
+  });
+
+  it('skips test and startup-only problems', async () => {
+    const { d, serverId } = await setup(3);
+    const rows = await d.select({ id: problems.id }).from(problems).orderBy(problems.fingerprint);
+    await d.update(problems).set({ isTest: true }).where(eq(problems.id, rows[0]?.id ?? ''));
+    await d.update(problems).set({ startupOnly: true }).where(eq(problems.id, rows[1]?.id ?? ''));
+    const { run, seen } = runner();
+    await sweepExplanations(deps(d, serverId, run), new Map());
+    expect(seen).toHaveLength(1);
   });
 
   it('uses the language saved in settings', async () => {

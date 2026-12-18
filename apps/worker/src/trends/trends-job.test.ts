@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { alertOutbox, appMetricMinutes, closeDb, createDb, runMigrations, servers } from '@vigia/db';
+import { alertOutbox, appCards, appMetricMinutes, closeDb, createDb, runMigrations, servers } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { runTrends } from './trends-job.ts';
 import { weeklyTrends } from './weekly-trends.ts';
@@ -54,6 +54,14 @@ describe('runTrends', () => {
     const [row] = await d.select().from(alertOutbox);
     expect(row?.ruleId).toBe('trends');
     expect(JSON.stringify(row)).toContain('35');
+  });
+
+  it('a test app trend does not alert', async () => {
+    const { d, serverId } = await setup();
+    await seedMemory(d, serverId, 228, 308);
+    await d.insert(appCards).values({ serverId, appName: 'web', kind: 'test' });
+    await runTrends({ db: d, serverId, now, log: () => undefined });
+    expect(await d.select().from(alertOutbox)).toHaveLength(0);
   });
 
   it('never throws: logs TRENDS_FAILED', async () => {

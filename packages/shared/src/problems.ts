@@ -4,6 +4,21 @@ import { EventSource, EventKind } from './events.ts';
 export const ProblemStatus = z.enum(['open', 'resolved', 'ignored']);
 export type ProblemStatus = z.infer<typeof ProblemStatus>;
 
+export const PROBLEM_SCOPES = ['real', 'test', 'startup', 'muted'] as const;
+export const ProblemScope = z.enum(PROBLEM_SCOPES);
+export type ProblemScope = z.infer<typeof ProblemScope>;
+
+/** One scope per problem, in this order: test, muted, startup, real. */
+export function scopeOf(flags: {
+  isTest: boolean;
+  mutedBy: string | null;
+  startupOnly: boolean;
+}): ProblemScope {
+  if (flags.isTest) return 'test';
+  if (flags.mutedBy !== null) return 'muted';
+  return flags.startupOnly ? 'startup' : 'real';
+}
+
 export const ProblemSummary = z.object({
   id: z.uuid(),
   source: EventSource,
@@ -12,6 +27,7 @@ export const ProblemSummary = z.object({
   subject: z.string().nullable(),
   apps: z.array(z.string()),
   status: ProblemStatus,
+  scope: ProblemScope.default('real'),
   count: z.number().int().nonnegative(),
   firstSeen: z.iso.datetime(),
   lastSeen: z.iso.datetime(),
@@ -24,6 +40,8 @@ export const ProblemDetail = ProblemSummary.extend({
   reopenedAt: z.iso.datetime().nullable(),
   reopenCount: z.number().int().nonnegative(),
   hasNote: z.boolean(),
+  /** Why a noise rule mutes it; null when none does. */
+  mutedReason: z.string().nullable().default(null),
 });
 export type ProblemDetail = z.infer<typeof ProblemDetail>;
 
@@ -39,6 +57,7 @@ export const ProblemListQuery = z.object({
   app: z.string().optional(),
   source: EventSource.optional(),
   status: ProblemStatus.optional(),
+  scope: ProblemScope.default('real'),
   from: z.iso.datetime().optional(),
   to: z.iso.datetime().optional(),
   page: z.coerce.number().int().min(1).default(1),

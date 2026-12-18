@@ -7,6 +7,12 @@ import { auditRequest, safeAudit } from '../audit/audit-request.ts';
 import { deviceLabel } from './device-label.ts';
 import { attemptLogin } from './login.ts';
 import { createLoginAlerts } from './login-alerts.ts';
+import {
+  DEVICE_COOKIE,
+  DEVICE_COOKIE_MAX_AGE_S,
+  deviceSubject,
+  rememberPanelDevice,
+} from './panel-devices.ts';
 import { createSession, deleteSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 
@@ -63,7 +69,25 @@ export function registerAuthRoutes(
         detail: {},
         result: 'ok',
       });
-      await alerts.onSuccess(request.headers['user-agent'] ?? null, new Date(now), request.log);
+      let newDevice: string | null = null;
+      try {
+        const device = await rememberPanelDevice(
+          db,
+          deps.serverId,
+          request.cookies[DEVICE_COOKIE],
+          deviceLabel(request.headers['user-agent']),
+          new Date(now),
+        );
+        reply.setCookie(DEVICE_COOKIE, device.token, {
+          ...COOKIE_OPTIONS,
+          maxAge: DEVICE_COOKIE_MAX_AGE_S,
+        });
+        if (device.isNew) newDevice = deviceSubject(device.token);
+      } catch (err) {
+        // The login stays good: only the new-device notice is lost.
+        request.log.error({ err }, 'login: could not remember the device');
+      }
+      await alerts.onSuccess(request.headers['user-agent'] ?? null, new Date(now), request.log, newDevice);
       return reply.code(200).send(toInfo({ username: result.username, ...session }));
     },
   );

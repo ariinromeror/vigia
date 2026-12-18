@@ -1,6 +1,7 @@
-import { bigserial, index, integer, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { bigserial, boolean, index, integer, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 import { desc } from 'drizzle-orm';
 import { servers } from './auth.ts';
+import { noiseRules } from './noise-rules.ts';
 
 const serverIdCol = () =>
   uuid('server_id')
@@ -27,6 +28,10 @@ export const problems = pgTable(
     resolvedAt: timestamp('resolved_at', { withTimezone: true }),
     reopenedAt: timestamp('reopened_at', { withTimezone: true }),
     reopenCount: integer('reopen_count').notNull().default(0),
+    isTest: boolean('is_test').notNull().default(false),
+    startupOnly: boolean('startup_only').notNull().default(false),
+    /** The noise rule that mutes this problem; deleting the rule frees the problem. */
+    mutedBy: uuid('muted_by').references(() => noiseRules.id, { onDelete: 'set null' }),
   },
   (t) => [
     unique('problems_server_fingerprint_uq').on(t.serverId, t.fingerprint),

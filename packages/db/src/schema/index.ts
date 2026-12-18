@@ -9,3 +9,5 @@ export * from './ai.ts';
 export * from './backups.ts';
 export * from './setup.ts';
 export * from './app-cards.ts';
+export * from './noise-rules.ts';
+export * from './panel-devices.ts';

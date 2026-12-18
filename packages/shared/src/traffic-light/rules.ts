@@ -18,7 +18,7 @@ export type RuleInput = {
   apps: AppInfo[];
   checks: { name: string; status: CheckStatus; since: string }[];
   internetDownSince: string | null;
-  /** Open problems seen in the last 24 h; lastSeen is the ISO time of the latest occurrence. */
+  /** Every open real problem; lastSeen is the ISO time of the latest occurrence. */
   problems: { kind: EventKind; subject: string; ageS: number; lastSeen: string }[];
   /** Maintenance windows running now: scope is an app name or `all`. */
   maintenance: { scope: string; endsAt: string }[];
@@ -42,13 +42,16 @@ const checkDown: Rule = (i) =>
     .filter((c) => c.status === 'down')
     .map((c) => ({ code: 'check-down', subject: c.name, since: c.since }));
 
+/** Test apps never change the light. */
+const realApps = (i: RuleInput) => i.apps.filter((a) => a.card.kind !== 'test');
+
 const appStopped: Rule = (i) =>
-  i.apps
+  realApps(i)
     .filter((a) => a.manageable && (a.state === 'exited' || a.state === 'dead'))
     .map((a) => ({ code: 'app-stopped', subject: a.name }));
 
 const appUnhealthy: Rule = (i) =>
-  i.apps.filter((a) => a.health === 'unhealthy').map((a) => ({ code: 'app-unhealthy', subject: a.name }));
+  realApps(i).filter((a) => a.health === 'unhealthy').map((a) => ({ code: 'app-unhealthy', subject: a.name }));
 
 const diskCritical: Rule = (i) => {
   const h = hostOf(i);
@@ -57,7 +60,7 @@ const diskCritical: Rule = (i) => {
 };
 
 const appRestarting: Rule = (i) =>
-  i.apps.filter((a) => a.state === 'restarting').map((a) => ({ code: 'app-restarting', subject: a.name }));
+  realApps(i).filter((a) => a.state === 'restarting').map((a) => ({ code: 'app-restarting', subject: a.name }));
 
 const diskHigh: Rule = (i) => {
   const h = hostOf(i);

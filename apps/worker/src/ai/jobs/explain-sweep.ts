@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull } from 'drizzle-orm';
-import { problemExplanations, problems, takeExplainRequests } from '@vigia/db';
+import { problemExplanations, problemScopeWhere, problems, takeExplainRequests } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import type { Lang } from '../ai-types.ts';
 import { readLanguage, writeState, type AiState } from './ai-settings.ts';
@@ -34,6 +34,7 @@ async function missingExplanations(db: Db, serverId: string, lang: Lang): Promis
       and(
         eq(problems.serverId, serverId),
         eq(problems.status, 'open'),
+        problemScopeWhere('real'),
         isNull(problemExplanations.fingerprint),
       ),
     )

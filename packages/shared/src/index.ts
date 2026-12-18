@@ -34,10 +34,31 @@ export {
   ProblemListQuery,
   ProblemNote,
   ProblemOccurrence,
+  PROBLEM_SCOPES,
+  ProblemScope,
   ProblemStatus,
   ProblemStatusInput,
   ProblemSummary,
+  scopeOf,
 } from './problems.ts';
+export { headline } from './noise/headline.ts';
+export { globMatch } from './noise/glob-match.ts';
+export {
+  NOISE_LIMITS,
+  NoiseApproveInput,
+  NoiseRuleInput,
+  NoiseRuleStatus,
+  NoiseRuleView,
+  ruleMatches,
+} from './noise/noise-rule.ts';
+export {
+  canBeMuted,
+  NEVER_MUTE_APP,
+  NEVER_MUTE_KINDS,
+  NEVER_MUTE_TEXT,
+  NEVER_MUTE_UNITS,
+} from './noise/never-mute.ts';
+export type { MatchableEvent } from './noise/never-mute.ts';
 export { TimelineEvent, TimelineKind, TimelineQuery } from './timeline.ts';
 export * from './alerts/index.ts';
 export {

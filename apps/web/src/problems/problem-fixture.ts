@@ -10,6 +10,7 @@ export function problem(patch: Partial<ProblemSummary> = {}): ProblemSummary {
     subject: null,
     apps: ['nube'],
     status: 'open',
+    scope: 'real',
     count: 2,
     firstSeen: '2030-01-01T09:00:00.000Z',
     lastSeen: '2030-01-02T09:58:00.000Z',

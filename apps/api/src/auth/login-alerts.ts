@@ -8,7 +8,13 @@ import { createFailureWindow } from './failure-window.ts';
 import type { FailureWindow } from './failure-window.ts';
 
 export interface LoginAlerts {
-  onSuccess: (userAgent: string | null, now: Date, log: AlertLog) => Promise<void>;
+  /** `newDevice` is the alert subject of a browser the panel did not know, or null. */
+  onSuccess: (
+    userAgent: string | null,
+    now: Date,
+    log: AlertLog,
+    newDevice: string | null,
+  ) => Promise<void>;
   onFailure: (now: Date, log: AlertLog) => Promise<void>;
 }
 
@@ -25,8 +31,11 @@ export function createLoginAlerts(deps: { db: Db; serverId: string }): LoginAler
   let failures: FailureWindow | null = null;
   let failuresMin = 0;
   return {
-    async onSuccess(userAgent, now, log) {
-      await raiseAlerts(deps.db, deps.serverId, [alert('panel-login', { device: deviceLabel(userAgent) })], now, log);
+    async onSuccess(userAgent, now, log, newDevice) {
+      const device = deviceLabel(userAgent);
+      const alerts = [alert('panel-login', { device })];
+      if (newDevice !== null) alerts.push({ ...alert('new-device', { device }), subject: newDevice });
+      await raiseAlerts(deps.db, deps.serverId, alerts, now, log);
     },
     async onFailure(now, log) {
       try {

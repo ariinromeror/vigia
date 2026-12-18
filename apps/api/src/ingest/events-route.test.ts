@@ -49,3 +49,12 @@ it('rejects 101 events (400 INGEST_INVALID)', async () => {
   expect(res.statusCode).toBe(400);
   expect(res.json()).toMatchObject({ error: 'INGEST_INVALID' });
 });
+
+it('holds an error that arrives while Vigía is starting', async () => {
+  const at = new Date(t.clock.now);
+  await t.close();
+  t = await buildTestApp({}, { startupAnchors: { bootAt: new Date(0), vigiaStartAt: at } });
+  await signedPost(t, EVENTS, { events: [event(1)] });
+  const [row] = await t.db.select().from(problems);
+  expect(row?.startupOnly).toBe(true);
+});

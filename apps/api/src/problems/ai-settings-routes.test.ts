@@ -6,7 +6,7 @@ import type { ProblemsKit } from '../../test/problems-kit.ts';
 interface Answer {
   language: string;
   summary: boolean;
-  latest: { day: string; text: string; provider: string } | null;
+  latest: { day: string; text: string; provider: string; access?: unknown } | null;
 }
 
 describe('AI settings route', () => {
@@ -30,6 +30,13 @@ describe('AI settings route', () => {
     const latest = { day: '2026-12-13', text: 'All calm.', provider: 'groq' };
     await setSetting(k.t.db, k.serverId, 'ai.summary-latest', latest, new Date());
     expect(await read()).toEqual({ language: 'en', summary: true, latest });
+  });
+
+  it('returns the login counts of the latest summary when it has them', async () => {
+    const access = { panelOk: 3, panelFailed: 1, sshOk: 2, sshFailed: 0 };
+    const latest = { day: '2026-12-13', text: 'All calm.', provider: 'groq', access };
+    await setSetting(k.t.db, k.serverId, 'ai.summary-latest', latest, new Date());
+    expect((await read()).latest).toEqual(latest);
   });
 
   it('accepts one field alone', async () => {

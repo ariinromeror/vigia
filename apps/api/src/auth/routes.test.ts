@@ -25,7 +25,9 @@ describe('POST /api/auth/login', () => {
   it('logs in and sets a hardened cookie', async () => {
     const res = await login(t);
     expect(res.statusCode).toBe(200);
-    const cookie = String(res.headers['set-cookie']);
+    // The device cookie travels in the same reply and does carry a Max-Age: look at the session one.
+    const raw = res.headers['set-cookie'];
+    const cookie = (Array.isArray(raw) ? raw : [String(raw)]).find((c) => c.startsWith('__Host-')) ?? '';
     expect(cookie).toContain('HttpOnly');
     expect(cookie).toContain('Secure');
     expect(cookie).toContain('SameSite=Strict');

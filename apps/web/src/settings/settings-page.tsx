@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { ConnectionsSection } from './connections/connections-section.tsx';
 import { MaintenanceSection } from './maintenance-section.tsx';
+import { NoiseRulesSection } from './noise-rules/noise-rules-section.tsx';
 import { NotificationsSection } from './notifications-section.tsx';
 
-/** The Ajustes screen: phone alerts and maintenance. */
+/** The Ajustes screen: phone alerts, maintenance and noise rules. */
 export function SettingsPage() {
   const { t } = useTranslation();
   return (
@@ -18,6 +19,7 @@ export function SettingsPage() {
         <NotificationsSection />
         <ConnectionsSection />
         <MaintenanceSection />
+        <NoiseRulesSection />
       </div>
     </>
   );

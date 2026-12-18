@@ -10,6 +10,7 @@ import { signedGuard } from './signed-guard.ts';
 import { registerEventsRoute } from './events-route.ts';
 import type { ChangedTopic } from './events-route.ts';
 import type { Db } from '@vigia/db';
+import type { StartupAnchors } from '../problems/grouping/startup-windows.ts';
 import { createAlertHooks } from '../alerts/producers/alert-hooks.ts';
 import { recordAppTransitions } from '../timeline/record-app-transitions.ts';
 
@@ -20,6 +21,7 @@ export interface IngestDeps {
   secret: Buffer;
   gatekeeperIp: string;
   latest: LatestStore;
+  anchors: StartupAnchors;
   aggregator: MinuteAggregator;
   cards: AppCardSync;
   db: Db;
@@ -75,6 +77,8 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
     registerEventsRoute(scope, {
       db: deps.db,
       serverId: deps.serverId,
+      latest: deps.latest,
+      anchors: deps.anchors,
       now: deps.now,
       preHandler,
       onChanged: deps.onChanged,

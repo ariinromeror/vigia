@@ -38,7 +38,7 @@ export async function confirmCode(
   });
   if (verdict === 'invalid' && deps.lock.recordFailure(userId, deps.now())) {
     await auditConnection(deps, who, 'action.code-locked', provider, 'rejected', { scope: 'connection' });
-    await notifyConnection(deps, { rule: 'login-failed', subject: null, app: null, vars: {}, url: '/' });
+    await notifyConnection(deps, { rule: 'login-failed', subject: 'connection-code', app: null, vars: {}, url: '/' });
   }
   throw new ConnectionError(
     verdict === 'used' ? 'CONNECTION_CODE_USED' : 'CONNECTION_CODE_INVALID',

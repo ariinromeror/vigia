@@ -1,5 +1,6 @@
 import type { RawEvent } from '@vigia/shared';
 import { fingerprintOf, titleOf } from './fingerprint.ts';
+import type { EventQuiet } from './quiet-flags.ts';
 
 export const MAX_APPS = 20;
 const FUTURE_SLACK_MS = 60_000;
@@ -7,6 +8,7 @@ const FUTURE_SLACK_MS = 60_000;
 export interface TimedEvent {
   event: RawEvent;
   at: Date;
+  quiet: EventQuiet;
 }
 
 export interface EventGroup {

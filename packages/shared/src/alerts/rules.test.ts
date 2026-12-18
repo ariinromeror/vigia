@@ -30,11 +30,12 @@ describe('alert rules', () => {
     expect(RULES['power-loss'].params.safeParse({ silenceMin: 30, extra: 1 }).success).toBe(false);
   });
 
-  it('security rules are panel-login, login-failed, ssh-login, ssh-failed, tailscale-device, action-done', () => {
+  it('security rules are panel-login, login-failed, ssh-login, ssh-failed, new-device, tailscale-device, action-done', () => {
     const security = ALERT_RULE_IDS.filter((id) => RULES[id].section === 'security').sort();
     expect(security).toEqual([
       'action-done',
       'login-failed',
+      'new-device',
       'panel-login',
       'ssh-failed',
       'ssh-login',
@@ -57,5 +58,33 @@ describe('alert rules', () => {
     expect(RULES['restore-due'].level).toBe('info');
     expect(RULES['restore-due'].defaults).toEqual({ days: 35, silenceMin: 10080 });
     expect(RULES['backup-late'].params.safeParse({ hours: 0, silenceMin: 5 }).success).toBe(false);
+  });
+
+  it('new-device exists, is on by default and never silences', () => {
+    expect(ALERT_RULE_IDS).toContain('new-device');
+    expect(RULES['new-device'].defaultEnabled).toBe(true);
+    expect(RULES['new-device'].level).toBe('critical');
+    expect(RULES['new-device'].defaults).toEqual({ silenceMin: 0 });
+  });
+
+  it('web-slow warns about apps, is on by default and follows the plan numbers', () => {
+    expect(ALERT_RULE_IDS.indexOf('web-slow')).toBe(ALERT_RULE_IDS.indexOf('app-down') + 1);
+    expect(RULES['web-slow'].section).toBe('apps');
+    expect(RULES['web-slow'].level).toBe('warning');
+    expect(RULES['web-slow'].defaultEnabled).toBe(true);
+    expect(RULES['web-slow'].defaults).toEqual({ limitS: 3, limit: 5, silenceMin: 60 });
+  });
+
+  it('web-slow seconds must be between 1 and 120', () => {
+    const ok = { limitS: 3, limit: 5, silenceMin: 60 };
+    expect(RULES['web-slow'].params.safeParse({ ...ok, limitS: 1 }).success).toBe(true);
+    expect(RULES['web-slow'].params.safeParse({ ...ok, limitS: 120 }).success).toBe(true);
+    expect(RULES['web-slow'].params.safeParse({ ...ok, limitS: 0 }).success).toBe(false);
+    expect(RULES['web-slow'].params.safeParse({ ...ok, limitS: 121 }).success).toBe(false);
+  });
+
+  it('failed logins ring at most once a day by default', () => {
+    expect(RULES['login-failed'].defaults.silenceMin).toBe(1440);
+    expect(RULES['ssh-failed'].defaults.silenceMin).toBe(1440);
   });
 });

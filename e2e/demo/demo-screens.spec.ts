@@ -5,6 +5,7 @@ const SCREENS = [
   { name: 'home', path: '/' },
   { name: 'apps', path: '/apps' },
   { name: 'problems', path: '/problems' },
+  { name: 'settings', path: '/settings' },
 ];
 
 for (const theme of ['light', 'dark'] as const) {

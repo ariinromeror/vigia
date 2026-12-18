@@ -45,7 +45,7 @@ async function onlyProblem() {
 it('new problem is returned for alerting', async () => {
   const res = await recordEvents(db, serverId, [ev('a', 'boom 1')], NOW);
   const p = await onlyProblem();
-  expect(res.newProblems).toEqual([{ id: p.id, title: p.title, app: 'web' }]);
+  expect(res.newProblems).toEqual([{ id: p.id, title: p.title, app: 'web', kind: 'app-error' }]);
   expect(res.reopened).toEqual([]);
   const again = await recordEvents(db, serverId, [ev('b', 'boom 2')], NOW);
   expect(again.newProblems).toEqual([]);
@@ -63,7 +63,7 @@ it('reopened problem is returned', async () => {
     [ev('b', 'boom 2', { at: '2026-12-11T11:45:00.000Z' })],
     NOW,
   );
-  expect(res.reopened).toEqual([{ id: p.id, title: p.title, app: 'web' }]);
+  expect(res.reopened).toEqual([{ id: p.id, title: p.title, app: 'web', kind: 'app-error' }]);
   expect(res.newProblems).toEqual([]);
 });
 
@@ -88,7 +88,7 @@ it('returns new ssh logins (user only) and ssh failures in the window', async ()
     fail('old', '2026-12-11T11:00:00.000Z'),
   ];
   const res = await recordEvents(db, serverId, events, NOW);
-  expect(res.sshLogins).toEqual([{ user: 'alice' }]);
+  expect(res.sshLogins).toEqual([{ user: 'alice', newDevice: true }]);
   expect(res.sshFailedInWindow).toBe(2);
   const again = await recordEvents(db, serverId, [login], NOW);
   expect(again.sshLogins).toEqual([]);

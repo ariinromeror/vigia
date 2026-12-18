@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_APP_CARD } from '../app-card.ts';
 import { computeTrafficLight } from './compute.ts';
 import { app, healthyHost, SINCE } from './test-fixtures.ts';
 
@@ -60,6 +61,24 @@ describe('computeTrafficLight', () => {
     const r = computeTrafficLight({ ...base, apps: [app({ name: 'api', state: 'exited' })] });
     expect(r.level).toBe('red');
     expect(r.reasons).toEqual([{ code: 'app-stopped', subject: 'api' }]);
+  });
+
+  const stopped = (kind: 'real' | 'test') => [
+    app({ name: 'api', state: 'exited', health: 'unhealthy', card: { ...DEFAULT_APP_CARD, kind } }),
+    app({ name: 'job', state: 'restarting', health: 'none', card: { ...DEFAULT_APP_CARD, kind } }),
+  ];
+
+  it('a stopped test app does not turn the light red', () => {
+    expect(computeTrafficLight({ ...base, apps: stopped('test') })).toEqual({
+      level: 'green',
+      reasons: [],
+    });
+  });
+
+  it('the same apps with a real card do', () => {
+    const r = computeTrafficLight({ ...base, apps: stopped('real') });
+    expect(r.level).toBe('red');
+    expect(r.reasons.map((x) => x.code)).toEqual(['app-stopped', 'app-unhealthy', 'app-restarting']);
   });
 
   it('restarting app is yellow', () => {

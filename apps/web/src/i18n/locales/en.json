@@ -61,7 +61,8 @@
     },
     "summary": {
       "title": "Today's summary",
-      "foot": "AI summary ({{provider}}), day {{day}}."
+      "foot": "AI summary ({{provider}}), day {{day}}.",
+      "access": "Logins in 24 h: panel {{panelOk}} ({{panelFailed}} failed) · SSH {{sshOk}} ({{sshFailed}} failed)"
     }
   },
   "server": {
@@ -347,7 +348,10 @@
       "CONNECTION_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
       "CONNECTION_CODE_USED": "That code was already used. Wait for the next one.",
       "CONNECTION_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
-      "CONNECTION_KEY_INVALID": "The key does not look right. Check that you pasted all of it."
+      "CONNECTION_KEY_INVALID": "The key does not look right. Check that you pasted all of it.",
+      "NOISE_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
+      "NOISE_CODE_USED": "That code was already used. Wait for the next one.",
+      "NOISE_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes."
     }
   },
   "appDetail": {
@@ -684,7 +688,12 @@
         "title": "No problem matches the filters",
         "text": "Try other words or remove a filter."
       },
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "scope": {
+        "test": "There are no problems in this group.",
+        "startup": "There are no problems in this group.",
+        "muted": "There are no problems in this group."
+      }
     },
     "title": {
       "sshFailed": "Failed SSH logins",
@@ -693,7 +702,19 @@
       "diskError": "Disk error"
     },
     "rowSub_one": "{{apps}}. {{count}} time, last {{last}}",
-    "rowSub_other": "{{apps}}. {{count}} times, last {{last}}"
+    "rowSub_other": "{{apps}}. {{count}} times, last {{last}}",
+    "scope": {
+      "label": "Show",
+      "real": "Real",
+      "test": "Test",
+      "startup": "At startup",
+      "muted": "Muted"
+    },
+    "tag": {
+      "test": "test",
+      "startup": "startup",
+      "muted": "muted"
+    }
   },
   "problemDetail": {
     "sentence": {
@@ -765,6 +786,12 @@
         "medium": "medium",
         "low": "low"
       }
+    },
+    "scope": {
+      "muted": "Muted by a noise rule: {{reason}}",
+      "test": "Comes from a test app: it does not count or alert.",
+      "startup": "Only seen at startup: if it happens again later, it will count.",
+      "mutedLink": "See the rules in Settings"
     }
   },
   "settings": {
@@ -784,7 +811,14 @@
       "addedOn": "Added on {{date}}",
       "lastFailed": "The last send failed",
       "lastSent": "Last send {{ago}}",
-      "neverSent": "Nothing sent yet"
+      "neverSent": "Nothing sent yet",
+      "remove": "Remove",
+      "removeNamed": "Remove {{label}}",
+      "removeTitle": "Remove this phone",
+      "removeConfirm": "Remove the {{label}} added on {{date}}? It will stop receiving alerts.",
+      "removeFailed": "Could not remove it. Try again.",
+      "removing": "Removing…",
+      "cancel": "Cancel"
     },
     "push": {
       "needsInstall": "To get alerts, add Vigía to the home screen: Share → Add to Home Screen, and open it from there.",
@@ -865,6 +899,31 @@
         "about": "Optional: backup if Groq fails, capped at 5 € a month.",
         "hint": "Starts with sk-ant-. Created in the Anthropic console."
       }
+    },
+    "noise": {
+      "heading": "Noise rules",
+      "intro": "Rules that mute repeated errors. Claude proposes them and they do nothing until you approve them with your code.",
+      "pending": "Waiting for approval",
+      "active": "Active",
+      "approve": "Approve selected",
+      "reject": "Reject",
+      "remove": "Remove",
+      "select": "Choose the rule for {{subject}}",
+      "muted_one": "Muted {{count}} time · last {{ago}}",
+      "muted_other": "Muted {{count}} times · last {{ago}}",
+      "mutedNone": "It has not muted anything yet",
+      "problems_one": "{{count}} muted problem",
+      "problems_other": "{{count}} muted problems",
+      "empty": "There are no noise rules. Claude proposes them when it sees noise and you approve them here with your code.",
+      "removeTitle": "Remove the rule",
+      "removeConfirm": "Remove the rule “{{pattern}}”? What it muted will count again.",
+      "removing": "Removing…",
+      "cancel": "Cancel",
+      "approveTitle_one": "Approve {{count}} rule",
+      "approveTitle_other": "Approve {{count}} rules",
+      "approveText": "What these rules match will stop counting and alerting. Disk, memory, temperature, login and backup failures are never muted.",
+      "failed": "It could not be done. Try again in a moment.",
+      "retry": "Retry"
     }
   },
   "alerts": {
@@ -910,6 +969,10 @@
       "app-down": {
         "title": "App down or looping",
         "text": "Tells you if an app stops answering or keeps restarting."
+      },
+      "web-slow": {
+        "title": "Slow website",
+        "text": "Alerts when a website takes longer than this in several checks in a row."
       },
       "problem-new": {
         "title": "New problem",
@@ -963,6 +1026,10 @@
         "title": "Failed SSH sign-ins",
         "text": "Tells you if several sign-ins to the server fail in a row."
       },
+      "new-device": {
+        "title": "New device",
+        "text": "Rings the first time a device Vigía does not know logs in, through the panel or SSH."
+      },
       "tailscale-device": {
         "title": "New device on Tailscale",
         "text": "Tells you when a new device joins your private network."
@@ -993,6 +1060,7 @@
       "forMin": "For",
       "windowMin": "Within",
       "loopWindowMin": "Within",
+      "limitS": "More than",
       "limit": "Limit",
       "loopRestarts": "Loop if it restarts",
       "certDays": "Certificate, warn",
@@ -1009,6 +1077,7 @@
       "forMin": "min",
       "windowMin": "min",
       "loopWindowMin": "min",
+      "limitS": "s",
       "limit": "failures",
       "loopRestarts": "times",
       "certDays": "days before",
@@ -1181,7 +1250,13 @@
         "saved": "Saved the outside watcher address",
         "removed": "Removed the outside watcher address"
       },
-      "problem": "Marked «{{title}}» as {{status}}"
+      "problem": "Marked «{{title}}» as {{status}}",
+      "noise": {
+        "proposed": "Noise rule proposed",
+        "approved": "Noise rule approved",
+        "rejected": "Noise rule rejected",
+        "removed": "Noise rule removed"
+      }
     }
   },
   "backups": {

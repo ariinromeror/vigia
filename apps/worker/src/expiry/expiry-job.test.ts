@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { alertOutbox, appSettings, closeDb, createDb, runMigrations, servers } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { runExpiryCheck } from './expiry-job.ts';
@@ -29,8 +29,7 @@ describe('runExpiryCheck', () => {
   it('saves the result and raises for a near cert', async () => {
     const { d, serverId } = await setup();
     const logs: string[] = [];
-    await runExpiryCheck({ db: d, serverId, now, domain: 'a.example.com', caddyHost: 'caddy',
-      fetchFn: domainFetch(200), log: (m) => logs.push(m), certDays: () => Promise.resolve(5) });
+    await runExpiryCheck({ db: d, serverId, now, domain: 'a.example.com',  fetchFn: domainFetch(200), log: (m) => logs.push(m), certDays: () => Promise.resolve(5) });
     const [row] = await d.select().from(appSettings).where(eq(appSettings.key, 'expiry'));
     expect(row?.value).toEqual({ at: now.toISOString(), certDaysLeft: 5, domainDaysLeft: 200 });
     const out = await d.select().from(alertOutbox);
@@ -38,10 +37,18 @@ describe('runExpiryCheck', () => {
     expect(JSON.stringify(out[0])).toContain('5');
   });
 
+  it('the certificate is read from the host the worker can reach', async () => {
+    const { d, serverId } = await setup();
+    const certDays = vi.fn(() => Promise.resolve(90));
+    await runExpiryCheck({ db: d, serverId, now, domain: 'a.example.com',
+      fetchFn: noFetch, log: () => undefined, certDays });
+    // Caddy uses the server network, so only the panel domain leads to it from the worker.
+    expect(certDays).toHaveBeenCalledWith({ host: 'a.example.com', servername: 'a.example.com' });
+  });
+
   it('raises nothing when far from expiry and keeps nulls', async () => {
     const { d, serverId } = await setup();
-    await runExpiryCheck({ db: d, serverId, now, domain: 'example.com', caddyHost: 'caddy',
-      fetchFn: noFetch, log: () => undefined, certDays: () => Promise.resolve(null) });
+    await runExpiryCheck({ db: d, serverId, now, domain: 'example.com',  fetchFn: noFetch, log: () => undefined, certDays: () => Promise.resolve(null) });
     const [row] = await d.select().from(appSettings).where(eq(appSettings.key, 'expiry'));
     expect(row?.value).toEqual({ at: now.toISOString(), certDaysLeft: null, domainDaysLeft: null });
     expect(await d.select().from(alertOutbox)).toHaveLength(0);
@@ -51,8 +58,7 @@ describe('runExpiryCheck', () => {
     const { d, serverId } = await setup();
     const logs: string[] = [];
     await closeDb(d);
-    await runExpiryCheck({ db: d, serverId, now, domain: 'example.com', caddyHost: 'caddy',
-      fetchFn: noFetch, log: (m) => logs.push(m), certDays: () => Promise.resolve(1) });
+    await runExpiryCheck({ db: d, serverId, now, domain: 'example.com',  fetchFn: noFetch, log: (m) => logs.push(m), certDays: () => Promise.resolve(1) });
     expect(logs.some((m) => m.includes('EXPIRY_CHECK_FAILED'))).toBe(true);
     db = undefined;
   });

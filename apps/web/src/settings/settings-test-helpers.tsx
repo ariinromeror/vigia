@@ -53,6 +53,7 @@ export function renderSettings(routes: MockRoutes = {}) {
     'GET /api/push/subscriptions': () => ({ status: 200, body: { items: [PHONE] } }),
     'GET /api/maintenance': () => ({ status: 200, body: [] }),
     'GET /api/apps': () => APPS,
+    'GET /api/noise-rules': () => ({ status: 200, body: { items: [] } }),
     ...routes,
   });
   render(

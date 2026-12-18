@@ -78,6 +78,7 @@ Each one has a short record (ADR) with the options that were rejected.
 | Releases pin the images by digest and carry an attestation | [0014](docs/adr/0014-release-integrity.md) |
 | The panel's own pieces cannot be stopped from the panel: one list, checked twice | [0015](docs/adr/0015-panel-protection-list.md) |
 | Each app describes itself with Docker labels, validated once | [0016](docs/adr/0016-app-card-labels.md) |
+| Noise rules quiet repeated errors only after one approval, and never a critical one | [0017](docs/adr/0017-noise-rules.md) |
 
 ## How it was protected
 

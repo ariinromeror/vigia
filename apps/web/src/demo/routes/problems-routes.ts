@@ -1,4 +1,4 @@
-import { ProblemStatusInput, type ProblemDetail, type ProblemSummary } from '@vigia/shared';
+import { ProblemScope, ProblemStatusInput, type ProblemDetail, type ProblemSummary } from '@vigia/shared';
 import { demoProblemEvents } from '../data/problems.ts';
 import type { DemoState } from '../demo-state-types.ts';
 import { badRequest, notFound, ok } from './reply.ts';
@@ -11,8 +11,8 @@ export const findProblem = (state: DemoState, id: string | undefined) =>
   state.problems.find((problem) => problem.id === id);
 
 function toSummary(detail: ProblemDetail): ProblemSummary {
-  const { id, source, kind, title, subject, apps, status, count, firstSeen, lastSeen } = detail;
-  return { id, source, kind, title, subject, apps, status, count, firstSeen, lastSeen };
+  const { id, source, kind, title, subject, apps, status, scope, count, firstSeen, lastSeen } = detail;
+  return { id, source, kind, title, subject, apps, status, scope, count, firstSeen, lastSeen };
 }
 
 /** Same effect as the real server: resolving stamps the time, reopening counts one more reopening. */
@@ -24,15 +24,17 @@ function applyStatus(problem: ProblemDetail, status: ProblemDetail['status'], no
   return { ...problem, status };
 }
 
-/** Problems list (with filters), one problem, changing its status, and its events. */
+/** Problems list (with filters; `real` unless asked otherwise), one problem, changing its status, and its events. */
 export const PROBLEMS_ROUTES: DemoRoute[] = [
   {
     method: 'GET',
     pattern: '/api/problems',
     handle: ({ state, query }) => {
       const text = (query.get('q') ?? '').toLowerCase();
+      const scope = ProblemScope.safeParse(query.get('scope') ?? 'real').data ?? 'real';
       const matching = state.problems.filter(
         (problem) =>
+          problem.scope === scope &&
           (text === '' || problem.title.toLowerCase().includes(text)) &&
           (!query.get('app') || problem.apps.includes(query.get('app') ?? '')) &&
           (!query.get('source') || problem.source === query.get('source')) &&

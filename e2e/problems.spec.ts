@@ -27,3 +27,17 @@ for (const theme of THEMES) {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/problems-${theme}.png`, fullPage: true });
   });
 }
+
+test('The real list leaves out the quiet groups and each group is one click away', async ({ page }) => {
+  await fakeHostApi(page);
+  await fakeProblemsApi(page);
+  await page.goto('/problems');
+  await expect(page.getByRole('link', { name: 'Memoria alta en nube' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Faltan miniaturas en el blog' })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Callados' }).click();
+  const row = page.getByRole('row').filter({ hasText: 'Faltan miniaturas en el blog' });
+  await expect(row).toBeVisible();
+  await expect(row.getByText('callado')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Memoria alta en nube' })).toHaveCount(0);
+  await noSidewaysScroll(page);
+});

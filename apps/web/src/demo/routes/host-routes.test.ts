@@ -12,10 +12,13 @@ describe('host routes', () => {
     expect(Date.parse(body.receivedAt)).toBe(TEST_NOW);
   });
 
-  it('the traffic light is green and passes its schema', async () => {
+  it('the light says three open problems, as many as the real list, and follows a resolved one', async () => {
     const { call } = demoWorld();
-    const reply = await call('GET', '/api/status/traffic-light');
-    expect(TrafficLight.parse(reply.body).level).toBe('green');
+    const light = TrafficLight.parse((await call('GET', '/api/status/traffic-light')).body);
+    expect(light).toEqual({ level: 'yellow', reasons: [{ code: 'problems-open', value: 3 }] });
+    await call('PATCH', '/api/problems/00000000-0000-4000-8000-000000000001', { status: 'resolved' });
+    const after = TrafficLight.parse((await call('GET', '/api/status/traffic-light')).body);
+    expect(after.reasons).toEqual([{ code: 'problems-open', value: 2 }]);
   });
 
   it('host history follows the asked range', async () => {

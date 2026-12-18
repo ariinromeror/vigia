@@ -18,6 +18,7 @@ export function detail(patch: Partial<ProblemDetail> = {}): ProblemDetail {
     reopenedAt: null,
     reopenCount: 0,
     hasNote: false,
+    mutedReason: null,
     ...patch,
   };
 }

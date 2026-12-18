@@ -1,5 +1,6 @@
-import { errorEvents, problems } from '@vigia/db';
+import { errorEvents, noiseRules, problems, problemScopeWhere } from '@vigia/db';
 import type { Db } from '@vigia/db';
+import { scopeOf } from '@vigia/shared';
 import type { ProblemDetail, ProblemListQuery, ProblemOccurrence, ProblemSummary } from '@vigia/shared';
 import { and, desc, eq, gte, ilike, lte, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -19,6 +20,7 @@ export function toSummary(row: Row): ProblemSummary {
     subject: row.subject,
     apps: row.apps,
     status: row.status as ProblemSummary['status'],
+    scope: scopeOf(row),
     count: row.count,
     firstSeen: row.firstSeen.toISOString(),
     lastSeen: row.lastSeen.toISOString(),
@@ -29,6 +31,7 @@ function listFilters(serverId: string, q: ProblemListQuery): SQL | undefined {
   const text = q.q ? `%${escapeLike(q.q)}%` : null;
   return and(
     eq(problems.serverId, serverId),
+    problemScopeWhere(q.scope),
     q.app ? sql`${problems.apps} @> ARRAY[${q.app}]::text[]` : undefined,
     q.source ? eq(problems.source, q.source) : undefined,
     q.status ? eq(problems.status, q.status) : undefined,
@@ -51,7 +54,13 @@ export async function listProblems(db: Db, serverId: string, q: ProblemListQuery
   return { items: rows.map(toSummary), total: counted?.total ?? 0, page: q.page, pageSize: PAGE_SIZE };
 }
 
-/** One problem with `hasNote`; the note text is never read here. */
+async function mutedReasonOf(db: Db, ruleId: string | null): Promise<string | null> {
+  if (ruleId === null) return null;
+  const [rule] = await db.select({ reason: noiseRules.reason }).from(noiseRules).where(eq(noiseRules.id, ruleId));
+  return rule?.reason ?? null;
+}
+
+/** One problem with `hasNote` and, when a noise rule mutes it, that rule's reason; the note text is never read here. */
 export async function getProblem(db: Db, serverId: string, id: string): Promise<ProblemDetail | null> {
   const [row] = await db
     .select()
@@ -65,6 +74,7 @@ export async function getProblem(db: Db, serverId: string, id: string): Promise<
     reopenedAt: row.reopenedAt?.toISOString() ?? null,
     reopenCount: row.reopenCount,
     hasNote: await hasNote(db, id),
+    mutedReason: await mutedReasonOf(db, row.mutedBy),
   };
 }
 

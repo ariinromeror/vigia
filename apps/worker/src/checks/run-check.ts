@@ -6,6 +6,7 @@ import type { Db } from '@vigia/db';
 import { CheckError } from '../errors.ts';
 import { detectCheckTransition } from './check-transitions.ts';
 import { raiseCheckDown } from './raise-check-down.ts';
+import { raiseWebSlow } from './raise-web-slow.ts';
 
 const MAX_REDIRECTS = 3;
 
@@ -74,7 +75,7 @@ export async function runCheck({ db, check, now, timeoutMs }: RunCheckOptions): 
   return probe;
 }
 
-/** Opens or closes the app-down period of a check when its status crosses down. */
+/** Raises the slow-website notice and opens or closes the app-down period when a check crosses down. */
 async function recordTransition(
   db: Db,
   check: WebCheck,
@@ -82,11 +83,12 @@ async function recordTransition(
   next: CheckStatusT,
   at: Date,
 ): Promise<void> {
+  const [owner] = await db.select({ serverId: webChecks.serverId }).from(webChecks).where(eq(webChecks.id, check.id));
+  if (!owner) return;
+  if (next === 'up') await raiseWebSlow(db, owner.serverId, check, at);
   const change = detectCheckTransition(prev, next);
   const stillDown = prev === 'down' && next === 'down';
   if (change === null && !stillDown) return;
-  const [owner] = await db.select({ serverId: webChecks.serverId }).from(webChecks).where(eq(webChecks.id, check.id));
-  if (!owner) return;
   if (next === 'down') await raiseCheckDown(db, owner.serverId, check, at);
   if (change === null) return;
   const refId = `check:${check.id}`;

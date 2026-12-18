@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  auditLog,
   closeDb,
   createDb,
   getSetting,
+  noiseRules,
   problems,
   runMigrations,
   servers,
@@ -86,12 +88,73 @@ describe('runDailySummary', () => {
     expect(await runDailySummary({ db: d, serverId, now, run, log: () => undefined })).toBe(
       'ready',
     );
-    expect(seen[0]?.lines).toHaveLength(1);
+    expect(seen[0]?.lines).toHaveLength(2);
     expect(seen[0]?.lines[0]).toContain('DB down');
     expect(await getSetting(d, serverId, 'ai.summary-latest')).toMatchObject({
       text: 'Todo tranquilo salvo la base de datos.',
       day: '2026-12-13',
     });
+  });
+
+  it('does not send titles of test, startup or muted problems', async () => {
+    const { d, serverId } = await setup();
+    await setSetting(d, serverId, 'ai.summary', true, now);
+    const base = {
+      serverId,
+      source: 's',
+      kind: 'k',
+      sample: 'x',
+      count: 1,
+      firstSeen: now,
+      lastSeen: new Date('2026-12-13T06:00:00Z'),
+    };
+    const [rule] = await d
+      .insert(noiseRules)
+      .values({ serverId, source: 'container', subject: 'web', pattern: '*', reason: 'r', proposedBy: 'claude' })
+      .returning();
+    await d.insert(problems).values([
+      { ...base, fingerprint: 't', title: 'only a test app', isTest: true },
+      { ...base, fingerprint: 's', title: 'only at startup', startupOnly: true },
+      { ...base, fingerprint: 'm', title: 'muted by a rule', mutedBy: rule?.id ?? null },
+    ]);
+    const { run, seen } = runner();
+    await runDailySummary({ db: d, serverId, now, run, log: () => undefined });
+    const text = (seen[0]?.lines ?? []).join('\n');
+    expect(text).toContain('DB down');
+    for (const hidden of ['only a test app', 'only at startup', 'muted by a rule'])
+      expect(text).not.toContain(hidden);
+  });
+
+  it('ends the lines with the login counts and saves them next to the text', async () => {
+    const { d, serverId } = await setup();
+    await setSetting(d, serverId, 'ai.summary', true, now);
+    await d.insert(auditLog).values([
+      { serverId, at: new Date('2026-12-13T01:00:00Z'), actor: 'arin', event: 'login.ok', kind: 'access', result: 'ok' },
+      { serverId, at: new Date('2026-12-13T02:00:00Z'), actor: 'unknown', event: 'login.failed', kind: 'access', result: 'rejected' },
+    ]);
+    const { run, seen } = runner();
+    await runDailySummary({ db: d, serverId, now, run, log: () => undefined });
+    expect(seen[0]?.lines.at(-1)).toBe('Logins in 24 h: panel 1 (1 failed), SSH 0 (0 failed)');
+    expect(await getSetting(d, serverId, 'ai.summary-latest')).toMatchObject({
+      access: { panelOk: 1, panelFailed: 1, sshOk: 0, sshFailed: 0 },
+    });
+  });
+
+  it('is empty only when there are no problems and no logins', async () => {
+    const { d, serverId } = await setup();
+    await setSetting(d, serverId, 'ai.summary', true, now);
+    await d.delete(problems);
+    const { run } = runner();
+    expect(await runDailySummary({ db: d, serverId, now, run, log: () => undefined })).toBe('empty');
+    await d.insert(auditLog).values({
+      serverId,
+      at: new Date('2026-12-13T01:00:00Z'),
+      actor: 'arin',
+      event: 'login.ok',
+      kind: 'access',
+      result: 'ok',
+    });
+    expect(await runDailySummary({ db: d, serverId, now, run, log: () => undefined })).toBe('ready');
   });
 
   it('a failure is logged and never thrown', async () => {

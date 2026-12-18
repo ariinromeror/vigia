@@ -3,6 +3,7 @@ import { loadConfig } from '../src/config.ts';
 import type { Config } from '../src/config.ts';
 import { closeDb } from '@vigia/db';
 import type { Db } from '@vigia/db';
+import { NO_STARTUP } from '../src/problems/grouping/startup-windows.ts';
 import { buildServer } from '../src/server.ts';
 import type { ServerOptions } from '../src/server.ts';
 import { createTestDb } from './db.ts';
@@ -29,7 +30,7 @@ export async function buildTestApp(
   const db = await createTestDb();
   const { secret } = await createTestUser(db, config.masterKey);
   const clock = { now: START_MS };
-  const app = await buildServer(config, db, () => clock.now, options);
+  const app = await buildServer(config, db, () => clock.now, { startupAnchors: NO_STARTUP, ...options });
   return {
     app,
     db,

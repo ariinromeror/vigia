@@ -11,7 +11,13 @@ export interface Connection {
 export interface AiSettings {
   language: 'es' | 'en';
   summary: boolean;
-  latest: { day: string; text: string; provider: string } | null;
+  latest: {
+    day: string;
+    text: string;
+    provider: string;
+    /** Logins in the 24 h before the summary; missing in summaries made before v2. */
+    access?: { panelOk: number; panelFailed: number; sshOk: number; sshFailed: number };
+  } | null;
 }
 
 const base = (provider: Provider) => `/api/settings/connections/${provider}`;

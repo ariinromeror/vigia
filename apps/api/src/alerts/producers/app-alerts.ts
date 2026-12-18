@@ -20,7 +20,7 @@ const appDown = (name: string): AlertInput => ({
   url: `/apps/${name}`,
 });
 
-/** Notices for apps that stopped, or that restart over and over (a crash loop). */
+/** Notices for apps that stopped, or that restart over and over (a crash loop). Test apps never alert. */
 export function evaluateApps(
   state: AppAlertState,
   apps: AppInfo[],
@@ -45,5 +45,7 @@ export function evaluateApps(
     if (times.length >= loopAt) names.add(app.name);
   }
 
-  return { state: { previous: apps, restarts }, alerts: [...names].map(appDown) };
+  const tests = new Set(apps.filter((a) => a.card.kind === 'test').map((a) => a.name));
+  const alerts = [...names].filter((name) => !tests.has(name)).map(appDown);
+  return { state: { previous: apps, restarts }, alerts };
 }

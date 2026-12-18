@@ -14,7 +14,19 @@ const Body = z
   .object({ language: z.enum(['es', 'en']).optional(), summary: z.boolean().optional() })
   .strict();
 
-const LatestSchema = z.object({ day: z.string(), text: z.string(), provider: z.string() });
+const AccessSchema = z.object({
+  panelOk: z.number(),
+  panelFailed: z.number(),
+  sshOk: z.number(),
+  sshFailed: z.number(),
+});
+const LatestSchema = z.object({
+  day: z.string(),
+  text: z.string(),
+  provider: z.string(),
+  // Summaries saved before v2 have no login counts.
+  access: AccessSchema.optional(),
+});
 
 /** /api/settings/ai: the language of explanations, the daily summary switch and the latest summary. */
 export function registerAiSettingsRoutes(app: FastifyInstance, deps: AiSettingsDeps): void {

@@ -62,11 +62,30 @@ async function publicTables(client: PGlite): Promise<string[]> {
   return res.rows.map((row) => row.name);
 }
 
-async function snapshot(client: PGlite, tables: string[]): Promise<Record<string, string[]>> {
-  const rows: Record<string, string[]> = {};
+type Columns = Record<string, string[]>;
+
+async function columnsOf(client: PGlite, tables: string[]): Promise<Columns> {
+  const columns: Columns = {};
   for (const table of tables) {
+    const res = await client.query<{ name: string }>(
+      `SELECT column_name AS name FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = $1`,
+      [table],
+    );
+    columns[table] = res.rows.map((row) => row.name);
+  }
+  return columns;
+}
+
+/** Each row as JSON, limited to the given columns, so added columns do not change the photo. */
+async function snapshot(client: PGlite, columns: Columns): Promise<Record<string, string[]>> {
+  const rows: Record<string, string[]> = {};
+  for (const [table, names] of Object.entries(columns)) {
     const res = await client.query<{ row: string }>(
-      `SELECT row_to_json(t)::text AS row FROM "${table}" t ORDER BY 1`,
+      `SELECT (SELECT jsonb_object_agg(k, v) FROM jsonb_each(to_jsonb(t)) AS e(k, v)
+               WHERE k = ANY($1::text[]))::text AS row
+       FROM "${table}" t ORDER BY 1`,
+      [names],
     );
     rows[table] = res.rows.map((r) => r.row);
   }
@@ -80,14 +99,18 @@ it('keeps every v1 row when the v2 migrations run', async () => {
   await migrate(db, { migrationsFolder: v1Migrations() });
   await db.$client.exec(V1_DATA);
   const tables = await publicTables(db.$client);
-  const before = await snapshot(db.$client, tables);
+  const columns = await columnsOf(db.$client, tables);
+  const before = await snapshot(db.$client, columns);
   expect(tables).not.toContain('app_cards');
   expect(before['audit_log']).toHaveLength(1);
 
   await runMigrations(db);
 
-  expect(await snapshot(db.$client, tables)).toEqual(before);
-  expect(await snapshot(db.$client, ['app_cards'])).toEqual({ app_cards: [] });
+  expect(await snapshot(db.$client, columns)).toEqual(before);
+  const flags = await db.$client.query('SELECT is_test, startup_only, muted_by FROM problems');
+  expect(flags.rows).toEqual([{ is_test: false, startup_only: false, muted_by: null }]);
+  expect((await db.$client.query('SELECT 1 FROM app_cards')).rows).toHaveLength(0);
   const applied = await db.$client.query('SELECT 1 FROM drizzle.__drizzle_migrations');
-  expect(applied.rows).toHaveLength(10);
+  expect((await db.$client.query('SELECT 1 FROM noise_rules')).rows).toHaveLength(0);
+  expect(applied.rows).toHaveLength(13);
 });

@@ -1,7 +1,7 @@
 import type { DemoReply } from './types.ts';
 import { asRecord } from './reply.ts';
 
-export type CodeError = 'ACTION_CODE_INVALID' | 'CONNECTION_CODE_INVALID';
+export type CodeError = 'ACTION_CODE_INVALID' | 'CONNECTION_CODE_INVALID' | 'NOISE_CODE_INVALID';
 
 /** The demo accepts any 6 digits as the fresh code; anything else is refused like the real server does. */
 export function refuseBadCode(body: unknown, error: CodeError): DemoReply | null {

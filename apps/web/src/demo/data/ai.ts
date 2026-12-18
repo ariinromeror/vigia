@@ -31,9 +31,9 @@ export interface DemoConnection {
 
 type Texts = Record<DemoLang, { simple: string; technical: string }>;
 
-const [MEMORY_ID, OOM_ID, SSH_ID] = DEMO_PROBLEM_IDS;
+const [MEMORY_ID, OOM_ID, SSH_ID, MAIL_ID, SHOP_ID, TEST_ID, STARTUP_ID, MUTED_ID] = DEMO_PROBLEM_IDS;
 
-/** Example explanations of the three demo problems, written by hand in both languages. */
+/** Example explanations of the demo problems, written by hand in both languages. */
 const TEXTS: Record<string, Texts> = {
   [MEMORY_ID]: {
     es: {
@@ -63,6 +63,56 @@ const TEXTS: Record<string, Texts> = {
     en: {
       simple: 'Someone from outside tried passwords to get in over SSH and did not get in.',
       technical: 'Likely cause: brute-force attempts against users that do not exist.',
+    },
+  },
+  [MAIL_ID]: {
+    es: {
+      simple: 'El blog intentó mandar el resumen semanal por correo y el servidor de correo no le contestó.',
+      technical: 'Causa probable: el servidor SMTP rechaza la conexión (puerto cerrado o clave caducada).',
+    },
+    en: {
+      simple: 'The blog tried to send its weekly digest by email and the mail server did not answer.',
+      technical: 'Likely cause: the SMTP server refuses the connection (closed port or expired password).',
+    },
+  },
+  [SHOP_ID]: {
+    es: {
+      simple: 'La base de datos de tienda-demo tarda varios segundos en contestar una consulta.',
+      technical: 'Causa probable: consulta sin índice sobre la tabla de pedidos.',
+    },
+    en: {
+      simple: 'The tienda-demo database takes several seconds to answer one query.',
+      technical: 'Likely cause: a query without an index on the orders table.',
+    },
+  },
+  [TEST_ID]: {
+    es: {
+      simple: 'Es una prueba de carga hecha a propósito en sample-app: no es un fallo real.',
+      technical: 'Causa probable: el script de prueba manda más peticiones de las que admite.',
+    },
+    en: {
+      simple: 'This is a load test run on purpose on sample-app: it is not a real fault.',
+      technical: 'Likely cause: the test script sends more requests than the app accepts.',
+    },
+  },
+  [STARTUP_ID]: {
+    es: {
+      simple: 'Un servicio de red tardó en estar listo cuando el servidor se encendió. Ya funciona.',
+      technical: 'Causa probable: wait-online agotó su espera antes de que la red estuviera arriba.',
+    },
+    en: {
+      simple: 'A network service was slow to get ready when the server turned on. It works now.',
+      technical: 'Likely cause: wait-online timed out before the network was up.',
+    },
+  },
+  [MUTED_ID]: {
+    es: {
+      simple: 'El blog avisa de miniaturas que faltan y las vuelve a crear solo.',
+      technical: 'Causa probable: la caché de miniaturas se vació y se reconstruye bajo demanda.',
+    },
+    en: {
+      simple: 'The blog warns about missing thumbnails and rebuilds them on its own.',
+      technical: 'Likely cause: the thumbnail cache was emptied and is rebuilt on demand.',
     },
   },
 };

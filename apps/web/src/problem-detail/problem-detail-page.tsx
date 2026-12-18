@@ -6,6 +6,7 @@ import { OccurrencesTable } from './occurrences-table.tsx';
 import { ProblemDetailHeader } from './problem-detail-header.tsx';
 import { ProblemFacts } from './problem-facts.tsx';
 import { ProblemNotFound } from './problem-not-found.tsx';
+import { ProblemScopeNote } from './problem-scope-note.tsx';
 import { useProblem } from './use-problem.ts';
 
 /** One problem: header, figures, occurrences and the private note. Only composes the parts. */
@@ -22,6 +23,7 @@ export function ProblemDetailPage() {
   return (
     <>
       <ProblemDetailHeader problem={problem} saveFailed={saveFailed} onStatus={changeStatus} />
+      <ProblemScopeNote problem={problem} />
       {noteFirst && note}
       <ProblemFacts problem={problem} />
       <div className="problem-split">

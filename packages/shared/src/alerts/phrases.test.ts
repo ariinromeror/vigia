@@ -46,4 +46,23 @@ describe('renderAlert', () => {
     const en = renderAlert(base('disk-high', { vars: { pct: 90 } }), RULES['disk-high'], 'en', 2);
     expect(en.body.endsWith(' (and 2 more times)')).toBe(true);
   });
+
+  it('web-slow names the website and the seconds in both languages', () => {
+    const input = base('web-slow', { subject: 'Shop', vars: { name: 'Shop', seconds: 3 } });
+    expect(renderAlert(input, RULES['web-slow'], 'es', 0).body).toBe(
+      'La web Shop tarda más de 3 s en responder.',
+    );
+    expect(renderAlert(input, RULES['web-slow'], 'en', 0).body).toBe(
+      'The website Shop takes more than 3 s to answer.',
+    );
+  });
+
+  it('new-device names the device and never an address', () => {
+    const input = base('new-device', { vars: { device: 'SSH (arin)' } });
+    const es = renderAlert(input, RULES['new-device'], 'es', 0).body;
+    const en = renderAlert(input, RULES['new-device'], 'en', 0).body;
+    expect(es).toBe('Entrada desde un aparato nuevo: SSH (arin).');
+    expect(en).toBe('Login from a new device: SSH (arin).');
+    expect(`${es} ${en}`).not.toMatch(/\d+\.\d+\.\d+\.\d+/);
+  });
 });

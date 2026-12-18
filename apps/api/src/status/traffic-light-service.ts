@@ -1,11 +1,12 @@
 import { computeTrafficLight, EventKind } from '@vigia/shared';
-import type { RuleInput, TrafficLight } from '@vigia/shared';
-import { activeMaintenance, getSetting, problems } from '@vigia/db';
+import type { AppInfo, RuleInput, TrafficLight } from '@vigia/shared';
+import { activeMaintenance, getSetting, problems, problemScopeWhere } from '@vigia/db';
 import type { Db } from '@vigia/db';
-import { and, desc, eq, gte } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { LatestStore } from '../ingest/latest-store.ts';
 import { queryChecksState, queryOpenOutageStart } from './checks-state.ts';
+import type { CheckState } from './checks-state.ts';
 
 export interface TrafficLightDeps {
   db: Db;
@@ -26,10 +27,9 @@ async function queryExpiry(db: Db, serverId: string): Promise<RuleInput['expiry'
   return parsed.success ? parsed.data : { certDaysLeft: null, domainDaysLeft: null };
 }
 
-const PROBLEM_WINDOW_MS = 24 * 3600_000;
-const PROBLEM_LIMIT = 50;
+const PROBLEM_LIMIT = 500;
 
-/** Open problems seen in the last 24 h, newest first. */
+/** Every open real problem, newest first. */
 async function queryOpenProblems(db: Db, serverId: string, nowMs: number): Promise<RuleInput['problems']> {
   const rows = await db
     .select()
@@ -38,7 +38,7 @@ async function queryOpenProblems(db: Db, serverId: string, nowMs: number): Promi
       and(
         eq(problems.serverId, serverId),
         eq(problems.status, 'open'),
-        gte(problems.lastSeen, new Date(nowMs - PROBLEM_WINDOW_MS)),
+        problemScopeWhere('real'),
       ),
     )
     .orderBy(desc(problems.lastSeen))
@@ -57,6 +57,12 @@ async function queryOpenProblems(db: Db, serverId: string, nowMs: number): Promi
   });
 }
 
+/** A test app's web check never changes the light. */
+function withoutTestApps(checks: CheckState[], apps: AppInfo[]): CheckState[] {
+  const tests = new Set(apps.filter((a) => a.card.kind === 'test').map((a) => a.name));
+  return checks.filter((c) => c.appName === null || !tests.has(c.appName));
+}
+
 /** Gathers host, apps, checks and outages and asks the shared rules for the light. */
 export function createTrafficLightService({ db, serverId, latest, clock }: TrafficLightDeps): TrafficLightService {
   return {
@@ -69,11 +75,12 @@ export function createTrafficLightService({ db, serverId, latest, clock }: Traff
         activeMaintenance(db, serverId, new Date(clock())),
         queryExpiry(db, serverId),
       ]);
+      const apps = latest.getApps()?.snapshot.apps ?? [];
       return computeTrafficLight({
         host: host?.status ?? null,
         hostAgeS: host ? (clock() - host.receivedAt.getTime()) / 1000 : null,
-        apps: latest.getApps()?.snapshot.apps ?? [],
-        checks,
+        apps,
+        checks: withoutTestApps(checks, apps),
         internetDownSince,
         problems: openProblems,
         maintenance: windows.map((w) => ({ scope: w.scope, endsAt: w.endsAt })),

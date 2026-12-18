@@ -4,6 +4,7 @@ import { fakeAiApi } from './support/fake-ai-api.ts';
 import { fakeSettingsApi } from './support/fake-settings-api.ts';
 
 const THEMES = ['light', 'dark'] as const;
+const SHOTS = process.env['VIGIA_SHOTS'];
 
 async function noSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(
@@ -28,7 +29,12 @@ for (const theme of THEMES) {
     await expect(page.getByRole('switch', { name: 'Resumen diario' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Mantenimiento' })).toBeVisible();
     await expect(page.getByText('Los avisos de seguridad sí llegan')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Reglas de ruido' })).toBeVisible();
+    await expect(page.getByText('WARN thumbnail * missing*')).toBeVisible();
+    await expect(page.getByText(/Ha callado 333 veces/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Aprobar seleccionadas' })).toBeDisabled();
     await noSidewaysScroll(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/settings-${theme}.png`, fullPage: true });
   });
 }
 

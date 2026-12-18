@@ -54,7 +54,7 @@ async function onWrongCode(deps: RunActionDeps, i: ActionInput, why: 'invalid' |
   // A repeated code is a double tap, not a guess: only wrong codes count towards the lock.
   if (why === 'invalid' && deps.lock.recordFailure(i.userId, deps.now())) {
     await audit(deps, i, { event: 'action.code-locked', result: 'rejected', detail: { action: i.action } });
-    await notify(deps, { rule: 'login-failed', subject: null, app: null, vars: {}, url: '/' });
+    await notify(deps, { rule: 'login-failed', subject: 'action-code', app: null, vars: {}, url: '/' });
   }
   throw new ActionError(why === 'used' ? 'ACTION_CODE_USED' : 'ACTION_CODE_INVALID', `action code is ${why}`);
 }

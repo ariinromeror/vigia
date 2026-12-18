@@ -29,6 +29,13 @@ async function save(deps: HeartbeatDeps, update: (prev: Saved) => Saved): Promis
     .onConflictDoUpdate({ target: [appSettings.serverId, appSettings.key], set: { value, updatedAt: deps.now() } });
 }
 
+/** The error name plus the network code behind it. Never the message: it can carry the secret URL. */
+function describeFailure(error: unknown): string {
+  if (!(error instanceof Error)) return 'error';
+  const code = (error.cause as { code?: unknown } | undefined)?.code;
+  return typeof code === 'string' ? `${error.name}: ${code}` : error.name;
+}
+
 /** Pings the outside monitor, but only while fresh readings prove the whole chain works. */
 export async function heartbeatOnce(deps: HeartbeatDeps): Promise<HeartbeatResult> {
   if (!deps.url) return 'off';
@@ -44,7 +51,7 @@ export async function heartbeatOnce(deps: HeartbeatDeps): Promise<HeartbeatResul
     const res = await deps.fetch(deps.url, { signal: AbortSignal.timeout(PING_TIMEOUT_MS) });
     if (!res.ok) error = `status ${String(res.status)}`;
   } catch (e) {
-    error = e instanceof Error ? e.name : 'error';
+    error = describeFailure(e);
   }
   if (error === null) {
     await save(deps, () => ({ lastOkAt: deps.now().toISOString(), lastError: null }));

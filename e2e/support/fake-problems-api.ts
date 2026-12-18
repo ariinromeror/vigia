@@ -18,7 +18,8 @@ export async function fakeProblemsApi(page: Page): Promise<void> {
     const now = Date.now();
     const parts = new URL(route.request().url()).pathname.split('/');
     if (parts.length === 3) {
-      const items = demoProblems(now);
+      const scope = new URL(route.request().url()).searchParams.get('scope') ?? 'real';
+      const items = demoProblems(now).filter((problem) => problem.scope === scope);
       return route.fulfill(json({ items, total: items.length, page: 1, pageSize: 20 }));
     }
     const id = parts[3] ?? '';

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
+import { headline } from '@vigia/shared';
 import type { RawEvent } from '@vigia/shared';
-import { fingerprintOf, headline, titleOf } from './fingerprint.ts';
+import { fingerprintOf, titleOf } from './fingerprint.ts';
 import { normalizeMessage } from './normalize.ts';
 
 function ev(message: string, over: Partial<RawEvent> = {}): RawEvent {

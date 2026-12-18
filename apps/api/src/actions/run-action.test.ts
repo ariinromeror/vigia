@@ -1,4 +1,4 @@
-import { alertOutbox, auditLog, timelineEvents } from '@vigia/db';
+import { alertOutbox, auditLog, raiseAlert, timelineEvents } from '@vigia/db';
 import { sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildActionKit } from '../../test/actions-kit.ts';
@@ -88,6 +88,14 @@ describe('runAction', () => {
     expect(await kit.db.select().from(alertOutbox)).toHaveLength(1);
     kit.clock.now += 15 * 60_000;
     expect(await run('test-app', good())).toMatchObject({ ok: true });
+  });
+
+  it('a lock-out still alerts after a failed panel login the same day', async () => {
+    kit = await buildActionKit();
+    const failedLogin = { rule: 'login-failed', subject: null, app: null, vars: {}, url: '/' } as const;
+    await raiseAlert(kit.db, kit.serverId, failedLogin, new Date(kit.clock.now - 60_000));
+    for (let i = 0; i < 5; i += 1) await codeOf(run('test-app', '000000'));
+    expect(await kit.db.select().from(alertOutbox)).toHaveLength(2);
   });
 
   it('success adds timeline action and raises action-done', async () => {

@@ -10,8 +10,33 @@ describe('problems routes', () => {
   it('the list passes the shared schema and counts the problems', async () => {
     const { call } = demoWorld();
     const body = (await call('GET', '/api/problems')).body as List;
-    expect(body.total).toBe(3);
-    expect(body.items.map((item) => ProblemSummary.safeParse(item).success)).toEqual([true, true, true]);
+    expect(body.total).toBe(5);
+    expect(body.items.every((item) => ProblemSummary.safeParse(item).success)).toBe(true);
+  });
+
+  it('the list shows one group at a time and real is the default', async () => {
+    const { call } = demoWorld();
+    for (const [scope, total] of [['real', 5], ['test', 1], ['startup', 1], ['muted', 1]] as const) {
+      const body = (await call('GET', `/api/problems?scope=${scope}`)).body as List;
+      expect(body.total, scope).toBe(total);
+      expect(body.items.every((item) => (item as { scope: string }).scope === scope), scope).toBe(true);
+    }
+    expect(((await call('GET', '/api/problems?scope=nope')).body as List).total).toBe(5);
+  });
+
+  it('real and open is the list the light counts', async () => {
+    const { call } = demoWorld();
+    expect(((await call('GET', '/api/problems?status=open')).body as List).total).toBe(3);
+  });
+
+  it('the muted problem gives its reason and goes back to real when its rule is removed', async () => {
+    const { call } = demoWorld();
+    const muted = ((await call('GET', '/api/problems?scope=muted')).body as { items: { id: string }[] }).items[0];
+    const detail = (await call('GET', `/api/problems/${muted?.id ?? ''}`)).body as { mutedReason: string | null };
+    expect(detail.mutedReason).toContain('miniaturas');
+    const rules = ((await call('GET', '/api/noise-rules')).body as { items: { id: string; status: string }[] }).items;
+    await call('DELETE', `/api/noise-rules/${rules.find((rule) => rule.status === 'active')?.id ?? ''}`);
+    expect(((await call('GET', '/api/problems?status=open')).body as List).total).toBe(4);
   });
 
   it('the list filters by status, app and text', async () => {

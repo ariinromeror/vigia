@@ -8,6 +8,7 @@ const STREAK_LOOKBACK = 1000;
 
 export interface CheckState {
   name: string;
+  appName: string | null;
   status: CheckStatus;
   /** ISO instant of the first result of the current streak with this status. */
   since: string;
@@ -16,7 +17,7 @@ export interface CheckState {
 /** For each enabled check with results: its latest status and when that status began. */
 export async function queryChecksState(db: Db, serverId: string): Promise<CheckState[]> {
   const checks = await db
-    .select({ id: webChecks.id, name: webChecks.name })
+    .select({ id: webChecks.id, name: webChecks.name, appName: webChecks.appName })
     .from(webChecks)
     .where(and(eq(webChecks.serverId, serverId), eq(webChecks.enabled, true)));
   const states: CheckState[] = [];
@@ -34,7 +35,7 @@ export async function queryChecksState(db: Db, serverId: string): Promise<CheckS
       if (row.status !== newest.status) break;
       since = row.at;
     }
-    states.push({ name: check.name, status: newest.status as CheckStatus, since: since.toISOString() });
+    states.push({ name: check.name, appName: check.appName, status: newest.status as CheckStatus, since: since.toISOString() });
   }
   return states;
 }

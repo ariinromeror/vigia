@@ -1,11 +1,14 @@
 import type { FastifyInstance, preHandlerAsyncHookHandler } from 'fastify';
 import { EventsBatch } from '@vigia/shared';
 import type { Db } from '@vigia/db';
+import { loadEventContext } from '../problems/grouping/event-context.ts';
 import { recordEvents } from '../problems/grouping/record-events.ts';
+import type { StartupAnchors } from '../problems/grouping/startup-windows.ts';
 import { eventAlerts } from '../alerts/producers/event-alerts.ts';
 import { raiseAlerts } from '../alerts/producers/raise-alerts.ts';
 import { loadRuleParams, param } from '../alerts/producers/rule-params.ts';
 import { IngestError, sendIngestError } from './errors.ts';
+import type { LatestStore } from './latest-store.ts';
 
 const BODY_LIMIT = 512 * 1024;
 
@@ -14,6 +17,8 @@ export type ChangedTopic = 'problems' | 'timeline';
 export interface EventsRouteDeps {
   db: Db;
   serverId: string;
+  latest: LatestStore;
+  anchors: StartupAnchors;
   now: () => number;
   preHandler: preHandlerAsyncHookHandler;
   /** Called after a batch changed problems or the timeline (the change hub plugs in here). */
@@ -36,12 +41,14 @@ export function registerEventsRoute(scope: FastifyInstance, deps: EventsRouteDep
           return {};
         },
       );
+      const context = await loadEventContext(deps, request.log);
       const result = await recordEvents(
         deps.db,
         deps.serverId,
         parsed.data.events,
         now,
         param(rules, 'ssh-failed', 'windowMin'),
+        context,
       );
       await raiseAlerts(deps.db, deps.serverId, eventAlerts(result, rules), now, request.log);
       if (result.changedProblemIds.length > 0) deps.onChanged?.('problems');

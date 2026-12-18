@@ -12,6 +12,7 @@ function problem(patch: Partial<ProblemSummary>): ProblemSummary {
     subject: null,
     apps: [],
     status: 'open',
+    scope: 'real',
     count: 1,
     firstSeen: '2030-01-01T00:00:00.000Z',
     lastSeen: '2030-01-01T00:00:00.000Z',

@@ -69,6 +69,19 @@ describe('apiFetch action codes', () => {
     expect(navigate).not.toHaveBeenCalled();
     expect(clearSession).not.toHaveBeenCalled();
   });
+
+  it('a wrong noise-rule code keeps its name and does not expire the session', async () => {
+    setCsrfToken('tok');
+    mockApi({
+      'POST /api/noise-rules/approve': () => ({ status: 401, body: { error: 'NOISE_CODE_INVALID' } }),
+    });
+    const error = await apiFetch('/api/noise-rules/approve', { method: 'POST', body: '{}' }).catch(
+      (e: unknown) => e,
+    );
+    expect((error as ApiRequestError).code).toBe('NOISE_CODE_INVALID');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(clearSession).not.toHaveBeenCalled();
+  });
 });
 
 describe('apiFetch requests', () => {

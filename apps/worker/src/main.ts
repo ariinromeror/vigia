@@ -56,7 +56,6 @@ async function main(): Promise<void> {
         serverId: server.id,
         now: now(),
         domain,
-        caddyHost: 'caddy',
         fetchFn: fetch,
         log,
       });

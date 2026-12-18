@@ -1,3 +1,4 @@
+import os from 'node:os';
 import fastifyCookie from '@fastify/cookie';
 import fastifyRateLimit from '@fastify/rate-limit';
 import fastifyWebsocket from '@fastify/websocket';
@@ -17,7 +18,10 @@ import { httpProbe } from './connections/test-connection.ts';
 import type { ConnectionProbe } from './connections/test-connection.ts';
 import { registerChecksRoutes } from './checks/checks-routes.ts';
 import { registerUptimeRoute } from './checks/uptime-route.ts';
+import { registerNoiseRoutes } from './noise/noise-routes.ts';
 import { registerNotesRoutes } from './problems/notes/notes-routes.ts';
+import { startupAnchorsNow } from './problems/grouping/startup-windows.ts';
+import type { StartupAnchors } from './problems/grouping/startup-windows.ts';
 import { registerProblemsRoutes } from './problems/problems-routes.ts';
 import { registerAiSettingsRoutes } from './problems/ai-settings-routes.ts';
 import { registerExplainRoutes } from './problems/explain-routes.ts';
@@ -49,6 +53,8 @@ import { registerWeb } from './web/serve-web.ts';
 export interface ServerOptions {
   /** Test hook: how a saved AI key is checked against its provider. */
   probe?: ConnectionProbe;
+  /** Test hook: when the server booted and Vigía started. Default: measured once, now. */
+  startupAnchors?: StartupAnchors;
 }
 
 export async function buildServer(
@@ -71,6 +77,7 @@ export async function buildServer(
   const latest = createLatestStore(clock);
   app.decorate('latest', latest);
   const serverId = await ensureServer(db, DEFAULT_SERVER_NAME);
+  const anchors = options.startupAnchors ?? startupAnchorsNow(clock(), os.uptime());
   const aggregator = createMinuteAggregator(db, serverId);
   // Writes the minute still open when the API shuts down.
   app.addHook('onClose', async () => {
@@ -105,6 +112,7 @@ export async function buildServer(
   registerTrafficLightRoute(app, trafficLight);
   const hub = createChangeHub();
   registerProblemsRoutes(app, { db, serverId, clock, onChanged: hub.notify });
+  registerNoiseRoutes(app, { db, serverId, config, clock, lock, onChanged: hub.notify });
   registerNotesRoutes(app, { db, serverId, clock });
   registerExplainRoutes(app, { db, serverId, clock });
   registerAiSettingsRoutes(app, { db, serverId, clock });
@@ -119,6 +127,7 @@ export async function buildServer(
       secret: config.gatekeeperSecret,
       gatekeeperIp: config.gatekeeperIp,
       latest,
+      anchors,
       aggregator,
       cards: createAppCardSync(db, serverId, clock),
       db,

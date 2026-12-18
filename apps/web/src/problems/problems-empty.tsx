@@ -66,6 +66,13 @@ export function ProblemsEmpty({
 }) {
   const { t } = useTranslation();
   const filtered = Boolean(filters.q || filters.app || filters.source || filters.status);
+  const scope = filters.scope ?? 'real';
+  if (!filtered && scope !== 'real')
+    return (
+      <StateRow icon="ok">
+        <p className="state-title">{t(`problems.empty.scope.${scope}`)}</p>
+      </StateRow>
+    );
   if (!filtered)
     return (
       <StateRow icon="ok">

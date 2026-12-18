@@ -73,6 +73,16 @@ describe('heartbeat', () => {
     expect(JSON.stringify(value)).not.toContain('secret-token');
   });
 
+  it('a network failure names its cause', async () => {
+    const { run, saved } = await setup(1);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const cause = { code: 'ENOTFOUND', hostname: 'hc.example' };
+    expect(await run(URL_, fail(new TypeError(`fetch failed ${URL_}`, { cause })))).toBe('failed');
+    expect(log).toHaveBeenCalledWith('worker: HEARTBEAT_FAILED (TypeError: ENOTFOUND)');
+    expect(await saved()).toEqual({ lastOkAt: null, lastError: 'TypeError: ENOTFOUND' });
+    log.mockRestore();
+  });
+
   it('a failure keeps the previous lastOkAt', async () => {
     const { run, saved } = await setup(1);
     await run(URL_, reply(200));

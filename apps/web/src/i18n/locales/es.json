@@ -61,7 +61,8 @@
     },
     "summary": {
       "title": "Resumen de hoy",
-      "foot": "Resumen de la IA ({{provider}}), día {{day}}."
+      "foot": "Resumen de la IA ({{provider}}), día {{day}}.",
+      "access": "Entradas en 24 h: panel {{panelOk}} ({{panelFailed}} fallidas) · SSH {{sshOk}} ({{sshFailed}} fallidas)"
     }
   },
   "server": {
@@ -347,7 +348,10 @@
       "CONNECTION_CODE_INVALID": "El código no es correcto. Mira el nuevo en tu app de códigos.",
       "CONNECTION_CODE_USED": "Ese código ya se usó. Espera al siguiente.",
       "CONNECTION_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos.",
-      "CONNECTION_KEY_INVALID": "La clave no tiene el formato correcto. Revisa que la has pegado entera."
+      "CONNECTION_KEY_INVALID": "La clave no tiene el formato correcto. Revisa que la has pegado entera.",
+      "NOISE_CODE_INVALID": "El código no es correcto. Mira el nuevo en tu app de códigos.",
+      "NOISE_CODE_USED": "Ese código ya se usó. Espera al siguiente.",
+      "NOISE_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos."
     }
   },
   "appDetail": {
@@ -683,7 +687,12 @@
         "title": "Ningún problema coincide con los filtros",
         "text": "Prueba con otras palabras o quita algún filtro."
       },
-      "clear": "Quitar los filtros"
+      "clear": "Quitar los filtros",
+      "scope": {
+        "test": "No hay problemas en este grupo.",
+        "startup": "No hay problemas en este grupo.",
+        "muted": "No hay problemas en este grupo."
+      }
     },
     "heading": "Problemas",
     "title": {
@@ -693,7 +702,19 @@
       "diskError": "Error del disco"
     },
     "rowSub_one": "{{apps}}. {{count}} vez, la última {{last}}",
-    "rowSub_other": "{{apps}}. {{count}} veces, la última {{last}}"
+    "rowSub_other": "{{apps}}. {{count}} veces, la última {{last}}",
+    "scope": {
+      "label": "Mostrar",
+      "real": "Reales",
+      "test": "De prueba",
+      "startup": "Del arranque",
+      "muted": "Callados"
+    },
+    "tag": {
+      "test": "prueba",
+      "startup": "arranque",
+      "muted": "callado"
+    }
   },
   "problemDetail": {
     "sentence": {
@@ -765,6 +786,12 @@
         "medium": "media",
         "low": "baja"
       }
+    },
+    "scope": {
+      "muted": "Callado por una regla de ruido: {{reason}}",
+      "test": "Viene de una app de prueba: no cuenta ni avisa.",
+      "startup": "Solo se ha visto al arrancar: si se repite después, contará.",
+      "mutedLink": "Ver las reglas en Ajustes"
     }
   },
   "settings": {
@@ -784,7 +811,14 @@
       "addedOn": "Activado el {{date}}",
       "lastFailed": "El último envío falló",
       "lastSent": "Último envío {{ago}}",
-      "neverSent": "Sin envíos todavía"
+      "neverSent": "Sin envíos todavía",
+      "remove": "Quitar",
+      "removeNamed": "Quitar {{label}}",
+      "removeTitle": "Quitar este móvil",
+      "removeConfirm": "¿Quitar el {{label}} añadido el {{date}}? Dejará de recibir avisos.",
+      "removeFailed": "No se pudo quitar. Inténtalo otra vez.",
+      "removing": "Quitando…",
+      "cancel": "Cancelar"
     },
     "push": {
       "needsInstall": "Para recibir avisos, añade Vigía a la pantalla de inicio: Compartir → Añadir a pantalla de inicio, y ábrela desde allí.",
@@ -865,6 +899,31 @@
         "about": "Opcional: respaldo si Groq falla, con tope de 5 € al mes.",
         "hint": "Empieza por sk-ant-. Se crea en la consola de Anthropic."
       }
+    },
+    "noise": {
+      "heading": "Reglas de ruido",
+      "intro": "Reglas que callan errores repetidos. Claude las propone y no valen hasta que las apruebas con tu código.",
+      "pending": "Por aprobar",
+      "active": "Activas",
+      "approve": "Aprobar seleccionadas",
+      "reject": "Rechazar",
+      "remove": "Quitar",
+      "select": "Elegir la regla de {{subject}}",
+      "muted_one": "Ha callado {{count}} vez · última {{ago}}",
+      "muted_other": "Ha callado {{count}} veces · última {{ago}}",
+      "mutedNone": "Aún no ha callado nada",
+      "problems_one": "{{count}} problema callado",
+      "problems_other": "{{count}} problemas callados",
+      "empty": "No hay reglas de ruido. Claude las propone cuando ve ruido y tú las apruebas aquí con tu código.",
+      "removeTitle": "Quitar la regla",
+      "removeConfirm": "¿Quitar la regla «{{pattern}}»? Lo que callaba volverá a contar.",
+      "removing": "Quitando…",
+      "cancel": "Cancelar",
+      "approveTitle_one": "Aprobar {{count}} regla",
+      "approveTitle_other": "Aprobar {{count}} reglas",
+      "approveText": "Lo que digan esas reglas dejará de contar y de avisar. Nunca se callan los fallos de disco, memoria, temperatura, accesos ni copias.",
+      "failed": "No se ha podido hacer. Prueba otra vez en un momento.",
+      "retry": "Reintentar"
     }
   },
   "alerts": {
@@ -910,6 +969,10 @@
       "app-down": {
         "title": "App caída o en bucle",
         "text": "Avisa si una app deja de responder o se reinicia una y otra vez."
+      },
+      "web-slow": {
+        "title": "Web lenta",
+        "text": "Avisa si una web tarda más de lo indicado en varias comprobaciones seguidas."
       },
       "problem-new": {
         "title": "Problema nuevo",
@@ -963,6 +1026,10 @@
         "title": "Entradas por SSH fallidas",
         "text": "Avisa si fallan varias entradas seguidas al servidor."
       },
+      "new-device": {
+        "title": "Aparato nuevo",
+        "text": "Suena la primera vez que entra un aparato que Vigía no conoce, por el panel o por SSH."
+      },
       "tailscale-device": {
         "title": "Aparato nuevo en Tailscale",
         "text": "Avisa cuando un aparato nuevo se une a tu red privada."
@@ -993,6 +1060,7 @@
       "forMin": "Durante",
       "windowMin": "En",
       "loopWindowMin": "En",
+      "limitS": "Más de",
       "limit": "Límite",
       "loopRestarts": "Bucle si se reinicia",
       "certDays": "Certificado, avisar con",
@@ -1009,6 +1077,7 @@
       "forMin": "min",
       "windowMin": "min",
       "loopWindowMin": "min",
+      "limitS": "s",
       "limit": "fallos",
       "loopRestarts": "veces",
       "certDays": "días antes",
@@ -1181,7 +1250,13 @@
         "saved": "Guardó la dirección del vigilante externo",
         "removed": "Quitó la dirección del vigilante externo"
       },
-      "problem": "Marcó como {{status}} «{{title}}»"
+      "problem": "Marcó como {{status}} «{{title}}»",
+      "noise": {
+        "proposed": "Regla de ruido propuesta",
+        "approved": "Regla de ruido aprobada",
+        "rejected": "Regla de ruido rechazada",
+        "removed": "Regla de ruido quitada"
+      }
     }
   },
   "backups": {

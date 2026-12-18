@@ -33,7 +33,7 @@ function sshEvent(id: string, kind: 'ssh-login' | 'ssh-failed') {
 it('successful login raises panel-login', async () => {
   const res = await login(t, {}, { origin: ORIGIN, 'user-agent': IPHONE });
   expect(res.statusCode).toBe(200);
-  const rows = await outbox();
+  const rows = (await outbox()).filter((r) => r.ruleId === 'panel-login');
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ ruleId: 'panel-login', url: '/' });
   expect(rows[0]?.body).toContain('iPhone');
@@ -60,7 +60,7 @@ it('4 failures do not', async () => {
 it('ssh login raises ssh-login with user', async () => {
   const res = await signedPost(t, EVENTS, { events: [sshEvent('l1', 'ssh-login')] });
   expect(res.statusCode).toBe(204);
-  const rows = await outbox();
+  const rows = (await outbox()).filter((r) => r.ruleId === 'ssh-login');
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({ ruleId: 'ssh-login' });
   expect(rows[0]?.body).toContain('alice');

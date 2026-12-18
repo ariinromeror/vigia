@@ -71,6 +71,27 @@
       "when": 1797525274748,
       "tag": "0009_app_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797550189762,
+      "tag": "0010_problem_flags",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797620135500,
+      "tag": "0011_noise_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797623997056,
+      "tag": "0012_panel_devices",
+      "breakpoints": true
     }
   ]
 }

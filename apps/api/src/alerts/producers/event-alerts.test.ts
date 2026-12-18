@@ -11,7 +11,11 @@ const none: EventAlertSource = {
 
 it('a new or reopened problem becomes problem-new with its link', () => {
   const alerts = eventAlerts(
-    { ...none, newProblems: [{ id: 'p1', title: 't', app: 'web' }], reopened: [{ id: 'p2', title: 't', app: null }] },
+    {
+      ...none,
+      newProblems: [{ id: 'p1', title: 't', app: 'web', kind: 'app-error' }],
+      reopened: [{ id: 'p2', title: 't', app: null, kind: 'app-error' }],
+    },
     {},
   );
   expect(alerts).toEqual([
@@ -26,7 +30,33 @@ it('ssh failures under the limit raise nothing, at the limit raise ssh-failed', 
 });
 
 it('an ssh login carries only the user', () => {
-  expect(eventAlerts({ ...none, sshLogins: [{ user: 'alice' }] }, {})).toEqual([
+  expect(eventAlerts({ ...none, sshLogins: [{ user: 'alice', newDevice: false }] }, {})).toEqual([
     { rule: 'ssh-login', subject: null, app: null, vars: { user: 'alice' }, url: '/timeline' },
   ]);
+});
+
+it('a login from an address never seen rings new-device with the user and no address', () => {
+  const alerts = eventAlerts({ ...none, sshLogins: [{ user: 'alice', newDevice: true }] }, {});
+  expect(alerts).toEqual([
+    { rule: 'ssh-login', subject: null, app: null, vars: { user: 'alice' }, url: '/timeline' },
+    {
+      rule: 'new-device',
+      subject: 'ssh:alice',
+      app: null,
+      vars: { device: 'SSH (alice)' },
+      url: '/timeline',
+    },
+  ]);
+});
+
+it('a new ssh-failed problem does not send problem-new', () => {
+  const alerts = eventAlerts(
+    {
+      ...none,
+      newProblems: [{ id: 'p1', title: 'ssh', app: null, kind: 'ssh-failed' }],
+      reopened: [{ id: 'p2', title: 'ssh', app: null, kind: 'ssh-failed' }],
+    },
+    {},
+  );
+  expect(alerts).toEqual([]);
 });

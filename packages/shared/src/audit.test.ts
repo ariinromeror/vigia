@@ -9,6 +9,12 @@ describe('audit', () => {
     expect(Object.keys(AUDIT_KIND_OF)).toHaveLength(AuditEvent.options.length);
   });
 
+  it('the noise rule events are settings', () => {
+    for (const event of ['noise.proposed', 'noise.approved', 'noise.rejected', 'noise.removed'] as const) {
+      expect(AUDIT_KIND_OF[event]).toBe('settings');
+    }
+  });
+
   it('bad range is invalid', () => {
     expect(AuditQuerySchema.safeParse({ range: '1y' }).success).toBe(false);
   });

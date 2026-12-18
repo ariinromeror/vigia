@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { alertOutbox, alertState, closeDb, createDb, runMigrations, servers, webChecks } from '@vigia/db';
+import { alertOutbox, alertState, appCards, closeDb, createDb, runMigrations, servers, webChecks } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { runCheck } from './run-check.ts';
 
@@ -56,6 +56,13 @@ describe('runCheck alerts', () => {
     expect(rows[0]).toMatchObject({ ruleId: 'app-down', url: '/apps/shop', tag: 'app-down:Shop' });
     const [state] = await db.select().from(alertState);
     expect(state?.silencedCount).toBe(2);
+  });
+
+  it('a down check of a test app does not alert', async () => {
+    await db.insert(appCards).values({ serverId, appName: 'shop', kind: 'test' });
+    const check = await makeCheck('shop');
+    await run(check, '/bad');
+    expect(await db.select().from(alertOutbox)).toHaveLength(0);
   });
 
   it('a check without an app links to the home page', async () => {

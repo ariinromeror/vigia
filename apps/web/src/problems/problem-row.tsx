@@ -35,6 +35,9 @@ export function ProblemRow({ problem }: { problem: ProblemSummary }) {
           icon={badge.icon}
           label={t(`problems.status.${problem.status}`)}
         />
+        {problem.scope !== 'real' && (
+          <StatusBadge tone="none" icon="info" label={t(`problems.tag.${problem.scope}`)} />
+        )}
       </td>
       <td className="num mono col-opt">{problem.count}</td>
       <td className="col-opt">{last}</td>

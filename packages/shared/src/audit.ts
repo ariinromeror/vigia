@@ -28,6 +28,10 @@ export const AuditEvent = z.enum([
   'connection.test',
   'heartbeat.saved',
   'heartbeat.removed',
+  'noise.proposed',
+  'noise.approved',
+  'noise.rejected',
+  'noise.removed',
 ]);
 export type AuditEvent = z.infer<typeof AuditEvent>;
 
@@ -57,6 +61,10 @@ export const AUDIT_KIND_OF: Record<AuditEvent, AuditKind> = {
   'connection.test': 'settings',
   'heartbeat.saved': 'settings',
   'heartbeat.removed': 'settings',
+  'noise.proposed': 'settings',
+  'noise.approved': 'settings',
+  'noise.rejected': 'settings',
+  'noise.removed': 'settings',
 };
 
 export const AuditResult = z.enum(['ok', 'rejected', 'failed', 'pending']);

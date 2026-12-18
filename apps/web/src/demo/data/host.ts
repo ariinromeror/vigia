@@ -81,4 +81,8 @@ export function demoHostHistory(range: DemoHostRange, now: number): DemoHostHist
   return { range, bucketS, points };
 }
 
-export const demoTrafficLight = (): TrafficLight => ({ level: 'green', reasons: [] });
+/** Green with no reasons, or yellow with "N unresolved problems" like the real light. */
+export const demoTrafficLight = (openProblems = 0): TrafficLight =>
+  openProblems === 0
+    ? { level: 'green', reasons: [] }
+    : { level: 'yellow', reasons: [{ code: 'problems-open', value: openProblems }] };

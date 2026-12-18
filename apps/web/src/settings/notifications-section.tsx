@@ -49,7 +49,7 @@ export function NotificationsSection() {
         <div className="set-row">
           <span className="set-row-text">
             <span className="set-row-title">{t('settings.devices.title')}</span>
-            {devices && <DevicesList devices={devices} />}
+            {devices && <DevicesList devices={devices} onRemoved={reload} />}
             <PushGuide
               status={push.status}
               onActivated={() => {

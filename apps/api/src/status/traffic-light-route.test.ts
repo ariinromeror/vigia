@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { checkResults, internetOutages, problems, servers, setSetting, webChecks } from '@vigia/db';
+import { checkResults, internetOutages, noiseRules, problems, servers, setSetting, webChecks } from '@vigia/db';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost, validApps, validHost } from '../../test/ingest.ts';
@@ -94,15 +94,57 @@ describe('GET /api/status/traffic-light', () => {
     expect(body.reasons).toMatchObject([{ code: 'problem-critical', subject: 'blog' }]);
   });
 
-  it('traffic light route counts open problems and ignores resolved or old ones', async () => {
+  it('traffic light route counts open problems and ignores resolved ones', async () => {
     await signedPost(t, '/api/internal/ingest/host', validHost);
     await insertProblem('app-error', 5, { apps: ['web'] });
     await insertProblem('ssh-failed', 30);
     await insertProblem('app-error', 10, { status: 'resolved' });
-    await insertProblem('app-error', 25 * 60);
     const body = (await get()).json<Body>();
     expect(body.level).toBe('yellow');
     expect(body.reasons).toEqual([{ code: 'problems-open', value: 2 }]);
+  });
+
+  it('an open real problem from 3 days ago counts', async () => {
+    await signedPost(t, '/api/internal/ingest/host', validHost);
+    await insertProblem('app-error', 3 * 24 * 60);
+    expect((await get()).json<Body>().reasons).toEqual([{ code: 'problems-open', value: 1 }]);
+  });
+
+  it('test, startup and muted problems do not change the light', async () => {
+    await signedPost(t, '/api/internal/ingest/host', validHost);
+    await insertProblem('app-error', 1, { isTest: true });
+    await insertProblem('app-error', 2, { startupOnly: true });
+    const [rule] = await t.db
+      .insert(noiseRules)
+      .values({ serverId, source: 'container', subject: 'web', pattern: '*', reason: 'test', proposedBy: 'test' })
+      .returning();
+    await insertProblem('app-error', 3, { mutedBy: rule?.id ?? null });
+    expect((await get()).json<Body>()).toEqual({ level: 'green', reasons: [] });
+  });
+
+  it('a down check of a test app does not change the light', async () => {
+    await signedPost(t, '/api/internal/ingest/host', validHost);
+    const card = { name: null, aboutEs: null, aboutEn: null, kind: 'test', group: null, repo: null };
+    const sample = {
+      name: 'sample',
+      image: 'img',
+      state: 'running',
+      health: 'none',
+      manageable: true,
+      restartCount: 0,
+      startedAt: null,
+      cpuPct: null,
+      memBytes: null,
+      card,
+    };
+    await signedPost(t, '/api/internal/ingest/apps', { ...validApps, apps: [sample] });
+    const [check] = await t.db
+      .insert(webChecks)
+      .values({ serverId, name: 'sample web', url: 'https://s.example.com', kind: 'container', appName: 'sample', intervalS: 60, timeoutS: 10 })
+      .returning();
+    if (!check) throw new Error('test: check not inserted');
+    await t.db.insert(checkResults).values({ checkId: check.id, at: new Date(t.clock.now - 1000), status: 'down' });
+    expect((await get()).json<Body>()).toEqual({ level: 'green', reasons: [] });
   });
 
   it('traffic light route is yellow when the worker saved a certificate near expiry', async () => {

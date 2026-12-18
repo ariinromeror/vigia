@@ -20,3 +20,4 @@
 .status-text--warn .icon { color: var(--color-warn); }
 .status-text--bad .icon { color: var(--color-bad); }
 .status-text--none .icon { color: var(--color-text-muted); }
+.badge + .badge { margin-left: var(--space-1); }

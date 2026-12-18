@@ -1,6 +1,7 @@
 import type {
   AlertRuleConfig,
   MaintenanceWindow,
+  NoiseRuleView,
   NotifySettings,
   ProblemDetail,
   ProblemNote,
@@ -24,6 +25,7 @@ export interface DemoState {
   alertRules: AlertRuleConfig[];
   checks: WebCheck[];
   maintenance: MaintenanceWindow[];
+  noiseRules: NoiseRuleView[];
   notify: NotifySettings;
   ai: { language: DemoLang; summary: boolean };
   connections: DemoConnection[];

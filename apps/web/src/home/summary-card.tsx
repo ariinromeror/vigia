@@ -26,6 +26,9 @@ export function SummaryCard() {
         {t('home.summary.title')}
       </h2>
       <p>{settings.latest.text}</p>
+      {settings.latest.access && (
+        <p className="meta">{t('home.summary.access', settings.latest.access)}</p>
+      )}
       <p className="meta">
         {t('home.summary.foot', { provider: settings.latest.provider, day: settings.latest.day })}
       </p>

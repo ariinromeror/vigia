@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { noiseRules } from '@vigia/db';
 import { buildProblemsKit } from '../../test/problems-kit.ts';
 import type { ProblemsKit } from '../../test/problems-kit.ts';
 import { ORIGIN } from '../../test/app.ts';
@@ -20,6 +21,40 @@ describe('problems routes', () => {
     await k.t.close();
   });
   const list = async (qs = ''): Promise<Page> => (await k.send('GET', `/api/problems${qs}`)).json<Page>();
+
+  const seedOnePerScope = async () => {
+    const [rule] = await k.t.db
+      .insert(noiseRules)
+      .values({ serverId: k.serverId, source: 'container', subject: 'web', pattern: '*', reason: 'known noise', proposedBy: 'test' })
+      .returning();
+    return seedScopes(rule?.id ?? null);
+  };
+  const seedScopes = async (ruleId: string | null) => ({
+    real: await k.seed({ title: 'real' }),
+    test: await k.seed({ title: 'test', isTest: true }),
+    startup: await k.seed({ title: 'startup', startupOnly: true }),
+    muted: await k.seed({ title: 'muted', mutedBy: ruleId }),
+  });
+
+  it('the list shows real problems by default', async () => {
+    const ids = await seedOnePerScope();
+    const byDefault = await list();
+    expect(byDefault.items.map((p) => p.id)).toStrictEqual([ids.real]);
+    expect(byDefault.total).toBe(1);
+    expect((await list('?scope=test')).items.map((p) => p.id)).toStrictEqual([ids.test]);
+  });
+
+  it('a problem says its scope', async () => {
+    const ids = await seedOnePerScope();
+    for (const [scope, id] of Object.entries(ids)) {
+      const res = await k.send('GET', `/api/problems/${id}`);
+      expect(res.json()).toMatchObject({
+        scope,
+        mutedReason: scope === 'muted' ? 'known noise' : null,
+      });
+      expect((await list(`?scope=${scope}`)).items).toMatchObject([{ id, scope }]);
+    }
+  });
 
   it('filters by app, source, status and dates', async () => {
     const a = await k.seed({ title: 'A', apps: ['web'], lastSeen: new Date('2026-12-05T00:00:00Z') });
