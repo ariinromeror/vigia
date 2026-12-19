@@ -4,6 +4,8 @@ import { fakeHostApi } from './support/fake-host-api.ts';
 
 async function openMenuIfClosed(page: Page) {
   const open = page.getByRole('button', { name: 'Abrir menú' });
+  // Wait for the page to show either the button (phone) or the menu itself (desktop) before deciding.
+  await open.or(page.locator('#menu')).first().waitFor();
   if (await open.isVisible()) await open.click();
 }
 
