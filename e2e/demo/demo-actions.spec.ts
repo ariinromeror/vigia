@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signOut } from './support/demo-session.ts';
 import { languageOf, text } from './support/demo-texts.ts';
 
 test('restart with any 6 digits shows success', async ({ page }, info) => {
@@ -46,4 +47,32 @@ test('lang in the address wins over the browser language', async ({ page }, info
   const other = languageOf(info) === 'es' ? 'en' : 'es';
   await page.goto(`/?lang=${other}`);
   await expect(page.locator('html')).toHaveAttribute('lang', other);
+});
+
+test('the face button signs in at once, with no device asked', async ({ page }, info) => {
+  test.skip(!['mobile-es', 'desktop-en'].includes(info.project.name), 'one phone and one desktop run is enough');
+  const language = languageOf(info);
+  await page.goto('/');
+  await signOut(page, language);
+  await page.locator('[data-face]').click();
+  await expect(page.locator('h1').first()).toBeAttached();
+  await expect(page.locator('[data-face]')).toHaveCount(0);
+});
+
+test('adding a device with any 6 digits lists it, and removing it takes it away', async ({ page }, info) => {
+  test.skip(!['mobile-es', 'desktop-en'].includes(info.project.name), 'one phone and one desktop run is enough');
+  const language = languageOf(info);
+  await page.goto('/settings');
+  const section = page.getByRole('region', { name: text(language, 'settings.access.title') });
+  await expect(section.getByRole('list')).toContainText('iPhone');
+  await section.getByRole('button', { name: text(language, 'settings.access.add'), exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel(text(language, 'actions.codeLabel')).fill('123456');
+  await dialog.getByRole('button', { name: text(language, 'settings.access.add'), exact: true }).click();
+  await page.getByRole('button', { name: text(language, 'settings.access.use') }).click();
+  await expect(section.getByRole('listitem')).toHaveCount(2);
+  const added = section.getByRole('listitem').nth(1);
+  await added.getByRole('button').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: text(language, 'settings.devices.remove'), exact: true }).click();
+  await expect(section.getByRole('listitem')).toHaveCount(1);
 });

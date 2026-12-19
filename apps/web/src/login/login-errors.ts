@@ -4,6 +4,8 @@ export type LoginFailure =
   | { kind: 'invalid' }
   | { kind: 'locked'; minutes: number }
   | { kind: 'rate-limited' }
+  | { kind: 'passkey' }
+  | { kind: 'passkey-unknown' }
   | { kind: 'generic' };
 
 /** Turns whatever the login call threw into one of the cases the page knows how to explain. */

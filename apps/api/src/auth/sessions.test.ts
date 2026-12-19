@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildTestApp, login, sessionCookie } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { sessions } from '@vigia/db';
-import { hashToken, isSessionAlive } from './sessions.ts';
+import { isSessionAlive } from './session-lifetime.ts';
+import { hashToken } from './sessions.ts';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -12,11 +13,11 @@ describe('isSessionAlive', () => {
   const far = new Date(1_000_000 + 12 * HOUR);
 
   it('is false at exactly 30 minutes idle', () => {
-    expect(isSessionAlive({ lastSeenAt: base, expiresAt: far }, 1_000_000 + 30 * MIN)).toBe(false);
+    expect(isSessionAlive({ kind: 'password', lastSeenAt: base, expiresAt: far }, 1_000_000 + 30 * MIN)).toBe(false);
   });
 
   it('is true just under 30 minutes idle', () => {
-    expect(isSessionAlive({ lastSeenAt: base, expiresAt: far }, 1_000_000 + 30 * MIN - 1)).toBe(
+    expect(isSessionAlive({ kind: 'password', lastSeenAt: base, expiresAt: far }, 1_000_000 + 30 * MIN - 1)).toBe(
       true,
     );
   });

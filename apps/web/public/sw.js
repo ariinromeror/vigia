@@ -7,6 +7,17 @@ function safeUrl(url) {
   return '/';
 }
 
+// The number on the app icon. A refusal or a missing feature must never stop the notice.
+function setBadge(count) {
+  try {
+    var nav = self.navigator;
+    if (typeof count !== 'number' || !nav) return Promise.resolve();
+    if (count > 0 && nav.setAppBadge) return nav.setAppBadge(count).catch(function () {});
+    if (count === 0 && nav.clearAppBadge) return nav.clearAppBadge().catch(function () {});
+  } catch (e) {}
+  return Promise.resolve();
+}
+
 self.addEventListener('push', function (event) {
   var payload;
   try {
@@ -15,11 +26,14 @@ self.addEventListener('push', function (event) {
     payload = {};
   }
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'Vigía', {
-      body: payload.body || '',
-      tag: payload.tag,
-      data: { url: safeUrl(payload.url) },
-    }),
+    Promise.all([
+      self.registration.showNotification(payload.title || 'Vigía', {
+        body: payload.body || '',
+        tag: payload.tag,
+        data: { url: safeUrl(payload.url) },
+      }),
+      setBadge(payload.badge),
+    ]),
   );
 });
 

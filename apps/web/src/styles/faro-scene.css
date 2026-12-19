@@ -1,0 +1,143 @@
+/* Vigía web: the lighthouse scene, the hills and the page layout of the sign-in screen (DESIGN.md §15). */
+.faro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--faro-sky);
+  color: var(--faro-text);
+  font: 16px/1.5 system-ui, Ubuntu, sans-serif;
+}
+.faro button,
+.faro input { font: inherit; color: inherit; }
+.faro button { cursor: pointer; touch-action: manipulation; }
+.faro :focus-visible { outline: 3px solid var(--faro-focus); outline-offset: 3px; }
+
+.faro-scene { position: relative; flex: 1; min-height: 250px; }
+.faro-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  padding: 12px 20px;
+  color: var(--faro-onsky);
+  pointer-events: none;
+}
+.faro-hint {
+  max-width: 17ch;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  transition: opacity 0.4s;
+}
+.faro-hint--gone { opacity: 0; }
+.faro-lang {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.faro-sea {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: calc(27% + 60px);
+  bottom: -60px;
+  background: linear-gradient(var(--faro-sea) 0 45%, var(--faro-sea2) 45%);
+}
+.faro-stars {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 340px;
+  fill: #dfe9ec;
+  transition: opacity 0.9s;
+}
+:root[data-theme='light'] .faro-stars { opacity: 0; }
+
+.faro-far,
+.faro-near {
+  position: absolute;
+  right: 6%;
+  bottom: -18px;
+  width: 44%;
+  height: calc(100% - 46px);
+  max-height: 400px;
+  overflow: visible;
+}
+.faro-far { z-index: 0; }
+.faro-near { z-index: 3; }
+.faro-ray {
+  fill: var(--faro-beam);
+  transform-box: view-box;
+  animation: faro-open 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes faro-open {
+  from { transform: scaleY(0.05); opacity: 0; }
+}
+
+.faro-land {
+  position: relative;
+  z-index: 2;
+  padding: 64px 24px 28px;
+  background: linear-gradient(transparent 55px, var(--faro-land) 55px);
+}
+.faro-ground { position: absolute; z-index: -1; inset: 0; width: 100%; height: 56px; }
+.faro-wide { display: none; }
+
+@media (min-width: 768px) {
+  .faro { display: block; min-height: max(100dvh, 700px); }
+  .faro-scene { position: absolute; inset: 0; }
+  .faro-sea { height: 38%; bottom: 0; }
+  .faro-far,
+  .faro-near { right: auto; left: 56%; bottom: 33%; width: 26%; height: 56%; max-height: none; }
+  .faro-land {
+    display: flex;
+    align-items: end;
+    min-height: max(100dvh, 700px);
+    padding: 96px 0 48px clamp(32px, 7vw, 120px);
+    background: none;
+  }
+  .faro-tallland { display: none; }
+  .faro-land .faro-wide { display: block; height: 100%; }
+}
+/* Vigía web: the lamp is the theme switch, with its flicker and turning beam (DESIGN.md §15). */
+.faro-lamp { cursor: pointer; outline: none; }
+.faro .faro-lamp:focus-visible { outline: none; }
+.faro-hit { fill: transparent; }
+.faro-glass { fill: var(--faro-lamp); }
+.faro-ring { fill: none; stroke: transparent; stroke-width: 3; }
+.faro-lamp:focus-visible .faro-ring { stroke: var(--faro-focus); }
+@media (hover: hover) {
+  .faro-lamp:hover .faro-ring { stroke: var(--faro-focus); }
+}
+.faro-moving .faro-ray { animation: faro-turn 1s ease-in-out; }
+.faro-moving .faro-glass { animation: faro-flick 0.5s steps(1); }
+@keyframes faro-flick {
+  0%,
+  35%,
+  70% { fill: #6b5a33; }
+  20%,
+  55%,
+  100% { fill: var(--faro-lamp); }
+}
+@keyframes faro-turn {
+  45% { transform: rotate(8deg); }
+}
+
+/* Reduced motion: no beam opening, no turning, no flicker, no fading. The lamp still switches the mode. */
+@media (prefers-reduced-motion: reduce) {
+  .faro-ray,
+  .faro-moving .faro-ray,
+  .faro-moving .faro-glass { animation: none; }
+  .faro-stars,
+  .faro-hint { transition: none; }
+}

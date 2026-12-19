@@ -70,6 +70,15 @@ export {
   AuditResult,
 } from './audit.ts';
 export type { AuditDetail, AuditEntry, AuditQuery } from './audit.ts';
+export {
+  LoginMethods,
+  PasskeyAssertion,
+  PasskeyCreateInput,
+  PasskeyLoginInput,
+  PasskeyRegistration,
+  PasskeyView,
+  SecurityCodeInput,
+} from './passkeys.ts';
 export { ActionRequestSchema, AppAction } from './actions.ts';
 export type { ActionRequest, ActionResult } from './actions.ts';
 export { PANEL_PROJECT, PANEL_SERVICES, isPanelContainer } from './panel-containers.ts';

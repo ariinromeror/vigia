@@ -4,7 +4,7 @@ import type { Db } from '../client.ts';
 import { auditLog } from '../schema/audit.ts';
 
 const MAX_TEXT = 120;
-const ALLOWED_KEYS = ['app', 'action', 'rule', 'from', 'to', 'scope', 'minutes', 'status', 'title', 'reason', 'label'] as const;
+const ALLOWED_KEYS = ['app', 'action', 'rule', 'from', 'to', 'scope', 'minutes', 'status', 'title', 'reason', 'label', 'method', 'count'] as const;
 
 export class AuditWriteError extends Error {
   override name = 'AuditWriteError';

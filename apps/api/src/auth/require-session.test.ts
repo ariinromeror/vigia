@@ -9,6 +9,8 @@ const SESSION: SessionContext = {
   username: 'arin',
   csrfToken: 'c',
   expiresAt: new Date(0),
+  kind: 'password',
+  passkeyId: null,
 };
 
 function appWith(session: SessionContext | null) {

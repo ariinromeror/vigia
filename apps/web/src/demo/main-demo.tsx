@@ -2,12 +2,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { setNetwork } from '../api/network.ts';
+import { setPasskeyClient } from '../passkeys/passkey-client.ts';
 import { App } from '../app.tsx';
 import { applyLanguage, i18n, LANGUAGE_STORAGE_KEY } from '../i18n/index.ts';
 import { pickLanguage } from '../i18n/pick-language.ts';
 import { applyTheme, THEME_STORAGE_KEY } from '../theme/apply-theme.ts';
 import { pickTheme } from '../theme/pick-theme.ts';
 import { DemoBanner } from './demo-banner.tsx';
+import { demoPasskeyClient } from './demo-passkey-client.ts';
 import { createDemoFetch } from './demo-fetch.ts';
 import { DemoWebSocket } from './demo-socket.ts';
 import { createDemoState } from './demo-state.ts';
@@ -23,6 +25,8 @@ setNetwork({
   WebSocket: DemoWebSocket,
   serviceWorker: null,
 });
+
+setPasskeyClient(demoPasskeyClient);
 
 applyTheme(
   pickTheme(

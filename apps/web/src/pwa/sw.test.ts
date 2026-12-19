@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 type Handler = (event: unknown) => void;
 
 /** Loads public/sw.js against a fake service worker scope and returns its handlers. */
-function loadServiceWorker(open: unknown[] = []) {
+function loadServiceWorker(open: unknown[] = [], nav: object = {}) {
   const handlers = new Map<string, Handler>();
   const showNotification = vi.fn(() => Promise.resolve());
   const openWindow = vi.fn(() => Promise.resolve(null));
@@ -21,6 +21,7 @@ function loadServiceWorker(open: unknown[] = []) {
     registration: { showNotification },
     clients: { matchAll: () => Promise.resolve(open), openWindow },
     location: { origin: 'https://vigia.test' },
+    navigator: nav,
   };
   const code = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8');
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- loading the worker script against a fake scope
@@ -83,5 +84,53 @@ describe('service worker', () => {
       const sw = await click(url);
       expect(sw.openWindow).toHaveBeenCalledWith('/');
     }
+  });
+
+  describe('app icon number', () => {
+    async function pushWith(payload: object, nav: object) {
+      const sw = loadServiceWorker([], nav);
+      let pending: Promise<unknown> = Promise.resolve();
+      sw.handlers.get('push')?.({
+        data: { json: () => ({ title: 'Aviso', body: 'b', tag: 't', url: '/', ...payload }) },
+        waitUntil: (p: Promise<unknown>) => (pending = p),
+      });
+      await pending;
+      return sw;
+    }
+    const badgeApi = () => ({
+      setAppBadge: vi.fn(() => Promise.resolve()),
+      clearAppBadge: vi.fn(() => Promise.resolve()),
+    });
+
+    it('a badge of 2 puts 2 on the icon', async () => {
+      const nav = badgeApi();
+      await pushWith({ badge: 2 }, nav);
+      expect(nav.setAppBadge).toHaveBeenCalledWith(2);
+    });
+
+    it('a badge of 0 takes the number away', async () => {
+      const nav = badgeApi();
+      await pushWith({ badge: 0 }, nav);
+      expect(nav.clearAppBadge).toHaveBeenCalled();
+      expect(nav.setAppBadge).not.toHaveBeenCalled();
+    });
+
+    it('a push without badge leaves the icon alone', async () => {
+      const nav = badgeApi();
+      await pushWith({}, nav);
+      expect(nav.setAppBadge).not.toHaveBeenCalled();
+      expect(nav.clearAppBadge).not.toHaveBeenCalled();
+    });
+
+    it('without badge support the notice still shows', async () => {
+      const sw = await pushWith({ badge: 2 }, {});
+      expect(sw.showNotification).toHaveBeenCalled();
+    });
+
+    it('a refusal from the phone does not stop the notice', async () => {
+      const nav = { setAppBadge: () => Promise.reject(new Error('denied')), clearAppBadge: () => Promise.reject(new Error('denied')) };
+      const sw = await pushWith({ badge: 2 }, nav);
+      expect(sw.showNotification).toHaveBeenCalled();
+    });
   });
 });

@@ -3,6 +3,7 @@ import type {
   MaintenanceWindow,
   NoiseRuleView,
   NotifySettings,
+  PasskeyView,
   ProblemDetail,
   ProblemNote,
   WebCheck,
@@ -30,4 +31,5 @@ export interface DemoState {
   ai: { language: DemoLang; summary: boolean };
   connections: DemoConnection[];
   pushDevices: DemoPushDevice[];
+  passkeys: PasskeyView[];
 }

@@ -33,6 +33,15 @@ describe('push contracts', () => {
     expect(PushPayload.safeParse({ ...p, url: '//evil.example/' }).success).toBe(false);
   });
 
+  it('payload badge is an optional whole number from zero', () => {
+    const p = { title: 't', body: 'b', url: '/', tag: 'x' };
+    expect(PushPayload.safeParse(p).success).toBe(true);
+    expect(PushPayload.safeParse({ ...p, badge: 0 }).success).toBe(true);
+    expect(PushPayload.safeParse({ ...p, badge: 2 }).success).toBe(true);
+    expect(PushPayload.safeParse({ ...p, badge: -1 }).success).toBe(false);
+    expect(PushPayload.safeParse({ ...p, badge: 1.5 }).success).toBe(false);
+  });
+
   it('payload body is at most 200 characters', () => {
     expect(
       PushPayload.safeParse({ title: 't', body: 'a'.repeat(201), url: '/', tag: 'x' }).success,

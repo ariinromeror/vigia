@@ -28,6 +28,13 @@ describe('writeAudit', () => {
     expect(JSON.stringify(row?.detail)).not.toContain('push.example');
   });
 
+  it('detail keeps the sign-in method', async () => {
+    const { d, serverId } = await setup();
+    await writeAudit(d, serverId, { ...base, event: 'login.ok', detail: { method: 'passkey' } }, T0);
+    const [row] = await d.select().from(auditLog);
+    expect(row?.detail).toEqual({ method: 'passkey' });
+  });
+
   it('long title is cut to 120', async () => {
     const { d, serverId } = await setup();
     await writeAudit(d, serverId, { ...base, event: 'problem.status', detail: { title: 'x'.repeat(300), minutes: 5 } }, T0);

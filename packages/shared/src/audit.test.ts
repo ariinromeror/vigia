@@ -15,6 +15,16 @@ describe('audit', () => {
     }
   });
 
+  it('the passkey events are settings', () => {
+    for (const event of ['passkey.added', 'passkey.removed'] as const) {
+      expect(AUDIT_KIND_OF[event]).toBe('settings');
+    }
+  });
+
+  it('closing the other sessions is an access event', () => {
+    expect(AUDIT_KIND_OF['sessions.closed']).toBe('access');
+  });
+
   it('bad range is invalid', () => {
     expect(AuditQuerySchema.safeParse({ range: '1y' }).success).toBe(false);
   });

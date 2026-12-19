@@ -1,0 +1,166 @@
+/* Vigía web: the sign-in form of the lighthouse screen: fields, code boxes, notices and the yellow button (DESIGN.md §15). */
+.faro-form { max-width: 420px; }
+@media (min-width: 768px) {
+  .faro-form { width: min(360px, 40vw); }
+}
+.faro-form h1 {
+  margin: 0 0 12px;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.faro-ico {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Notices sit between the title and the fields */
+.faro .notice {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--faro-field);
+  border: 1px solid var(--faro-edge);
+  border-radius: 4px;
+  color: var(--faro-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.faro .notice--bad { border-color: var(--faro-bad); }
+.faro .notice > .icon { margin-top: 1px; color: var(--faro-text); }
+.faro .notice--bad > .icon,
+.faro .notice--bad .notice-title { color: var(--faro-bad); }
+.faro .notice-title { font-weight: 600; }
+
+/* Fields (the shared Field component, restyled for this screen) */
+.faro .field { display: block; margin-bottom: 12px; }
+.faro .field-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.faro .field-error {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--faro-bad);
+}
+.faro .field-error .icon { display: none; }
+.faro .field input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--faro-edge);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  background: var(--faro-field);
+  color: var(--faro-text);
+}
+.faro .field input:focus { outline: 0; border-color: var(--faro-focus); }
+.faro .field input[aria-invalid='true'] { border-color: var(--faro-bad); }
+
+/* Password with its show / hide button */
+.faro-row { position: relative; }
+.faro .faro-row input { padding-right: 64px; }
+.faro .faro-see {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 44px;
+  min-width: 56px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Six drawn boxes with one real, transparent field on top */
+.faro-boxes { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.faro-boxes i {
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font: 600 20px/1 ui-monospace, 'DejaVu Sans Mono', monospace;
+  background: var(--faro-field);
+  border: 1px solid var(--faro-edge);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+}
+.faro .faro-boxes input { position: absolute; inset: 0; opacity: 0; }
+.faro-boxes:has(input[aria-invalid='true']) i { border-color: var(--faro-bad); }
+.faro-boxes:focus-within i.faro-on {
+  border-color: var(--faro-focus);
+  box-shadow: inset 0 0 0 2px var(--faro-focus);
+}
+
+/* The yellow button: only on this screen */
+.faro .faro-enter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px;
+  padding: 0 16px 0 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--faro-ink);
+  background: var(--faro-lamp);
+  box-shadow: 0 6px 0 var(--faro-lampedge);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.faro-enter:hover { transform: translateY(2px); box-shadow: 0 4px 0 var(--faro-lampedge); }
+.faro-enter:active,
+.faro-enter[aria-busy='true'] { transform: translateY(6px); box-shadow: none; }
+.faro .faro-enter:focus-visible { outline-offset: 8px; }
+.faro-cell {
+  align-self: stretch;
+  width: 64px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-right: 2px solid #b98a33;
+}
+.faro-enter strong { display: block; font-size: 20px; line-height: 1.2; }
+.faro-enter small { display: block; font-size: 14px; line-height: 1.3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .faro .faro-enter { transition: none; }
+}
+
+/* Face or fingerprint first (DESIGN.md §15): the lema, the big yellow button and the link to the password form */
+.faro-slot { height: 128px; }
+/* The title box is 12 px shorter than the mockup's (its margin makes up for it), so the lema starts 12 px lower to land where the mockup has it. */
+.faro .say { margin: 20px 0 20px; color: var(--faro-muted); }
+.faro .face .faro-enter { min-height: 64px; margin-top: 0; }
+.faro .faro-other {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.faro .faro-other span { border-bottom: 2px solid var(--faro-edge); line-height: 1.4; }
+.faro .faro-other:hover span { border-color: var(--faro-focus); }
+.faro .faro-form > .faro-other { margin-top: 12px; }

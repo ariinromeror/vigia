@@ -2,9 +2,9 @@ import { createHash, randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { sessions, users } from '@vigia/db';
 import type { Db } from '@vigia/db';
+import { expiryFrom, isSessionAlive, sessionKind } from './session-lifetime.ts';
+import type { SessionKind } from './session-lifetime.ts';
 
-export const IDLE_MS = 30 * 60_000;
-export const MAX_MS = 12 * 3_600_000;
 const USER_AGENT_MAX = 256;
 
 export interface SessionContext {
@@ -13,6 +13,8 @@ export interface SessionContext {
   username: string;
   csrfToken: string;
   expiresAt: Date;
+  kind: SessionKind;
+  passkeyId: string | null;
 }
 
 export function hashToken(token: string): string {
@@ -27,11 +29,12 @@ export async function createSession(
   db: Db,
   userId: string,
   nowMs: number,
-  meta: { ip: string; userAgent: string | null },
+  meta: { ip: string; userAgent: string | null; passkeyId?: string },
 ): Promise<{ token: string; csrfToken: string; expiresAt: Date }> {
   const token = newToken();
   const csrfToken = newToken();
-  const expiresAt = new Date(nowMs + MAX_MS);
+  const kind: SessionKind = meta.passkeyId ? 'passkey' : 'password';
+  const expiresAt = expiryFrom(kind, nowMs);
   await db.insert(sessions).values({
     idHash: hashToken(token),
     userId,
@@ -41,15 +44,10 @@ export async function createSession(
     expiresAt,
     ip: meta.ip,
     userAgent: meta.userAgent === null ? null : meta.userAgent.slice(0, USER_AGENT_MAX),
+    kind,
+    passkeyId: meta.passkeyId ?? null,
   });
   return { token, csrfToken, expiresAt };
-}
-
-export function isSessionAlive(
-  row: { lastSeenAt: Date; expiresAt: Date },
-  nowMs: number,
-): boolean {
-  return nowMs - row.lastSeenAt.getTime() < IDLE_MS && nowMs < row.expiresAt.getTime();
 }
 
 export async function deleteSession(db: Db, tokenHash: string): Promise<void> {
@@ -62,6 +60,8 @@ export interface SessionRow {
   csrfToken: string;
   lastSeenAt: Date;
   expiresAt: Date;
+  kind: SessionKind;
+  passkeyId: string | null;
 }
 
 /** Read-only lookup of a session row by token hash; no expiry check, no writes. */
@@ -73,11 +73,14 @@ export async function findSessionRow(db: Db, tokenHash: string): Promise<Session
       csrfToken: sessions.csrfToken,
       lastSeenAt: sessions.lastSeenAt,
       expiresAt: sessions.expiresAt,
+      kind: sessions.kind,
+      passkeyId: sessions.passkeyId,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(eq(sessions.idHash, tokenHash));
-  return rows[0] ?? null;
+  const row = rows[0];
+  return row ? { ...row, kind: sessionKind(row) } : null;
 }
 
 export function toSessionContext(tokenHash: string, row: SessionRow): SessionContext {
@@ -87,6 +90,8 @@ export function toSessionContext(tokenHash: string, row: SessionRow): SessionCon
     username: row.username,
     csrfToken: row.csrfToken,
     expiresAt: row.expiresAt,
+    kind: row.kind,
+    passkeyId: row.passkeyId,
   };
 }
 
@@ -102,6 +107,11 @@ export async function touchSession(
     await deleteSession(db, tokenHash);
     return null;
   }
-  await db.update(sessions).set({ lastSeenAt: new Date(nowMs) }).where(eq(sessions.idHash, tokenHash));
-  return toSessionContext(tokenHash, row);
+  // A passkey session lives 90 days from its last use; a password one keeps its 12 hour cap.
+  const seen =
+    row.kind === 'passkey'
+      ? { lastSeenAt: new Date(nowMs), expiresAt: expiryFrom('passkey', nowMs) }
+      : { lastSeenAt: new Date(nowMs) };
+  await db.update(sessions).set(seen).where(eq(sessions.idHash, tokenHash));
+  return toSessionContext(tokenHash, { ...row, ...seen });
 }

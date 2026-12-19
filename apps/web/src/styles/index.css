@@ -12,6 +12,9 @@
 @import url('app-shell.css');
 @import url('sidebar.css');
 @import url('auth.css');
+@import url('faro-colors.css');
+@import url('faro-scene.css');
+@import url('faro-form.css');
 @import url('time-chart.css');
 @import url('status.css');
 @import url('tables.css');

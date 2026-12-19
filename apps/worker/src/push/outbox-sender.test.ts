@@ -3,9 +3,19 @@ import { alertOutbox, pushSubscriptions } from '@vigia/db';
 import { PushPayload } from '@vigia/shared';
 import { sendOutbox } from './outbox-sender.ts';
 import type { Send } from './outbox-fixture.ts';
-import { T0, addPhones, addRow, deps, setup, teardown } from './outbox-fixture.ts';
+import { T0, addPhones, addProblem, addRow, deps, setup, teardown } from './outbox-fixture.ts';
+import { countOpenProblems } from './open-problems.ts';
 
-afterEach(teardown);
+// A spy that still runs the real count: it only tells how many times it was asked.
+vi.mock('./open-problems.ts', async (original) => {
+  const real = await original<typeof import('./open-problems.ts')>();
+  return { countOpenProblems: vi.fn(real.countOpenProblems) };
+});
+
+afterEach(async () => {
+  vi.mocked(countOpenProblems).mockClear();
+  await teardown();
+});
 const ok = () => Promise.resolve({ statusCode: 201 });
 
 describe('outbox sender', () => {
@@ -123,5 +133,40 @@ describe('outbox sender', () => {
     const [row] = await db.select().from(alertOutbox);
     expect(row?.gaveUpAt).toEqual(T0);
     expect(logs[0]).toContain('PUSH_GAVE_UP');
+  });
+
+  it('the push carries the real open problems', async () => {
+    const { db, serverId } = await setup();
+    await addPhones(db, serverId, 1);
+    await addRow(db, serverId);
+    await addProblem(db, serverId, 'real-one');
+    await addProblem(db, serverId, 'real-two');
+    await addProblem(db, serverId, 'silenced', { muted: true });
+    await addProblem(db, serverId, 'test-app', { isTest: true });
+    await addProblem(db, serverId, 'solved', { status: 'resolved' });
+    const send = vi.fn<Send>(ok);
+    await sendOutbox(deps(db, serverId, send).deps);
+    expect(PushPayload.parse(JSON.parse((send.mock.calls[0] as Parameters<Send>)[1])).badge).toBe(2);
+  });
+
+  it('no open problems sends badge 0', async () => {
+    const { db, serverId } = await setup();
+    await addPhones(db, serverId, 1);
+    await addRow(db, serverId);
+    const send = vi.fn<Send>(ok);
+    await sendOutbox(deps(db, serverId, send).deps);
+    expect(PushPayload.parse(JSON.parse((send.mock.calls[0] as Parameters<Send>)[1])).badge).toBe(0);
+  });
+
+  it('with an empty queue nothing is counted, and a batch is counted once', async () => {
+    const { db, serverId } = await setup();
+    await addPhones(db, serverId, 1);
+    const { deps: d } = deps(db, serverId, vi.fn<Send>(ok));
+    await sendOutbox(d);
+    expect(countOpenProblems).not.toHaveBeenCalled();
+    await addRow(db, serverId, { tag: 'one' });
+    await addRow(db, serverId, { tag: 'two' });
+    await sendOutbox(d);
+    expect(countOpenProblems).toHaveBeenCalledTimes(1);
   });
 });

@@ -2,6 +2,7 @@ import type { ProblemDetail, ProblemNote } from '@vigia/shared';
 import { demoConnections, type DemoLang } from './data/ai.ts';
 import { demoAlertRules } from './data/alerts.ts';
 import { demoWebChecks } from './data/apps.ts';
+import { demoPasskeys } from './data/passkeys.ts';
 import { demoNoiseRules } from './data/noise-rules.ts';
 import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemNote } from './data/problems.ts';
 import { demoMaintenance, demoNotifySettings } from './data/settings.ts';
@@ -30,5 +31,6 @@ export function createDemoState(now: () => number, language: DemoLang = 'es'): D
     ai: { language, summary: true },
     connections: demoConnections(start),
     pushDevices: [],
+    passkeys: demoPasskeys(start),
   };
 }

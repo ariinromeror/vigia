@@ -9,6 +9,8 @@ export interface SessionValue {
   /** True when the session ended by itself (not by the user pressing Salir). */
   expired: boolean;
   signIn: (request: LoginRequest) => Promise<void>;
+  /** Asks the device for its face or fingerprint and, if the server accepts it, opens the session. */
+  signInWithPasskey: () => Promise<void>;
   signOut: () => Promise<void>;
   /** Starts using a session the server just created (the first-time wizard makes the first one). */
   adopt: (session: SessionInfo) => void;

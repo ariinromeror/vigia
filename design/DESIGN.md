@@ -313,3 +313,17 @@ contract for block 2 step 5. Mockup: [`mockups/apps.html`](mockups/apps.html), s
 | `appDetail.card.kind` | Tipo | Type |
 | `appDetail.card.kinds.real` / `test` / `panel` | Real / Prueba / Pieza de Vigía | Real / Test / Part of Vigía |
 | `appDetail.card.repo` | Código | Code |
+
+## 15. Login: the lighthouse (v2, block 4)
+
+Source: `design/mockups/login-faro/` (approved). Code: `apps/web/src/login/` (form, `faro/` scene) and `apps/web/src/styles/faro-*.css`.
+
+- **Own palette, only here.** The sign-in screen does not use the panel tokens. Its colours are `--faro-*` (dark by default, light under `data-theme='light'`) and fade over 0.9 s when the mode changes. They never touch another screen: the page background, `color-scheme` and the fade apply only while the `.faro` element is on the page (`:root:has(.faro)`).
+- **The yellow button exists only on this screen.** `Entrar` is a yellow key-cap (`--faro-lamp` face, `--faro-lampedge` base) that sinks 6 px when pressed or busy. The rest of the panel keeps its single accent (§2).
+- **The lamp is the theme switch.** A button drawn inside the SVG (`role="button"`, Enter and Space, `aria-label` names the mode it will switch to). It remembers the choice like the old selector did. The language is a plain text button that shows the other language. The hint "Tap the light to change the mode" fades after the first use.
+- **Motion:** beam opens once (1.1 s), flicker (0.5 s) and beam turn (1 s) after a flip, colour fade 0.9 s, button sink 0.12 s. With `prefers-reduced-motion: reduce` all of it is off: the mode still changes, at once. Nothing says anything by movement alone.
+- **Layout:** under 768 px the form stands on the headland below the lighthouse; from 768 px the scene is behind and the form grows the page, so a notice and three errors never cut it (the page scrolls). One column, 420 px at most.
+- **Code field:** six drawn boxes (`aria-hidden`) and one real transparent field on top (`inputMode="numeric"`, `autocomplete="one-time-code"`, `maxLength=6`). The active box shows only with focus inside.
+- **Notices** (expired session, wrong data, lock, too many attempts) sit between the title and the fields, on `--faro-field` with `--faro-text`; errors use `--faro-bad`.
+- **Measured contrast** (WCAG, both modes): text on the hill 8.3:1 or more, on a field 15:1; error text on the hill 5.4:1 or more, on a field 10:1; field and box borders 3.5:1 or more on the hill; button text on the yellow 11:1.
+- **Removed from the old login:** the tagline, the code hint and the "no access" help. Texts: `login.*` in `es.json` and `en.json`.

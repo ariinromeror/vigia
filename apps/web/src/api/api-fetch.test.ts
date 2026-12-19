@@ -84,6 +84,36 @@ describe('apiFetch action codes', () => {
   });
 });
 
+describe('apiFetch passkeys', () => {
+  it('a wrong security code keeps its name and does not expire the session', async () => {
+    setCsrfToken('tok');
+    mockApi({ 'POST /api/passkeys/options': () => ({ status: 401, body: { error: 'SECURITY_CODE_INVALID' } }) });
+    const error = await apiFetch('/api/passkeys/options', { method: 'POST', body: '{}' }).catch((e: unknown) => e);
+    expect((error as ApiRequestError).code).toBe('SECURITY_CODE_INVALID');
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
+  it('a refused key keeps its name and does not expire the session', async () => {
+    setCsrfToken('tok');
+    mockApi({ 'POST /api/passkeys': () => ({ status: 401, body: { error: 'PASSKEY_REJECTED' } }) });
+    const error = await apiFetch('/api/passkeys', { method: 'POST', body: '{}' }).catch((e: unknown) => e);
+    expect((error as ApiRequestError).code).toBe('PASSKEY_REJECTED');
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
+  it('the two face sign-in doors are treated like the password login', async () => {
+    setCsrfToken('tok');
+    mockApi({
+      'POST /api/auth/passkey/options': () => ({ status: 401, body: { error: 'unauthorized' } }),
+      'POST /api/auth/passkey/verify': () => ({ status: 401, body: { error: 'PASSKEY_UNKNOWN' } }),
+    });
+    await apiFetch('/api/auth/passkey/options', { method: 'POST', body: '{}' }).catch(() => undefined);
+    const error = await apiFetch('/api/auth/passkey/verify', { method: 'POST', body: '{}' }).catch((e: unknown) => e);
+    expect((error as ApiRequestError).code).toBe('PASSKEY_UNKNOWN');
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+});
+
 describe('apiFetch requests', () => {
   it('POST sends the CSRF header, same-origin credentials and JSON content type', async () => {
     setCsrfToken('tok');

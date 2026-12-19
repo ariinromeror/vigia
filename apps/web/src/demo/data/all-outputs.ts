@@ -6,6 +6,7 @@ import { demoBackups, type BackupsScenario } from './backups.ts';
 import { HOST_RANGES, demoHostHistory, demoHostStatus, demoTrafficLight } from './host.ts';
 import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemEvents, demoProblemNote, demoProblems } from './problems.ts';
 import { demoNoiseRules } from './noise-rules.ts';
+import { demoPasskeys } from './passkeys.ts';
 import { demoMaintenance, demoNotifySettings, demoPushDevices } from './settings.ts';
 import { demoTimeline } from './timeline.ts';
 
@@ -40,5 +41,6 @@ export function allDemoOutputs(now: number) {
     pushDevices: demoPushDevices(),
     maintenance: demoMaintenance(),
     noiseRules: demoNoiseRules(now),
+    passkeys: demoPasskeys(now),
   };
 }

@@ -52,4 +52,11 @@ describe('session routes', () => {
     const good = await call('PUT', '/api/settings/heartbeat', { url: 'https://example.org/ping', code: '123456' });
     expect(good.status).toBe(204);
   });
+
+  it('closing the other sessions needs six digits and says none was open', async () => {
+    const { call } = demoWorld();
+    expect((await call('POST', '/api/sessions/close-others', { code: 'abc' })).status).toBe(401);
+    const reply = await call('POST', '/api/sessions/close-others', { code: '123456' });
+    expect(reply).toMatchObject({ status: 200, body: { closed: 0 } });
+  });
 });

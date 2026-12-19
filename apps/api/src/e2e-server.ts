@@ -5,6 +5,8 @@ import { buildServer } from './server.ts';
 import { encrypt } from './security/crypto.ts';
 
 const STEP_MS = 30_000;
+// The calls that spend a 6-digit code when they succeed.
+const CODE_ROUTES = ['/api/auth/login', '/api/passkeys/options', '/api/sessions/close-others'];
 
 export class E2eServerError extends Error {
   override name = 'E2eServerError';
@@ -30,12 +32,15 @@ async function main(): Promise<void> {
     totpSecretEnc: encrypt(requiredEnv('E2E_TOTP_SECRET'), config.masterKey),
     totpLastStep: null,
   });
-  // Each successful login moves the server clock one TOTP step forward, so a test can log in
-  // several times within a few seconds without reusing a code (the same code is rejected twice).
+  // Each code that works moves the server clock one TOTP step forward, so a test can use
+  // several codes within a few seconds without reusing one (the same code is rejected twice).
+  // Tests read the clock from GET /api/e2e/clock instead of counting.
   let skewMs = 0;
-  const app = await buildServer(config, db, () => Date.now() + skewMs);
+  const now = () => Date.now() + skewMs;
+  const app = await buildServer(config, db, now);
+  app.get('/api/e2e/clock', () => ({ now: now() }));
   app.addHook('onResponse', async (request, reply) => {
-    if (request.url === '/api/auth/login' && reply.statusCode === 200) skewMs += STEP_MS;
+    if (CODE_ROUTES.includes(request.url) && reply.statusCode === 200) skewMs += STEP_MS;
   });
   await app.listen({ host: '127.0.0.1', port: config.port });
 }

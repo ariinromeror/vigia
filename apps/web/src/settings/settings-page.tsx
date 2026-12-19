@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { AccessSection } from './access/access-section.tsx';
 import { ConnectionsSection } from './connections/connections-section.tsx';
 import { MaintenanceSection } from './maintenance-section.tsx';
 import { NoiseRulesSection } from './noise-rules/noise-rules-section.tsx';
@@ -17,6 +18,7 @@ export function SettingsPage() {
       </div>
       <div className="settings-body">
         <NotificationsSection />
+        <AccessSection />
         <ConnectionsSection />
         <MaintenanceSection />
         <NoiseRulesSection />

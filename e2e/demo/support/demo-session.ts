@@ -17,6 +17,8 @@ export async function signOut(page: Page, language: Language): Promise<void> {
 
 /** The demo accepts any user, password and the code 123456. */
 export async function signIn(page: Page, language: Language): Promise<void> {
+  // The demo has a device with a face, so the face button shows first: this helper takes the password way.
+  await page.getByRole('button', { name: text(language, 'login.passkey.usePassword') }).click();
   await page.getByLabel(text(language, 'login.username')).fill('demo');
   await page.getByLabel(text(language, 'login.password'), { exact: true }).fill('demo-password');
   await page.getByLabel(text(language, 'login.code')).fill('123456');

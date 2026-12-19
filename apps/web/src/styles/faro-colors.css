@@ -1,0 +1,134 @@
+/* Vigía web: colours of the lighthouse sign-in screen. Own palette, only while .faro is on the page (DESIGN.md §15). */
+
+/* Registered so the colours can fade when the lamp switches the mode. */
+@property --faro-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8eef0;
+}
+@property --faro-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b4c4cb;
+}
+@property --faro-field {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0c1a22;
+}
+@property --faro-edge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7f98a2;
+}
+@property --faro-sky {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0e1a24;
+}
+@property --faro-onsky {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8eef0;
+}
+@property --faro-sea {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0c303d;
+}
+@property --faro-sea2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #114250;
+}
+@property --faro-beam {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #22404d;
+}
+@property --faro-tower {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c9d6da;
+}
+@property --faro-band {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a7183;
+}
+@property --faro-land {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1b3f38;
+}
+@property --faro-land2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #132f2a;
+}
+@property --faro-iron {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #060d12;
+}
+@property --faro-lampedge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b98a33;
+}
+@property --faro-focus {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f2c56b;
+}
+@property --faro-bad {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb4a6;
+}
+
+:root { --faro-lamp: #f2c56b; --faro-ink: #1d1708; }
+/* Dark is the registered initial value. The light colours are NOT behind :has(.faro): if they were,
+   they would appear only when the page mounts and fade in from dark on every load. */
+:root[data-theme='light'] {
+  --faro-text: #10262a;
+  --faro-muted: #2b4347;
+  --faro-field: #ffffff;
+  --faro-edge: #45626a;
+  --faro-sky: #a9c8d2;
+  --faro-onsky: #10262a;
+  --faro-sea: #3f7787;
+  --faro-sea2: #2f6575;
+  --faro-beam: #c6dde3;
+  --faro-tower: #f4f8f9;
+  --faro-band: #1f687a;
+  --faro-land: #a6c4ad;
+  --faro-land2: #6f947b;
+  --faro-iron: #12303a;
+  --faro-lampedge: #7a5716;
+  --faro-focus: #0a4c5d;
+  --faro-bad: #7f190d;
+}
+/* Only while the sign-in screen is on the page: the page colour scheme, the background and the fade. */
+:root:has(.faro) {
+  color-scheme: dark;
+  background: var(--faro-land2);
+  transition:
+    --faro-text 0.9s, --faro-muted 0.9s, --faro-field 0.9s, --faro-edge 0.9s, --faro-sky 0.9s,
+    --faro-onsky 0.9s, --faro-sea 0.9s, --faro-sea2 0.9s, --faro-beam 0.9s, --faro-tower 0.9s,
+    --faro-band 0.9s, --faro-land 0.9s, --faro-land2 0.9s, --faro-iron 0.9s,
+    --faro-lampedge 0.9s, --faro-focus 0.9s, --faro-bad 0.9s;
+  transition-timing-function: ease-in-out;
+}
+:root[data-theme='light']:has(.faro) { color-scheme: light; }
+:root:has(.faro) body { background: var(--faro-land2); }
+
+.faro-fill-tower { fill: var(--faro-tower); }
+.faro-fill-band { fill: var(--faro-band); }
+.faro-fill-iron { fill: var(--faro-iron); }
+.faro-fill-land { fill: var(--faro-land); }
+.faro-fill-land2 { fill: var(--faro-land2); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.faro) { transition: none; }
+}

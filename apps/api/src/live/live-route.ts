@@ -10,6 +10,7 @@ import { startConnection } from './connection.ts';
 import type { LogRelay } from './log-relay.ts';
 import type { TrafficLightService } from '../status/traffic-light-service.ts';
 import { createSessionCounter } from './session-counter.ts';
+import type { SessionRecheck } from './session-recheck.ts';
 
 export interface LiveRouteDeps {
   db: Db;
@@ -18,6 +19,7 @@ export interface LiveRouteDeps {
   logs: LogRelay;
   trafficLight: TrafficLightService;
   changes: ChangeHub;
+  recheck: SessionRecheck;
   /** How often open sockets re-check their session. */
   checkIntervalMs?: number;
 }
@@ -30,7 +32,7 @@ export function registerLiveRoute(app: FastifyInstance, deps: LiveRouteDeps): vo
     logs: deps.logs,
     trafficLight: deps.trafficLight,
     changes: deps.changes,
-    watch: { db: deps.db, clock: deps.clock, intervalMs: deps.checkIntervalMs ?? SESSION_CHECK_MS },
+    watch: { db: deps.db, clock: deps.clock, intervalMs: deps.checkIntervalMs ?? SESSION_CHECK_MS, recheck: deps.recheck },
   };
 
   // Resolves to the message handler once the socket is accepted, or null after closing it.

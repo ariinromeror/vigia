@@ -28,6 +28,18 @@ function FailureNotice({ failure }: { failure: LoginFailure }) {
           {t('login.failure.rateLimited.body')}
         </Notice>
       );
+    case 'passkey':
+      return (
+        <Notice tone="bad" icon="bad" title={t('login.failure.passkey.title')}>
+          {t('login.failure.passkey.body')}
+        </Notice>
+      );
+    case 'passkey-unknown':
+      return (
+        <Notice tone="bad" icon="bad" title={t('login.failure.passkeyUnknown.title')}>
+          {t('login.failure.passkeyUnknown.body')}
+        </Notice>
+      );
     case 'generic':
       return (
         <Notice tone="bad" icon="bad" title={t('login.failure.generic.title')}>

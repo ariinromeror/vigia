@@ -2,6 +2,7 @@ import { and, asc, eq, isNull, lte } from 'drizzle-orm';
 import { alertOutbox, pushSubscriptions } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { PushPayload } from '@vigia/shared';
+import { countOpenProblems } from './open-problems.ts';
 import type { PushSend } from './push-sender.ts';
 
 const BATCH = 20;
@@ -23,8 +24,8 @@ type Transactional = Db & { transaction: <T>(fn: (tx: Tx) => Promise<T>) => Prom
 type OutboxRow = typeof alertOutbox.$inferSelect;
 type Outcome = 'ok' | 'gone' | { error: string };
 
-function buildPayload(row: OutboxRow): string | null {
-  const parsed = PushPayload.safeParse({ title: row.title, body: row.body, url: row.url, tag: row.tag });
+function buildPayload(row: OutboxRow, badge: number): string | null {
+  const parsed = PushPayload.safeParse({ title: row.title, body: row.body, url: row.url, tag: row.tag, badge });
   if (!parsed.success) return null;
   const text = JSON.stringify(parsed.data);
   return Buffer.byteLength(text) < MAX_PAYLOAD_BYTES ? text : null;
@@ -69,8 +70,8 @@ async function markFailed(tx: Tx, deps: OutboxDeps, row: OutboxRow, now: Date, e
   if (giveUp) deps.log(`worker: PUSH_GAVE_UP rule ${row.ruleId} after ${String(attempts)} tries`);
 }
 
-async function handleRow(tx: Tx, deps: OutboxDeps, row: OutboxRow, now: Date): Promise<boolean> {
-  const payload = buildPayload(row);
+async function handleRow(tx: Tx, deps: OutboxDeps, row: OutboxRow, now: Date, badge: number): Promise<boolean> {
+  const payload = buildPayload(row, badge);
   if (!payload) {
     await markFailed(tx, deps, row, now, 'invalid-payload', true);
     return false;
@@ -108,8 +109,10 @@ export async function sendOutbox(deps: OutboxDeps): Promise<{ sent: number; fail
       .for('update', { skipLocked: true });
     let sent = 0;
     let failed = 0;
+    // Counted once per batch, and only when there is something to send.
+    const badge = rows.length > 0 ? await countOpenProblems(tx, deps.serverId) : 0;
     for (const row of rows) {
-      if (await handleRow(tx, deps, row, now)) sent++;
+      if (await handleRow(tx, deps, row, now, badge)) sent++;
       else failed++;
     }
     return { sent, failed };

@@ -50,6 +50,13 @@ function actionPhrase(entry: AuditEntry, t: TFunction): string {
         : t('audit.phrase.action.failed', words);
     }
     case 'action.code-rejected':
+      if (entry.detail.scope === 'security') {
+        return t(
+          reason === 'used'
+            ? 'audit.phrase.action.usedSecurityCode'
+            : 'audit.phrase.action.invalidSecurityCode',
+        );
+      }
       return t(
         reason === 'used' ? 'audit.phrase.action.usedCode' : 'audit.phrase.action.invalidCode',
         words,
@@ -64,7 +71,7 @@ export function auditPhrase(entry: AuditEntry, t: TFunction): string {
   const { detail } = entry;
   switch (entry.event) {
     case 'login.ok':
-      return t('audit.phrase.login.ok');
+      return t(detail.method === 'passkey' ? 'audit.phrase.login.okPasskey' : 'audit.phrase.login.ok');
     case 'login.failed':
       return t('audit.phrase.login.failed');
     case 'logout':
@@ -123,6 +130,11 @@ export function auditPhrase(entry: AuditEntry, t: TFunction): string {
     case 'noise.rejected':
     case 'noise.removed':
       return t(`audit.phrase.${entry.event}`);
+    case 'passkey.added':
+    case 'passkey.removed':
+      return t(`audit.phrase.${entry.event}`, { label: text(detail.label) });
+    case 'sessions.closed':
+      return t('audit.phrase.sessions.closed', { number: Number(detail.count ?? 0) });
     case 'problem.status':
       return t('audit.phrase.problem', {
         title: text(detail.title),

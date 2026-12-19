@@ -20,7 +20,7 @@ describe('RequireSetupDone', () => {
   it('with the setup done, /login stays the login', async () => {
     mockApi({ ...ANONYMOUS, ...state('done') });
     renderSetup('/login');
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
   });
 
   it('when the setup state cannot be read, the visitor is let through', async () => {
@@ -29,7 +29,7 @@ describe('RequireSetupDone', () => {
       'GET /api/setup/state': () => ({ status: 403, body: { error: 'SETUP_NOT_PRIVATE' } }),
     });
     renderSetup('/login');
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
   });
 
   it('a signed-in person in the finishing phase goes back to the last steps', async () => {
@@ -47,6 +47,6 @@ describe('RequireSetupDone', () => {
   it('in the finishing phase, someone not signed in can still reach the login', async () => {
     mockApi({ ...ANONYMOUS, ...state('finishing') });
     renderSetup('/login');
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
   });
 });

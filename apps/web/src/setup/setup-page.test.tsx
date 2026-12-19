@@ -102,7 +102,7 @@ describe('setup steps', () => {
   it('done phase redirects /setup to /login', async () => {
     mockApi({ ...ANONYMOUS, ...state('done') });
     renderSetup();
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
   });
 
   it('outside the private network explains it and offers a retry', async () => {

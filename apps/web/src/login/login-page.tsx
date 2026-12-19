@@ -1,27 +1,24 @@
-import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
-import { LanguageSwitch } from '../preferences/language-switch.tsx';
-import { ThemeSwitch } from '../preferences/theme-switch.tsx';
 import { useSession } from '../session/session-context.ts';
+import { FaroLand } from './faro/faro-land.tsx';
+import { FaroScene } from './faro/faro-scene.tsx';
+import { useLamp } from './faro/use-lamp.ts';
+import { LanguageButton } from './language-button.tsx';
 import { LoginForm } from './login-form.tsx';
 
+/** The sign-in screen: a lighthouse scene with the form on the headland next to it. */
 export function LoginPage() {
-  const { t } = useTranslation();
   const { status } = useSession();
+  const lamp = useLamp();
   if (status === 'authenticated') return <Navigate to="/" replace />;
   return (
-    <main className="auth">
-      <div className="auth-col">
-        <div className="auth-brand">
-          <span className="brand-name">{t('app.name')}</span>
-          <span className="small muted">{t('login.tagline')}</span>
-        </div>
+    <main className={lamp.moving ? 'faro faro-moving' : 'faro'}>
+      <FaroScene theme={lamp.theme} used={lamp.used} onFlip={lamp.flip}>
+        <LanguageButton />
+      </FaroScene>
+      <div className="faro-land">
+        <FaroLand />
         <LoginForm />
-        <div className="auth-prefs">
-          <LanguageSwitch />
-          <ThemeSwitch />
-        </div>
-        <p className="meta auth-help">{t('login.help')}</p>
       </div>
     </main>
   );

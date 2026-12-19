@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
@@ -9,6 +9,11 @@ import { SESSION } from './test/session-fixture.ts';
 
 // uPlot needs matchMedia, which jsdom lacks; the chart itself is tested in charts/.
 vi.mock('./charts/time-chart.tsx', () => ({ TimeChart: () => null }));
+
+// The shell asks whether this is the installed app; jsdom has no matchMedia, a browser tab does.
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => undefined }));
+});
 
 const OPEN_SESSION = {
   'GET /api/session': () => ({ status: 200, body: SESSION }),
@@ -35,8 +40,8 @@ describe('App routing', () => {
   it('without a session, ends on the login page with no expired notice', async () => {
     mockApi({ ...OPEN_SESSION, 'GET /api/session': () => ({ status: 401 }) });
     renderApp();
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
-    expect(screen.queryByText('Tu sesión ha caducado')).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
+    expect(screen.queryByText('Tu sesión se ha cerrado')).not.toBeInTheDocument();
   });
   it('announces loading while the session is being checked', () => {
     mockApi(OPEN_SESSION);
@@ -50,18 +55,18 @@ describe('App routing', () => {
     await act(async () => {
       await apiFetch('/api/anything').catch(() => undefined);
     });
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Tu sesión ha caducado');
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Tu sesión se ha cerrado');
     expect(callsTo(fetchMock, 'GET /api/session')).toHaveLength(1);
   });
   it('Salir posts the logout with the CSRF token and shows login', async () => {
     const fetchMock = mockApi(OPEN_SESSION);
     renderApp();
     await userEvent.click(await screen.findByRole('button', { name: 'Salir' }));
-    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Vigía' })).toBeInTheDocument();
     const init = callsTo(fetchMock, 'POST /api/auth/logout')[0]?.[1];
     expect(new Headers(init?.headers).get('x-csrf-token')).toBe('csrf-test-token');
-    expect(screen.queryByText('Tu sesión ha caducado')).not.toBeInTheDocument();
+    expect(screen.queryByText('Tu sesión se ha cerrado')).not.toBeInTheDocument();
   });
 });
 

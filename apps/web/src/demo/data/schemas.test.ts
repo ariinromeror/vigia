@@ -17,6 +17,7 @@ import {
   ProblemNote,
   ProblemOccurrence,
   ProblemSummary,
+  PasskeyView,
   TimelineEvent,
   TrafficLight,
   WebCheck,
@@ -43,6 +44,10 @@ function auditEntryIsValid(entry: AuditEntry): boolean {
 }
 
 describe('every builder output parses with its shared schema', () => {
+  it('the invented devices parse as passkey views', () => {
+    expect(out.passkeys.every((item) => parses(PasskeyView, item))).toBe(true);
+  });
+
   it('host status, traffic light, apps, checks and log line', () => {
     expect(parses(HostStatus, out.hostStatus)).toBe(true);
     for (const light of out.trafficLight) expect(parses(TrafficLight, light)).toBe(true);

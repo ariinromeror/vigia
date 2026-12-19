@@ -1,4 +1,4 @@
-import { alertOutbox, closeDb, createDb, pushSubscriptions, runMigrations, servers } from '@vigia/db';
+import { alertOutbox, closeDb, createDb, noiseRules, problems, pushSubscriptions, runMigrations, servers } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { sendOutbox } from './outbox-sender.ts';
 
@@ -51,6 +51,37 @@ export async function addRow(db: Db, serverId: string, extra: Partial<typeof ale
     .returning();
   if (!row) throw new Error('test: row not inserted');
   return row;
+}
+
+/** One problem; `muted` ties it to a real noise rule so it counts as silenced. */
+export async function addProblem(
+  db: Db,
+  serverId: string,
+  name: string,
+  extra: Partial<typeof problems.$inferInsert> & { muted?: boolean } = {},
+): Promise<void> {
+  const { muted, ...columns } = extra;
+  let mutedBy: string | undefined;
+  if (muted) {
+    const [rule] = await db
+      .insert(noiseRules)
+      .values({ serverId, source: 'container', subject: name, pattern: name, reason: 'test', proposedBy: 'test' })
+      .returning();
+    mutedBy = rule?.id;
+  }
+  await db.insert(problems).values({
+    serverId,
+    fingerprint: name,
+    source: 'container',
+    kind: 'error',
+    title: name,
+    sample: 's',
+    count: 1,
+    firstSeen: T0,
+    lastSeen: T0,
+    ...(mutedBy ? { mutedBy } : {}),
+    ...columns,
+  });
 }
 
 export function deps(db: Db, serverId: string, send: Send, now = T0) {

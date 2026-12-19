@@ -1,5 +1,6 @@
 import type { Db } from '@vigia/db';
-import { findSessionRow, hashToken, isSessionAlive, toSessionContext } from './sessions.ts';
+import { isSessionAlive } from './session-lifetime.ts';
+import { findSessionRow, hashToken, toSessionContext } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 
 /**

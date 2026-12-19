@@ -32,6 +32,9 @@ export const AuditEvent = z.enum([
   'noise.approved',
   'noise.rejected',
   'noise.removed',
+  'passkey.added',
+  'passkey.removed',
+  'sessions.closed',
 ]);
 export type AuditEvent = z.infer<typeof AuditEvent>;
 
@@ -65,6 +68,9 @@ export const AUDIT_KIND_OF: Record<AuditEvent, AuditKind> = {
   'noise.approved': 'settings',
   'noise.rejected': 'settings',
   'noise.removed': 'settings',
+  'passkey.added': 'settings',
+  'passkey.removed': 'settings',
+  'sessions.closed': 'access',
 };
 
 export const AuditResult = z.enum(['ok', 'rejected', 'failed', 'pending']);
@@ -73,7 +79,7 @@ export type AuditResult = z.infer<typeof AuditResult>;
 /** Closed list of keys a detail may carry; never codes, passwords, notes or endpoints. */
 export type AuditDetail = Partial<
   Record<
-    'app' | 'action' | 'rule' | 'from' | 'to' | 'scope' | 'minutes' | 'status' | 'title' | 'reason' | 'label',
+    'app' | 'action' | 'rule' | 'from' | 'to' | 'scope' | 'minutes' | 'status' | 'title' | 'reason' | 'label' | 'method' | 'count',
     string | number
   >
 >;

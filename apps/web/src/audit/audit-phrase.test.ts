@@ -48,6 +48,30 @@ describe('auditPhrase', () => {
     );
   });
 
+  it('a sign-in with the key says face or fingerprint, in both languages', () => {
+    const entry = auditEntry({ event: 'login.ok', detail: { method: 'passkey' } });
+    expect(auditPhrase(entry, i18n.getFixedT('es'))).toBe('Entró en el panel con cara o huella');
+    expect(auditPhrase(entry, i18n.getFixedT('en'))).toBe('Signed in with face or fingerprint');
+    expect(auditPhrase(auditEntry({ event: 'login.ok', detail: {} }), i18n.getFixedT('es'))).toBe('Entró en el panel');
+  });
+
+  it('adding and removing a key name it', () => {
+    const es = i18n.getFixedT('es');
+    const en = i18n.getFixedT('en');
+    const added = auditEntry({ event: 'passkey.added', detail: { label: 'iPhone' } });
+    const removed = auditEntry({ event: 'passkey.removed', detail: { label: 'iPhone' } });
+    expect(auditPhrase(added, es)).toBe('Añadió «iPhone» para entrar con cara o huella');
+    expect(auditPhrase(removed, es)).toBe('Quitó «iPhone» de la entrada con cara o huella');
+    expect(auditPhrase(added, en)).toBe('Added “iPhone” for face or fingerprint sign-in');
+    expect(auditPhrase(removed, en)).toBe('Removed “iPhone” from face or fingerprint sign-in');
+  });
+
+  it('closing the other sessions says how many', () => {
+    const entry = auditEntry({ event: 'sessions.closed', detail: { count: 2 } });
+    expect(auditPhrase(entry, i18n.getFixedT('es'))).toBe('Cerró las demás sesiones (2)');
+    expect(auditPhrase(entry, i18n.getFixedT('en'))).toBe('Closed the other sessions (2)');
+  });
+
   it('rule switch says on or off', () => {
     const entry = auditEntry({
       event: 'rules.changed',
@@ -66,5 +90,16 @@ describe('auditPhrase', () => {
     expect(auditPhrase(entry, i18n.getFixedT('es'))).toBe(
       'Terminó el mantenimiento de todo el servidor (fin automático)',
     );
+  });
+
+  it('a wrong or repeated code in a security step names the security change', () => {
+    const es = i18n.getFixedT('es');
+    const en = i18n.getFixedT('en');
+    const wrong = auditEntry({ event: 'action.code-rejected', detail: { scope: 'security', reason: 'invalid' } });
+    const used = auditEntry({ event: 'action.code-rejected', detail: { scope: 'security', reason: 'used' } });
+    expect(auditPhrase(wrong, es)).toBe('El código de 6 cifras no era el correcto al cambiar la seguridad');
+    expect(auditPhrase(used, es)).toBe('El código ya se había usado al cambiar la seguridad');
+    expect(auditPhrase(wrong, en)).toBe('The 6-digit code was wrong when changing security');
+    expect(auditPhrase(used, en)).toBe('The code had already been used when changing security');
   });
 });

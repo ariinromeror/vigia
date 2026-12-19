@@ -12,6 +12,7 @@ const session: SessionValue = {
   session: SESSION,
   expired: false,
   signIn: () => Promise.resolve(),
+  signInWithPasskey: () => Promise.resolve(),
   signOut: () => Promise.resolve(),
   adopt: () => undefined,
 };

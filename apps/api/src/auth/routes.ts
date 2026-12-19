@@ -1,33 +1,20 @@
 import { LoginRequest } from '@vigia/shared';
-import type { SessionInfo } from '@vigia/shared';
 import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config.ts';
 import type { Db } from '@vigia/db';
-import { auditRequest, safeAudit } from '../audit/audit-request.ts';
-import { deviceLabel } from './device-label.ts';
+import { auditRequest } from '../audit/audit-request.ts';
 import { attemptLogin } from './login.ts';
-import { createLoginAlerts } from './login-alerts.ts';
-import {
-  DEVICE_COOKIE,
-  DEVICE_COOKIE_MAX_AGE_S,
-  deviceSubject,
-  rememberPanelDevice,
-} from './panel-devices.ts';
-import { createSession, deleteSession } from './sessions.ts';
-import type { SessionContext } from './sessions.ts';
+import type { LoginOutcome } from './login-outcome.ts';
+import { COOKIE_OPTIONS, sessionCookieOptions, toInfo } from './session-cookie.ts';
+import { deleteSession } from './sessions.ts';
 
-export const COOKIE_OPTIONS = { httpOnly: true, secure: true, sameSite: 'strict', path: '/' } as const;
-
-export function toInfo(s: Pick<SessionContext, 'username' | 'csrfToken' | 'expiresAt'>): SessionInfo {
-  return { username: s.username, csrfToken: s.csrfToken, expiresAt: s.expiresAt.toISOString() };
-}
+export { COOKIE_OPTIONS, sessionCookieOptions, toInfo } from './session-cookie.ts';
 
 export function registerAuthRoutes(
   app: FastifyInstance,
-  deps: { db: Db; serverId: string; config: Config; clock: () => number },
+  deps: { db: Db; serverId: string; config: Config; clock: () => number; outcome: LoginOutcome },
 ): void {
-  const { db, config, clock } = deps;
-  const alerts = createLoginAlerts({ db, serverId: deps.serverId });
+  const { db, config, clock, outcome } = deps;
   const auditDeps = { db, serverId: deps.serverId, now: clock, log: app.log };
 
   app.post(
@@ -44,51 +31,11 @@ export function registerAuthRoutes(
           .send({ error: 'locked', retryAfterSeconds: result.retryAfterSeconds });
       }
       if (!result.ok) {
-        // The attempted user name is never stored: it could hold a typed password.
-        await safeAudit(auditDeps, {
-          actor: 'unknown',
-          device: deviceLabel(request.headers['user-agent']),
-          event: 'login.failed',
-          target: null,
-          detail: {},
-          result: 'rejected',
-        });
-        await alerts.onFailure(new Date(now), request.log);
+        await outcome.fail(request, now);
         return reply.code(401).send({ error: 'invalid_credentials' });
       }
-      const session = await createSession(db, result.userId, now, {
-        ip: request.ip,
-        userAgent: request.headers['user-agent'] ?? null,
-      });
-      reply.setCookie(config.sessionCookieName, session.token, COOKIE_OPTIONS);
-      await safeAudit(auditDeps, {
-        actor: result.username,
-        device: deviceLabel(request.headers['user-agent']),
-        event: 'login.ok',
-        target: null,
-        detail: {},
-        result: 'ok',
-      });
-      let newDevice: string | null = null;
-      try {
-        const device = await rememberPanelDevice(
-          db,
-          deps.serverId,
-          request.cookies[DEVICE_COOKIE],
-          deviceLabel(request.headers['user-agent']),
-          new Date(now),
-        );
-        reply.setCookie(DEVICE_COOKIE, device.token, {
-          ...COOKIE_OPTIONS,
-          maxAge: DEVICE_COOKIE_MAX_AGE_S,
-        });
-        if (device.isNew) newDevice = deviceSubject(device.token);
-      } catch (err) {
-        // The login stays good: only the new-device notice is lost.
-        request.log.error({ err }, 'login: could not remember the device');
-      }
-      await alerts.onSuccess(request.headers['user-agent'] ?? null, new Date(now), request.log, newDevice);
-      return reply.code(200).send(toInfo({ username: result.username, ...session }));
+      const info = await outcome.succeed(request, reply, { userId: result.userId, username: result.username }, now);
+      return reply.code(200).send(info);
     },
   );
 
@@ -103,6 +50,10 @@ export function registerAuthRoutes(
 
   app.get('/api/session', async (request, reply) => {
     if (!request.session) return reply.code(401).send({ error: 'unauthorized' });
+    // A passkey cookie is renewed on every visit, so closing the app never costs the iPhone its sign-in.
+    if (request.session.kind === 'passkey') {
+      reply.setCookie(config.sessionCookieName, request.cookies[config.sessionCookieName] ?? '', sessionCookieOptions('passkey'));
+    }
     return reply.code(200).send(toInfo(request.session));
   });
 }

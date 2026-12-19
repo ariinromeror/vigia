@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field } from '../login/field.tsx';
-import { PasswordInput } from '../login/password-input.tsx';
+import { PasswordInput } from './password-input.tsx';
 import { createSetupUser } from './setup-api.ts';
 import { FieldError } from './field-error.tsx';
 import { isLocked, setupErrorKey } from './setup-errors.ts';

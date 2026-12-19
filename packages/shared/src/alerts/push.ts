@@ -14,6 +14,8 @@ export const PushPayload = z.object({
   body: z.string().max(200),
   url: z.string().regex(/^\/[^/]|^\/$/),
   tag: z.string().max(100),
+  /** Real open problems at send time; the app icon shows it. Missing means leave the icon alone. */
+  badge: z.number().int().nonnegative().optional(),
 });
 export type PushPayload = z.infer<typeof PushPayload>;
 

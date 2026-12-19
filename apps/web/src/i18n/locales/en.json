@@ -207,24 +207,33 @@
     }
   },
   "login": {
-    "title": "Sign in",
-    "tagline": "Homelab dashboard",
+    "title": "Vigía",
+    "say": "Your home server, always in sight.",
     "submit": "Sign in",
+    "submitting": "Signing in",
+    "lampHint": "Tap the light to change the mode",
+    "toLight": "Switch to light mode",
+    "toDark": "Switch to dark mode",
     "username": "Username",
     "password": "Password",
+    "see": "Show",
+    "hide": "Hide",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "code": "6-digit code",
-    "codeHint": "Find it in your authenticator app. It changes every 30 seconds.",
-    "help": "No access to your authenticator app? Access can be reset from the server itself.",
     "expired": {
-      "title": "Your session has expired",
-      "body": "Signed out after 30 minutes without use. Sign in again to carry on where you left off."
+      "title": "Your session was closed",
+      "body": "It closes by itself after a while without use, or if you close it from another device. Sign in again to carry on."
+    },
+    "passkey": {
+      "with": "with Face ID or fingerprint",
+      "usePassword": "Use password and code",
+      "use": "Use Face ID or fingerprint"
     },
     "errors": {
       "usernameRequired": "Enter your username.",
       "passwordRequired": "Enter your password.",
-      "codeInvalid": "Enter the 6-digit code."
+      "codeInvalid": "Enter the 6 digits from your code app."
     },
     "failure": {
       "invalid": {
@@ -239,6 +248,14 @@
       "rateLimited": {
         "title": "Too many attempts",
         "body": "Wait a moment and try again."
+      },
+      "passkey": {
+        "title": "Your face or fingerprint could not be checked",
+        "body": "Try again, or use your password and code."
+      },
+      "passkeyUnknown": {
+        "title": "This device is no longer on the list",
+        "body": "Use your password and code. You can add it again later in Settings."
       },
       "generic": {
         "title": "Could not sign in",
@@ -351,7 +368,10 @@
       "CONNECTION_KEY_INVALID": "The key does not look right. Check that you pasted all of it.",
       "NOISE_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
       "NOISE_CODE_USED": "That code was already used. Wait for the next one.",
-      "NOISE_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes."
+      "NOISE_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
+      "SECURITY_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
+      "SECURITY_CODE_USED": "That code was already used. Wait for the next one.",
+      "SECURITY_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes."
     }
   },
   "appDetail": {
@@ -805,6 +825,33 @@
       "switchHint": "Saved at once.",
       "saveFailed": "It could not be saved. Try again."
     },
+    "access": {
+      "title": "Sign-in",
+      "intro": "Sign in with your face or fingerprint instead of typing the password. The session lasts 90 days from the last use.",
+      "add": "Add this device",
+      "none": "No device added yet.",
+      "codeText": "Type the 6-digit code from your app to add this device.",
+      "accepted": "Code accepted. Now confirm with your face, fingerprint or device PIN.",
+      "use": "Use face or fingerprint",
+      "addedOn": "Added on {{date}}",
+      "lastSignIn": "Last sign-in {{ago}}",
+      "neverSignedIn": "No sign-ins yet",
+      "current": "The one you are using",
+      "removeTitle": "Remove this device",
+      "removeConfirm": "Remove “{{label}}”, added on {{date}}? Its sessions will close and it will need the password and code.",
+      "removeCurrent": "It is the one you are using: your session will close now.",
+      "exists": "This device is already on the list.",
+      "unsupported": "This browser cannot sign in with face or fingerprint.",
+      "cancelled": "Your face or fingerprint could not be checked. Try again.",
+      "addFailed": "The device could not be added. Try again with a new code.",
+      "loadFailed": "The list of devices could not be loaded. Try again in a moment.",
+      "close": "Close all sessions",
+      "closeText": "They will close on every device but this one. Type the 6-digit code from your app.",
+      "closeNone": "No other session was open.",
+      "closeDone_one": "{{count}} session closed.",
+      "closeDone_other": "{{count}} sessions closed.",
+      "closeLost": "Lost a device? Remove it from this list."
+    },
     "devices": {
       "title": "Where they arrive",
       "none": "No phone is activated yet.",
@@ -1205,6 +1252,7 @@
     "phrase": {
       "login": {
         "ok": "Signed in to the panel",
+        "okPasskey": "Signed in with face or fingerprint",
         "failed": "Failed sign-in attempt"
       },
       "logout": "Signed out of the panel",
@@ -1215,6 +1263,8 @@
         "failedWhy": "Could not {{verb}} the app {{app}}: {{why}}",
         "invalidCode": "The 6-digit code was wrong when trying to {{verb}} the app {{app}}",
         "usedCode": "The code had already been used when trying to {{verb}} the app {{app}}",
+        "invalidSecurityCode": "The 6-digit code was wrong when changing security",
+        "usedSecurityCode": "The code had already been used when changing security",
         "locked": "Actions locked for 15 minutes after several wrong codes"
       },
       "rules": {
@@ -1256,6 +1306,13 @@
         "approved": "Noise rule approved",
         "rejected": "Noise rule rejected",
         "removed": "Noise rule removed"
+      },
+      "passkey": {
+        "added": "Added “{{label}}” for face or fingerprint sign-in",
+        "removed": "Removed “{{label}}” from face or fingerprint sign-in"
+      },
+      "sessions": {
+        "closed": "Closed the other sessions ({{number}})"
       }
     }
   },

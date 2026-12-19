@@ -58,4 +58,12 @@ export const WEB_CALLS: [method: string, path: string][] = [
   ['GET', '/api/push/subscriptions'],
   ['POST', '/api/push/subscriptions'],
   ['POST', '/api/push/test'],
+  ['GET', '/api/auth/methods'],
+  ['POST', '/api/auth/passkey/options'],
+  ['POST', '/api/auth/passkey/verify'],
+  ['GET', '/api/passkeys'],
+  ['POST', '/api/passkeys/options'],
+  ['POST', '/api/passkeys'],
+  ['DELETE', '/api/passkeys/some-id'],
+  ['POST', '/api/sessions/close-others'],
 ];

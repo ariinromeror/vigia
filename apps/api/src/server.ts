@@ -26,6 +26,11 @@ import { registerProblemsRoutes } from './problems/problems-routes.ts';
 import { registerAiSettingsRoutes } from './problems/ai-settings-routes.ts';
 import { registerExplainRoutes } from './problems/explain-routes.ts';
 import { registerTimelineRoutes } from './timeline/timeline-routes.ts';
+import { createChallengeStore } from './auth/passkeys/challenge-store.ts';
+import { registerPasskeyLoginRoutes } from './auth/passkeys/passkey-login-routes.ts';
+import { registerPasskeyRoutes } from './auth/passkeys/passkey-routes.ts';
+import { createLoginOutcome } from './auth/login-outcome.ts';
+import { registerCloseSessionsRoute } from './auth/close-sessions-route.ts';
 import { registerAuthRoutes } from './auth/routes.ts';
 import { registerSessionHook } from './auth/session-hook.ts';
 import type { Config } from './config.ts';
@@ -44,6 +49,7 @@ import { registerSecurityHeaders } from './security/headers.ts';
 import { MAX_PAYLOAD_BYTES } from './live/close-codes.ts';
 import { createChangeHub } from './live/change-hub.ts';
 import { createLogRelay } from './live/log-relay.ts';
+import { createSessionRecheck } from './live/session-recheck.ts';
 import { registerLiveRoute } from './live/live-route.ts';
 import { registerTrafficLightRoute } from './status/traffic-light-route.ts';
 import { createTrafficLightService } from './status/traffic-light-service.ts';
@@ -90,7 +96,12 @@ export async function buildServer(
   registerSessionHook(app, { db, cookieName: config.sessionCookieName, clock });
   registerCsrf(app, config);
   registerHealth(app, db);
-  registerAuthRoutes(app, { db, serverId, config, clock });
+  // One sign-in outcome for every way in, so they share the same alert window.
+  const outcome = createLoginOutcome({ db, serverId, config, clock, log: app.log });
+  // Challenges of sign-up and sign-in live in one store: each belongs to who asked for it.
+  const challenges = createChallengeStore(clock);
+  registerAuthRoutes(app, { db, serverId, config, clock, outcome });
+  registerPasskeyLoginRoutes(app, { db, config, clock, challenges, outcome });
   registerSetupRoutes(app, { db, serverId, config, clock });
   registerHostStatusRoute(app, latest);
   registerHistoryRoutes(app, { db, serverId, clock });
@@ -101,6 +112,10 @@ export async function buildServer(
   // One lock for everything that asks for a fresh code, so wrong guesses add up across screens.
   const lock = createCodeLock();
   registerActionsRoutes(app, { db, serverId, config, clock, lock });
+  // Removing a key tells every open live socket to look at its session right away.
+  const recheck = createSessionRecheck();
+  registerPasskeyRoutes(app, { db, serverId, config, clock, lock, challenges, recheck });
+  registerCloseSessionsRoute(app, { db, serverId, config, clock, lock, recheck });
   registerConnectionsRoutes(app, { db, serverId, config, clock, lock, probe: options.probe ?? httpProbe });
   registerHeartbeatUrlRoutes(app, { db, serverId, config, clock, lock });
   const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });
@@ -120,7 +135,7 @@ export async function buildServer(
   registerAuditRoutes(app, { db, serverId, clock });
   registerBackupsRoutes(app, { db, serverId, clock });
   registerAlertsRoutes(app, { db, serverId, clock, vapidPublicKey: config.vapidPublicKey, onChanged: hub.notify });
-  registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub });
+  registerLiveRoute(app, { db, config, clock, logs: logRelay, trafficLight, changes: hub, recheck });
   // Without secret and IP (development/test only) ingest stays off: its routes do not exist.
   if (config.gatekeeperSecret && config.gatekeeperIp) {
     await registerIngestRoutes(app, {

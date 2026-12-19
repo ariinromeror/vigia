@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useNavigate } from 'react-router';
 import type { LoginRequest, SessionInfo } from '@vigia/shared';
 import { apiFetch, configureApi, setCsrfToken } from '../api/api-fetch.ts';
+import { readLoginOptions, sendLogin } from '../api/passkeys.ts';
+import { getPasskeyClient } from '../passkeys/passkey-client.ts';
 import { parseSession } from './parse-session.ts';
 import { SessionContext, type SessionStatus, type SessionValue } from './session-context.ts';
 
@@ -56,6 +58,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setState({ status: 'authenticated', session, expired: false });
   }, []);
 
+  const signInWithPasskey = useCallback(async () => {
+    const options = await readLoginOptions();
+    const answer = await getPasskeyClient().get(options);
+    const session = parseSession(await sendLogin(answer));
+    setCsrfToken(session.csrfToken);
+    setState({ status: 'authenticated', session, expired: false });
+  }, []);
+
   const signOut = useCallback(async () => {
     try {
       await apiFetch('/api/auth/logout', { method: 'POST' });
@@ -72,8 +82,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<SessionValue>(
-    () => ({ ...state, signIn, signOut, adopt }),
-    [state, signIn, signOut, adopt],
+    () => ({ ...state, signIn, signInWithPasskey, signOut, adopt }),
+    [state, signIn, signInWithPasskey, signOut, adopt],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

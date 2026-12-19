@@ -5,7 +5,7 @@ import type { DemoReply, DemoRoute, DemoRouteContext } from './types.ts';
 const HOUR_MS = 3_600_000;
 
 /** The demo user, always signed in; the session lasts an hour from "now". */
-function demoSession({ state }: DemoRouteContext): DemoReply {
+export function demoSession({ state }: DemoRouteContext): DemoReply {
   return ok({
     username: 'demo',
     csrfToken: 'demo-csrf-token',
@@ -28,6 +28,11 @@ export const SESSION_ROUTES: DemoRoute[] = [
   { method: 'GET', pattern: '/api/setup/totp', handle: () => ok({ qrSvg: QR_SVG, secret: TOTP_SECRET }) },
   { method: 'POST', pattern: '/api/setup/totp', handle: demoSession },
   { method: 'POST', pattern: '/api/setup/finish', handle: noContent },
+  {
+    method: 'POST',
+    pattern: '/api/sessions/close-others',
+    handle: ({ body }) => refuseBadCode(body, 'SECURITY_CODE_INVALID') ?? ok({ closed: 0 }),
+  },
   {
     method: 'PUT',
     pattern: '/api/settings/heartbeat',

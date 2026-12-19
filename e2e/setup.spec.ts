@@ -60,5 +60,5 @@ test('the wizard goes from the code to the open panel and then closes for good',
 
 test('with the setup over, a new visit to /login shows the login', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vigía' })).toBeVisible();
 });

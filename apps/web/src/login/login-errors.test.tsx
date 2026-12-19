@@ -8,7 +8,7 @@ import { SESSION } from '../test/session-fixture.ts';
 const PASSWORD = 'hunter2-long-password';
 
 async function fillAndSubmit() {
-  await screen.findByRole('heading', { name: 'Entrar' });
+  await screen.findByLabelText('Usuario');
   await userEvent.type(screen.getByLabelText('Usuario'), 'arin');
   await userEvent.type(screen.getByLabelText('Contraseña'), PASSWORD);
   await userEvent.type(screen.getByLabelText('Código de 6 cifras'), '123456');
@@ -64,7 +64,7 @@ describe('LoginPage errors', () => {
 });
 
 describe('LoginPage pending request', () => {
-  it('disables the button and sets aria-busy while waiting', async () => {
+  it('marks the button busy, still enabled, while waiting', async () => {
     const fetchMock = mockApi({
       'GET /api/session': () => ({ status: 401 }),
       'POST /api/auth/login': () => ({ status: 200, body: SESSION }),
@@ -84,7 +84,8 @@ describe('LoginPage pending request', () => {
     renderLogin();
     await fillAndSubmit();
     const button = await screen.findByRole('button', { name: /entr/i });
-    expect(button).toBeDisabled();
+    expect(button).toBeEnabled();
+    expect(button).toHaveTextContent('Entrando');
     expect(button).toHaveAttribute('aria-busy', 'true');
     release();
     expect(await screen.findByText('HOME')).toBeInTheDocument();

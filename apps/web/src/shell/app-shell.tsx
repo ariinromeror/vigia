@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { Icon } from '../icons/icon.tsx';
+import { useAppBadge } from '../pwa/use-app-badge.ts';
 import { useSession } from '../session/session-context.ts';
 import { Sidebar } from './sidebar.tsx';
 import { useMenu } from './use-menu.ts';
@@ -10,6 +11,7 @@ export function AppShell() {
   const { t } = useTranslation();
   const { session, signOut } = useSession();
   const menu = useMenu();
+  useAppBadge();
   return (
     <div className="app">
       <header className="topbar">

@@ -7,6 +7,7 @@ import { CONNECTIONS_ROUTES } from './connections-routes.ts';
 import { HOST_ROUTES } from './host-routes.ts';
 import { MAINTENANCE_ROUTES } from './maintenance-routes.ts';
 import { NOISE_ROUTES } from './noise-routes.ts';
+import { PASSKEYS_ROUTES } from './passkeys-routes.ts';
 import { PROBLEM_NOTES_ROUTES } from './problem-notes-routes.ts';
 import { PROBLEMS_ROUTES } from './problems-routes.ts';
 import { PUSH_ROUTES } from './push-routes.ts';
@@ -31,5 +32,6 @@ export const DEMO_ROUTES: DemoRoute[] = [
   ...MAINTENANCE_ROUTES,
   ...NOISE_ROUTES,
   ...PUSH_ROUTES,
+  ...PASSKEYS_ROUTES,
   ...ACTIONS_ROUTES,
 ];

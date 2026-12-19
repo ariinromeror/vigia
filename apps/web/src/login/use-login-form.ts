@@ -71,5 +71,5 @@ export function useLoginForm() {
     void send();
   }
 
-  return { values, errors, failure, pending, register, edit, leave, submit };
+  return { values, errors, failure, setFailure, pending, register, edit, leave, submit };
 }
