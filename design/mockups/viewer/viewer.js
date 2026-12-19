@@ -5,8 +5,8 @@ var SCREENS = [
     note: 'Un solo formulario. Idioma y tema van debajo, fuera del formulario. El botón de tema de esta pantalla funciona.' },
   { id: 'setup', name: 'Asistente', states: [['default', 'Paso 3 de 7']],
     note: 'Se ve el paso 3 (el código de 6 cifras). El QR es de mentira. En el móvil los nombres de los pasos se cambian por la línea «Paso 3 de 7».' },
-  { id: 'home', name: 'Inicio', states: [['default', 'Atención']],
-    note: 'El semáforo es lo primero y lo más grande. Solo enseña; para actuar te lleva a otra pantalla. En el móvil, el menú se abre con el botón de las tres rayas.' },
+  { id: 'home', name: 'Inicio', states: [['default', 'Atención'], ['away', 'Mientras no estabas'], ['calm', 'Todo tranquilo']],
+    note: 'El semáforo es lo primero y lo más grande. Solo enseña; para actuar te lleva a otra pantalla. En el móvil, el menú se abre con el botón de las tres rayas. «Mientras no estabas» sale bajo el semáforo cuando vuelves tras una hora o más fuera.' },
   { id: 'server', name: 'Servidor', states: [['default', 'Con datos'], ['empty', 'Sin datos aún'], ['error', 'Error']],
     note: 'La caja con «58 %» es la etiqueta que saldrá al pasar el dedo o el ratón por la gráfica; aquí está fija para que la veas. En «Error» las gráficas siguen mostrando lo guardado.' },
   { id: 'apps', name: 'Apps', states: [['default', 'Con datos'], ['empty', 'Búsqueda sin resultados'], ['error', 'Error']],
@@ -26,7 +26,9 @@ var SCREENS = [
   { id: 'audit', name: 'Auditoría', states: [['default', 'Con datos'], ['empty', 'Filtro sin resultados']],
     note: 'Solo lectura: no hay nada que cambiar ni borrar. «Desde» es el nombre del equipo, nunca su dirección IP.' },
   { id: 'settings', name: 'Ajustes', states: [['default', 'Normal'], ['maintenance', 'En mantenimiento'], ['sent', 'Prueba enviada']],
-    note: 'Cada sección se ve por separado: pulsa en el índice para cambiar. El tema funciona, y «Enviar notificación de prueba» y «Empezar el mantenimiento» también: llevan a lo que verías después.' }
+    note: 'Cada sección se ve por separado: pulsa en el índice para cambiar. El tema funciona, y «Enviar notificación de prueba» y «Empezar el mantenimiento» también: llevan a lo que verías después.' },
+  { id: 'info', name: 'Info', states: [['default', 'Índice'], ['screen', 'Una pantalla'], ['app', 'Una app'], ['nodata', 'Sin datos de apps']],
+    note: 'Un tema cada vez: en el portátil el índice queda a la izquierda; en el móvil se entra en un tema y se vuelve al índice. El «?» de la barra de arriba lleva aquí. Idioma y modo están en el pie del menú y funcionan. Solo «Apps» y «Nube» tienen tema dibujado.' }
 ];
 
 var root = document.documentElement;

@@ -34,7 +34,8 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
-.topbar .badge {
+.topbar .badge,
+.topbar .help-link {
   margin-left: auto;
 }
 

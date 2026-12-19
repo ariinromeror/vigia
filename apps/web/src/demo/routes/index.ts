@@ -14,6 +14,7 @@ import { PUSH_ROUTES } from './push-routes.ts';
 import { SESSION_ROUTES } from './session-routes.ts';
 import { SETTINGS_ROUTES } from './settings-routes.ts';
 import { TIMELINE_ROUTES } from './timeline-routes.ts';
+import { VISIT_ROUTES } from './visit-routes.ts';
 import type { DemoRoute } from './types.ts';
 
 /** Every call the web makes, one list for the whole demo. Each topic file adds its own routes. */
@@ -34,4 +35,5 @@ export const DEMO_ROUTES: DemoRoute[] = [
   ...PUSH_ROUTES,
   ...PASSKEYS_ROUTES,
   ...ACTIONS_ROUTES,
+  ...VISIT_ROUTES,
 ];

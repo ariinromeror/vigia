@@ -1,0 +1,149 @@
+/* Vigía web: soft change between light and dark, and the language change. Colours are registered so they can be animated; the list is checked against design/tokens.css by theme-fade.test.ts. */
+
+@property --color-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5f6f8;
+}
+@property --color-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --color-surface-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --color-border {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e2e5e9;
+}
+@property --color-border-strong {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #7f8892;
+}
+@property --color-scrim {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgb(15 18 21 / 0.48);
+}
+@property --color-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #161b21;
+}
+@property --color-text-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #57616c;
+}
+@property --color-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b6479;
+}
+@property --color-accent-hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #09515f;
+}
+@property --color-accent-contrast {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --color-focus {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0b6479;
+}
+@property --color-ok {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #15703c;
+}
+@property --color-ok-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e6f4eb;
+}
+@property --color-warn {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8a4f00;
+}
+@property --color-warn-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fcf0dc;
+}
+@property --color-bad {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b3261e;
+}
+@property --color-bad-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fcebe9;
+}
+@property --color-info {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a5aa8;
+}
+@property --color-info-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e9f0fb;
+}
+
+/* Only while the theme-fade class is on <html>: nothing animates when the page loads. Children inherit the moving values. */
+.theme-fade {
+  transition:
+    --color-bg 0.9s ease-in-out,
+    --color-surface 0.9s ease-in-out,
+    --color-surface-raised 0.9s ease-in-out,
+    --color-border 0.9s ease-in-out,
+    --color-border-strong 0.9s ease-in-out,
+    --color-scrim 0.9s ease-in-out,
+    --color-text 0.9s ease-in-out,
+    --color-text-muted 0.9s ease-in-out,
+    --color-accent 0.9s ease-in-out,
+    --color-accent-hover 0.9s ease-in-out,
+    --color-accent-contrast 0.9s ease-in-out,
+    --color-focus 0.9s ease-in-out,
+    --color-ok 0.9s ease-in-out,
+    --color-ok-soft 0.9s ease-in-out,
+    --color-warn 0.9s ease-in-out,
+    --color-warn-soft 0.9s ease-in-out,
+    --color-bad 0.9s ease-in-out,
+    --color-bad-soft 0.9s ease-in-out,
+    --color-info 0.9s ease-in-out,
+    --color-info-soft 0.9s ease-in-out;
+}
+
+/* A text cannot fade colour by colour, so the panel appears again in 200 ms. Opacity only: a transform would move the fixed menu. */
+.lang-fade .app {
+  animation: lang-fade var(--duration-base) var(--ease-standard);
+}
+@keyframes lang-fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-fade {
+    transition: none;
+  }
+  .lang-fade .app {
+    animation: none;
+  }
+}

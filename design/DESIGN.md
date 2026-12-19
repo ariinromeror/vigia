@@ -128,6 +128,10 @@ Icons always sit next to a text label, except icon-only buttons, which need an `
 - `--duration-fast` 120 ms (hover, colour changes) · `--duration-base` 200 ms (drawer, switch,
   toast) · easing `--ease-standard`.
 - Only `opacity`, `transform`, `background-color` and `border-color` animate.
+- **Theme change (v2, block 5):** the 20 `--color-*` tokens are registered with `@property` and animate for 0.9 s
+  (`ease-in-out`), only while `<html>` has the `theme-fade` class, so nothing moves when the page loads. Charts are drawn
+  again when the fade ends. **Language change:** a text cannot fade colour by colour, so the panel appears again in
+  200 ms (opacity 0.4 to 1, never `transform`: the fixed menu would move). With reduced motion both change at once.
 - `prefers-reduced-motion: reduce` sets both durations to 0. The drawer and toasts then appear
   instantly (toasts only fade); skeletons stop pulsing; spinners slow down.
 
@@ -167,7 +171,10 @@ All interactive components: visible focus ring (`--color-focus`, 2 px, 2 px offs
   From 768 px: the same list as a fixed 240 px sidebar. Items: 44 px, icon + label, `--text-sm`
   500; active item (`aria-current="page"`) = 12 % accent tint + accent text and icon. Order:
   Inicio, Servidor, Apps, Problemas, Línea de tiempo, Alertas y reglas, Copias, Auditoría,
-  Ajustes. The top bar also shows the small traffic-light badge.
+  Ajustes, Info (Info is last). The top bar shows the small traffic-light badge and, at the far
+  right, the help button "?" (§16). The foot of the menu does not scroll and holds, in order:
+  language (ES | EN) and mode (sun | moon) as two segmented controls, then the user name and
+  "Salir". The mode buttons are icon-only; "Idioma" and "Tema" are names for screen readers.
 - **Toast.** L2 surface, `--radius-md`, max 400 px, status icon + title (500) + one meta line +
   close button. Bottom-right on desktop, full width at the bottom on mobile. Success and info
   disappear after 6 s (`role="status"`); errors stay until closed (`role="alert"`).
@@ -327,3 +334,36 @@ Source: `design/mockups/login-faro/` (approved). Code: `apps/web/src/login/` (fo
 - **Notices** (expired session, wrong data, lock, too many attempts) sit between the title and the fields, on `--faro-field` with `--faro-text`; errors use `--faro-bad`.
 - **Measured contrast** (WCAG, both modes): text on the hill 8.3:1 or more, on a field 15:1; error text on the hill 5.4:1 or more, on a field 10:1; field and box borders 3.5:1 or more on the hill; button text on the yellow 11:1.
 - **Removed from the old login:** the tagline, the code hint and the "no access" help. Texts: `login.*` in `es.json` and `en.json`.
+
+## 16. Info and help (v2, block 5)
+
+Pattern: **Split Pane** (index and one topic). Mockup: [`mockups/info.html`](mockups/info.html),
+styles `mockups/styles/info.css` and `away.css`, texts in `mockups/info/`.
+
+- **Page:** heading "Info", one sentence, then the index and one topic. One topic at a time, never one long page.
+- **Index** (two cards, 56 px rows with hairlines): "Pantallas" (the 9 menu screens, icon + name) and "Apps" (name and a one-line purpose). The open topic has the 12 % accent tint. No app data: the Apps card shows `apps.noData` and the screens stay.
+- **From 1024 px:** index on the left (260 px, sticky), topic on the right (70 characters at most). With no topic chosen the right side says "Elige un tema".
+- **Under 1024 px:** the index is the page; a topic replaces it and starts with "Volver al índice" (quiet button, 44 px).
+- **Screen topic:** what it is for, what you see, what you can tap (button name in 500 weight plus one sentence), numbered steps and an example. Button names are the same words as the buttons (`Añadir web`, `Guardar web`, `Reiniciar`).
+- **App topic:** name, what it is for, box and type, "Cómo reiniciarla" in 4 numbered steps, and "Abrir nube" (secondary button to the app).
+- **Help button "?":** 44 px icon button at the far right of the top bar, name "Ayuda de esta pantalla", opens that screen's topic. It is not shown on Info itself.
+- **Away summary (Home):** card under the traffic light, title "Mientras no estabas", two lines in `--text-sm`: incidents with a warn icon ("2 caídas · 1 corte · 3 problemas") and "1 copia hecha"; or "Todo tranquilo" with an ok icon. Each line fits one line from 320 px, so the word is "corte", not "corte de red".
+- **States** (`?state=`): Info `default`, `screen`, `app`, `nodata`; Home `away`, `calm` (default shows no summary). `?lang=es|en` translates the shell, Info and the summary.
+
+| Key | es | en |
+|---|---|---|
+| `info.title` | Info | Info |
+| `info.subtitle` | Para qué sirve cada pantalla y cada app, en pocas palabras. | What each screen and each app is for, in a few words. |
+| `info.screens` / `info.apps` | Pantallas / Apps | Screens / Apps |
+| `info.back` | Volver al índice | Back to the index |
+| `info.pick` | Elige un tema | Pick a topic |
+| `info.sees` / `touch` / `steps` / `example` | Qué ves / Qué puedes tocar / Paso a paso / Un ejemplo | What you see / What you can tap / Step by step / An example |
+| `info.restart` | Cómo reiniciarla | How to restart it |
+| `shell.help` | Ayuda de esta pantalla | Help for this screen |
+| `shell.language` / `shell.theme` | Idioma / Tema | Language / Theme |
+| `away.title` | Mientras no estabas | While you were away |
+| `away.calm` | Todo tranquilo | All quiet |
+| `away.outages` | {{count}} caídas | {{count}} outages |
+| `away.cut` | {{count}} corte | {{count}} cut |
+| `away.problems` | {{count}} problemas | {{count}} problems |
+| `away.backup` | {{count}} copia hecha | {{count}} backup done |

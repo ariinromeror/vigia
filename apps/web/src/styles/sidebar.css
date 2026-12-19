@@ -37,6 +37,7 @@
   align-content: start;
   gap: 2px;
   padding: var(--space-3) var(--space-2);
+  min-height: 0;
   overflow-y: auto;
 }
 .nav-item {
@@ -79,13 +80,26 @@
   color: var(--color-text-muted);
 }
 .sidebar-foot {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+.menu-prefs {
+  display: grid;
+  gap: var(--space-3);
+  padding-right: var(--space-2);
+}
+.menu-prefs .pref {
+  display: grid;
+  gap: var(--space-1);
+}
+.sidebar-user {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-sm);
 }
 .scrim {
   position: fixed;

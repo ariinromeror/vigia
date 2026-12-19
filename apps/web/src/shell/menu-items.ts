@@ -5,6 +5,8 @@ export interface MenuItem {
   icon: IconName;
   /** Items without a route yet are shown disabled. */
   to?: string;
+  /** The item stays marked on the pages under it (Info topics). */
+  nested?: boolean;
 }
 
 export const MENU_ITEMS: readonly MenuItem[] = [
@@ -17,4 +19,5 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   { id: 'backups', icon: 'archive', to: '/backups' },
   { id: 'audit', icon: 'list', to: '/audit' },
   { id: 'settings', icon: 'sliders', to: '/settings' },
+  { id: 'info', icon: 'info', to: '/info', nested: true },
 ];

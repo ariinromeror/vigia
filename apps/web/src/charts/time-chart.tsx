@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import uPlot from 'uplot';
+import { useThemePaint } from '../theme/use-theme.ts';
 import 'uplot/dist/uPlot.min.css';
 import { formatClock, formatValue } from './format.ts';
 import { buildOptions, readPalette, type ChartSeries } from './time-chart-options.ts';
@@ -28,6 +29,8 @@ export function TimeChart(props: TimeChartProps) {
   const plotRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<uPlot | null>(null);
   const [hover, setHover] = useState<Hover | null>(null);
+  // The palette is read when the chart is created: paint again once a theme change has settled.
+  const paint = useThemePaint();
   const latest = useRef({ series, times });
   latest.current = { series, times };
 
@@ -60,7 +63,7 @@ export function TimeChart(props: TimeChartProps) {
       chart.destroy();
       chartRef.current = null;
     };
-  }, [unit, yMax, height, series.length]);
+  }, [unit, yMax, height, series.length, paint]);
 
   useEffect(() => {
     chartRef.current?.setData([times, ...series.map((item) => item.values)]);

@@ -45,3 +45,32 @@
     padding-inline: var(--space-5);
   }
 }
+
+/* "While you were away" on Home (DESIGN.md §16): two short lines, each one on a single line from 320 px. */
+.away {
+  display: grid;
+  gap: var(--space-2);
+}
+.away-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.away-line > span {
+  min-width: 0;
+}
+a.away-line:hover > span {
+  text-decoration: underline;
+}
+.away-line--warn .icon,
+.away-backup.away-line--warn .icon {
+  color: var(--color-warn);
+}
+.away-line--ok .icon,
+.away-backup .icon {
+  color: var(--color-ok);
+}

@@ -11,12 +11,14 @@ interface Props {
   options: readonly SegmentOption[];
   value: string;
   onChange: (value: string) => void;
+  /** Fill the whole row, as in the menu. */
+  fill?: boolean;
 }
 
 const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 /** Radio-group look-alike buttons: one tab stop, arrows/Home/End move focus and selection. */
-export function SegmentedControl({ label, options, value, onChange }: Props) {
+export function SegmentedControl({ label, options, value, onChange, fill = false }: Props) {
   const labelId = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -43,7 +45,7 @@ export function SegmentedControl({ label, options, value, onChange }: Props) {
         {label}
       </span>
       <div
-        className="segmented"
+        className={fill ? 'segmented segmented--fill' : 'segmented'}
         role="radiogroup"
         aria-labelledby={labelId}
         onKeyDown={handleKeyDown}

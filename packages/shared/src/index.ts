@@ -101,3 +101,4 @@ export type {
   SetupUserBody,
   UnlockBody,
 } from './setup/setup-schemas.ts';
+export { VISIT_GAP_MS, VisitRecap, VisitReply } from './visit.ts';

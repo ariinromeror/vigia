@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { Icon } from '../icons/icon.tsx';
+import { MenuPreferences } from '../preferences/menu-preferences.tsx';
 import { MENU_ITEMS } from './menu-items.ts';
 
 interface Props {
@@ -37,7 +38,7 @@ export function Sidebar({ open, navRef, username, onClose, onSignOut }: Props) {
           {MENU_ITEMS.map((item) => (
             <li key={item.id}>
               {item.to ? (
-                <NavLink className="nav-item" to={item.to} end onClick={onClose}>
+                <NavLink className="nav-item" to={item.to} end={!item.nested} onClick={onClose}>
                   <Icon name={item.icon} />
                   {t(`menu.items.${item.id}`)}
                 </NavLink>
@@ -51,11 +52,14 @@ export function Sidebar({ open, navRef, username, onClose, onSignOut }: Props) {
           ))}
         </ul>
         <div className="sidebar-foot">
-          <span className="muted">{username}</span>
-          <button type="button" className="btn btn-quiet" onClick={onSignOut}>
-            <Icon name="log-out" />
-            {t('shell.signOut')}
-          </button>
+          <MenuPreferences />
+          <div className="sidebar-user">
+            <span className="muted">{username}</span>
+            <button type="button" className="btn btn-quiet" onClick={onSignOut}>
+              <Icon name="log-out" />
+              {t('shell.signOut')}
+            </button>
+          </div>
         </div>
       </nav>
       <div className="scrim" aria-hidden="true" onClick={onClose} />

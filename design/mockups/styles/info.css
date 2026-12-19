@@ -1,0 +1,55 @@
+/* Vigía mockups: Info page (DESIGN.md §16): index on the left, one topic on the right (Split Pane). Values come from design/tokens.css. */
+
+/* Extra mockup states: the topic open (app, screen). nodata is handled in boxes.css. */
+html[data-state="app"] [data-view]:not([data-view~="app"]),
+html[data-state="screen"] [data-view]:not([data-view~="screen"]) { display: none !important; }
+
+.info { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.info-nav { display: grid; gap: var(--space-5); min-width: 0; }
+.info-group { display: grid; gap: var(--space-2); }
+.info-group > h2 { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text-muted); padding-inline: var(--space-3); }
+.info-list {
+  display: grid; margin: 0; padding: 0; list-style: none;
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-1); overflow: hidden;
+}
+.info-list > li + li { border-top: 1px solid var(--color-border); }
+.info-link {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: 56px; padding: var(--space-2) var(--space-4);
+  color: var(--color-text); text-decoration: none; font-weight: var(--weight-medium);
+}
+.info-link .icon { color: var(--color-text-muted); flex: none; }
+.info-link:hover { background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)); color: var(--color-text); }
+.info-link[aria-current="page"] { background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface)); color: var(--color-accent); }
+.info-link[aria-current="page"] .icon { color: var(--color-accent); }
+.info-link--app { display: grid; gap: 2px; align-content: center; }
+.info-link-name { font-size: var(--text-md); }
+.info-link-text { font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-muted); }
+.info-link[aria-current="page"] .info-link-text { color: var(--color-text-muted); }
+.info-nodata { display: grid; gap: var(--space-2); padding: var(--space-4); }
+.info-nodata p:last-child { color: var(--color-text-muted); }
+
+.info-topic { display: grid; gap: var(--space-3); min-width: 0; }
+.info-back { justify-self: start; }
+.info-back .icon { transform: rotate(180deg); }
+.info-article { display: grid; gap: var(--space-3); align-content: start; max-width: var(--prose-max); }
+.info-article h2 { font-size: var(--text-xl); }
+.info-article h3 { font-size: var(--text-lg); margin-top: var(--space-2); }
+.info-lead { font-size: var(--text-lg); }
+.info-article ol { margin: 0; padding-left: var(--space-5); list-style: decimal; display: grid; gap: var(--space-2); }
+.info-article .btn { justify-self: start; }
+.info-touch { display: grid; gap: var(--space-3); margin: 0; }
+.info-touch > div { display: grid; gap: 2px; padding-left: var(--space-3); border-left: 2px solid var(--color-border-strong); }
+.info-touch dt { font-weight: var(--weight-medium); }
+.info-touch dd { margin: 0; color: var(--color-text-muted); }
+
+/* Under 1024 px the index is the page and a topic replaces it; from 1024 px they sit side by side. */
+@media (max-width: 1023px) {
+  html[data-state="app"] .info-nav, html[data-state="screen"] .info-nav, .info-pick { display: none; }
+}
+@media (min-width: 1024px) {
+  .info { grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-6); }
+  .info-nav { position: sticky; top: calc(56px + var(--space-6)); max-height: calc(100vh - 56px - var(--space-7)); overflow-y: auto; }
+  .info-back { display: none; }
+}

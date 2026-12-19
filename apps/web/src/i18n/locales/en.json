@@ -24,7 +24,8 @@
       "alerts": "Alerts and rules",
       "backups": "Backups",
       "audit": "Audit",
-      "settings": "Settings"
+      "settings": "Settings",
+      "info": "Info"
     }
   },
   "shell": {
@@ -63,6 +64,22 @@
       "title": "Today's summary",
       "foot": "AI summary ({{provider}}), day {{day}}.",
       "access": "Logins in 24 h: panel {{panelOk}} ({{panelFailed}} failed) · SSH {{sshOk}} ({{sshFailed}} failed)"
+    },
+    "away": {
+      "title": "While you were away",
+      "calm": "All quiet",
+      "downs_one": "{{count}} crash",
+      "downs_other": "{{count}} crashes",
+      "outages_one": "{{count}} outage",
+      "outages_other": "{{count}} outages",
+      "problems_one": "{{count}} problem",
+      "problems_other": "{{count}} problems",
+      "backupsOk_one": "{{count}} backup done",
+      "backupsOk_other": "{{count}} backups done",
+      "backupsLocal_one": "{{count}} backup only on the server",
+      "backupsLocal_other": "{{count}} backups only on the server",
+      "backupsFailed_one": "{{count}} failed backup",
+      "backupsFailed_other": "{{count}} failed backups"
     }
   },
   "server": {
@@ -265,7 +282,7 @@
   },
   "apps": {
     "title": "Apps",
-    "subtitle": "The programs running on homelab. Open one to see its logs.",
+    "subtitle": "The programs running on homelab. Open one to see its logs or restart it.",
     "addWeb": "Add web",
     "none": "—",
     "search": {
@@ -1528,6 +1545,173 @@
       "SETUP_TOTP_INVALID": "That code is not right. Enter the one the app shows now. After 5 failures the user has to be created again.",
       "SETUP_USER_MISSING": "The user is not created yet. Go back one step.",
       "HEARTBEAT_URL_INVALID": "That address won't work. It must start with https://"
+    }
+  },
+  "info": {
+    "title": "Info",
+    "subtitle": "What each screen and each app is for, in a few words.",
+    "indexLabel": "Info topics",
+    "screens": "Screens",
+    "apps": "Apps",
+    "back": "Back to the index",
+    "pick": "Pick a topic",
+    "pickText": "Choose a screen or an app from the index and we explain it here.",
+    "sees": "What you see",
+    "touch": "What you can tap",
+    "steps": "Step by step",
+    "example": "An example",
+    "restart": "How to restart it",
+    "testApp": "test",
+    "open": "Open {{app}}",
+    "restartSteps": {
+      "open": "Open the app.",
+      "press": "Tap “{{button}}”.",
+      "code": "Type the 6-digit code from your codes app.",
+      "wait": "Wait a few seconds: nothing is deleted."
+    },
+    "gone": {
+      "title": "There is no app called “{{name}}”",
+      "text": "It may have been deleted or the name may be misspelled."
+    },
+    "notFound": {
+      "title": "That topic does not exist",
+      "text": "Pick another one from the index."
+    },
+    "help": "Help: {{screen}}",
+    "topics": {
+      "home": {
+        "what": "Home tells you whether the server is fine. At the top you see the traffic light and, if you were away, what happened while you were gone.",
+        "parts": {
+          "away": "“{{away}}”: what happened since your last visit.",
+          "now": "“{{now}}”: processor, memory, disk and temperature at a glance.",
+          "memory": "“{{memory}}”: how much memory the server uses through the day."
+        },
+        "steps": {
+          "1": "Look at the colour and the word of the traffic light: they tell you if all is well.",
+          "2": "Read the sentence below it.",
+          "3": "If it sends you to another screen, tap the link and go in."
+        },
+        "example": "You open Vigía in the morning and read “All quiet” and “1 backup done”. There is nothing to do."
+      },
+      "server": {
+        "what": "Here you see how the server is doing inside: processor, memory, disk, network and temperature, in charts.",
+        "parts": {
+          "range": "“{{range}}”: choose from the last hour to a year.",
+          "memory": "“{{memory}}”: how much memory the server uses."
+        },
+        "steps": {
+          "1": "Find the memory chart.",
+          "2": "Pick 24 h in “{{range}}”.",
+          "3": "Switch to 7 d and compare: if today climbs higher than other days, something has changed."
+        },
+        "example": "The “cloud” app feels slow. In 7 d you see memory climbs every afternoon, so you know when to look."
+      },
+      "apps": {
+        "what": "Here are all the apps running on the server. Each one has its own page, with its state and what it is writing.",
+        "parts": {
+          "search": "“{{search}}”: type a name and the list gets shorter.",
+          "addWeb": "“{{addWeb}}”: watch a website from outside, like a blog.",
+          "restart": "“{{restart}}”: the app starts again. Nothing is deleted.",
+          "stop": "“{{stop}}”: the app stops answering until you start it.",
+          "start": "“{{start}}”: starts an app that is stopped.",
+          "logs": "“{{logs}}”: what the app is writing right now."
+        },
+        "steps": {
+          "1": "Open the app you want to restart.",
+          "2": "Tap “{{restart}}”.",
+          "3": "Type the 6-digit code from your codes app.",
+          "4": "Wait a few seconds: nothing is deleted."
+        },
+        "example": "The “cloud” app does not answer. You open it, tap “{{restart}}”, type the code and a few seconds later it is back."
+      },
+      "problems": {
+        "what": "Here the failures Vigía has seen are gathered. Open a problem to understand what is going on and close it.",
+        "parts": {
+          "scope": "“{{scope}}”: choose between real, test, startup and muted ones.",
+          "explanation": "“{{explanation}}”: the explanation of the problem, simple or technical.",
+          "resolve": "“{{resolve}}”: closes it. If the failure comes back, it opens again.",
+          "ignore": "“{{ignore}}”: sets it aside without calling it solved.",
+          "note": "“{{note}}”: write down what you did. Only you see it."
+        },
+        "steps": {
+          "1": "Open the problem.",
+          "2": "Read “{{explanation}}”.",
+          "3": "Fix what it says and, if you like, write what you did with “{{note}}”.",
+          "4": "Tap “{{resolve}}”."
+        },
+        "example": "The “blog” app failed and came back by itself. You open the problem, read the explanation and mark it as solved."
+      },
+      "timeline": {
+        "what": "Here you see what happened and when, day by day: outages, problems, actions and internet cuts.",
+        "parts": {
+          "kind": "“{{kind}}”: show only one kind of event.",
+          "date": "“{{date}}”: show only one day.",
+          "clear": "“{{clear}}”: see everything again."
+        },
+        "steps": {
+          "1": "Pick the day in “{{date}}”.",
+          "2": "If you look for an outage, pick that kind in “{{kind}}”.",
+          "3": "Check the time: if only one app failed, it is the app; if all failed at once, see whether the internet was cut."
+        },
+        "example": "Last night the “blog” site would not load. The timeline shows an internet cut at that hour: it was not the app’s fault."
+      },
+      "alerts": {
+        "what": "Here you choose what Vigía warns you about and when. Switches save right away; numbers save when you tap the button.",
+        "parts": {
+          "apps": "“{{apps}}”: the warnings about apps, like an outage.",
+          "save": "“{{save}}”: saves the numbers you changed."
+        },
+        "steps": {
+          "1": "Find the warning you want to change.",
+          "2": "Turn its switch off or on: it saves right away.",
+          "3": "If you change a limit, tap “{{save}}”."
+        },
+        "example": "One warning bothers you at night. You turn its switch off and it stops reaching your phone."
+      },
+      "backups": {
+        "what": "Every night a copy of your data is saved. Here you see whether it worked and whether it can be recovered.",
+        "parts": {
+          "summary": "“{{summary}}”: when the last backup was and whether all is well.",
+          "history": "“{{history}}”: the list of backups, one per night.",
+          "restore": "“{{restore}}”: once a month a backup is checked to see it can be recovered."
+        },
+        "steps": {
+          "1": "Go to “{{summary}}”.",
+          "2": "Check the date of the last backup: it should be tonight’s.",
+          "3": "To see more nights, open “{{history}}”."
+        },
+        "example": "In the morning you open Backups and see tonight’s backup done. You can forget about it."
+      },
+      "audit": {
+        "what": "Everything done in the panel is written down here: sign-ins, failed attempts and changes. It can only be read.",
+        "parts": {
+          "kind": "“{{kind}}”: show only one kind of entry.",
+          "date": "“{{date}}”: show only one day."
+        },
+        "steps": {
+          "1": "Pick the day in “{{date}}”.",
+          "2": "If you look for failed attempts, pick that kind in “{{kind}}”.",
+          "3": "Read who came in and at what time."
+        },
+        "example": "You want to know whether anyone came in yesterday. You pick yesterday and see your own sign-in at nine, and nothing else."
+      },
+      "settings": {
+        "what": "Here you change what affects the whole panel: phone notifications, how you sign in and maintenance mode.",
+        "parts": {
+          "notifications": "“{{notifications}}”: turn phone notifications off or on.",
+          "access": "“{{access}}”: add your face or fingerprint to sign in without typing the password.",
+          "close": "“{{close}}”: signs you out on the other devices.",
+          "connections": "“{{connections}}”: the keys of the AI that explains problems.",
+          "maintenance": "“{{maintenance}}”: silences warnings while you fix something. It ends by itself.",
+          "noise": "“{{noise}}”: rules that silence repeated errors. They do not apply until you approve them."
+        },
+        "steps": {
+          "1": "Find “{{maintenance}}”.",
+          "2": "Choose what to silence and for how long.",
+          "3": "Start the maintenance and fix whatever you need to fix."
+        },
+        "example": "You are about to work on the “cloud” app. You set maintenance for one hour and the noise you make sends no warnings."
+      }
     }
   }
 }

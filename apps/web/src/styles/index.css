@@ -27,7 +27,9 @@
 @import url('dialog.css');
 @import url('toast.css');
 @import url('settings.css');
+@import url('info.css');
 @import url('alerts.css');
 @import url('backups.css');
 @import url('setup.css');
 @import url('demo.css');
+@import url('theme-fade.css');

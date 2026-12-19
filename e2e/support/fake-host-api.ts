@@ -23,6 +23,8 @@ export async function fakeHostApi(page: Page): Promise<void> {
       }),
     ),
   );
+  // Home calls this on every move; with a fake session the real server would answer 401 and end it.
+  await page.route('**/api/visit', (route) => route.fulfill(json({ recap: null })));
   await page.route('**/api/status/traffic-light', (route) => route.fulfill(json(demoTrafficLight())));
   await page.route('**/api/host/status', (route) =>
     route.fulfill(

@@ -9,6 +9,7 @@ import { demoNoiseRules } from './noise-rules.ts';
 import { demoPasskeys } from './passkeys.ts';
 import { demoMaintenance, demoNotifySettings, demoPushDevices } from './settings.ts';
 import { demoTimeline } from './timeline.ts';
+import { demoVisit } from './visit.ts';
 
 const STORIES: BackupsScenario[] = ['healthy', 'failed', 'local-only', 'empty'];
 
@@ -42,5 +43,6 @@ export function allDemoOutputs(now: number) {
     maintenance: demoMaintenance(),
     noiseRules: demoNoiseRules(now),
     passkeys: demoPasskeys(now),
+    visit: demoVisit(now),
   };
 }

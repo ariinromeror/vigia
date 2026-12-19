@@ -20,10 +20,12 @@ import {
   PasskeyView,
   TimelineEvent,
   TrafficLight,
+  VisitRecap,
   WebCheck,
   type AuditEntry,
 } from '@vigia/shared';
 import { allDemoOutputs } from './all-outputs.ts';
+import { demoApps } from './apps.ts';
 
 const NOW = Date.UTC(2026, 11, 14, 10, 7, 13);
 const out = allDemoOutputs(NOW);
@@ -68,6 +70,19 @@ describe('every builder output parses with its shared schema', () => {
     for (const event of out.timeline) expect(parses(TimelineEvent, event)).toBe(true);
     for (const entry of out.audit) expect(auditEntryIsValid(entry)).toBe(true);
     for (const overview of out.backups) expect(parses(BackupsOverviewSchema, overview)).toBe(true);
+  });
+
+  it('the away recap passes its schema and adds up with the timeline', () => {
+    expect(parses(VisitRecap, out.visit)).toBe(true);
+    const from = Date.parse(out.visit.from);
+    const to = Date.parse(out.visit.to);
+    const inGap = out.timeline.filter((e) => Date.parse(e.at) >= from && Date.parse(e.at) < to);
+    const apps = new Map(demoApps(NOW).apps.map((a) => [a.name, a.card.kind]));
+    const downs = inGap.filter((e) => e.kind === 'app-down' && apps.get(e.app ?? '') !== 'test');
+    expect(out.visit.downs).toBe(downs.length);
+    expect(out.visit.outages).toBe(inGap.filter((e) => e.kind === 'internet-outage').length);
+    expect(out.visit.problems).toBe(inGap.filter((e) => e.kind === 'problem-new').length);
+    expect(out.visit.backupsOk).toBe(out.backups[0]?.history.filter((h) => Date.parse(h.finishedAt) >= from && Date.parse(h.finishedAt) < to && h.status === 'ok').length);
   });
 
   it('alert rules, notifications and maintenance', () => {

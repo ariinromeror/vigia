@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LanguageSwitch } from './language-switch.tsx';
 import { ThemeSwitch } from './theme-switch.tsx';
+import { fadeToLanguage } from './fade-language.ts';
 
 describe('LanguageSwitch', () => {
   it('offers Español and English, with Español selected by default', () => {
@@ -34,5 +35,35 @@ describe('ThemeSwitch', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(localStorage.getItem('vigia.theme')).toBe('dark');
     expect(screen.getByRole('radio', { name: 'Oscuro' })).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+describe('two switches on one page', () => {
+  it('two switches on the page always agree', async () => {
+    render(
+      <>
+        <ThemeSwitch />
+        <ThemeSwitch />
+      </>,
+    );
+    const [first, second] = screen.getAllByRole('radio', { name: 'Oscuro' });
+    await userEvent.click(first as HTMLElement);
+    expect(first).toHaveAttribute('aria-checked', 'true');
+    expect(second).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+describe('the language fade', () => {
+  it('marks <html> while the panel appears again and clears it after 200 ms', () => {
+    vi.useFakeTimers();
+    try {
+      fadeToLanguage('en');
+      expect(document.documentElement).toHaveClass('lang-fade');
+      expect(document.documentElement).toHaveAttribute('lang', 'en');
+      vi.advanceTimersByTime(200);
+      expect(document.documentElement).not.toHaveClass('lang-fade');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -5,6 +5,11 @@ import { AppsPage } from './apps/apps-page.tsx';
 import { AuditPage } from './audit/audit-page.tsx';
 import { BackupsPage } from './backups/backups-page.tsx';
 import { HomePage } from './home/home-page.tsx';
+import { AppTopic } from './info/app-topic.tsx';
+import { ScreenTopic } from './info/screen-topic.tsx';
+import { InfoHome } from './info/info-home.tsx';
+import { InfoLayout } from './info/info-layout.tsx';
+import { InfoNotFound } from './info/info-not-found.tsx';
 import { IconsSprite } from './icons/icons-sprite.tsx';
 import { LiveProvider } from './live/live-provider.tsx';
 import { LoginPage } from './login/login-page.tsx';
@@ -44,6 +49,12 @@ export function App() {
                 <Route path="backups" element={<BackupsPage />} />
                 <Route path="audit" element={<AuditPage />} />
                 <Route path="settings" element={<SettingsPage />} />
+                <Route path="info" element={<InfoLayout />}>
+                  <Route index element={<InfoHome />} />
+                  <Route path="screen/:id" element={<ScreenTopic />} />
+                  <Route path="app/:name" element={<AppTopic />} />
+                  <Route path="*" element={<InfoNotFound />} />
+                </Route>
               </Route>
             </Route>
           </Route>

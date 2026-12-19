@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Info (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="info">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1 data-t="title"></h1>
+        <p data-t="subtitle"></p>
+      </div>
+    </div>
+
+    <div class="info">
+      <nav class="info-nav">
+        <section class="info-group" aria-labelledby="h-screens">
+          <h2 id="h-screens" data-t="screens"></h2>
+          <ul class="info-list" id="info-screens"></ul>
+        </section>
+        <section class="info-group" aria-labelledby="h-apps">
+          <h2 id="h-apps" data-t="apps"></h2>
+          <ul class="info-list" id="info-apps"></ul>
+        </section>
+      </nav>
+
+      <div class="info-topic">
+        <a class="btn btn-quiet info-back" href="info.html" data-view="app screen"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg><span data-t="back"></span></a>
+        <article class="card info-article" id="info-screen" data-view="screen"></article>
+        <article class="card info-article" id="info-app" data-view="app"></article>
+        <section class="card state info-pick" id="info-pick" data-view="default nodata"></section>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="info/info-texts.js"></script>
+<script src="info/info-topics.js"></script>
+<script src="info/info-index.js"></script>
+</body>
+</html>

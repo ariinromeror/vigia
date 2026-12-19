@@ -9,6 +9,7 @@ const PROBLEM = DEMO_PROBLEM_IDS[0];
  */
 export const WEB_CALLS: [method: string, path: string][] = [
   ['GET', '/api/session'],
+  ['POST', '/api/visit'],
   ['POST', '/api/auth/login'],
   ['POST', '/api/auth/logout'],
   ['GET', '/api/setup/state'],

@@ -1,0 +1,13 @@
+/* Vigía mockups: "While you were away" summary on Home (DESIGN.md §16). Values come from design/tokens.css. */
+
+/* Extra mockup states for Home. */
+html[data-state="away"] [data-view]:not([data-view~="away"]),
+html[data-state="calm"] [data-view]:not([data-view~="calm"]) { display: none !important; }
+
+.away { display: grid; gap: var(--space-2); }
+.away h2 { font-size: var(--text-lg); }
+.away-line, .away-backup { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.away-seg { white-space: nowrap; }
+.away-line--warn .icon { color: var(--color-warn); }
+.away-line--ok .icon { color: var(--color-ok); }
+.away-backup .icon { color: var(--color-ok); }

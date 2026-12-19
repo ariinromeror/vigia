@@ -24,7 +24,8 @@
       "alerts": "Alertas y reglas",
       "backups": "Copias",
       "audit": "Auditoría",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "info": "Info"
     }
   },
   "shell": {
@@ -63,6 +64,22 @@
       "title": "Resumen de hoy",
       "foot": "Resumen de la IA ({{provider}}), día {{day}}.",
       "access": "Entradas en 24 h: panel {{panelOk}} ({{panelFailed}} fallidas) · SSH {{sshOk}} ({{sshFailed}} fallidas)"
+    },
+    "away": {
+      "title": "Mientras no estabas",
+      "calm": "Todo tranquilo",
+      "downs_one": "{{count}} caída",
+      "downs_other": "{{count}} caídas",
+      "outages_one": "{{count}} corte",
+      "outages_other": "{{count}} cortes",
+      "problems_one": "{{count}} problema",
+      "problems_other": "{{count}} problemas",
+      "backupsOk_one": "{{count}} copia hecha",
+      "backupsOk_other": "{{count}} copias hechas",
+      "backupsLocal_one": "{{count}} copia solo en el servidor",
+      "backupsLocal_other": "{{count}} copias solo en el servidor",
+      "backupsFailed_one": "{{count}} copia fallida",
+      "backupsFailed_other": "{{count}} copias fallidas"
     }
   },
   "server": {
@@ -265,7 +282,7 @@
   },
   "apps": {
     "title": "Apps",
-    "subtitle": "Los programas que corren en homelab. Entra en una para ver sus registros.",
+    "subtitle": "Los programas que corren en homelab. Entra en una para ver sus registros o reiniciarla.",
     "addWeb": "Añadir web",
     "none": "—",
     "search": {
@@ -1528,6 +1545,173 @@
       "SETUP_TOTP_INVALID": "Ese código no es correcto. Escribe el que muestra ahora la app. Tras 5 fallos hay que crear el usuario otra vez.",
       "SETUP_USER_MISSING": "Falta crear el usuario. Vuelve al paso anterior.",
       "HEARTBEAT_URL_INVALID": "Esa dirección no vale. Tiene que empezar por https://"
+    }
+  },
+  "info": {
+    "title": "Info",
+    "subtitle": "Para qué sirve cada pantalla y cada app, en pocas palabras.",
+    "indexLabel": "Temas de Info",
+    "screens": "Pantallas",
+    "apps": "Apps",
+    "back": "Volver al índice",
+    "pick": "Elige un tema",
+    "pickText": "Pulsa una pantalla o una app del índice y te la explicamos aquí.",
+    "sees": "Qué ves",
+    "touch": "Qué puedes tocar",
+    "steps": "Paso a paso",
+    "example": "Un ejemplo",
+    "restart": "Cómo reiniciarla",
+    "testApp": "prueba",
+    "open": "Abrir {{app}}",
+    "restartSteps": {
+      "open": "Abre la app.",
+      "press": "Pulsa «{{button}}».",
+      "code": "Escribe el código de 6 cifras de tu app de códigos.",
+      "wait": "Espera unos segundos: no se borra nada."
+    },
+    "gone": {
+      "title": "No hay una app llamada «{{name}}»",
+      "text": "Puede que se haya borrado o que el nombre esté mal escrito."
+    },
+    "notFound": {
+      "title": "Ese tema no existe",
+      "text": "Elige otro del índice."
+    },
+    "help": "Ayuda: {{screen}}",
+    "topics": {
+      "home": {
+        "what": "Inicio te dice si el servidor está bien. Arriba ves el semáforo y, si llevabas tiempo fuera, lo que pasó mientras no estabas.",
+        "parts": {
+          "away": "«{{away}}»: lo que ocurrió desde tu última visita.",
+          "now": "«{{now}}»: procesador, memoria, disco y temperatura de un vistazo.",
+          "memory": "«{{memory}}»: cuánta memoria usa el servidor a lo largo del día."
+        },
+        "steps": {
+          "1": "Mira el color y la palabra del semáforo: te dicen si todo va bien.",
+          "2": "Lee la frase que sale debajo.",
+          "3": "Si te manda a otra pantalla, pulsa el enlace y entra."
+        },
+        "example": "Abres Vigía por la mañana y lees «Todo tranquilo» y «1 copia hecha». No hay nada que hacer."
+      },
+      "server": {
+        "what": "Aquí ves cómo va el servidor por dentro: procesador, memoria, disco, red y temperatura, en gráficas.",
+        "parts": {
+          "range": "«{{range}}»: elige desde la última hora hasta un año.",
+          "memory": "«{{memory}}»: cuánta memoria usa el servidor."
+        },
+        "steps": {
+          "1": "Busca la gráfica de memoria.",
+          "2": "Elige 24 h en «{{range}}».",
+          "3": "Cambia a 7 d y compara: si hoy sube más que otros días, algo ha cambiado."
+        },
+        "example": "La app «nube» parece lenta. En 7 d ves que la memoria sube cada tarde, y ya sabes cuándo mirar."
+      },
+      "apps": {
+        "what": "Aquí están todas las apps que corren en el servidor. Cada una tiene su página, con su estado y lo que va escribiendo.",
+        "parts": {
+          "search": "«{{search}}»: escribe un nombre y la lista se acorta.",
+          "addWeb": "«{{addWeb}}»: vigila una web de fuera, como un blog.",
+          "restart": "«{{restart}}»: la app arranca de nuevo. No se borra nada.",
+          "stop": "«{{stop}}»: la app deja de responder hasta que la arranques.",
+          "start": "«{{start}}»: pone en marcha una app parada.",
+          "logs": "«{{logs}}»: lo que la app va escribiendo ahora mismo."
+        },
+        "steps": {
+          "1": "Entra en la app que quieres reiniciar.",
+          "2": "Pulsa «{{restart}}».",
+          "3": "Escribe el código de 6 cifras de tu app de códigos.",
+          "4": "Espera unos segundos: no se borra nada."
+        },
+        "example": "La app «nube» no responde. Entras en ella, pulsas «{{restart}}», pones el código y a los pocos segundos vuelve."
+      },
+      "problems": {
+        "what": "Aquí se juntan los fallos que Vigía ha visto. Cada problema se abre para entender qué pasa y cerrarlo.",
+        "parts": {
+          "scope": "«{{scope}}»: elige entre los reales, los de prueba, los del arranque y los callados.",
+          "explanation": "«{{explanation}}»: la explicación del problema, en simple o en versión técnica.",
+          "resolve": "«{{resolve}}»: lo cierra. Si el fallo vuelve, se abre otra vez.",
+          "ignore": "«{{ignore}}»: lo aparta sin darlo por resuelto.",
+          "note": "«{{note}}»: apunta qué hiciste. Solo la ves tú."
+        },
+        "steps": {
+          "1": "Abre el problema.",
+          "2": "Lee «{{explanation}}».",
+          "3": "Arregla lo que diga y, si quieres, apunta qué hiciste con «{{note}}».",
+          "4": "Pulsa «{{resolve}}»."
+        },
+        "example": "La app «blog» falló y volvió sola. Abres el problema, lees la explicación y lo marcas como resuelto."
+      },
+      "timeline": {
+        "what": "Aquí ves qué ha pasado y cuándo, día por día: caídas, problemas, acciones y cortes de internet.",
+        "parts": {
+          "kind": "«{{kind}}»: enseña solo un tipo de suceso.",
+          "date": "«{{date}}»: enseña solo un día.",
+          "clear": "«{{clear}}»: vuelve a ver todo."
+        },
+        "steps": {
+          "1": "Elige el día en «{{date}}».",
+          "2": "Si buscas una caída, elige ese tipo en «{{kind}}».",
+          "3": "Mira la hora: si falló solo una app, es de la app; si fallaron todas a la vez, mira si hubo un corte de internet."
+        },
+        "example": "Anoche la web «blog» no cargaba. En la línea del tiempo ves un corte de internet a esa hora: no fue culpa de la app."
+      },
+      "alerts": {
+        "what": "Aquí eliges qué te avisa Vigía y cuándo. Los interruptores se guardan al momento; los números, al pulsar el botón.",
+        "parts": {
+          "apps": "«{{apps}}»: los avisos de las apps, como una caída.",
+          "save": "«{{save}}»: guarda los números que hayas cambiado."
+        },
+        "steps": {
+          "1": "Busca el aviso que quieres cambiar.",
+          "2": "Apaga o enciende su interruptor: se guarda al momento.",
+          "3": "Si cambias un límite, pulsa «{{save}}»."
+        },
+        "example": "Un aviso te molesta por las noches. Apagas su interruptor y deja de llegarte al móvil."
+      },
+      "backups": {
+        "what": "Cada noche se guarda una copia de tus datos. Aquí ves si salió bien y si se puede recuperar.",
+        "parts": {
+          "summary": "«{{summary}}»: cuándo fue la última copia y si todo va bien.",
+          "history": "«{{history}}»: la lista de copias, una por noche.",
+          "restore": "«{{restore}}»: una vez al mes se comprueba que una copia se puede recuperar."
+        },
+        "steps": {
+          "1": "Entra en «{{summary}}».",
+          "2": "Mira la fecha de la última copia: debe ser de esta noche.",
+          "3": "Si quieres ver más noches, abre «{{history}}»."
+        },
+        "example": "Por la mañana abres Copias y ves la copia de esta noche hecha. Ya puedes olvidarte."
+      },
+      "audit": {
+        "what": "Aquí queda apuntado todo lo que se hace en el panel: entradas, intentos fallidos y cambios. Solo se puede leer.",
+        "parts": {
+          "kind": "«{{kind}}»: enseña solo un tipo de entrada.",
+          "date": "«{{date}}»: enseña solo un día."
+        },
+        "steps": {
+          "1": "Elige el día en «{{date}}».",
+          "2": "Si buscas intentos fallidos, elige ese tipo en «{{kind}}».",
+          "3": "Lee quién entró y a qué hora."
+        },
+        "example": "Quieres saber si alguien entró ayer. Eliges ayer y ves tu entrada de las nueve, y nada más."
+      },
+      "settings": {
+        "what": "Aquí cambias lo que afecta a todo el panel: los avisos al móvil, cómo entras y el modo mantenimiento.",
+        "parts": {
+          "notifications": "«{{notifications}}»: apaga o enciende los avisos al móvil.",
+          "access": "«{{access}}»: añade tu cara o tu huella para entrar sin escribir la contraseña.",
+          "close": "«{{close}}»: cierra la sesión en los demás aparatos.",
+          "connections": "«{{connections}}»: las claves de la IA que explica los problemas.",
+          "maintenance": "«{{maintenance}}»: silencia los avisos mientras arreglas algo. Se acaba solo.",
+          "noise": "«{{noise}}»: reglas que callan errores repetidos. No valen hasta que las apruebas."
+        },
+        "steps": {
+          "1": "Busca «{{maintenance}}».",
+          "2": "Elige qué silenciar y durante cuánto tiempo.",
+          "3": "Empieza el mantenimiento y arregla lo que tengas que arreglar."
+        },
+        "example": "Vas a tocar la app «nube». Pones mantenimiento una hora y no te llegan avisos por el ruido que hagas."
+      }
     }
   }
 }

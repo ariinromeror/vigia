@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet } from 'react-router';
 import { Icon } from '../icons/icon.tsx';
+import { HelpLink } from '../info/help-link.tsx';
 import { useAppBadge } from '../pwa/use-app-badge.ts';
 import { useSession } from '../session/session-context.ts';
 import { Sidebar } from './sidebar.tsx';
+import { VisitProvider } from '../visit/visit-provider.tsx';
 import { useMenu } from './use-menu.ts';
 
 /** Top bar + side menu around the page content. */
@@ -30,6 +32,7 @@ export function AppShell() {
           <span className="brand-name">{t('app.name')}</span>
           <span className="brand-server">{t('app.server')}</span>
         </Link>
+        <HelpLink />
       </header>
       <Sidebar
         open={menu.open}
@@ -41,7 +44,9 @@ export function AppShell() {
         }}
       />
       <main className="page" id="main">
-        <Outlet />
+        <VisitProvider>
+          <Outlet />
+        </VisitProvider>
       </main>
     </div>
   );

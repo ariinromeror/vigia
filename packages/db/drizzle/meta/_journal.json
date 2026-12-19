@@ -99,6 +99,13 @@
       "when": 1797672855606,
       "tag": "0013_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797689382708,
+      "tag": "0014_last_visits",
+      "breakpoints": true
     }
   ]
 }

@@ -26,6 +26,7 @@ import { registerProblemsRoutes } from './problems/problems-routes.ts';
 import { registerAiSettingsRoutes } from './problems/ai-settings-routes.ts';
 import { registerExplainRoutes } from './problems/explain-routes.ts';
 import { registerTimelineRoutes } from './timeline/timeline-routes.ts';
+import { registerVisitRoutes } from './visit/visit-routes.ts';
 import { createChallengeStore } from './auth/passkeys/challenge-store.ts';
 import { registerPasskeyLoginRoutes } from './auth/passkeys/passkey-login-routes.ts';
 import { registerPasskeyRoutes } from './auth/passkeys/passkey-routes.ts';
@@ -132,6 +133,7 @@ export async function buildServer(
   registerExplainRoutes(app, { db, serverId, clock });
   registerAiSettingsRoutes(app, { db, serverId, clock });
   registerTimelineRoutes(app, { db, serverId, clock });
+  registerVisitRoutes(app, { db, serverId, clock });
   registerAuditRoutes(app, { db, serverId, clock });
   registerBackupsRoutes(app, { db, serverId, clock });
   registerAlertsRoutes(app, { db, serverId, clock, vapidPublicKey: config.vapidPublicKey, onChanged: hub.notify });

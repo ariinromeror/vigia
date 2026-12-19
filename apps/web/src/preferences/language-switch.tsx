@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { chooseLanguage } from '../i18n/index.ts';
 import type { Language } from '../i18n/pick-language.ts';
+import { fadeToLanguage } from './fade-language.ts';
 import { SegmentedControl } from './segmented-control.tsx';
 
-export function LanguageSwitch() {
+export function LanguageSwitch({ fill = false }: { fill?: boolean }) {
   const { t, i18n } = useTranslation();
   const current: Language = i18n.resolvedLanguage === 'en' ? 'en' : 'es';
   return (
@@ -14,8 +14,9 @@ export function LanguageSwitch() {
         { value: 'en', label: t('preferences.languages.en'), lang: 'en' },
       ]}
       value={current}
+      fill={fill}
       onChange={(value) => {
-        chooseLanguage(value === 'en' ? 'en' : 'es');
+        fadeToLanguage(value === 'en' ? 'en' : 'es');
       }}
     />
   );
