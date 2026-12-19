@@ -74,3 +74,9 @@ a.away-line:hover > span {
 .away-backup .icon {
   color: var(--color-ok);
 }
+/* A wider fallback font must still keep each away line on one line at 320 px. */
+@media (max-width: 360px) {
+  .away-line {
+    font-size: var(--text-xs);
+  }
+}
