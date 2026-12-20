@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@vigia/shared": "workspace:*",
-    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite": "0.6.3",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1"
   },
