@@ -28,6 +28,6 @@
   "devDependencies": {
     "@types/qrcode": "1.5.6",
     "@types/ws": "8.18.2",
-    "ws": "8.23.2"
+    "ws": "8.23.3"
   }
 }
