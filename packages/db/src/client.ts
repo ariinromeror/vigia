@@ -4,6 +4,7 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
 import pg from 'pg';
+import { POOL_MAX } from './pool-limits.ts';
 import * as schema from './schema/index.ts';
 
 export type Schema = typeof schema;
@@ -19,11 +20,14 @@ export function isPglite(db: Db): db is PgliteDb {
   return db.$client instanceof PGlite;
 }
 
-export type CreateDbOptions = { databaseUrl?: string; nodeEnv: string };
+export type CreateDbOptions = { databaseUrl?: string; nodeEnv: string; poolMax?: number };
 
 export async function createDb(options: CreateDbOptions): Promise<Db> {
   if (options.databaseUrl !== undefined) {
-    const client = new pg.Pool({ connectionString: options.databaseUrl });
+    const client = new pg.Pool({
+      connectionString: options.databaseUrl,
+      max: options.poolMax ?? POOL_MAX.tool,
+    });
     return drizzleNodePg({ client, schema });
   }
   if (options.nodeEnv === 'production') {

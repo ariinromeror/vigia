@@ -31,11 +31,11 @@ import { startMaintenanceCron } from './maintenance/maintenance-cron.ts';
 import { sendOutbox } from './push/outbox-sender.ts';
 import { startPushCron } from './push/push-cron.ts';
 import { createPushSender } from './push/push-sender.ts';
-import { DatabaseError, closeDb, createDb, servers } from '@vigia/db';
+import { DatabaseError, POOL_MAX, closeDb, createDb, servers } from '@vigia/db';
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
-  const db = await createDb({ nodeEnv: 'production', databaseUrl: config.databaseUrl });
+  const db = await createDb({ nodeEnv: 'production', databaseUrl: config.databaseUrl, poolMax: POOL_MAX.worker });
   const [server] = await db.select().from(servers).limit(1);
   if (!server)
     throw new CheckError('check_store_failed', 'worker: no server row, run the migrations first');

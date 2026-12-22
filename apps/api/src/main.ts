@@ -1,10 +1,14 @@
 import { ConfigError, loadConfig } from './config.ts';
-import { DatabaseError, closeDb, createDb } from '@vigia/db';
+import { DatabaseError, POOL_MAX, closeDb, createDb } from '@vigia/db';
 import { buildServer } from './server.ts';
 
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
-  const db = await createDb({ nodeEnv: config.nodeEnv, ...(config.databaseUrl !== undefined && { databaseUrl: config.databaseUrl }) });
+  const db = await createDb({
+    nodeEnv: config.nodeEnv,
+    poolMax: POOL_MAX.api,
+    ...(config.databaseUrl !== undefined && { databaseUrl: config.databaseUrl }),
+  });
   const app = await buildServer(config, db);
   let stopping = false;
   const stop = async (): Promise<void> => {

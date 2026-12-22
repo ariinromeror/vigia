@@ -1,3 +1,4 @@
+import { POOL_MAX } from '@vigia/db';
 import { PgBoss } from 'pg-boss';
 
 export const RUN_CHECKS = 'run-checks';
@@ -10,7 +11,7 @@ export const REPAIR_WATCH = 'repair-watch';
 
 /** Starts pg-boss (it keeps its own tables in the `pgboss` schema), queues and schedules. */
 export async function startBoss(databaseUrl: string): Promise<PgBoss> {
-  const boss = new PgBoss(databaseUrl);
+  const boss = new PgBoss({ connectionString: databaseUrl, max: POOL_MAX.jobs });
   boss.on('error', (error: Error) => {
     console.error(`worker: pg-boss error (${error.name})`);
   });
