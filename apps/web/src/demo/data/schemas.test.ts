@@ -98,6 +98,19 @@ describe('every builder output parses with its shared schema', () => {
     expect(out.visit.backupsOk).toBe(out.backups[0]?.history.filter((h) => Date.parse(h.finishedAt) >= from && Date.parse(h.finishedAt) < to && h.status === 'ok').length);
   });
 
+  it('the English versions pass the same schemas', () => {
+    const en = out.english;
+    expect(parses(AppsSnapshot, en.apps)).toBe(true);
+    for (const problem of en.problems) expect(parses(ProblemSummary, problem)).toBe(true);
+    for (const detail of en.problemDetails) expect(parses(ProblemDetail, detail)).toBe(true);
+    expect(parses(ProblemNote, en.problemNote)).toBe(true);
+    for (const event of en.timeline) expect(parses(TimelineEvent, event)).toBe(true);
+    for (const entry of en.audit) expect(auditEntryIsValid(entry)).toBe(true);
+    for (const rule of en.noiseRules) expect(parses(NoiseRuleView, rule)).toBe(true);
+    for (const item of en.repairs.proposals) expect(parses(ProposalView, item)).toBe(true);
+    for (const item of [...en.repairs.todo, ...en.repairs.history]) expect(parses(RepairView, item)).toBe(true);
+  });
+
   it('alert rules, notifications and maintenance', () => {
     for (const rule of out.alertRules) expect(parses(AlertRuleConfig, rule)).toBe(true);
     expect(parses(NotifySettings, out.notify)).toBe(true);

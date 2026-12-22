@@ -3,17 +3,17 @@ import { apiFetch } from './api-fetch.ts';
 
 type Section = 'to-repair' | 'waiting' | 'history';
 
-export async function loadScoreboard(): Promise<Scoreboard> {
-  return (await apiFetch('/api/repairs/scoreboard')) as Scoreboard;
+export async function loadScoreboard(init?: RequestInit): Promise<Scoreboard> {
+  return (await apiFetch('/api/repairs/scoreboard', init)) as Scoreboard;
 }
 
-export async function loadRepairs(section: Section): Promise<RepairView[]> {
-  const { items } = (await apiFetch(`/api/repairs?section=${section}`)) as { items: RepairView[] };
+export async function loadRepairs(section: Section, init?: RequestInit): Promise<RepairView[]> {
+  const { items } = (await apiFetch(`/api/repairs?section=${section}`, init)) as { items: RepairView[] };
   return items;
 }
 
-export async function loadWaitingProposals(): Promise<ProposalView[]> {
-  const { items } = (await apiFetch('/api/repairs/proposals?status=waiting')) as { items: ProposalView[] };
+export async function loadWaitingProposals(init?: RequestInit): Promise<ProposalView[]> {
+  const { items } = (await apiFetch('/api/repairs/proposals?status=waiting', init)) as { items: ProposalView[] };
   return items;
 }
 

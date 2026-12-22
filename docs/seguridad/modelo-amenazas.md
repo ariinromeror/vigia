@@ -5,7 +5,8 @@ The repository is public, so this model assumes the attacker has read all of it.
 
 Final version for v1, 2026-12-15 (block 10, step 6). Every row was checked against the code, the live server or the
 hardening log (`blindaje.md`) before it was written. Updated on 2026-12-16 (v2, block 1), when job-ops was removed
-from the server. What was not done is said as it is.
+from the server. Updated for v2.0.0 on 2026-12-22: the open points and the rows that v2 changed were checked against
+the code; what can only be seen on the server keeps its date. What was not done is said as it is.
 
 **How to read "Where to check":** paths are from the repository root; "live" means it was looked at on the running
 server on 2026-12-15, unless the row gives another date.
@@ -29,8 +30,8 @@ These are the weak spots known today, worst first.
 | The disk is not encrypted: a stolen laptop can be read | Accepted, block 1 | [Physical theft](#physical-theft) |
 | The home router was never hardened (UPnP, WPS, admin password, remote management) | Not done (R1–R7) | [Home network](#home-network-and-router) |
 | No BIOS password, and Secure Boot is off | Password: decided against. Secure Boot: off, live | [Physical theft](#physical-theft) |
-| Phone alerts for panel logins, SSH logins and failed SSH attempts are turned off, so nobody is told about them | Owner's choice: too many alerts | [Access](#access-and-sessions) |
-| A signed-in session can make the worker request internal addresses | `docs/IDEAS.md` | [Web checks](#web-checks) |
+| Phone alerts for panel logins, SSH logins and failed SSH attempts are turned off; since v2 only a login from a new device still sends one | Owner's choice: too many alerts | [Access](#access-and-sessions) |
+| A signed-in session can make the worker request internal addresses | Known since v1, not fixed | [Web checks](#web-checks) |
 | The off-site copies' 30-day rule and deletion lock were never confirmed | Block 8 | [Backups](#backups-and-data-loss) |
 
 ## Internet and network
@@ -59,11 +60,11 @@ These are the weak spots known today, worst first.
 | --- | --- | --- | --- |
 | Guessing the panel password | Argon2id; the second factor is mandatory; from the 5th failure the account locks, doubling up to 60 minutes; 10 tries a minute per address. Unknown users take the same time. | `apps/api/src/auth/{login,lockout,password,routes}.ts` | Someone on the private network can lock the owner out for up to an hour at a time. |
 | The password is stolen | It is useless without the 6-digit code, and each code works once. | `apps/api/src/auth/totp.ts` (`totpLastStep`) | A fake page could relay password and code live, but it cannot use a passkey: the key only answers for the real address. |
-| A session is stolen | Cookie `HttpOnly`, `Secure`, `SameSite=Strict`; only its hash is stored; a password session dies after 30 idle minutes or 12 hours. "Close all sessions" (needs the code) ends every other one at once, live sockets included. | `apps/api/src/auth/{routes,sessions,close-sessions}.ts` | Until then the thief reads everything and can change rules, notes and web checks. |
+| A session is stolen | Cookie `HttpOnly`, `Secure`, `SameSite=Strict`; only its hash is stored; a password session dies after 30 idle minutes or 12 hours, and what a screen reloads by itself does not renew it. "Close all sessions" (needs the code) ends every other one at once, live sockets included. | `apps/api/src/auth/{routes,sessions,close-sessions,session-hook}.ts` | Until then the thief reads everything and can change rules, notes and web checks. |
 | A phone is stolen while unlocked | A passkey session lasts 90 days, but restarting, stopping, starting, approving rules and changing keys still ask for the 6-digit code. Removing the device in the panel, or "Close all sessions", cuts it at once. | `apps/api/src/auth/passkeys/passkey-routes.ts`; `apps/api/src/auth/close-sessions-route.ts` | Until it is removed the thief can read everything the owner can read. |
-| A stolen session restarts apps or changes the AI key | Both need a fresh code; 5 wrong codes in 10 minutes lock them for 15 minutes. | `apps/api/src/actions/{run-action,code-lock}.ts`; `apps/api/src/connections/confirm-code.ts` | The lock lives in memory: restarting the API clears it. |
+| A stolen session restarts apps, approves a repair or a noise rule, creates a repairer key or changes the AI key | Each needs a fresh code; 5 wrong codes in 10 minutes lock all of them for 15 minutes. | `apps/api/src/actions/{run-action,code-lock}.ts`; `apps/api/src/repairs/proposals/approve.ts`; `apps/api/src/repairs/key/key-routes.ts`; `apps/api/src/noise/confirm-noise-code.ts`; `apps/api/src/connections/confirm-code.ts` | The lock lives in memory: restarting the API clears it. |
 | Another website acts through the owner's browser | Origin check, a token per session, strict cookies, and an origin check on the live socket. A strict CSP and `frame-ancestors 'none'`. | `apps/api/src/security/{csrf,headers}.ts`; `apps/api/src/live/live-route.ts` | Nothing known. |
-| Somebody gets in and nobody notices | Rules for panel and SSH logins, repeated failures and new Tailscale devices; every login is in the audit log. | `packages/shared/src/alerts/rules.ts`; `apps/api/src/auth/login-alerts.ts` | **The alerts for panel logins, SSH logins and failed SSH attempts are turned off on the live panel** (the general switch is on), so today these are only visible by opening it. |
+| Somebody gets in and nobody notices | Rules for panel and SSH logins, repeated failures, a new device signing in (panel or SSH) and new Tailscale devices; every login is in the audit log. | `packages/shared/src/alerts/rules.ts`; `apps/api/src/auth/login-alerts.ts` | **The alerts for panel logins, SSH logins and failed SSH attempts are turned off on the live panel** (the general switch is on), so today these are only visible by opening it. The new-device alert is separate and on by default. |
 | Somebody hides their tracks | The audit log cannot be edited or emptied: limited database role plus a trigger. If the request cannot be logged, the action does not run. | ADR 0009; `packages/db/src/roles/ensure-api-role.ts`; `apps/api/src/actions/run-action.ts` | A database superuser can remove the trigger. |
 | SSH is attacked | Keys only, one user, no root, 3 tries, and only on the Tailscale address; fail2ban on top. | `infra/blindaje/{07-ssh,08-system}.sh`; live `sshd -T` | Whoever has the unlocked workstation has the key. Its passphrase protects only the file. |
 
@@ -73,8 +74,9 @@ The gatekeeper is the only part of Vigía that touches Docker and the host. Desi
 
 | Threat | What stops it | Where to check | What is left |
 | --- | --- | --- | --- |
-| A flaw in the API lets someone run things on the server | The API has no Docker socket and no host folders. It can only ask for seven fixed operations, none of which runs a command. | `packages/shared/src/gatekeeper-ops.ts`; `docker-compose.yml` | Whoever controls the API can read every container's log and skip the 6-digit code, because the API is what checks it. |
-| It stops or restarts something important | The gatekeeper only touches containers labelled `vigia.manageable`. | `apps/gatekeeper/src/docker/app-actions.ts` | Labelled apps can be stopped. |
+| A flaw in the API lets someone run things on the server | The API has no Docker socket and no host folders. It can only ask for eleven fixed operations, none of which runs a command of the caller's choosing. | `packages/shared/src/gatekeeper-ops.ts`; `docker-compose.yml` | Whoever controls the API can read every container's log and skip the 6-digit code, because the API is what checks it. That includes starting a backup and deleting images nobody uses. |
+| It stops, starts or restarts something important | The gatekeeper only touches containers labelled `vigia.manageable`. | `apps/gatekeeper/src/docker/app-actions.ts` | Labelled apps can be stopped. |
+| Freeing disk space deletes something that is needed | Only images are removed, never forced; those in use or named by the installed or previous version stay, and if the host cannot say which they are, nothing of Vigía's is deleted. | ADR 0022; `apps/gatekeeper/src/docker/free-space-plan.ts`; `infra/host/repairs/` | A deleted image of another app has to be downloaded or built again. |
 | Someone asks to stop a piece of the panel (API, worker, gatekeeper, database, Caddy), by name, by container id, or because it got the label by mistake | One fixed list, checked twice: the API by the name it was asked for, the gatekeeper by the real container (name and Compose labels). The list wins over the label. | ADR 0015; `packages/shared/src/panel-containers.ts`; `apps/gatekeeper/src/docker/panel-guard.ts`; tests in `run-action.test.ts`, `app-actions.test.ts` and `panel-guard.test.ts` | A new service must be added to the list by hand. Whoever has root on the server can still stop anything. |
 | Another container pretends to be the API, or repeats an old request | Source address, HMAC signature, 30-second window and single-use number, in that order, with a 16 KB limit. | `apps/gatekeeper/src/server/http-server.ts`; `packages/shared/src/signing/verify.ts` | One shared secret for both directions. The traffic is signed but not encrypted inside the Docker network. |
 | Someone sends false measurements from outside | Caddy answers 404 to `/api/internal/*` (live: 404), and the API asks for the same signature. | `infra/compose/Caddyfile`; `apps/api/src/ingest/signed-guard.ts` | No rate limit on those routes (`docs/IDEAS.md`). |
@@ -148,7 +150,7 @@ Detail and decisions: `cadena-suministro.md` and ADR 0014.
 | A poisoned npm package | Lockfile, audit on every CI run, Dependabot. Containers limit what it could do. | `.github/workflows/ci.yml`; `pnpm-lock.yaml` | A new malicious version that nobody has reported yet. |
 | An image or a CI action is swapped | Third-party images by digest, actions by commit, CI tools by checksum, own images by digest in a release. | `.github/workflows/`; `infra/install/make-bundle.sh` | The first install still makes two keys with images named by tag. Wrangler's own dependencies are not pinned. |
 | A release is altered | `SHA256SUMS` and a GitHub attestation of where it was built. | ADR 0014; `.github/workflows/release.yml` | The installer only checks the sums, which come from the same place. The attestation is optional, and does not help if GitHub is taken over. |
-| A secret reaches the public repository | gitleaks before each commit and over the whole history in CI; GitHub's push protection. | `.githooks/pre-commit`; `ci.yml`; GitHub settings, read live | Secrets with an unknown shape. The server's Tailscale address is in older documents (low risk, see [Public DNS](#public-dns)). |
+| A secret reaches the public repository | gitleaks before each commit and over the whole history in CI; GitHub's push protection. | `.githooks/pre-commit`; `ci.yml`; GitHub settings, read live | Secrets with an unknown shape. The server's Tailscale address and the panel's name were written in older files: they have been replaced, but stay in the git history (low risk, see [Public DNS](#public-dns)). |
 
 ## AI
 
@@ -172,6 +174,7 @@ Design: ADR 0013.
 | --- | --- | --- | --- |
 | The demo is a way into the real server | It is static files at Cloudflare with made-up data. The browser is told to connect to nothing else (`connect-src 'self'`, live), and tests demand zero outside requests. | `apps/web/src/demo/`; `e2e/demo/` | Nothing known. |
 | Real data slips into it | The build is searched for real addresses, names and domains before publishing. | `apps/web/demo-build/check-demo-build.ts` | Data with a shape nobody listed. |
+| The link preview puts the demo's full address and an image on the page | Only the demo build adds the tags and the image. The leak search lets through that one host and no other name of the domain. | `apps/web/demo-build/{share-tags,leak-patterns}.ts`; `leak-patterns.test.ts`; `e2e/demo/demo-share.spec.ts` | The search cannot read text inside a picture: the image was looked at by hand. |
 | The token that publishes it is stolen | It only edits Pages and is only given to `main`. | `.github/workflows/demo.yml`; `cadena-suministro.md` | Someone could put a false page on the demo's address. The token does not expire. |
 
 ## Web checks
@@ -186,7 +189,7 @@ Design: ADR 0021. The key lets Claude, on the owner's computer, read reports and
 
 | Threat | What stops it | Where to check | What is left |
 | --- | --- | --- | --- |
-| A1 A program on the owner's computer reads the key | The file is `600`, outside the repos. The key only reads reports and leaves notes and proposals: it does not approve, restart or change settings. Revoking in Settings kills it at once. | `apps/api/src/repairs/key/key-store.test.ts` (`revoked key stops at once`); route sweep in step 6 | Until revoked, that program can read reports. |
+| A1 A program on the owner's computer reads the key | The file is `600`, outside the repos. The key only reads reports, leaves notes and proposals and reports a code fix as applied: it does not approve, restart or change settings. Revoking in Settings kills it at once. | `apps/api/src/repairs/key/key-store.test.ts` (`revoked key stops at once`); `apps/api/src/repairs/route-sweep.test.ts` | Until revoked, that program can read reports. It can also mark a problem as resolved, without a code, by saying a fix was applied; the problem reopens if it happens again within the 7-day watch. |
 | A2 The key ends up in the repo, the chat or a log | It arrives through the clipboard and the program never prints it. The API does not log the `Authorization` header. The audit keeps only the prefix. `gitleaks` has a rule for `vgr_`. | `key-routes.test.ts`; `.gitleaks.toml` | A key pasted by hand into a place nobody scans. |
 | A3 Use from outside the private network | Caddy listens only on Tailscale and the API checks the client address (step 6). | step 6 tests | Nothing known. |
 | A4 Use from another container | Without Caddy the address is the container's, which is not in the private range, and containers cannot fake it (no `NET_RAW`). | step 6 tests | Nothing known. |
@@ -197,5 +200,5 @@ Design: ADR 0021. The key lets Claude, on the owner's computer, read reports and
 | A9 Going outside the list | Closed enumeration in Zod and in the database. Panel containers never. The gatekeeper checks `vigia.manageable`. Freeing space never forces and deletes nothing if it does not know what to protect. | steps 7 and 8 tests | Nothing known. |
 | A10 System sockets as a way to root | They read nothing they are sent, do one fixed thing, and only the `docker` group opens them (it can already do everything in Docker). One connection at a time with a time limit. | step 8 tests | Nothing known. |
 | A11 Filling the database with notes or proposals | Size limits, 60 requests a minute, one waiting proposal per repair, 50 notes per repair. | steps 6 and 7 tests | Nothing known. |
-| A12 Secrets inside the report | All outside text goes through `redactSecrets`; a test uses known secrets. | step 4 tests | A secret with a shape nobody listed. |
+| A12 Secrets inside the report | All outside text goes through `redactSecrets`; a test uses known secrets. The owner's private note on a problem is not part of the report. | `apps/api/src/repairs/report/` | A secret with a shape nobody listed. What Claude reads is processed by Anthropic. |
 | A13 CSRF on the repairer door | The key travels in a header the browser does not add by itself. There are no CORS headers, so another site cannot read the answer. | step 6 tests | Nothing known. |

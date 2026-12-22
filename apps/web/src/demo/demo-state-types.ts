@@ -21,6 +21,8 @@ export interface DemoPushDevice {
 /** Everything the demo can change, kept in memory and lost on reload. */
 export interface DemoState {
   now: () => number;
+  /** The language of the page at this moment; what goes out is written in it. */
+  lang: () => DemoLang;
   problems: ProblemDetail[];
   notes: Map<string, ProblemNote>;
   alertRules: AlertRuleConfig[];

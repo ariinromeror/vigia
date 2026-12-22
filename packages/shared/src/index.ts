@@ -22,7 +22,7 @@ export {
   appCardFromLabels,
 } from './app-card.ts';
 export { AppInfo, AppsSnapshot, HostFacts, HostStatus, LogLine } from './metrics.ts';
-export { LiveClientMessage, LiveServerMessage, LiveTopic, TrafficLight } from './live.ts';
+export { BACKGROUND_RELOAD_HEADER, LiveClientMessage, LiveServerMessage, LiveTopic, TrafficLight } from './live.ts';
 export { CheckKind, CheckResult, CheckStatus, WebCheck, WebCheckInput } from './checks.ts';
 export { classifyResult, uptimePct } from './checks-classify.ts';
 export type { RawProbe } from './checks-classify.ts';

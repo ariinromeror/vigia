@@ -72,15 +72,15 @@ sudo bash install.sh
 To pin a version (and for a pre-release, which is never "latest"):
 
 ```bash
-curl -fsSL https://github.com/ariinromeror/vigia/releases/download/v1.0.0/install.sh -o install.sh
-sudo bash install.sh --version v1.0.0
+curl -fsSL https://github.com/ariinromeror/vigia/releases/download/v2.0.0/install.sh -o install.sh
+sudo bash install.sh --version v2.0.0
 ```
 
 **Optional: prove who built the release** (from `v1.0.0-rc.2`). Each release has a GitHub attestation for
 `install.sh` and the bundle. With the [GitHub CLI](https://cli.github.com/) on any computer:
 
 ```bash
-base=https://github.com/ariinromeror/vigia/releases/download/v1.0.0
+base=https://github.com/ariinromeror/vigia/releases/download/v2.0.0
 curl -fsSLO "$base/vigia-bundle.tar.gz" && curl -fsSLO "$base/install.sh"
 gh attestation verify vigia-bundle.tar.gz --repo ariinromeror/vigia
 gh attestation verify install.sh --repo ariinromeror/vigia
@@ -101,7 +101,8 @@ The installer downloads the bundle, checks it against `SHA256SUMS` (it stops wit
       the token needs permission to edit that zone's DNS.
 3. creates the secrets in `/opt/vigia/.env` (values are never printed);
 4. makes your **backup key** (next section);
-5. installs the host timers (facts, journal, SMART, nightly backup, certificate renewal);
+5. installs the host timers (facts, journal, SMART, nightly backup, certificate renewal) and the two sockets
+   that the repairs "repeat the backup" and "free space" use;
 6. downloads the images and starts Vigia, waiting until everything is healthy (a few minutes);
 7. prints the address and the **setup code**.
 
@@ -163,6 +164,25 @@ failing to reach the panel for a few seconds before it is ready). Vigia records 
 read them, and press **Mark as resolved** on the ones that are only start-up noise; the light goes green after the
 next check (about a minute). If a problem comes back after you resolved it, it is real.
 
+## After the wizard (optional)
+
+**Face or fingerprint.** On each device, open **Settings** → **Sign-in** → **Add this device**. It asks for a
+6-digit code and then for your face, fingerprint or device PIN. A session opened this way lasts 90 days from
+its last use; restarting, stopping or changing things still asks for the code. You can remove a device there.
+
+**Repair with Claude.** Vigia works the same without it. It needs Claude Code on your computer (not on the
+server), a clone of this repository there, and Node 26 with pnpm.
+
+1. On your computer, in the clone: `pnpm install`, then `bash tools/reparar/install.sh`.
+2. Point it at your panel: `node tools/reparar/src/main.ts set-url https://<your panel>`.
+3. In the panel: **Settings** → **Repairer key** → **Create key** (it asks for a code). Press **Copy**: the key
+   is shown only once.
+4. Back on the computer: `node tools/reparar/src/main.ts save-key --from-clipboard`.
+
+The key reads reports, leaves notes and proposes repairs. It cannot approve anything. Revoke it in the same
+place at any time. The Claude Code skill is written in Spanish for now. Details:
+[tools/reparar](../tools/reparar/README.md).
+
 ## Daily use
 
 ```bash
@@ -174,7 +194,7 @@ sudo vigia setup-code # a new setup code (only before the user exists)
 
 ```bash
 sudo vigia update              # latest release
-sudo vigia update v1.0.1       # a specific one
+sudo vigia update v2.0.0       # a specific one
 ```
 
 Update order: it downloads the new images first (a failed download changes nothing), saves a copy of
@@ -191,6 +211,12 @@ Coming from or going back to v1.0.0:
   back up only Vigia's database: if yours pointed to real data, back that folder up another way before updating.
 - v1.0.0 does not start without that line. If you first installed a later version, add
   `VIGIA_JOBOPS_DATA_DIR=` with the path of an empty folder to `/opt/vigia/.env` before `sudo vigia update v1.0.0`.
+- The `vigia update` of v1.0.0 (and of the betas before v2.0.0-beta.6) does not know the two host sockets that the
+  repairs "repeat the backup" and "free space" use. After that first update, run once
+  `sudo bash /opt/vigia/releases/<version>/host/repairs/install-repairs.sh`. Later updates do it by themselves.
+
+Tested on 2026-12-22: v1.0.0 → v2.0.0-beta.6 → v1.0.0 → v2.0.0-beta.6 on a clean Ubuntu 26.04 virtual machine
+(with a [stand-in for Tailscale](../tools/vm/README.md#without-a-tailnet)), data kept.
 
 ## Uninstalling
 

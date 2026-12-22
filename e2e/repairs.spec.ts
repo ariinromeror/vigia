@@ -87,7 +87,7 @@ test('approving from the screen sends the six digits', async ({ page }) => {
   await page.getByRole('button', { name: 'Aprobar', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Código de 6 cifras').fill('123456');
-  await dialog.getByRole('button', { name: 'Aprobar y reiniciar sample-app' }).click();
+  await dialog.getByRole('button', { name: 'Aprobar y reiniciar blog' }).click();
   await expect(dialog).toHaveCount(0);
   expect(fake.approvals).toEqual([{ code: '123456' }]);
 });

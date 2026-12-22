@@ -34,19 +34,19 @@ describe('check-demo-build script', () => {
   it('a leak exits 1 with path, pattern and position but never the text', () => {
     const dir = tempDir();
     mkdirSync(join(dir, 'assets'));
-    writeFileSync(join(dir, 'assets', 'app.js'), 'x = "100.76.24.46"');
+    writeFileSync(join(dir, 'assets', 'app.js'), 'x = "100.64.0.7"');
     const r = run(dir);
     expect(r.code).toBe(1);
     expect(r.err).toContain('DEMO_LEAK_FOUND:');
     expect(r.err).toContain('app.js');
     expect(r.err).toContain('(tailscale-ipv4)');
     expect(r.err).toContain('at 5');
-    expect(r.err + r.out).not.toContain('100.76.24.46');
+    expect(r.err + r.out).not.toContain('100.64.0.7');
   });
   it('also reads _headers and .webmanifest', () => {
     const dir = tempDir();
     writeFileSync(join(dir, '_headers'), 'x 192.168.1.10');
-    writeFileSync(join(dir, 'a.webmanifest'), '{"n":"vigia.mimbri.com"}');
+    writeFileSync(join(dir, 'a.webmanifest'), '{"n":"panel.mimbri.com"}');
     const r = run(dir);
     expect(r.code).toBe(1);
     expect(r.err).toContain('(private-ipv4-192)');
@@ -54,7 +54,7 @@ describe('check-demo-build script', () => {
   });
   it('ignores png files', () => {
     const dir = tempDir();
-    writeFileSync(join(dir, 'icon.png'), '100.76.24.46');
+    writeFileSync(join(dir, 'icon.png'), '100.64.0.7');
     expect(run(dir).code).toBe(0);
   });
   it('no arguments exits 2 with DEMO_CHECK_USAGE', () => {

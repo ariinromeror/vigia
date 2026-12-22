@@ -5,6 +5,9 @@
 Accepted, 2026-12-12. Provider terms below were read on that date and must be re-read
 whenever a provider changes them (see "If the policy changes").
 
+Updated by ADR 0021: with the repairer key, Claude on the owner's computer also reads a redacted report of a
+problem, with more than the three fields below. The owner's note on a problem is still never sent.
+
 ## Context
 
 Block 7 puts an AI inside the panel to explain problems in plain language. Problem titles,

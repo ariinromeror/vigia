@@ -85,6 +85,35 @@ test('approving a repair in the demo shows the dialog and answers as if it worke
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await dialog.getByLabel(text(language, 'actions.codeLabel')).fill('123456');
-  await dialog.getByRole('button', { name: text(language, 'repairs.confirm.restart', { app: 'sample-app' }) }).click();
+  await dialog.getByRole('button', { name: text(language, 'repairs.confirm.restart', { app: 'blog' }) }).click();
   await expect(dialog).toHaveCount(0);
+});
+
+test('a resolved problem has no repair buttons', async ({ page }, info) => {
+  test.skip(!['mobile-es', 'desktop-en'].includes(info.project.name), 'one phone and one desktop run is enough');
+  const language = languageOf(info);
+  await page.goto('/problems/00000000-0000-4000-8000-000000000002');
+  await expect(page.locator('.explain .explain-body').first()).toBeVisible();
+  await expect(page.getByRole('region', { name: text(language, 'problemDetail.repair.bar') })).toHaveCount(0);
+});
+
+test('the repair button opens nothing and says so', async ({ page, context }, info) => {
+  test.skip(!['mobile-es', 'desktop-en'].includes(info.project.name), 'one phone and one desktop run is enough');
+  const language = languageOf(info);
+  await page.goto('/problems/00000000-0000-4000-8000-000000000001');
+  const fix = page.getByRole('link', { name: text(language, 'problemDetail.repair.fix') });
+  await expect(fix).toBeVisible();
+  const url = page.url();
+  await fix.click();
+  await expect(page.getByText(text(language, 'repairs.command.demo'))).toBeVisible();
+  expect(page.url()).toBe(url);
+  expect(context.pages()).toHaveLength(1);
+});
+
+test('home counts the running apps', async ({ page }, info) => {
+  const language = languageOf(info);
+  await page.goto('/');
+  const tile = page.locator('.kpi', { has: page.getByText(text(language, 'home.kpi.apps'), { exact: true }) });
+  await expect(tile.locator('.kpi-value')).toHaveText(`3 ${text(language, 'home.kpi.appsOf', { total: '5' })}`);
+  await expect(page.getByText(text(language, 'home.kpi.appsNone'))).toHaveCount(0);
 });

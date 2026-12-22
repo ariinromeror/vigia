@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-12.
+Accepted, 2026-12-12. Updated by ADR 0020 (two notices about repairs).
 
 ## Context
 

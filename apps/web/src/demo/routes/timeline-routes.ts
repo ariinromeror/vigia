@@ -19,7 +19,7 @@ export const TIMELINE_ROUTES: DemoRoute[] = [
       if (!parsed.success) return badRequest('TIMELINE_INVALID');
       const { from, kind, app, q } = parsed.data;
       const text = (q ?? '').toLowerCase();
-      const events = demoTimeline(state.now()).filter(
+      const events = demoTimeline(state.now(), state.lang()).filter(
         (event) =>
           (!from || Date.parse(event.at) >= Date.parse(from)) &&
           (!kind || kind.includes(event.kind)) &&

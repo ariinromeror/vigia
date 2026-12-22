@@ -11,16 +11,21 @@ import type { DemoState } from './demo-state-types.ts';
 export type { DemoPushDevice, DemoState } from './demo-state-types.ts';
 
 /** A fresh in-memory world for one demo tab. `now` is read when it is built, so dates stay close to the visit. */
-export function createDemoState(now: () => number, language: DemoLang = 'es'): DemoState {
+export function createDemoState(
+  now: () => number,
+  language: DemoLang = 'es',
+  lang: () => DemoLang = () => language,
+): DemoState {
   const start = now();
   const problems = DEMO_PROBLEM_IDS.flatMap((id) => demoProblemDetail(id, start) ?? []);
   const notes = new Map<string, ProblemNote>();
   for (const problem of problems) {
-    const note = demoProblemNote(problem.id, start);
+    const note = demoProblemNote(problem.id, start, language);
     if (note) notes.set(problem.id, note);
   }
   return {
     now,
+    lang,
     problems: problems.map((problem): ProblemDetail => ({ ...problem, hasNote: notes.has(problem.id) })),
     notes,
     alertRules: demoAlertRules(),

@@ -1,6 +1,6 @@
 # ADR 0012: Installer, updates and releases
 
-Status: accepted (2026-12-13)
+Status: accepted (2026-12-13). Updated by ADR 0022 (updates also install the host pieces of the repairs).
 
 ## Context
 

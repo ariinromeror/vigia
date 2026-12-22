@@ -112,7 +112,7 @@ Scan from outside the house: `escaneo-externo.md`. What is protected and what is
 ## Block 3 Step 10: gatekeeper, worker and disk health deployed (2026-12-11)
 
 - **Deployed version:** `b6e1792` (api, caddy, gatekeeper, worker). All containers up, `api`, `db` and `gatekeeper` healthy. Secrets `VIGIA_GATEKEEPER_SECRET` and `VIGIA_DOCKER_GID` generated on the server by `infra/compose/add-gatekeeper-secrets.sh`, never shown.
-- **Ports:** `ss -tlnH` shows only `:22` and `:443` on the Tailscale address plus local DNS. No new listener. `https://server.mimbri.com/api/internal/ingest/host` from the Mint: 404. `/api/health`: 200.
+- **Ports:** `ss -tlnH` shows only `:22` and `:443` on the Tailscale address plus local DNS. No new listener. `https://<panel-domain>/api/internal/ingest/host` from the Mint: 404. `/api/health`: 200.
 - **Disk health:** `smartmontools` installed, `vigia-smart.timer` active (every hour); `/var/lib/vigia/smart.json` written, `smart_status.passed` true.
 - **Memory at rest** (3 samples, 1 min apart, `docker stats --no-stream`, MiB): caddy 10.7 / 10.7 / 10.4; api 45.5 / 46.2 / 46.8; worker 48.7 / 47.4 / 46.8; gatekeeper 38.6 / 38.8 / 37.2; db 51.7 / 54.3 / 51.6; test-app 1.7. **Total about 197 / 199 / 195 MiB**, under the 500 MB budget (Block 2: 89 MiB). Gatekeeper 38 MiB of 64, under the 60 MB target.
 - **Full checklist:** 32 PASS, 2 FAIL (Y6 and Y7: the server runs on WiFi only, expected until the cable is back).

@@ -7,6 +7,9 @@ export { TrafficLight };
 
 const LOGS_PREFIX = 'logs:';
 
+/** Marks a read the panel repeats on its own. The API answers it without renewing the session. */
+export const BACKGROUND_RELOAD_HEADER = 'x-vigia-background';
+
 /** A live channel: 'host', 'apps', 'traffic-light', 'problems', 'timeline' or 'logs:<app name>'. */
 export const LiveTopic = z.union([
   z.literal('host'),

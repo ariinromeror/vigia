@@ -8,11 +8,36 @@ import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemEvents, demoProblemNote
 import { demoNoiseRules } from './noise-rules.ts';
 import { demoPasskeys } from './passkeys.ts';
 import { demoMaintenance, demoNotifySettings, demoPushDevices } from './settings.ts';
-import { demoProposals, demoRepairHistory, demoScoreboard, demoToRepair } from './repairs.ts';
+import {
+  demoProposals,
+  demoRepairHistory,
+  demoScoreboard,
+  demoToRepair,
+  demoWaitingRepair,
+} from './repairs.ts';
 import { demoTimeline } from './timeline.ts';
 import { demoVisit } from './visit.ts';
 
 const STORIES: BackupsScenario[] = ['healthy', 'failed', 'local-only', 'empty'];
+
+/** What changes with the language, in English. */
+function englishOutputs(now: number) {
+  const ids = [...DEMO_PROBLEM_IDS];
+  return {
+    apps: demoApps(now, 'en'),
+    problems: demoProblems(now, 'en'),
+    problemDetails: ids.map((id) => demoProblemDetail(id, now, 'en')),
+    problemNote: demoProblemNote(ids[0] ?? '', now, 'en'),
+    timeline: demoTimeline(now, 'en'),
+    audit: demoAudit(now, 'en'),
+    noiseRules: demoNoiseRules(now, 'en'),
+    repairs: {
+      proposals: demoProposals(now, 'en'),
+      todo: [...demoToRepair(now, 'en'), demoWaitingRepair(now, 'en')],
+      history: demoRepairHistory(now, 'en'),
+    },
+  };
+}
 
 /**
  * Everything the demo can ever answer, built once, for the tests that scan all of it
@@ -45,10 +70,11 @@ export function allDemoOutputs(now: number) {
     noiseRules: demoNoiseRules(now),
     passkeys: demoPasskeys(now),
     visit: demoVisit(now),
+    english: englishOutputs(now),
     repairs: {
       scoreboard: demoScoreboard(),
       proposals: demoProposals(now),
-      todo: demoToRepair(now),
+      todo: [...demoToRepair(now), demoWaitingRepair(now)],
       history: demoRepairHistory(now),
     },
   };

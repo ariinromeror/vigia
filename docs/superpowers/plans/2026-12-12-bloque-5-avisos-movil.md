@@ -10,7 +10,7 @@
 
 **Tech Stack:** TypeScript estricto, Node 26, pnpm, Fastify 5, Zod 4, Drizzle + PostgreSQL 18 (PGlite en pruebas), pg-boss, `web-push` (librería del PRD §11), React 19 + react-i18next, service worker escrito a mano (sin plugin de Vite), Vitest, Playwright, Docker Compose, systemd (timer en el host), Healthchecks.io, Cloudflare Email Routing.
 
-**Spec:** `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (F5, F13 · 4, 6 y 9, §9.5 G «aviso push de…», §10 auto-vigilancia y disco > 85 %, §6.6 canal de alertas, §7.6 origen fijo `server.mimbri.com`) y la sección «Bloque 5» de `docs/superpowers/plans/2026-11-29-vigia-v1-mapa.md`. Bocetos: `design/mockups/alerts.html` (+ `alerts/rule-sections.js`), `settings.html` (+ `settings/notifications.js`, `settings/maintenance.js`).
+**Spec:** `docs/superpowers/specs/2026-11-29-panel-homelab-design.md` (F5, F13 · 4, 6 y 9, §9.5 G «aviso push de…», §10 auto-vigilancia y disco > 85 %, §6.6 canal de alertas, §7.6 origen fijo `<panel-domain>`) y la sección «Bloque 5» de `docs/superpowers/plans/2026-11-29-vigia-v1-mapa.md`. Bocetos: `design/mockups/alerts.html` (+ `alerts/rule-sections.js`), `settings.html` (+ `settings/notifications.js`, `settings/maintenance.js`).
 
 ## Hechos comprobados (2026-12-12, solo lectura)
 
@@ -217,7 +217,7 @@ infra/blindaje/CHECKLIST.md filas X1–X3; docs/seguridad/blindaje.md (medición
 **Skill:** `superpowers:verification-before-completion`. **Modelo:** Opus (sin `programador`).
 
 - [ ] Mirar `reboot-required` (si está pendiente, se para y se pregunta a Arin). Copiar `infra/compose/*`, `gen-vapid.sh` en el servidor (comprobar que `.env` tiene las tres claves sin mostrarlas), desplegar con `deploy.sh <versión>`; todo sano; `ss -tlnH` sin puertos nuevos.
-- [ ] **Arin, en el iPhone (iOS 16.4 o más, Tailscale activo):** abre `https://server.mimbri.com`, Compartir → Añadir a pantalla de inicio, abre Vigía desde el icono, entra, Ajustes → «Activar en este móvil» → Permitir.
+- [ ] **Arin, en el iPhone (iOS 16.4 o más, Tailscale activo):** abre `https://<panel-domain>`, Compartir → Añadir a pantalla de inicio, abre Vigía desde el icono, entra, Ajustes → «Activar en este móvil» → Permitir.
 - [ ] **Arin:** pulsa «Enviar notificación de prueba» → llega en < 15 s con el móvil bloqueado.
 - [ ] Claude lanza `provoke-error.sh` → llega «Problema nuevo…» y al tocarlo abre el detalle del problema.
 - [ ] **Arin:** desenchufa el portátil-servidor → llega «Corte de luz» en < 30 s; lo vuelve a enchufar y desenchufar → **no** llega otro dentro de los 30 min (criterio del mapa). Volver a enchufar.

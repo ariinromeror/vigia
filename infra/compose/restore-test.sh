@@ -6,7 +6,7 @@
 #
 # Usage from the Mint (sudo -S consumes exactly the first line, the rest reaches this script):
 #   (cat ~/privado/home_lab/sudo.txt; cat ~/privado/home_lab/backup/<keyfile>) | \
-#     ssh arin@100.76.24.46 'sudo -S -p "" bash /home/arin/vigia-compose/restore-test.sh'
+#     ssh arin@100.64.0.7 'sudo -S -p "" bash /home/arin/vigia-compose/restore-test.sh'
 set -euo pipefail
 umask 077
 

@@ -1,25 +1,27 @@
 import type { ProposalView, RepairView, Scoreboard } from '@vigia/shared';
-import { DEMO_PROBLEM_IDS } from './problems.ts';
-import { DAY_MS, HOUR_MS, isoAt } from './time.ts';
+import type { DemoLang } from './lang.ts';
+import { DEMO_PROBLEM_IDS, DEMO_REPAIRED_HOURS_AGO } from './problems.ts';
+import { DEMO_TEXTS } from './texts.ts';
+import { HOUR_MS, isoAt } from './time.ts';
 
-const [MEMORY_ID, OOM_ID, , MAIL_ID, SHOP_ID, , , MUTED_ID] = DEMO_PROBLEM_IDS;
+const [MEMORY_ID, OOM_ID, , MAIL_ID, SHOP_ID, , , , POOL_ID] = DEMO_PROBLEM_IDS;
 const id = (n: number) => `5a1e0c52-3d4b-4f60-9a71-b2c3d4e5f6${String(n).padStart(2, '0')}`;
 
-/** The scoreboard of the demo: 4 found, 3 repaired, 2 h 10 min on average. */
-export const demoScoreboard = (): Scoreboard => ({ found: 4, repaired: 3, meanMs: 130 * 60_000 });
+/** The scoreboard of the demo: 6 real problems found, 1 repaired, in 2 h 10 min. */
+export const demoScoreboard = (): Scoreboard => ({ found: 6, repaired: 1, meanMs: 130 * 60_000 });
 
-/** One proposal: restart the test app. Approving it in the demo answers well and saves nothing. */
-export function demoProposals(now: number): ProposalView[] {
+/** One proposal: restart the blog. Approving it in the demo answers well and saves nothing. */
+export function demoProposals(now: number, lang: DemoLang = 'es'): ProposalView[] {
+  const texts = DEMO_TEXTS[lang];
   return [
     {
       id: id(1),
       repairId: id(11),
-      problemId: OOM_ID,
-      problemTitle: 'El sistema cerró sample-app por falta de memoria',
+      problemId: MAIL_ID,
+      problemTitle: texts.problemTitle[MAIL_ID] ?? '',
       kind: 'restart',
-      app: 'sample-app',
-      reason:
-        'sample-app se quedó sin memoria hace 3 horas y el sistema la cerró. Reiniciarla la deja como nueva y no borra nada. Si vuelve a pasar, conviene mirar cuánta memoria pide al arrancar.',
+      app: 'blog',
+      reason: texts.proposalReason,
       status: 'waiting',
       createdAt: isoAt(now - HOUR_MS),
       expiresAt: isoAt(now + 23 * HOUR_MS),
@@ -29,6 +31,7 @@ export function demoProposals(now: number): ProposalView[] {
   ];
 }
 
+/** Repair number `n`; number 1 is the one of the waiting proposal (its `repairId`). */
 const repair = (n: number, over: Partial<RepairView>): RepairView => ({
   id: id(10 + n),
   problemId: MAIL_ID,
@@ -45,50 +48,63 @@ const repair = (n: number, over: Partial<RepairView>): RepairView => ({
   ...over,
 });
 
+/** The repair behind the proposal, as the problem's own page sees it. */
+export function demoWaitingRepair(now: number, lang: DemoLang = 'es'): RepairView {
+  return repair(1, {
+    problemId: MAIL_ID,
+    problemTitle: DEMO_TEXTS[lang].problemTitle[MAIL_ID] ?? '',
+    app: 'blog',
+    state: 'waiting',
+    createdAt: isoAt(now - HOUR_MS),
+  });
+}
+
 /** One left to repair, in the "Para reparar" part. */
-export function demoToRepair(now: number): RepairView[] {
+export function demoToRepair(now: number, lang: DemoLang = 'es'): RepairView[] {
   return [
     repair(2, {
-      problemId: MAIL_ID,
-      problemTitle: 'El blog no consigue enviar correos',
-      app: 'blog',
+      problemId: SHOP_ID,
+      problemTitle: DEMO_TEXTS[lang].problemTitle[SHOP_ID] ?? '',
+      app: 'tienda-demo',
       state: 'to-repair',
       createdAt: isoAt(now - 2 * HOUR_MS),
     }),
   ];
 }
 
-/** Three in the history: one repaired, one still watched and one where the problem came back. */
-export function demoRepairHistory(now: number): RepairView[] {
+/** Three in the history: one where the problem came back, one still watched and one repaired. */
+export function demoRepairHistory(now: number, lang: DemoLang = 'es'): RepairView[] {
+  const texts = DEMO_TEXTS[lang];
+  const poolApplied = now - DEMO_REPAIRED_HOURS_AGO * HOUR_MS;
   return [
     repair(3, {
-      problemId: SHOP_ID,
-      problemTitle: 'La base de datos de tienda-demo responde lenta',
-      app: 'tienda-demo',
-      createdAt: isoAt(now - 9 * DAY_MS),
-      appliedAt: isoAt(now - 8 * DAY_MS),
-      closedAt: isoAt(now - 3 * HOUR_MS),
-      summary: 'Reinicio de tienda-demo',
-    }),
-    repair(4, {
       problemId: MEMORY_ID,
-      problemTitle: 'Memoria alta en nube',
+      problemTitle: texts.problemTitle[MEMORY_ID] ?? '',
       app: 'nube',
-      state: 'watching',
-      createdAt: isoAt(now - 3 * DAY_MS),
-      appliedAt: isoAt(now - 2 * DAY_MS),
-      summary: 'Reinicio de nube',
-    }),
-    repair(5, {
-      problemId: MUTED_ID,
-      problemTitle: 'Faltan miniaturas en el blog',
-      app: 'blog',
       state: 'failed',
       failReason: 'came-back',
-      createdAt: isoAt(now - 12 * DAY_MS),
-      appliedAt: isoAt(now - 11 * DAY_MS),
-      closedAt: isoAt(now - 5 * DAY_MS),
-      summary: 'Reinicio de blog',
+      createdAt: isoAt(now - 151 * HOUR_MS),
+      appliedAt: isoAt(now - 150 * HOUR_MS),
+      closedAt: isoAt(now - HOUR_MS),
+      summary: texts.restartSummary('nube'),
+    }),
+    repair(4, {
+      problemId: OOM_ID,
+      problemTitle: texts.problemTitle[OOM_ID] ?? '',
+      app: 'sample-app',
+      state: 'watching',
+      createdAt: isoAt(now - 2.75 * HOUR_MS),
+      appliedAt: isoAt(now - 2.5 * HOUR_MS),
+      summary: texts.restartSummary('sample-app'),
+    }),
+    repair(5, {
+      problemId: POOL_ID,
+      problemTitle: texts.problemTitle[POOL_ID] ?? '',
+      app: 'blog',
+      createdAt: isoAt(poolApplied - HOUR_MS),
+      appliedAt: isoAt(poolApplied),
+      closedAt: isoAt(now - 3 * HOUR_MS),
+      summary: texts.restartSummary('blog'),
     }),
   ];
 }

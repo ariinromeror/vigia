@@ -7,8 +7,8 @@ export interface ExplanationAnswer {
   explanation?: { simple: string; technical: string; confidence: string; lang: string; provider: string; model: string };
 }
 
-export const readExplanation = async (id: string, lang: string) =>
-  (await apiFetch(`/api/problems/${id}/explanation?lang=${lang}`)) as ExplanationAnswer;
+export const readExplanation = async (id: string, lang: string, init?: RequestInit) =>
+  (await apiFetch(`/api/problems/${id}/explanation?lang=${lang}`, init)) as ExplanationAnswer;
 
 export const askExplanation = async (id: string, lang: string) =>
   (await apiFetch(`/api/problems/${id}/explain?lang=${lang}`, { method: 'POST' })) as ExplanationAnswer;

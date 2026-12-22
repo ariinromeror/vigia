@@ -1,5 +1,7 @@
 import type { TimelineEvent } from '@vigia/shared';
+import type { DemoLang } from './lang.ts';
 import { DEMO_PROBLEM_IDS } from './problems.ts';
+import { DEMO_TEXTS } from './texts.ts';
 import { hoursAgo } from './time.ts';
 
 const event = (id: string, at: string, patch: Partial<TimelineEvent>): TimelineEvent => ({
@@ -15,12 +17,13 @@ const event = (id: string, at: string, patch: Partial<TimelineEvent>): TimelineE
 });
 
 /** Five events of the last three days, newest first. */
-export function demoTimeline(now: number): TimelineEvent[] {
+export function demoTimeline(now: number, lang: DemoLang = 'es'): TimelineEvent[] {
+  const texts = DEMO_TEXTS[lang];
   return [
     event('1', hoursAgo(now, 0.5), { kind: 'internet-outage' }),
     event('2', hoursAgo(now, 1), {
       kind: 'problem-new',
-      subject: 'Memoria alta en nube',
+      subject: texts.problemTitle[DEMO_PROBLEM_IDS[0]] ?? '',
       app: 'nube',
       problemId: DEMO_PROBLEM_IDS[0],
     }),
@@ -34,7 +37,7 @@ export function demoTimeline(now: number): TimelineEvent[] {
     event('5', hoursAgo(now, 54), {
       kind: 'maintenance',
       endedAt: hoursAgo(now, 53.3),
-      subject: 'todo el servidor',
+      subject: texts.wholeServer,
     }),
   ];
 }

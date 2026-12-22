@@ -32,6 +32,14 @@ describe('push routes', () => {
     expect(await call('POST', '/api/push/subscriptions', { endpoint: 'nope' })).toEqual({ status: 400, body: { error: 'PUSH_INVALID' } });
   });
 
+  it('removing a phone takes it off the list, and an unknown one answers 404 PUSH_SUBSCRIPTION_NOT_FOUND', async () => {
+    const { call } = demoWorld();
+    const { id } = (await call('POST', '/api/push/subscriptions', SUBSCRIPTION)).body as { id: string };
+    expect((await call('DELETE', `/api/push/subscriptions/${id}`)).status).toBe(204);
+    expect((await call('GET', '/api/push/subscriptions')).body).toEqual({ items: [] });
+    expect(await call('DELETE', `/api/push/subscriptions/${id}`)).toEqual({ status: 404, body: { error: 'PUSH_SUBSCRIPTION_NOT_FOUND' } });
+  });
+
   it('the test notice answers 409 without phones and 202 with one', async () => {
     const { call } = demoWorld();
     expect((await call('POST', '/api/push/test')).status).toBe(409);

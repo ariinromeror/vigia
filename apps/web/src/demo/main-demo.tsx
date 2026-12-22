@@ -4,11 +4,12 @@ import { BrowserRouter } from 'react-router';
 import { setNetwork } from '../api/network.ts';
 import { setPasskeyClient } from '../passkeys/passkey-client.ts';
 import { App } from '../app.tsx';
-import { applyLanguage, i18n, LANGUAGE_STORAGE_KEY } from '../i18n/index.ts';
+import { applyLanguage, LANGUAGE_STORAGE_KEY } from '../i18n/index.ts';
 import { pickLanguage } from '../i18n/pick-language.ts';
 import { applyTheme, THEME_STORAGE_KEY } from '../theme/apply-theme.ts';
 import { pickTheme } from '../theme/pick-theme.ts';
 import { DemoBanner } from './demo-banner.tsx';
+import { demoLanguage } from './demo-language.ts';
 import { demoPasskeyClient } from './demo-passkey-client.ts';
 import { createDemoFetch } from './demo-fetch.ts';
 import { DemoWebSocket } from './demo-socket.ts';
@@ -21,7 +22,7 @@ applyLangParam(window.location.search);
 
 // Before anything is drawn: from here on the app can only talk to the simulator. No service worker is registered.
 setNetwork({
-  fetch: createDemoFetch(createDemoState(Date.now, i18n.resolvedLanguage === 'en' ? 'en' : 'es')),
+  fetch: createDemoFetch(createDemoState(Date.now, demoLanguage(), demoLanguage)),
   WebSocket: DemoWebSocket,
   serviceWorker: null,
   demo: true,

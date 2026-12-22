@@ -1,5 +1,6 @@
 import { LiveServerMessage } from '@vigia/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyLanguage } from '../i18n/index.ts';
 import { createLiveClient } from '../live/live-client.ts';
 import { DemoSocket, DemoWebSocket } from './demo-socket.ts';
 
@@ -23,6 +24,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: Date.UTC(2026, 11, 14, 10, 7, 13) });
 });
 afterEach(() => {
+  applyLanguage('es');
   vi.useRealTimers();
 });
 
@@ -84,9 +86,26 @@ describe('DemoSocket', () => {
     expect(messages[0]).toMatchObject({ type: 'log', app: 'nube', line: { text: 'worker restarted' } });
   });
 
-  it('a topic that is not host or logs makes no messages', () => {
+  it('apps sends the containers at once and then every 5 s', () => {
     const { socket, messages } = openSocket();
-    for (const topic of ['apps', 'traffic-light', 'problems', 'timeline']) socket.send(frame('subscribe', topic));
+    socket.send(frame('subscribe', 'apps'));
+    vi.advanceTimersByTime(5000);
+    expect(messages.map((m) => m.type)).toEqual(['apps', 'apps']);
+    const first = messages[0];
+    expect(first?.type === 'apps' && first.data.apps.filter((a) => a.state === 'running')).toHaveLength(3);
+  });
+
+  it('unsubscribing from apps before the first send sends nothing', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'apps'));
+    socket.send(frame('unsubscribe', 'apps'));
+    vi.advanceTimersByTime(10_000);
+    expect(messages).toEqual([]);
+  });
+
+  it('a topic with no feed makes no messages', () => {
+    const { socket, messages } = openSocket();
+    for (const topic of ['traffic-light', 'problems', 'timeline']) socket.send(frame('subscribe', topic));
     vi.advanceTimersByTime(60_000);
     expect(messages).toEqual([]);
     expect(vi.getTimerCount()).toBe(0);
@@ -127,6 +146,37 @@ describe('DemoSocket', () => {
     expect(socket.readyState).toBe(3);
     expect(onclose).toHaveBeenCalledOnce();
     expect(onclose).toHaveBeenCalledWith({ code: 1000 });
+  });
+
+  it('a language change tells the screens that are listening to reload', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'problems'));
+    socket.send(frame('subscribe', 'timeline'));
+    applyLanguage('en');
+    expect(messages.map((m) => m.type)).toEqual(['problems-changed', 'timeline-changed']);
+    socket.close();
+  });
+
+  it('a language change sends the apps again at once, in the new language', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'apps'));
+    vi.advanceTimersByTime(0);
+    applyLanguage('en');
+    const last = messages.at(-1);
+    expect(messages).toHaveLength(2);
+    expect(last?.type === 'apps' && last.data.apps.map((a) => a.card.group)).toContain('Network');
+    socket.close();
+  });
+
+  it('a language change sends nothing without a subscription, or after close', () => {
+    const { socket, messages } = openSocket();
+    socket.send(frame('subscribe', 'problems'));
+    socket.send(frame('unsubscribe', 'problems'));
+    applyLanguage('en');
+    socket.send(frame('subscribe', 'timeline'));
+    socket.close();
+    applyLanguage('es');
+    expect(messages).toEqual([]);
   });
 
   it('closing before the first tick never opens the socket', () => {

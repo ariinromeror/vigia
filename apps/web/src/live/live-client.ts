@@ -26,6 +26,9 @@ const OPEN = 1;
 export function topicOf(message: LiveServerMessage): string | null {
   if (message.type === 'log') return `logs:${message.app}`;
   if (message.type === 'error') return null;
+  // A change notice is named after what happened; the screens subscribe to the topic it happened to.
+  if (message.type === 'problems-changed') return 'problems';
+  if (message.type === 'timeline-changed') return 'timeline';
   return message.type;
 }
 

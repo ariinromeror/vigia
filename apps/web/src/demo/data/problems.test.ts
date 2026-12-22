@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DEMO_MUTE_REASON } from './noise-rules.ts';
 import {
   DEMO_PROBLEM_IDS,
   countsForLight,
@@ -8,6 +7,7 @@ import {
   demoProblemNote,
   demoProblems,
 } from './problems.ts';
+import { DEMO_TEXTS } from './texts.ts';
 
 const NOWS = [Date.UTC(2026, 11, 14, 10, 7, 13), Date.UTC(2031, 2, 3, 23, 59, 59)];
 const DAY_MS = 86_400_000;
@@ -15,7 +15,8 @@ const DAY_MS = 86_400_000;
 describe('demo problems', () => {
   it('problems were last seen within 24 h of now', () => {
     for (const now of NOWS) {
-      for (const problem of demoProblems(now)) {
+      // The ninth was repaired a week ago: that is the point of it.
+      for (const problem of demoProblems(now).filter((p) => p.id !== DEMO_PROBLEM_IDS[8])) {
         const age = now - Date.parse(problem.lastSeen);
         expect(age, problem.title).toBeGreaterThanOrEqual(0);
         expect(age, problem.title).toBeLessThanOrEqual(DAY_MS);
@@ -30,7 +31,7 @@ describe('demo problems', () => {
     for (const scope of ['test', 'startup', 'muted'] as const)
       expect(list.filter((problem) => problem.scope === scope), scope).toHaveLength(1);
     const muted = list.find((problem) => problem.scope === 'muted');
-    expect(demoProblemDetail(muted?.id ?? '', now)?.mutedReason).toBe(DEMO_MUTE_REASON);
+    expect(demoProblemDetail(muted?.id ?? '', now)?.mutedReason).toBe(DEMO_TEXTS.es.muteReason);
   });
 
   it('every listed problem has a detail, events and the first one a note', () => {
@@ -41,6 +42,15 @@ describe('demo problems', () => {
     }
     expect(demoProblemNote(DEMO_PROBLEM_IDS[0], now)?.body).toContain('preview_concurrency_all');
     expect(demoProblemNote(DEMO_PROBLEM_IDS[1], now)).toBeNull();
+  });
+
+  it('titles, mute reason and note follow the language; Spanish when none is given', () => {
+    const now = NOWS[0] ?? 0;
+    expect(demoProblems(now)[0]?.title).toBe('Memoria alta en nube');
+    expect(demoProblems(now, 'en')[0]?.title).toBe('High memory in nube');
+    expect(demoProblemDetail(DEMO_PROBLEM_IDS[7], now, 'en')?.mutedReason).toBe(DEMO_TEXTS.en.muteReason);
+    expect(demoProblemNote(DEMO_PROBLEM_IDS[0], now)?.body).toContain('fotos del viaje');
+    expect(demoProblemNote(DEMO_PROBLEM_IDS[0], now, 'en')?.body).toContain('trip photos');
   });
 
   it('an unknown problem has no detail, events or note', () => {

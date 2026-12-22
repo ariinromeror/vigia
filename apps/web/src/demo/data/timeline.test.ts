@@ -21,6 +21,13 @@ describe('demo timeline', () => {
     expect(event?.problemId).toBe(DEMO_PROBLEM_IDS[0]);
   });
 
+  it('the subjects follow the language; Spanish when none is given', () => {
+    const subjects = (events: ReturnType<typeof demoTimeline>) =>
+      events.filter((item) => item.kind === 'problem-new' || item.kind === 'maintenance').map((item) => item.subject);
+    expect(subjects(demoTimeline(NOWS[0] ?? 0))).toEqual(['Memoria alta en nube', 'todo el servidor']);
+    expect(subjects(demoTimeline(NOWS[0] ?? 0, 'en'))).toEqual(['High memory in nube', 'the whole server']);
+  });
+
   it('the ssh login uses a documentation address', () => {
     const event = demoTimeline(NOWS[0] ?? 0).find((item) => item.kind === 'ssh-login');
     expect(event?.data['ip']).toBe('198.51.100.20');

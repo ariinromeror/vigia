@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-12.
+Accepted, 2026-12-12. Updated by ADR 0017 (noise rules) and ADR 0020 (a problem that comes back after a repair).
 
 ## Context
 

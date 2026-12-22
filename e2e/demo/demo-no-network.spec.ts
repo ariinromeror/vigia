@@ -1,17 +1,19 @@
 import { expect, test } from '@playwright/test';
+import { DEMO_SCREENS } from './support/demo-paths.ts';
 import { signIn, signOut } from './support/demo-session.ts';
 import { spyOnPage } from './support/demo-spy.ts';
 import { languageOf } from './support/demo-texts.ts';
-
-const SCREENS = ['/', '/server', '/apps', '/apps/nube', '/problems', '/timeline', '/alerts', '/backups', '/audit', '/settings'];
 
 test('zero requests leave the demo', async ({ page, context, baseURL }, info) => {
   const language = languageOf(info);
   const spy = spyOnPage(page, context, baseURL ?? '');
 
-  for (const path of SCREENS) {
+  for (const { path } of DEMO_SCREENS) {
     await page.goto(path);
     await expect(page.locator('h1').first(), `every screen renders without DEMO_ROUTE_UNKNOWN: ${path}`).toBeAttached();
+    // Waits for the data, so the buttons that depend on it are already there to be checked.
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('a[href^="claude-cli:"]'), `no link that opens a program: ${path}`).toHaveCount(0);
   }
 
   await page.goto('/problems');

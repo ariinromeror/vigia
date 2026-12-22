@@ -3,15 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_PROBLEM_IDS } from '../data/problems.ts';
 import { demoWorld } from './test-support.ts';
 
-const [MEMORY_ID, , SSH_ID, MAIL_ID] = DEMO_PROBLEM_IDS;
+const [MEMORY_ID, , SSH_ID, MAIL_ID, SHOP_ID] = DEMO_PROBLEM_IDS;
 type Body = { repair: unknown; repo: string | null };
 
 describe('problem repair routes of the demo', () => {
   it('say what is already on the Reparador list for a problem, with a valid repair', async () => {
     const { call } = demoWorld();
-    const res = await call('GET', `/api/problems/${MAIL_ID}/repair`);
+    const res = await call('GET', `/api/problems/${SHOP_ID}/repair`);
     expect(res.status).toBe(200);
     expect(RepairView.parse((res.body as Body).repair).state).toBe('to-repair');
+  });
+
+  it('say that the problem of the waiting proposal is waiting for the yes', async () => {
+    const { call } = demoWorld();
+    const repair = RepairView.parse(((await call('GET', `/api/problems/${MAIL_ID}/repair`)).body as Body).repair);
+    const proposals = (await call('GET', '/api/repairs/proposals?status=waiting')).body as { items: { repairId: string }[] };
+    expect([repair.state, repair.id]).toEqual(['waiting', proposals.items[0]?.repairId]);
   });
 
   it('answer null when nothing is on the list, and no repository for a problem with no app', async () => {

@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted, 2026-12-11.
+Accepted, 2026-12-11. Updated by ADR 0015 (the panel's own containers can never be stopped) and ADR 0022 (more
+operations in the closed list: reading logs once, repeating the backup and freeing space).
 
 ## Context
 

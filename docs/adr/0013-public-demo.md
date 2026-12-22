@@ -26,6 +26,11 @@ must never reach it, show its data or weaken it.
   - `e2e/demo/` walks every screen and requires 0 requests to another origin, 0 to `/api/`, 0 WebSockets and
     0 service workers.
   - `_headers` sends a CSP with `connect-src 'self'`, so the browser blocks connections to any other origin.
+- **Link preview.** The demo build alone adds the description, Open Graph and Twitter tags and emits
+  `share.png`, which lives in `demo-build/` and not in `public/` (the real panel copies that folder). The
+  preview is in Spanish only: the page is static and cannot answer different tags per link. The leak check
+  allows exactly the demo's own host, `vigia.mimbri.com`; any other name under that domain still stops the
+  publication.
 - **Cloudflare Pages.** It serves custom headers and falls back to `index.html` for deep links. GitHub Pages was
   rejected because it cannot send headers, and so no CSP header.
 

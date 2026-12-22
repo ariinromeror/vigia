@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { Db } from '@vigia/db';
+import { BACKGROUND_RELOAD_HEADER } from '@vigia/shared';
 import { isRepairerRequest } from '../repairs/key/is-repairer-request.ts';
+import { peekSession } from './peek-session.ts';
 import { touchSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 
@@ -24,6 +26,9 @@ export function registerSessionHook(
     // The repairer door is opened by its own key, never by a browser session.
     if (isRepairerRequest(request)) return;
     const token = request.cookies[deps.cookieName];
-    if (token) request.session = await touchSession(deps.db, token, deps.clock());
+    if (!token) return;
+    // A screen that reloads by itself must not keep a session alive either. The mark only takes away.
+    const background = request.method === 'GET' && request.headers[BACKGROUND_RELOAD_HEADER] !== undefined;
+    request.session = await (background ? peekSession : touchSession)(deps.db, token, deps.clock());
   });
 }

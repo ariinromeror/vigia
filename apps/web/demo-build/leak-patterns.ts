@@ -17,7 +17,8 @@ export const LEAK_PATTERNS: LeakPattern[] = [
   { name: 'tailscale-ipv4', regex: ipv4(String.raw`100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])`) },
   { name: 'tailscale-ipv6', regex: /fd7a:115c:a1e0:/gi },
   { name: 'tailnet-name', regex: /\.ts\.net\b/gi },
-  { name: 'mimbri-domain', regex: /mimbri\.com/gi },
+  // The demo's own public address is allowed (its link preview needs it in full); any other host is not.
+  { name: 'mimbri-domain', regex: /(?<!(?<![\w.@-])vigia\.)mimbri\.com/gi },
   { name: 'private-ipv4-10', regex: ipv4(String.raw`10\.${OCTET}`) },
   { name: 'private-ipv4-172', regex: ipv4(String.raw`172\.(?:1[6-9]|2\d|3[01])`) },
   { name: 'private-ipv4-192', regex: ipv4(String.raw`192\.168`) },

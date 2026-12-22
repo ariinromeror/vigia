@@ -1,6 +1,7 @@
 import type { RepairView } from '@vigia/shared';
-import { demoToRepair } from '../data/repairs.ts';
+import { demoToRepair, demoWaitingRepair } from '../data/repairs.ts';
 import { isoAt } from '../data/time.ts';
+import { localizeProblem } from './localize.ts';
 import { findProblem } from './problems-routes.ts';
 import { created, notFound, ok } from './reply.ts';
 import type { DemoRoute } from './types.ts';
@@ -16,7 +17,8 @@ export const PROBLEM_REPAIR_ROUTES: DemoRoute[] = [
     handle: ({ state, params }) => {
       const problem = findProblem(state, params.id);
       if (!problem) return notFound(NOT_FOUND);
-      const repair = demoToRepair(state.now()).find((r) => r.problemId === problem.id) ?? null;
+      const listed = [...demoToRepair(state.now(), state.lang()), demoWaitingRepair(state.now(), state.lang())];
+      const repair = listed.find((r) => r.problemId === problem.id) ?? null;
       // A problem with no app has no card, so no repository: the web then says Claude cannot change code.
       return ok({ repair, repo: problem.apps.length > 0 ? 'vigia-demo/sample-app' : null });
     },
@@ -31,7 +33,7 @@ export const PROBLEM_REPAIR_ROUTES: DemoRoute[] = [
       const view: RepairView = {
         id: `5a1e0c52-3d4b-4f60-9a71-c0ffee${String(counter).padStart(6, '0')}`,
         problemId: problem.id,
-        problemTitle: problem.title,
+        problemTitle: localizeProblem(problem, state.lang()).title,
         app: problem.apps[0] ?? null,
         state: 'to-repair',
         origin: 'panel',

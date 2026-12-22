@@ -13,7 +13,7 @@ Follow [install.md](install.md).
 On the server:
 
 ```
-sudo vigia update v1.0.0     # a release tag; without a tag it takes the latest release
+sudo vigia update v2.0.0     # a release tag; without a tag it takes the latest release
 sudo vigia check             # version, containers and hardening advice
 ```
 
@@ -22,7 +22,7 @@ starts the new version and goes back by itself if the stack does not become heal
 those CI built for the commit the tag points at.
 
 To publish a version: wait for a green CI run on `main`, then create and push the tag
-(`git tag -a v1.0.0 -m v1.0.0 && git push origin v1.0.0`). The `Release` workflow checks the six images exist and
+(`git tag -a v2.0.0 -m v2.0.0 && git push origin v2.0.0`). The `Release` workflow checks the six images exist and
 publishes the bundle, its checksums and `install.sh`.
 
 ## Rehearse a version before publishing it

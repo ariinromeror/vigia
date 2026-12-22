@@ -1,7 +1,8 @@
-import { use, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProposalView, RepairView, Scoreboard } from '@vigia/shared';
 import { loadRepairs, loadScoreboard, loadWaitingProposals } from '../api/repairs.ts';
-import { LiveContext } from '../live/live-context.ts';
+import { backgroundInit } from '../api/background-init.ts';
+import { useReload } from '../live/use-reload.ts';
 
 export interface RepairsData {
   scoreboard: Scoreboard;
@@ -12,40 +13,34 @@ export interface RepairsData {
 
 /** Everything the Reparador screen shows. Reloads when problems change; `reload` is for after an approval. */
 export function useRepairs() {
-  const client = use(LiveContext);
   const [data, setData] = useState<RepairsData | null>(null);
   const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { attempt, reload, takeNotice } = useReload('problems');
+  const shown = useRef(false);
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadScoreboard(), loadWaitingProposals(), loadRepairs('to-repair'), loadRepairs('history')])
+    const background = takeNotice();
+    const init = backgroundInit(background);
+    Promise.all([loadScoreboard(init), loadWaitingProposals(init), loadRepairs('to-repair', init), loadRepairs('history', init)])
       .then(([scoreboard, proposals, todo, history]) => {
         if (!active) return;
+        shown.current = true;
         setData({ scoreboard, proposals, todo, history });
         setFailed(false);
       })
       .catch(() => {
-        if (active) setFailed(true);
+        // A failed background reload keeps the screen, and any open approval, as they were.
+        if (active && !(background && shown.current)) setFailed(true);
       });
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, takeNotice]);
 
-  useEffect(() => {
-    if (!client) return;
-    return client.subscribe('problems', () => {
-      setAttempt((n) => n + 1);
-    });
-  }, [client]);
-
-  const reload = useCallback(() => {
-    setAttempt((n) => n + 1);
-  }, []);
   const retry = useCallback(() => {
     setFailed(false);
-    setAttempt((n) => n + 1);
-  }, []);
+    reload();
+  }, [reload]);
   return { data, failed, retry, reload };
 }

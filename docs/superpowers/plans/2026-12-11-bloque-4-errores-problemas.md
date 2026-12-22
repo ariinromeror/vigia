@@ -194,7 +194,7 @@ infra/compose/             docker-compose.yml (montaje /run/vigia), provoke-erro
 
 - [ ] Mirar `reboot-required` (si está pendiente, se para y se pregunta a Arin). Desplegar con `deploy.sh <versión>`; `docker compose ps` todo sano; `ss -tlnH` sin puertos nuevos.
 - [ ] **Arin:** lanza `provoke-error.sh` con la orden que Claude le da → en el panel sale **un** problema con contador 10, y la primera aparición < 5 s después de la hora impresa (criterios del mapa).
-- [ ] **Arin, en el Mint:** escribe `ssh nadie@100.76.24.46` y Enter (sale «Permission denied»; ojo, es `ssh`, no `shh`) → problema «Entradas por SSH fallidas». La línea de tiempo enseña las entradas SSH correctas de hoy.
+- [ ] **Arin, en el Mint:** escribe `ssh nadie@<server-tailscale-ip>` y Enter (sale «Permission denied»; ojo, es `ssh`, no `shh`) → problema «Entradas por SSH fallidas». La línea de tiempo enseña las entradas SSH correctas de hoy.
 - [ ] **Arin:** escribe una nota de prueba en ese problema y lo marca resuelto; Claude lanza otra vez `provoke-error.sh` sobre el problema del pago resuelto → se reabre, sale «Ha vuelto…» y la nota arriba.
 - [ ] Limpieza: la prueba con fechas falsas del Paso 5 en verde, y en el servidor `select count(*) from error_events where at < now() - interval '30 days'` = 0 tras la tarea de las 03:30 (si no ha pasado aún, se lanza una vez a mano).
 - [ ] Memoria en reposo (3 tomas): portero < 60 MB, stack < 500 MB; CPU media < 10 % (5 min). Apuntar en `docs/seguridad/blindaje.md`. Checklist del servidor sin FAIL nuevos.

@@ -48,6 +48,40 @@ The machine must join the tailnet like any other server. With Tailnet Lock on, a
 (`tailscale lock sign nodekey:...`) must sign it, and the access rules must let your computer reach it on
 ports 22 and 443. HTTPS Certificates must be on. Remove the machine from the Tailscale console when you delete it.
 
+## Without a tailnet
+
+`tailscale-stand-in.sh` answers the three commands Vigia calls (`ip -4`, `status --json`, `cert`) and
+creates a dummy `tailscale0` interface with `100.64.0.10`. The panel is `https://panel.example.test`,
+with a self-signed certificate. **Test machine only, never on a server.** It is how the jump from
+`v1.0.0` to v2 is tried with the published releases. Use a separate folder and a throwaway key:
+
+```bash
+export VIGIA_VM_DIR="$HOME/.cache/vigia-vm-jump"; mkdir -p "$VIGIA_VM_DIR"
+ssh-keygen -q -t ed25519 -N '' -f "$VIGIA_VM_DIR/key"
+export VIGIA_VM_KEY="$VIGIA_VM_DIR/key.pub"
+eval "$(ssh-agent)"; ssh-add -q "$VIGIA_VM_DIR/key"
+tools/vm/start-test-vm.sh
+scp -P 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null tools/vm/tailscale-stand-in.sh tester@127.0.0.1:
+```
+
+On the machine, install Docker ([`docs/install.md`](../../docs/install.md) §1) and then:
+
+```bash
+sudo bash tailscale-stand-in.sh install && tailscale ip -4
+curl -fsSLO https://github.com/ariinromeror/vigia/releases/download/v1.0.0/install.sh
+sudo VIGIA_TLS_MODE=tailscale bash install.sh --version v1.0.0
+sudo vigia update v2.0.0-beta.6    # and back with: sudo vigia update v1.0.0
+```
+
+To open the panel, forward a port from this computer and point the name at it in the test browser
+(Chromium: `--host-resolver-rules="MAP panel.example.test:443 127.0.0.1:8443"`, accepting the certificate):
+
+```bash
+ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -L 8443:100.64.0.10:443 tester@127.0.0.1
+```
+
+When done: `tools/vm/start-test-vm.sh stop`, `ssh-agent -k` and delete `$VIGIA_VM_DIR`.
+
 ## Errors
 
 | Code | Fix |
@@ -58,3 +92,5 @@ ports 22 and 443. HTTPS Certificates must be on. Remove the machine from the Tai
 | `VM_LOW_MEMORY` | Less than 4 GB available; close programs. |
 | `VM_DOWNLOAD_FAILED` / `VM_IMAGE_CHECKSUM` | Check the network; delete the image in `~/.cache/vigia-vm` and retry. |
 | `VM_NO_SSH` | Read `~/.cache/vigia-vm/console.log`. |
+| `TS_STAND_IN_UNKNOWN` | The stand-in was asked for a command it does not answer. |
+| `TS_STAND_IN_NOT_ROOT` / `TS_STAND_IN_REAL_TAILSCALE` | Run `install` with `sudo`, on a machine without the real Tailscale. |

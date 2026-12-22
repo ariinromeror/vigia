@@ -1,4 +1,6 @@
 import { DEFAULT_APP_CARD, type AppInfo, type AppsSnapshot, type CheckResult, type LogLine, type WebCheck } from '@vigia/shared';
+import type { DemoLang } from './lang.ts';
+import { DEMO_TEXTS } from './texts.ts';
 import { DAY_MS, daysAgo, isoAt } from './time.ts';
 
 export const DEMO_CHECK_ID = '11111111-1111-4111-8111-111111111111';
@@ -38,23 +40,24 @@ const card = (group: string, extra: Partial<AppInfo['card']> = {}): AppInfo['car
   ...extra,
 });
 
-const NUBE_CARD = card('Casa', {
+const NUBE_ABOUT = {
   aboutEs: 'Guarda las fotos y los documentos de casa.',
   aboutEn: 'Keeps the photos and documents of the house.',
-});
-const BLOG_CARD = card('Casa', {
+};
+const BLOG_ABOUT = {
   aboutEs: 'El blog de recetas de la familia.',
   aboutEn: 'The family recipe blog.',
-});
+};
 
 /** The containers of the demo server: generic names, one of each state worth showing. */
-export function demoApps(now: number): AppsSnapshot {
+export function demoApps(now: number, lang: DemoLang = 'es'): AppsSnapshot {
+  const { groups } = DEMO_TEXTS[lang];
   return {
     at: isoAt(now),
     apps: [
-      app(now, 'caddy', 'caddy:2.8-alpine', 'running', { card: card('Red') }),
-      app(now, 'nube', 'nextcloud:29-apache', 'restarting', { restartCount: 4, card: NUBE_CARD }),
-      app(now, 'blog', 'ghost:5-alpine', 'running', { manageable: true, card: BLOG_CARD }),
+      app(now, 'caddy', 'caddy:2.8-alpine', 'running', { card: card(groups.network) }),
+      app(now, 'nube', 'nextcloud:29-apache', 'restarting', { restartCount: 4, card: card(groups.home, NUBE_ABOUT) }),
+      app(now, 'blog', 'ghost:5-alpine', 'running', { manageable: true, card: card(groups.home, BLOG_ABOUT) }),
       app(now, 'copias', 'restic/restic:0.17.3', 'exited', { cpuPct: null, memBytes: null }),
       app(now, 'sample-app', 'sample-app:1.0', 'running', {
         manageable: true,

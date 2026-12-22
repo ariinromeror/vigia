@@ -27,7 +27,7 @@ for (const theme of THEMES) {
       page.getByRole('heading', { name: 'Memoria alta en nube', level: 1 }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Marcar como resuelto' })).toBeVisible();
-    await expect(page.getByText('Happened after uploading the trip photos.')).toBeVisible();
+    await expect(page.getByText('Pasó después de subir las fotos del viaje.')).toBeVisible();
     await expect(page.getByText('Esto escribiste la última vez')).toBeVisible();
     await expect(page.getByText(SIMPLE_TEXT)).toBeVisible();
     await page.getByRole('radio', { name: 'Versión técnica' }).click();

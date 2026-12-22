@@ -1,0 +1,88 @@
+/* Night colours grown from the approved lighthouse (../login-faro/form.css); text colours come from tokens.css.
+   Most of the picture is sky, then sea and land; yellow is only for things that are lit. */
+:root {
+  --sky: #0a131c;
+  --sky-low: #183244;
+  --coast: #102531;
+  --sea: #123847;
+  --sea-low: #081b25;
+  --wave: #4d8494;
+  --beam: #cde7ef;
+  --star: #e6f0f3;
+  --grass: #2b5a4c;
+  --rock: #1c3b40;
+  --rock-shade: #122a31;
+  --rock-dark: #0b1c23;
+  --tower: #dbe6e9;
+  --tower-shade: #a5bcc3;
+  --band: #2f7f93;
+  --band-shade: #1f5a6b;
+  --iron: #050b10;
+  --lamp: #f2c56b;
+  --lamp-core: #fff0c9;
+  --say: #c3d3d9;
+}
+
+@font-face {
+  font-family: Fraunces;
+  src: url('fonts/fraunces.ttf');
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: Figtree;
+  src: url('fonts/figtree.ttf');
+  font-weight: 300 900;
+}
+
+body {
+  margin: 0;
+  background: var(--sky);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+}
+.card svg { display: block; }
+.words {
+  position: absolute;
+  left: 80px;
+}
+/* Fraunces and Figtree, both under the SIL Open Font License (fonts/OFL-*.txt). Only this drawing uses them. */
+h1 {
+  margin: 0;
+  font-family: Fraunces;
+  font-size: 204px;
+  font-weight: var(--weight-semibold);
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 0;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+/* The accent over the i is lit like the lamp: 104px is just above the top of the letter, at this size. */
+h1 span {
+  /* The accent is wider than the letter: without this room its right end is cut off. */
+  margin: 0 -24px;
+  padding: 0 24px;
+  background: linear-gradient(var(--lamp) 104px, var(--color-text) 104px);
+  background-clip: text;
+  color: transparent;
+}
+.say,
+.demo {
+  font-family: Figtree;
+}
+.say {
+  margin: 20px 0 0;
+  font-size: 40px;
+  line-height: 1.35;
+  color: var(--say);
+}
+.demo {
+  margin: 28px 0 0;
+  font-size: 32px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  color: var(--lamp);
+}

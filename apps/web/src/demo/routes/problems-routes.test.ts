@@ -10,18 +10,18 @@ describe('problems routes', () => {
   it('the list passes the shared schema and counts the problems', async () => {
     const { call } = demoWorld();
     const body = (await call('GET', '/api/problems')).body as List;
-    expect(body.total).toBe(5);
+    expect(body.total).toBe(6);
     expect(body.items.every((item) => ProblemSummary.safeParse(item).success)).toBe(true);
   });
 
   it('the list shows one group at a time and real is the default', async () => {
     const { call } = demoWorld();
-    for (const [scope, total] of [['real', 5], ['test', 1], ['startup', 1], ['muted', 1]] as const) {
+    for (const [scope, total] of [['real', 6], ['test', 1], ['startup', 1], ['muted', 1]] as const) {
       const body = (await call('GET', `/api/problems?scope=${scope}`)).body as List;
       expect(body.total, scope).toBe(total);
       expect(body.items.every((item) => (item as { scope: string }).scope === scope), scope).toBe(true);
     }
-    expect(((await call('GET', '/api/problems?scope=nope')).body as List).total).toBe(5);
+    expect(((await call('GET', '/api/problems?scope=nope')).body as List).total).toBe(6);
   });
 
   it('real and open is the list the light counts', async () => {
@@ -42,11 +42,18 @@ describe('problems routes', () => {
   it('the list filters by status, app and text', async () => {
     const { call } = demoWorld();
     const status = (await call('GET', '/api/problems?status=resolved')).body as List;
-    expect(status.items).toHaveLength(1);
+    expect(status.items).toHaveLength(2);
     const app = (await call('GET', '/api/problems?app=nube')).body as List;
     expect(app.total).toBe(1);
     const text = (await call('GET', '/api/problems?q=SSH')).body as List;
     expect(text.total).toBe(1);
+  });
+
+  it('in English the titles are English and the text search looks in them', async () => {
+    const { call } = demoWorld('en');
+    expect(((await call('GET', '/api/problems?q=slow')).body as List).total).toBe(1);
+    expect(((await call('GET', '/api/problems?q=lenta')).body as List).total).toBe(0);
+    expect((await call('GET', `/api/problems/${MEMORY_ID}`)).body).toMatchObject({ title: 'High memory in nube' });
   });
 
   it('a problem passes its schema; an unknown id answers 404 PROBLEM_NOT_FOUND', async () => {
@@ -67,7 +74,7 @@ describe('problems routes', () => {
     const reply = await call('PATCH', `/api/problems/${MEMORY_ID}`, { status: 'resolved' });
     expect((reply.body as { status: string; resolvedAt: string | null }).resolvedAt).not.toBeNull();
     const list = (await call('GET', '/api/problems?status=resolved')).body as List;
-    expect(list.total).toBe(2);
+    expect(list.total).toBe(3);
   });
 
   it('reopening a resolved problem counts one more reopening', async () => {

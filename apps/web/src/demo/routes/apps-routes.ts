@@ -18,7 +18,7 @@ export const APPS_ROUTES: DemoRoute[] = [
     pattern: '/api/apps',
     handle: ({ state }) => {
       const now = state.now();
-      return ok({ snapshot: demoApps(now), receivedAt: new Date(now).toISOString() });
+      return ok({ snapshot: demoApps(now, state.lang()), receivedAt: new Date(now).toISOString() });
     },
   },
   { method: 'GET', pattern: '/api/checks', handle: ({ state }) => ok(state.checks) },

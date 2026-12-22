@@ -1,49 +1,51 @@
 import type { ProblemDetail, ProblemNote, ProblemOccurrence, ProblemSummary } from '@vigia/shared';
-import { DEMO_MUTE_REASON } from './noise-rules.ts';
+import type { DemoLang } from './lang.ts';
+import { DEMO_PROBLEM_IDS } from './problem-ids.ts';
+import { DEMO_TEXTS } from './texts.ts';
 import { hoursAgo } from './time.ts';
 
-export const DEMO_PROBLEM_IDS = [
-  '00000000-0000-4000-8000-000000000001',
-  '00000000-0000-4000-8000-000000000002',
-  '00000000-0000-4000-8000-000000000003',
-  '00000000-0000-4000-8000-000000000004',
-  '00000000-0000-4000-8000-000000000005',
-  '00000000-0000-4000-8000-000000000006',
-  '00000000-0000-4000-8000-000000000007',
-  '00000000-0000-4000-8000-000000000008',
-] as const;
-const [MEMORY_ID, OOM_ID, SSH_ID, MAIL_ID, SHOP_ID, TEST_ID, STARTUP_ID, MUTED_ID] = DEMO_PROBLEM_IDS;
+export { DEMO_PROBLEM_IDS };
+const [MEMORY_ID, OOM_ID, SSH_ID, MAIL_ID, SHOP_ID, TEST_ID, STARTUP_ID, MUTED_ID, POOL_ID] = DEMO_PROBLEM_IDS;
+
+/** The ninth problem was repaired this long ago, and first seen 130 minutes before that. */
+export const DEMO_REPAIRED_HOURS_AGO = 7 * 24 + 3;
+const POOL_SEEN_HOURS_AGO = DEMO_REPAIRED_HOURS_AGO + 1 / 60;
 
 /** A problem counts for the light, and shows under "Reales", when it is open and real. */
 export const countsForLight = (problem: Pick<ProblemSummary, 'status' | 'scope'>): boolean =>
   problem.status === 'open' && problem.scope === 'real';
 
 /**
- * Eight problems in four groups: five real (three open, one resolved, one ignored), one test, one at startup and one
- * muted by the demo rule. All seen in the last day.
+ * Nine problems in four groups: six real (three open, two resolved, one ignored), one test, one at startup and one
+ * muted by the demo rule. All seen in the last day, except the one repaired a week ago.
  */
-export function demoProblems(now: number): ProblemSummary[] {
+export function demoProblems(now: number, lang: DemoLang = 'es'): ProblemSummary[] {
+  const titles = DEMO_TEXTS[lang].problemTitle;
+  const title = (id: string): string => titles[id] ?? '';
   const base = { source: 'container', scope: 'real', firstSeen: hoursAgo(now, 300), count: 2 } as const;
   return [
-    { ...base, id: MEMORY_ID, kind: 'app-error', title: 'Memoria alta en nube', subject: null,
+    { ...base, id: MEMORY_ID, kind: 'app-error', title: title(MEMORY_ID), subject: null,
       apps: ['nube'], status: 'open', lastSeen: hoursAgo(now, 1) },
     { ...base, id: OOM_ID, kind: 'oom-kill', source: 'journal', count: 1,
-      title: 'El sistema cerró sample-app por falta de memoria', subject: 'sample-app',
+      title: title(OOM_ID), subject: 'sample-app',
       apps: ['sample-app'], status: 'resolved', lastSeen: hoursAgo(now, 3) },
     { ...base, id: SSH_ID, kind: 'ssh-failed', source: 'journal', count: 3,
-      title: 'Entradas por SSH fallidas', subject: null, apps: [], status: 'ignored',
+      title: title(SSH_ID), subject: null, apps: [], status: 'ignored',
       lastSeen: hoursAgo(now, 5) },
-    { ...base, id: MAIL_ID, kind: 'app-error', title: 'El blog no consigue enviar correos', subject: null,
+    { ...base, id: MAIL_ID, kind: 'app-error', title: title(MAIL_ID), subject: null,
       apps: ['blog'], status: 'open', count: 4, lastSeen: hoursAgo(now, 2) },
-    { ...base, id: SHOP_ID, kind: 'app-error', title: 'La base de datos de tienda-demo responde lenta', subject: null,
+    { ...base, id: SHOP_ID, kind: 'app-error', title: title(SHOP_ID), subject: null,
       apps: ['tienda-demo'], status: 'open', count: 7, lastSeen: hoursAgo(now, 4) },
-    { ...base, id: TEST_ID, scope: 'test', kind: 'app-error', title: 'Prueba de carga de sample-app: demasiadas peticiones',
+    { ...base, id: TEST_ID, scope: 'test', kind: 'app-error', title: title(TEST_ID),
       subject: null, apps: ['sample-app'], status: 'open', count: 12, lastSeen: hoursAgo(now, 6) },
     { ...base, id: STARTUP_ID, scope: 'startup', kind: 'service-failed', source: 'journal',
-      title: 'Un servicio de red tardó en arrancar', subject: 'systemd-networkd-wait-online.service', apps: [],
+      title: title(STARTUP_ID), subject: 'systemd-networkd-wait-online.service', apps: [],
       status: 'open', count: 3, lastSeen: hoursAgo(now, 8) },
-    { ...base, id: MUTED_ID, scope: 'muted', kind: 'app-error', title: 'Faltan miniaturas en el blog', subject: null,
+    { ...base, id: MUTED_ID, scope: 'muted', kind: 'app-error', title: title(MUTED_ID), subject: null,
       apps: ['blog'], status: 'open', count: 40, lastSeen: hoursAgo(now, 3) },
+    { ...base, id: POOL_ID, kind: 'app-error', title: title(POOL_ID), subject: null, apps: ['blog'],
+      status: 'resolved', count: 6, firstSeen: hoursAgo(now, DEMO_REPAIRED_HOURS_AGO + 130 / 60),
+      lastSeen: hoursAgo(now, POOL_SEEN_HOURS_AGO) },
   ];
 }
 
@@ -56,20 +58,22 @@ const SAMPLES: Record<string, string> = {
   [TEST_ID]: 'ERROR load test: too many requests',
   [STARTUP_ID]: 'systemd-networkd-wait-online.service: Failed with result timeout',
   [MUTED_ID]: 'WARN thumbnail 42 missing, rebuilding',
+  [POOL_ID]: 'ERROR too many connections for role "blog"',
 };
 
-export function demoProblemDetail(id: string, now: number): ProblemDetail | null {
-  const summary = demoProblems(now).find((problem) => problem.id === id);
+export function demoProblemDetail(id: string, now: number, lang: DemoLang = 'es'): ProblemDetail | null {
+  const summary = demoProblems(now, lang).find((problem) => problem.id === id);
   if (!summary) return null;
   const isFirst = id === MEMORY_ID;
+  const resolvedHoursAgo = id === POOL_ID ? DEMO_REPAIRED_HOURS_AGO : 2.5;
   return {
     ...summary,
     sample: SAMPLES[id] ?? '',
-    resolvedAt: isFirst ? hoursAgo(now, 200) : summary.status === 'resolved' ? hoursAgo(now, 2.5) : null,
+    resolvedAt: isFirst ? hoursAgo(now, 150) : summary.status === 'resolved' ? hoursAgo(now, resolvedHoursAgo) : null,
     reopenedAt: isFirst ? hoursAgo(now, 1) : null,
     reopenCount: isFirst ? 1 : 0,
     hasNote: isFirst,
-    mutedReason: summary.scope === 'muted' ? DEMO_MUTE_REASON : null,
+    mutedReason: summary.scope === 'muted' ? DEMO_TEXTS[lang].muteReason : null,
   };
 }
 
@@ -85,16 +89,12 @@ const EVENTS: Record<string, { hours: number; message: string; app: string | nul
   [TEST_ID]: [{ hours: 6, message: 'Load test: too many requests', app: 'sample-app' }],
   [STARTUP_ID]: [{ hours: 8, message: 'Failed with result timeout', app: null }],
   [MUTED_ID]: [{ hours: 3, message: 'Thumbnail 42 missing, rebuilding', app: 'blog' }],
+  [POOL_ID]: [{ hours: POOL_SEEN_HOURS_AGO, message: 'Too many connections for role "blog"', app: 'blog' }],
 };
 
 export const demoProblemEvents = (id: string, now: number): ProblemOccurrence[] =>
   (EVENTS[id] ?? []).map((event) => ({ at: hoursAgo(now, event.hours), message: event.message, app: event.app }));
 
 /** Only the first problem has a note; the others answer null (the route turns that into 404). */
-export const demoProblemNote = (id: string, now: number): ProblemNote | null =>
-  id === MEMORY_ID
-    ? {
-        body: 'Happened after uploading the trip photos.\nRestarted nube and set preview_concurrency_all to 2.',
-        updatedAt: hoursAgo(now, 199),
-      }
-    : null;
+export const demoProblemNote = (id: string, now: number, lang: DemoLang = 'es'): ProblemNote | null =>
+  id === MEMORY_ID ? { body: DEMO_TEXTS[lang].noteBody, updatedAt: hoursAgo(now, 149) } : null;

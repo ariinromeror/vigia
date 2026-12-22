@@ -61,3 +61,15 @@ it('live client uses getNetwork().WebSocket when no implementation is given', ()
     setNetwork(saved);
   }
 });
+
+it.each([
+  ['problems', 'problems-changed'],
+  ['timeline', 'timeline-changed'],
+] as const)('live client hands a %s change notice to whoever subscribed to %s', (topic, type) => {
+  const client = createLiveClient({ url: 'ws://x/api/live', onExpired: vi.fn(), WebSocketImpl });
+  const handler = vi.fn();
+  client.subscribe(topic, handler);
+  FakeSocket.last().open();
+  FakeSocket.last().receive({ type });
+  expect(handler).toHaveBeenCalledWith({ type });
+});

@@ -1,8 +1,9 @@
 import { LiveClientMessage, type LiveServerMessage } from '@vigia/shared';
-import { demoAppLogLine } from './data/apps.ts';
+import { demoAppLogLine, demoApps } from './data/apps.ts';
 import { demoHostStatus } from './data/host.ts';
+import { demoLanguage, onDemoLanguageChange } from './demo-language.ts';
 
-const HOST_EVERY_MS = 5000;
+const STATUS_EVERY_MS = 5000;
 const LOGS_EVERY_MS = 3000;
 const LOGS_PREFIX = 'logs:';
 const WIGGLE = [0, 2, -1, 3, -2, 1, 4];
@@ -10,7 +11,8 @@ const WIGGLE = [0, 2, -1, 3, -2, 1, 4];
 /**
  * The demo's stand-in for WebSocket. It has the shape live-client.ts uses (readyState, on*, send, close),
  * so it is handed over as `typeof WebSocket` through setNetwork. It opens on the next tick, feeds the
- * `host` topic at once and every 5 s and `logs:<app>` every 3 s, and stays silent for every other topic.
+ * `host` and `apps` topics at once and every 5 s and `logs:<app>` every 3 s. The other topics have no feed.
+ * When the visitor changes the language it tells the subscribed screens to ask for their data again.
  */
 export class DemoSocket {
   static readonly CONNECTING = 0;
@@ -26,7 +28,9 @@ export class DemoSocket {
   readonly url: string;
   private readonly feeds = new Map<string, ReturnType<typeof setInterval>>();
   private openTimer: ReturnType<typeof setTimeout> | undefined;
-  private firstStatusTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly topics = new Set<string>();
+  private readonly stopListening = onDemoLanguageChange(() => { this.announceLanguage(); });
+  private readonly firstTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private tick = 0;
 
   constructor(url: string) {
@@ -48,13 +52,19 @@ export class DemoSocket {
     }
     const frame = LiveClientMessage.safeParse(json);
     if (!frame.success) return;
-    if (frame.data.type === 'subscribe') this.startFeed(frame.data.topic);
-    else this.stopFeed(frame.data.topic);
+    if (frame.data.type === 'subscribe') {
+      this.topics.add(frame.data.topic);
+      this.startFeed(frame.data.topic);
+    } else {
+      this.topics.delete(frame.data.topic);
+      this.stopFeed(frame.data.topic);
+    }
   }
 
   close(): void {
     if (this.readyState === DemoSocket.CLOSED) return;
     clearTimeout(this.openTimer);
+    this.stopListening();
     for (const topic of [...this.feeds.keys()]) this.stopFeed(topic);
     this.readyState = DemoSocket.CLOSED;
     this.onclose?.({ code: 1000 });
@@ -63,17 +73,32 @@ export class DemoSocket {
   private startFeed(topic: string): void {
     if (this.feeds.has(topic)) return;
     if (topic === 'host') {
-      this.feeds.set(topic, setInterval(() => { this.emit(this.hostMessage()); }, HOST_EVERY_MS));
-      // Next tick, like a real server: the live client adds its handler after sending `subscribe`.
-      this.firstStatusTimer = setTimeout(() => { this.emit(this.hostMessage()); }, 0);
+      this.startStatusFeed(topic, () => this.hostMessage());
+    } else if (topic === 'apps') {
+      this.startStatusFeed(topic, () => this.appsMessage());
     } else if (topic.startsWith(LOGS_PREFIX)) {
       const app = topic.slice(LOGS_PREFIX.length);
       this.feeds.set(topic, setInterval(() => { this.emit(this.logMessage(app)); }, LOGS_EVERY_MS));
     }
   }
 
+  private startStatusFeed(topic: string, message: () => LiveServerMessage): void {
+    this.feeds.set(topic, setInterval(() => { this.emit(message()); }, STATUS_EVERY_MS));
+    // Next tick, like a real server: the live client adds its handler after sending `subscribe`.
+    this.firstTimers.set(topic, setTimeout(() => { this.emit(message()); }, 0));
+  }
+
+  /** The same notices the real server sends, so the screens that are open reload in the new language. */
+  private announceLanguage(): void {
+    if (this.readyState !== DemoSocket.OPEN) return;
+    if (this.topics.has('apps')) this.emit(this.appsMessage());
+    if (this.topics.has('problems')) this.emit({ type: 'problems-changed' });
+    if (this.topics.has('timeline')) this.emit({ type: 'timeline-changed' });
+  }
+
   private stopFeed(topic: string): void {
-    if (topic === 'host') clearTimeout(this.firstStatusTimer);
+    clearTimeout(this.firstTimers.get(topic));
+    this.firstTimers.delete(topic);
     clearInterval(this.feeds.get(topic));
     this.feeds.delete(topic);
   }
@@ -97,6 +122,10 @@ export class DemoSocket {
         tempC: (status.tempC ?? 52) + wiggle / 2,
       },
     };
+  }
+
+  private appsMessage(): LiveServerMessage {
+    return { type: 'apps', data: demoApps(Date.now(), demoLanguage()) };
   }
 
   private logMessage(app: string): LiveServerMessage {

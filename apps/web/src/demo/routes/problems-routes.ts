@@ -1,6 +1,7 @@
 import { ProblemScope, ProblemStatusInput, type ProblemDetail, type ProblemSummary } from '@vigia/shared';
 import { demoProblemEvents } from '../data/problems.ts';
 import type { DemoState } from '../demo-state-types.ts';
+import { localizeProblem } from './localize.ts';
 import { badRequest, notFound, ok } from './reply.ts';
 import type { DemoRoute } from './types.ts';
 
@@ -32,7 +33,8 @@ export const PROBLEMS_ROUTES: DemoRoute[] = [
     handle: ({ state, query }) => {
       const text = (query.get('q') ?? '').toLowerCase();
       const scope = ProblemScope.safeParse(query.get('scope') ?? 'real').data ?? 'real';
-      const matching = state.problems.filter(
+      const localized = state.problems.map((problem) => localizeProblem(problem, state.lang()));
+      const matching = localized.filter(
         (problem) =>
           problem.scope === scope &&
           (text === '' || problem.title.toLowerCase().includes(text)) &&
@@ -50,7 +52,7 @@ export const PROBLEMS_ROUTES: DemoRoute[] = [
     pattern: '/api/problems/:id',
     handle: ({ state, params }) => {
       const problem = findProblem(state, params.id);
-      return problem ? ok(problem) : notFound(PROBLEM_NOT_FOUND);
+      return problem ? ok(localizeProblem(problem, state.lang())) : notFound(PROBLEM_NOT_FOUND);
     },
   },
   {
@@ -63,7 +65,7 @@ export const PROBLEMS_ROUTES: DemoRoute[] = [
       if (!input.success) return badRequest('PROBLEM_STATUS_INVALID');
       const changed = applyStatus(problem, input.data.status, new Date(state.now()).toISOString());
       state.problems = state.problems.map((item) => (item.id === changed.id ? changed : item));
-      return ok(changed);
+      return ok(localizeProblem(changed, state.lang()));
     },
   },
   {

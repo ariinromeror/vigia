@@ -19,6 +19,12 @@ describe('demo audit', () => {
     expect(DEMO_AUDIT_TOTAL).toBeGreaterThan(demoAudit(NOW).length);
   });
 
+  it('the problem title follows the language; Spanish when none is given', () => {
+    const title = (entries: ReturnType<typeof demoAudit>) => entries.find((e) => e.event === 'problem.status')?.detail['title'];
+    expect(title(demoAudit(NOW))).toBe('El sistema cerró sample-app por falta de memoria');
+    expect(title(demoAudit(NOW, 'en'))).toBe('The system killed sample-app: out of memory');
+  });
+
   it('a restart line names a demo app', () => {
     const done = demoAudit(NOW).find((entry) => entry.event === 'action.done');
     expect(done?.target).toBe('blog');

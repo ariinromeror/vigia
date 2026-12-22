@@ -1,7 +1,8 @@
+import type { DemoLang } from './lang.ts';
 import { DEMO_PROBLEM_IDS } from './problems.ts';
 import { isoAt } from './time.ts';
 
-export type DemoLang = 'es' | 'en';
+export type { DemoLang };
 
 export interface DemoExplanation {
   simple: string;
@@ -31,7 +32,7 @@ export interface DemoConnection {
 
 type Texts = Record<DemoLang, { simple: string; technical: string }>;
 
-const [MEMORY_ID, OOM_ID, SSH_ID, MAIL_ID, SHOP_ID, TEST_ID, STARTUP_ID, MUTED_ID] = DEMO_PROBLEM_IDS;
+const [MEMORY_ID, OOM_ID, SSH_ID, MAIL_ID, SHOP_ID, TEST_ID, STARTUP_ID, MUTED_ID, POOL_ID] = DEMO_PROBLEM_IDS;
 
 /** Example explanations of the demo problems, written by hand in both languages. */
 const TEXTS: Record<string, Texts> = {
@@ -113,6 +114,16 @@ const TEXTS: Record<string, Texts> = {
     en: {
       simple: 'The blog warns about missing thumbnails and rebuilds them on its own.',
       technical: 'Likely cause: the thumbnail cache was emptied and is rebuilt on demand.',
+    },
+  },
+  [POOL_ID]: {
+    es: {
+      simple: 'El blog abrió más conexiones con su base de datos de las que caben y dejó de responder.',
+      technical: 'Causa probable: el blog no devolvía las conexiones y llegó al límite de su usuario.',
+    },
+    en: {
+      simple: 'The blog opened more connections to its database than fit and stopped answering.',
+      technical: 'Likely cause: the blog did not give connections back and reached the limit of its user.',
     },
   },
 };

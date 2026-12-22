@@ -1,5 +1,6 @@
 import { NoiseApproveInput } from '@vigia/shared';
 import { refuseBadCode } from './action-code.ts';
+import { localizeRule } from './localize.ts';
 import { badRequest, noContent, notFound, ok } from './reply.ts';
 import type { DemoRoute } from './types.ts';
 
@@ -10,7 +11,11 @@ const NOT_FOUND = 'NOISE_NOT_FOUND';
  * Removing a rule gives what it muted back to the real list, as the real server does.
  */
 export const NOISE_ROUTES: DemoRoute[] = [
-  { method: 'GET', pattern: '/api/noise-rules', handle: ({ state }) => ok({ items: state.noiseRules }) },
+  {
+    method: 'GET',
+    pattern: '/api/noise-rules',
+    handle: ({ state }) => ok({ items: state.noiseRules.map((rule) => localizeRule(rule, state.lang())) }),
+  },
   {
     method: 'POST',
     pattern: '/api/noise-rules/approve',

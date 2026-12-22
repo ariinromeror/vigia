@@ -7,7 +7,7 @@ const items = (body: unknown) => (body as { items: unknown[] }).items;
 describe('repairs routes of the demo', () => {
   it('answer the scoreboard, one proposal, one to repair and three in the history, all valid', async () => {
     const { call } = demoWorld();
-    expect(Scoreboard.parse((await call('GET', '/api/repairs/scoreboard')).body)).toEqual({ found: 4, repaired: 3, meanMs: 7_800_000 });
+    expect(Scoreboard.parse((await call('GET', '/api/repairs/scoreboard')).body)).toEqual({ found: 6, repaired: 1, meanMs: 7_800_000 });
     const proposals = items((await call('GET', '/api/repairs/proposals?status=waiting')).body);
     expect(proposals.map((p) => ProposalView.parse(p).kind)).toEqual(['restart']);
     expect(items((await call('GET', '/api/repairs?section=to-repair')).body).map((r) => RepairView.parse(r).state)).toEqual(['to-repair']);

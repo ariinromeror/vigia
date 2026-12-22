@@ -45,7 +45,7 @@
 ## Review Focus
 
 1. **Los datos en vivo mantienen viva la sesión:** con la pestaña abierta 31 min sin tocar, el WebSocket no debe renovar la sesión; el servidor cierra con código `4401` y la web vuelve a «Entrar» con «Tu sesión ha caducado». → pruebas en Paso 6 (`live closes with 4401 after idle expiry`) y Paso 8 (web).
-2. **La ingesta interna alcanzable desde fuera:** `https://server.mimbri.com/api/internal/...` desde el Mint → 404 de Caddy; y en la API, una petición sin firma o desde otra IP → 401/403 aunque venga de dentro. → pruebas en Paso 5 y comprobación con `curl` en Paso 10.
+2. **La ingesta interna alcanzable desde fuera:** `https://<panel-domain>/api/internal/...` desde el Mint → 404 de Caddy; y en la API, una petición sin firma o desde otra IP → 401/403 aunque venga de dentro. → pruebas en Paso 5 y comprobación con `curl` en Paso 10.
 3. **Repetición tras reiniciar el portero:** una petición firmada capturada antes del reinicio se reenvía dentro de los 30 s → se rechaza (`before-start`), porque el almacén de nonces se vació. → prueba en Paso 2.
 4. **Logs de Docker partidos por la mitad:** la cabecera de 8 bytes de un trozo llega en dos paquetes, o el contenedor usa TTY (sin cabeceras) → las líneas salen enteras y sin basura binaria. → prueba en Paso 4.
 5. **App de Render que tarda en despertar:** primera respuesta en 40 s con 200 → «dormida», no «caída»; sin respuesta en el tiempo límite o 5xx → «caída». Y un contenedor que se reinicia en bucle sale como «reiniciándose», no como «parado». → pruebas en Pasos 4 y 7.
@@ -271,7 +271,7 @@ design/mockups/       web-check-form.html (+ filas «En Render» en apps/app-row
 - [ ] Arin lanza `install-smart.sh` con `sudo`; Claude comprueba sin `sudo` que `smart.json` existe y es de hace < 1 h.
 - [ ] Generar `VIGIA_GATEKEEPER_SECRET` y `VIGIA_DOCKER_GID` en `/opt/vigia/.env` **en el servidor** sin mostrarlos (como en el Bloque 2 · Paso 10); subir Compose y Caddyfile; `docker compose pull && up -d`.
 - [ ] Arin escribe sus URL de Render **en el panel** (formulario del Paso 9); nunca en el chat ni en el repo.
-- [ ] Comprobar: `docker compose ps` todo sano; `ss -tlnp` sin puertos nuevos; `curl https://server.mimbri.com/api/internal/ingest/host` desde el Mint → 404; checklist del servidor sin FAIL.
+- [ ] Comprobar: `docker compose ps` todo sano; `ss -tlnp` sin puertos nuevos; `curl https://<panel-domain>/api/internal/ingest/host` desde el Mint → 404; checklist del servidor sin FAIL.
 - [ ] **Primera medición de memoria** en reposo (`docker stats --no-stream`, 3 tomas con 1 min entre ellas): por contenedor y total, apuntada en `docs/seguridad/blindaje.md`, junto a la medida del Bloque 2 (objetivo < 500 MB; portero < 60 MB).
 - [ ] Commit `feat(infra): deploy gatekeeper and worker, smart timer (block 3 step 10)`, push, CI verde.
 

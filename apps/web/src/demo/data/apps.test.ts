@@ -24,6 +24,12 @@ describe('demo apps', () => {
     }
   });
 
+  it('the group names follow the language', () => {
+    const groups = (lang: 'es' | 'en') => [...new Set(demoApps(NOW, lang).apps.map((app) => app.card.group))];
+    expect(groups('es')).toEqual(expect.arrayContaining(['Red', 'Casa']));
+    expect(groups('en')).toEqual(expect.arrayContaining(['Network', 'Home']));
+  });
+
   it('a stopped app spends nothing', () => {
     const stopped = demoApps(NOW).apps.find((app) => app.state === 'exited');
     expect(stopped).toMatchObject({ cpuPct: null, memBytes: null });

@@ -6,7 +6,7 @@ import type { SessionContext } from './sessions.ts';
 /**
  * Validates a session token like touchSession, but only reads: it does not
  * refresh lastSeenAt and does not delete an expired row. Used by live
- * connections that must not keep a session alive by themselves.
+ * connections and background reloads, which must not keep a session alive.
  */
 export async function peekSession(
   db: Db,

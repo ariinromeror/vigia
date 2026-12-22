@@ -21,6 +21,6 @@ export function demoVisit(now: number): VisitRecap {
     backupsLocal: 0,
     backupsFailed: 0,
     repaired: 1,
-    cameBack: 0,
+    cameBack: 1,
   };
 }

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-12.
+Accepted, 2026-12-12. Updated in v2: the certificate is read through the panel's domain, not through `caddy:443`.
 
 ## Context
 

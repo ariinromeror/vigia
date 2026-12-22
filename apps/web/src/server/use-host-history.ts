@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../api/api-fetch.ts';
+import { backgroundInit } from '../api/background-init.ts';
 import type { HostRange } from './host-range.ts';
 import { parsePoints, type HostPoint } from './series-from-points.ts';
 
@@ -16,8 +17,8 @@ export function useHostHistory(range: HostRange): { points: HostPoint[] | null; 
 
   useEffect(() => {
     let active = true;
-    function load() {
-      apiFetch(`/api/metrics/host?range=${range}`)
+    function load(background: boolean) {
+      apiFetch(`/api/metrics/host?range=${range}`, backgroundInit(background))
         .then((body) => {
           if (!active) return;
           setLoaded((all) => ({ ...all, [range]: parsePoints(body) }));
@@ -27,8 +28,10 @@ export function useHostHistory(range: HostRange): { points: HostPoint[] | null; 
           if (active) setFailedRange(range);
         });
     }
-    if (!known) load();
-    const timer = setInterval(load, REFRESH_MS);
+    if (!known) load(false);
+    const timer = setInterval(() => {
+      load(true);
+    }, REFRESH_MS);
     return () => {
       active = false;
       clearInterval(timer);

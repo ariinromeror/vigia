@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { backgroundInit } from '../../api/background-init.ts';
 import { askExplanation, readExplanation, type ExplanationAnswer } from '../../api/explanation.ts';
 
 const POLL_MS = 15_000;
@@ -31,7 +32,7 @@ export function useExplanation(problemId: string, lang: string) {
   useEffect(() => {
     if (!waiting) return;
     const timer = setInterval(() => {
-      readExplanation(problemId, lang).then(setAnswer, () => undefined);
+      readExplanation(problemId, lang, backgroundInit(true)).then(setAnswer, () => undefined);
     }, POLL_MS);
     return () => {
       clearInterval(timer);

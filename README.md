@@ -4,7 +4,7 @@
 
 **A dashboard that watches a home server, explains its errors in plain words and tells your phone when something is wrong, with no port open to the internet.**
 
-Vigía runs on an old laptop (4 GB of RAM) that works as a home server. It shows a green, amber or red light, groups the errors into problems, explains each one with AI, and lets you restart an app with a code from your phone. The first rule is security: nobody reaches it from the internet, only your own devices on a private network.
+Vigía runs on an old laptop (4 GB of RAM) that works as a home server. It shows a green, amber or red light, groups the errors into problems, explains each one with AI, and lets you restart an app with a code from your phone. Claude can propose a repair and the owner approves it with that code; **Claude cannot approve anything**. The first rule is security: nobody reaches it from the internet, only your own devices on a private network.
 
 <p align="center">
   <a href="https://vigia.mimbri.com/?lang=en"><b>Try the live demo</b></a> (simulated data, nothing connects to a real server) ·
@@ -15,7 +15,7 @@ Vigía runs on an old laptop (4 GB of RAM) that works as a home server. It shows
 
 <p align="center">
   <a href="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml"><img src="https://github.com/ariinromeror/vigia/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/release-v1.0.0-4fb3c8" alt="Release v1.0.0">
+  <img src="https://img.shields.io/badge/release-v2.0.0-4fb3c8" alt="Release v2.0.0">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" alt="Strict TypeScript">
   <img src="https://img.shields.io/badge/PostgreSQL-18-316192?logo=postgresql&logoColor=white" alt="PostgreSQL 18">
   <img src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white" alt="Docker">
@@ -33,6 +33,10 @@ Screenshots taken from the [public demo](https://vigia.mimbri.com/?lang=en), whi
 |---|---|
 | <img src="docs/img/readme/en-home-mobile-dark.png" alt="Home screen on a phone in dark theme" width="300"> | <img src="docs/img/readme/en-problem-mobile-dark.png" alt="Problem detail on a phone in dark theme with the simple explanation" width="300"> |
 
+| The Repairer: what is waiting for your yes, desktop, light |
+|---|
+| ![Repairer screen on desktop in light theme: a restart waiting for approval and a problem left to repair](docs/img/readme/en-repairs-desktop-light.png) |
+
 It works in English and Spanish, on phone and desktop, in light and dark.
 
 ## How it is built
@@ -41,11 +45,12 @@ It works in English and Spanish, on phone and desktop, in light and dark.
 flowchart LR
     I((Internet)) -. no open ports .-x C
     M[Your phone or computer<br>on the private network] -->|Tailscale| C[Caddy]
+    K[Claude Code on the<br>owner's computer] -->|key that reads<br>and proposes| C
     subgraph S[The laptop]
       C --> A[API and web]
       A --> D[(PostgreSQL)]
       A ==>|signed requests| P[Gatekeeper]
-      P -->|closed list,<br>read only| H[Host status,<br>Docker, journal]
+      P -->|closed list| H[Host status,<br>Docker, journal]
       W[Worker] --> D
       B[Backup job] --> D
     end
@@ -54,7 +59,11 @@ flowchart LR
     B -->|encrypted copies| R[(Cloudflare R2)]
 ```
 
-The **gatekeeper** is the key piece. It is the only program that can look inside the machine, so it is tiny: a closed list of things it can do, and it refuses everything else. Every request to it is signed (HMAC), expires in 30 seconds and cannot be replayed. If someone stole the web session, they still could not give orders to the server. Restarting an app also needs a one-time code from the owner's phone, and every action goes to an append-only audit log.
+The **gatekeeper** is the key piece. It is the only program that can look inside the machine, so it is tiny: a closed list of things it can do, and it refuses everything else. Every request to it is signed (HMAC), expires in 30 seconds and cannot be replayed. If someone stole the web session, they still could not give orders to the server: anything that changes it also needs a one-time code from the owner's phone, and every action goes to an append-only audit log. Signing in can be done with face or fingerprint (passkeys), and changes still ask for the code.
+
+## Repair with Claude
+
+On a computer, one click on a problem opens Claude Code with the problem number. Claude gets the report with its own key, which can read, leave notes and propose, but **cannot approve anything**. There are five closed repairs for the server: restart, stop or start an app, repeat the backup and free disk space. The owner approves one in the panel with the 6-digit code, and Vigía then watches for 7 days that the problem does not come back. How it works: [repairs](docs/adr/0020-repairs.md), [the key](docs/adr/0021-repairer-key.md) and [repairs that change the server](docs/adr/0022-server-repairs.md). Setup on your computer: [tools/reparar](tools/reparar/README.md).
 
 ## Key decisions
 
@@ -79,6 +88,11 @@ Each one has a short record (ADR) with the options that were rejected.
 | The panel's own pieces cannot be stopped from the panel: one list, checked twice | [0015](docs/adr/0015-panel-protection-list.md) |
 | Each app describes itself with Docker labels, validated once | [0016](docs/adr/0016-app-card-labels.md) |
 | Noise rules quiet repeated errors only after one approval, and never a critical one | [0017](docs/adr/0017-noise-rules.md) |
+| Sign-in with face or fingerprint (passkeys), with the person always checked; changes still ask for the code | [0018](docs/adr/0018-passkeys.md) |
+| "While you were away" keeps one clock per person, not per device | [0019](docs/adr/0019-last-visit.md) |
+| A repair has a fixed set of states and is watched for 7 days before it counts as repaired | [0020](docs/adr/0020-repairs.md) |
+| Claude gets its own key, stored only as a hash, that can never approve | [0021](docs/adr/0021-repairer-key.md) |
+| The repairs that change the server are a closed list, and freeing space deletes nothing when in doubt | [0022](docs/adr/0022-server-repairs.md) |
 
 ## How it was protected
 
@@ -92,11 +106,11 @@ Each one has a short record (ADR) with the options that were rejected.
 
 | | Result | Where it comes from |
 |---|---|---|
-| Memory of the whole stack | **243 MB** idle, **264 MB** at the peak under load (limit: 500 MB) | [consumption](docs/medicion/consumo.md) |
-| CPU of the whole stack | **2 %** of the machine on average under load, **6 %** at the peak (limit: 10 %) | [consumption](docs/medicion/consumo.md) |
+| Memory of the whole stack | **302 MB** idle, **307 MB** at the highest peak (limit: 500 MB) | [consumption](docs/medicion/consumo.md) |
+| CPU of the whole stack | **2 %** of the machine on average under load, **9 %** at the highest peak (limit: 10 %) | [consumption](docs/medicion/consumo.md) |
 | Hardening score (Lynis) | from **60** to **70**, no warnings left | [hardening log](docs/seguridad/blindaje.md) |
 | Hardening checks | **34 of 34** passed when the hardening ended; the two cable checks fail while the server runs on WiFi only | [hardening log](docs/seguridad/blindaje.md) |
-| Automated tests | **1,774** unit and integration tests in 335 files, plus **111** shell tests for the installer | run on 2026-12-15 |
+| Automated tests | **2,852** unit and integration tests in 476 files, plus **153** shell tests for the installer | run on 2026-12-22 |
 | Ports open to the internet | none on the server's side, checked from inside (firewall and listening sockets); no outside scan result is on record | [external scan](docs/seguridad/escaneo-externo.md) |
 
 The memory and CPU figures were measured for 10 minutes on the real 4 GB laptop, once idle and once with simulated traffic. The page lists the limits of that method.
@@ -105,7 +119,7 @@ The memory and CPU figures were measured for 10 minutes on the real 4 GB laptop,
 
 You need a Linux server (Ubuntu or Debian), Docker and Tailscale. The guide takes one command and a short first-run wizard: [docs/install.md](docs/install.md).
 
-Status: **v1.0.0**. It was closed before some of its own goals were met: it has not yet run four weeks in a row, nobody other than the author has followed the install guide, and there is no demo video yet. [How v1 did against its goals](docs/v1-success-metrics.md).
+Status: **v2.0.0**. It was closed before some of its own goals were met: it has not yet run seven days without noise, nobody other than the author has followed the install guide, and there is no demo video yet. [How v2 did against its goals](docs/v2-success-metrics.md).
 
 ## Tech stack
 
@@ -122,6 +136,7 @@ TypeScript (strict) on Node 26 · Fastify · React 19 and Vite · PostgreSQL 18 
 | [`apps/backup`](apps/backup) | Encrypted backups |
 | [`packages/shared`](packages/shared) | The shared contract, signing and secret redaction |
 | [`infra`](infra) | Server hardening, installer and compose files |
+| [`tools/reparar`](tools/reparar) | The Repairer's program and skill for the owner's computer |
 | [`docs`](docs) | Decisions, security, measurements and the install guide |
 
 <details>

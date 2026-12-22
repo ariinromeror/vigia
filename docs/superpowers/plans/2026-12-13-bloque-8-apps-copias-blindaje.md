@@ -14,9 +14,9 @@
 
 ## Hechos comprobados (2026-12-13, solo lectura)
 
-- **Servidor:** 3,2 GiB de RAM, ~1,9 GiB disponibles; disco 98 GB al 23 %. Docker necesita `sudo` (`ssh arin@100.76.24.46 'sudo -S -p "" ...' < ~/privado/home_lab/sudo.txt`).
+- **Servidor:** 3,2 GiB de RAM, ~1,9 GiB disponibles; disco 98 GB al 23 %. Docker necesita `sudo` (`ssh arin@<server-tailscale-ip> 'sudo -S -p "" ...' < ~/privado/home_lab/sudo.txt`).
 - **Memoria hoy (`docker stats`):** caddy 52/64 MB, api 57/256, worker 60/128, gatekeeper 46/64, db 44/256, test-app 2/32 → stack Vigía ≈ 262 MB. **job-ops 626 MB sin límite.**
-- **job-ops** (`/home/arin/job-ops`, compose propio, imagen `ghcr.io/dakheera47/job-ops:latest` sin fijar): publica `100.76.24.46:3005` (bien, solo Tailscale), corre como **root**, sin `read_only`, sin límite de memoria, sin `cap_drop`. Datos: SQLite `/home/arin/job-ops/data/jobs.db` en modo WAL (~29 MB) + volúmenes `job-ops_codex-home` (sesión) y `job-ops_tectonic-cache` (caché, no se copia).
+- **job-ops** (`/home/arin/job-ops`, compose propio, imagen `ghcr.io/dakheera47/job-ops:latest` sin fijar): publica `<server-tailscale-ip>:3005` (bien, solo Tailscale), corre como **root**, sin `read_only`, sin límite de memoria, sin `cap_drop`. Datos: SQLite `/home/arin/job-ops/data/jobs.db` en modo WAL (~29 MB) + volúmenes `job-ops_codex-home` (sesión) y `job-ops_tectonic-cache` (caché, no se copia).
 - **arinromero.com** vive en Cloudflare (Workers, adaptador de Astro), **no** en el servidor. Decisión de Arin: solo se vigila desde el panel con la comprobación web que ya existe (F13 · 1).
 - **Compose de Vigía** (`infra/compose/docker-compose.yml`): todos los servicios ya llevan `read_only`, `cap_drop: [ALL]`, `no-new-privileges` y `mem_limit`; **ninguno lleva `cpus`**. `test-app` es `traefik/whoami` (no sabe fallar).
 - **Tailscale** (`infra/tailscale/policy.hujson`): del Mint al servidor solo 22 y 443. Por eso el simulador corre **en el servidor** como contenedor de un solo uso.

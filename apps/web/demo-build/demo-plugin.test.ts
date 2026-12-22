@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { demoBuildPlugin } from './demo-plugin.ts';
 import { DEMO_PUBLIC_FILES } from './demo-public-files.ts';
@@ -32,9 +32,14 @@ describe('demoBuildPlugin', () => {
     const ctx = { emitFile: (f: { type: string; fileName: string; source: unknown }) => void emitted.push(f) };
     hookOf(demoBuildPlugin(), 'generateBundle').call(ctx, {}, {});
     const names = emitted.map((f) => f.fileName).sort();
-    expect(names).toEqual([...DEMO_PUBLIC_FILES, '_headers'].sort());
+    expect(names).toEqual([...DEMO_PUBLIC_FILES, '_headers', 'share.png'].sort());
     const headers = emitted.find((f) => f.fileName === '_headers');
     expect(String(headers?.source)).toBe(DEMO_HEADERS_FILE);
     for (const banned of ['sw.js', 'manifest.webmanifest', 'icon-512.png']) expect(names).not.toContain(banned);
+  });
+  it('the real panel has no link preview tags and no share image', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(html).not.toMatch(/og:|twitter:/);
+    expect(existsSync(new URL('../public/share.png', import.meta.url))).toBe(false);
   });
 });

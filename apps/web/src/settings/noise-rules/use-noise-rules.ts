@@ -1,36 +1,34 @@
-import { use, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NoiseRuleView } from '@vigia/shared';
 import { apiFetch } from '../../api/api-fetch.ts';
-import { LiveContext } from '../../live/live-context.ts';
+import { backgroundInit } from '../../api/background-init.ts';
+import { useReload } from '../../live/use-reload.ts';
 
 /** The rules waiting for approval and the active ones. Reloads when problems change (a rule changes them). */
 export function useNoiseRules() {
-  const client = use(LiveContext);
   const [rules, setRules] = useState<NoiseRuleView[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [actionFailed, setActionFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const reload = useCallback(() => {
-    setAttempt((n) => n + 1);
-  }, []);
+  const { attempt, reload, takeNotice } = useReload('problems');
+  const shown = useRef(false);
 
   useEffect(() => {
     let active = true;
-    apiFetch('/api/noise-rules')
+    const background = takeNotice();
+    apiFetch('/api/noise-rules', backgroundInit(background))
       .then((body) => {
         if (!active) return;
+        shown.current = true;
         setRules((body as { items: NoiseRuleView[] }).items);
         setFailed(false);
       })
       .catch(() => {
-        if (active) setFailed(true);
+        if (active && !(background && shown.current)) setFailed(true);
       });
     return () => {
       active = false;
     };
-  }, [attempt]);
-
-  useEffect(() => client?.subscribe('problems', reload), [client, reload]);
+  }, [attempt, takeNotice]);
 
   /** Approves with one code. A refused code throws, so the code dialog can show it. */
   const approve = useCallback(

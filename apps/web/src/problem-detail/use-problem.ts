@@ -1,7 +1,8 @@
-import { use, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ProblemDetail, ProblemOccurrence, ProblemStatus } from '@vigia/shared';
 import { apiFetch, ApiRequestError } from '../api/api-fetch.ts';
-import { LiveContext } from '../live/live-context.ts';
+import { backgroundInit } from '../api/background-init.ts';
+import { useReload } from '../live/use-reload.ts';
 
 export type ProblemLoad = 'loading' | 'ready' | 'not-found' | 'failed';
 
@@ -10,16 +11,16 @@ export type ProblemLoad = 'loading' | 'ready' | 'not-found' | 'failed';
  * ApiError only lists auth codes, so a missing problem is told by its 404 status.
  */
 export function useProblem(id: string) {
-  const client = use(LiveContext);
   const [problem, setProblem] = useState<ProblemDetail | null>(null);
   const [events, setEvents] = useState<ProblemOccurrence[]>([]);
   const [load, setLoad] = useState<ProblemLoad>('loading');
-  const [attempt, setAttempt] = useState(0);
+  const { attempt, takeNotice } = useReload('problems');
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    Promise.all([apiFetch(`/api/problems/${id}`), apiFetch(`/api/problems/${id}/events`)])
+    const init = backgroundInit(takeNotice());
+    Promise.all([apiFetch(`/api/problems/${id}`, init), apiFetch(`/api/problems/${id}/events`, init)])
       .then(([body, list]) => {
         if (!active) return;
         setProblem(body as ProblemDetail);
@@ -34,14 +35,7 @@ export function useProblem(id: string) {
     return () => {
       active = false;
     };
-  }, [id, attempt]);
-
-  useEffect(() => {
-    if (!client) return;
-    return client.subscribe('problems', () => {
-      setAttempt((n) => n + 1);
-    });
-  }, [client]);
+  }, [id, attempt, takeNotice]);
 
   const changeStatus = useCallback(
     (status: ProblemStatus) => {

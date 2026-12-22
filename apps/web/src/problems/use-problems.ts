@@ -1,7 +1,8 @@
-import { use, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { EventSource, ProblemScope, ProblemStatus, ProblemSummary } from '@vigia/shared';
 import { apiFetch } from '../api/api-fetch.ts';
-import { LiveContext } from '../live/live-context.ts';
+import { backgroundInit } from '../api/background-init.ts';
+import { useReload } from '../live/use-reload.ts';
 
 export interface ProblemFilters {
   q?: string;
@@ -34,41 +35,37 @@ export function problemsUrl(filters: ProblemFilters): string {
 
 /** One page of problems. Reloads when the server says `problems-changed`. `apps` keeps every app seen so far. */
 export function useProblems(filters: ProblemFilters) {
-  const client = use(LiveContext);
   const [data, setData] = useState<ProblemsList | null>(null);
   const [failed, setFailed] = useState(false);
   const [apps, setApps] = useState<string[]>([]);
-  const [attempt, setAttempt] = useState(0);
+  const { attempt, reload, takeNotice } = useReload('problems');
   const url = problemsUrl(filters);
+  const shown = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    apiFetch(url)
+    const background = takeNotice();
+    apiFetch(url, backgroundInit(background))
       .then((body) => {
         if (!active) return;
         const list = body as ProblemsList;
+        shown.current = url;
         setData(list);
         setFailed(false);
         setApps((known) => [...new Set([...known, ...list.items.flatMap((p) => p.apps)])].sort());
       })
       .catch(() => {
-        if (active) setFailed(true);
+        // A failed background reload leaves what was already on screen.
+        if (active && !(background && shown.current === url)) setFailed(true);
       });
     return () => {
       active = false;
     };
-  }, [url, attempt]);
-
-  useEffect(() => {
-    if (!client) return;
-    return client.subscribe('problems', () => {
-      setAttempt((n) => n + 1);
-    });
-  }, [client]);
+  }, [url, attempt, takeNotice]);
 
   const retry = useCallback(() => {
     setFailed(false);
-    setAttempt((n) => n + 1);
-  }, []);
+    reload();
+  }, [reload]);
   return { data, failed, apps, retry };
 }
