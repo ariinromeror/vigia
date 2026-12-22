@@ -1066,3 +1066,10 @@
 1. **¿Cómo puede arreglar un fallo crear otros dos?** Los avisos no llegaban a las pantallas, así que las recargas automáticas nunca se ejecutaban y su comportamiento nunca se había visto. Al arreglar el aviso se encendió código que estaba dormido. Por eso se revisa todo el cambio junto y no solo la línea arreglada.
 2. **¿Cómo distingue el servidor una recarga automática de una petición de la persona?** La web la marca con una cabecera, y el servidor la contesta mirando la sesión sin renovarla. La marca solo quita: quien la falsifique solo consigue que su sesión caduque antes, así que no hace falta protegerla.
 3. **¿Por qué el primer fallo provocado no apareció en el panel?** Se provocó a los tres minutos de arrancar Vigía, y en los primeros cinco los errores se apuntan sin contar, porque al arrancar es normal que algo falle. La prueba tenía razón en no verlo; lo que estaba mal era el momento de la prueba.
+
+## V2 · Bloque 7 · Paso 7 — El cierre
+**Qué y por qué:** se publicó la versión 2.0.0 y se puso en el servidor. Se cerró sin esperar los 7 días, por decisión de Arin, y el documento de resultados lo dice tal cual: ese objetivo queda sin cumplir y el de los avisos, a medias.
+
+1. **¿Por qué publicar un documento que dice que algo no se cumplió?** Porque quien lo lee puede fiarse del resto. Un «cumplido» sin pruebas se descubre al primer repaso y pone en duda todo lo demás. Escrito así, además, se sabe qué queda por comprobar y cómo.
+2. **¿Cómo se sabe que lo publicado es lo mismo que se probó?** En la rama se probó un árbol de archivos; al juntar los cambios en la principal se compara la huella de ese árbol con la de la rama. Si son iguales, no cambió ni una letra. Después las pruebas vuelven a pasar en GitHub antes de poner la etiqueta.
+3. **¿Por qué la etiqueta se pone después de las pruebas y no al subir?** La etiqueta dispara la construcción de la versión que la gente instala. Si se pone antes y algo sale mal, queda publicada una versión rota y quitarla confunde a quien ya la descargó. Subir sin etiqueta se puede arreglar sin que nadie lo note.
