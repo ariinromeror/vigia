@@ -12,7 +12,6 @@ afterEach(async () => {
 
 /** Answer without any credential, key or not: the web, health, sign-in steps and the setup state. */
 const PUBLIC_WITHOUT_ANY_CREDENTIAL = [
-  'GET /*',
   'GET /api/auth/methods',
   'GET /api/health',
   'GET /api/setup/state',
@@ -53,7 +52,9 @@ describe('route sweep: the key opens only what is listed', () => {
     }
     expect(await snapshot()).toBe(before);
     // Routes that answer without any credential are known and listed, so a new one is a conscious choice.
-    expect(opened.sort()).toEqual(PUBLIC_WITHOUT_ANY_CREDENTIAL);
+    // The web route exists only after the web is built: CI runs the tests without that build.
+    const web = others().some((r) => r.url === '/*') ? ['GET /*'] : [];
+    expect(opened.sort()).toEqual([...web, ...PUBLIC_WITHOUT_ANY_CREDENTIAL]);
   });
 
   it('refuses named dangerous calls even with the key', async () => {
