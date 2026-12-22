@@ -10,6 +10,8 @@ const recap = {
   backupsOk: 1,
   backupsLocal: 0,
   backupsFailed: 0,
+  repaired: 1,
+  cameBack: 0,
 };
 
 describe('visit contract', () => {
@@ -24,6 +26,13 @@ describe('visit contract', () => {
 
   it('rejects negative counts', () => {
     expect(VisitRecap.safeParse({ ...recap, downs: -1 }).success).toBe(false);
+  });
+
+  it('rejects a recap with no repair counts', () => {
+    const old: Partial<typeof recap> = { ...recap };
+    delete old.repaired;
+    delete old.cameBack;
+    expect(VisitRecap.safeParse(old).success).toBe(false);
   });
 
   it('rejects counts that are not whole numbers', () => {

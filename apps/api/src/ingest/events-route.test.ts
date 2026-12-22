@@ -4,6 +4,7 @@ import { problems } from '@vigia/db';
 import { buildTestApp } from '../../test/app.ts';
 import type { TestApp } from '../../test/app.ts';
 import { signedPost } from '../../test/ingest.ts';
+import type { SnapshotScheduler } from '../repairs/report/log-snapshot.ts';
 
 const EVENTS = '/api/internal/ingest/events';
 let t: TestApp;
@@ -57,4 +58,14 @@ it('holds an error that arrives while Vigía is starting', async () => {
   await signedPost(t, EVENTS, { events: [event(1)] });
   const [row] = await t.db.select().from(problems);
   expect(row?.startupOnly).toBe(true);
+});
+
+it('asks for a log snapshot of the app when a batch opens a problem', async () => {
+  const calls: { id: string; app: string }[][] = [];
+  const snapshots: SnapshotScheduler = { schedule: (list) => calls.push(list), flush: () => Promise.resolve() };
+  await t.close();
+  t = await buildTestApp({}, { snapshots });
+  await signedPost(t, EVENTS, { events: [event(1)] });
+  const [row] = await t.db.select().from(problems);
+  expect(calls).toEqual([[{ id: row?.id, app: 'web' }]]);
 });

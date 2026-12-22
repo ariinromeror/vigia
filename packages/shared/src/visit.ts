@@ -15,6 +15,10 @@ export const VisitRecap = z.object({
   backupsOk: count,
   backupsLocal: count,
   backupsFailed: count,
+  /** Repairs that got to `repaired` in the gap. */
+  repaired: count,
+  /** Repairs that failed in the gap because the problem came back. */
+  cameBack: count,
 });
 export type VisitRecap = z.infer<typeof VisitRecap>;
 

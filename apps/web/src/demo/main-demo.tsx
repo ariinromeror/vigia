@@ -24,6 +24,7 @@ setNetwork({
   fetch: createDemoFetch(createDemoState(Date.now, i18n.resolvedLanguage === 'en' ? 'en' : 'es')),
   WebSocket: DemoWebSocket,
   serviceWorker: null,
+  demo: true,
 });
 
 setPasskeyClient(demoPasskeyClient);

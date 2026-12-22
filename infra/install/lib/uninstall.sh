@@ -1,11 +1,13 @@
 # shellcheck shell=bash
 # `vigia uninstall [--purge]`: removes Vigia but keeps your data; --purge removes the data too.
 # Never touches Docker or Tailscale.
-# Test hooks: VIGIA_DIR, VIGIA_EUID, VIGIA_BIN_DIR, VIGIA_SBIN_DIR, VIGIA_SYSTEMD_DIR, VIGIA_BACKUP_DIR, VIGIA_STATE_DIR.
+# Test hooks: VIGIA_DIR, VIGIA_EUID, VIGIA_BIN_DIR, VIGIA_SBIN_DIR, VIGIA_SYSTEMD_DIR, VIGIA_HOST_LIB_DIR, VIGIA_BACKUP_DIR, VIGIA_STATE_DIR.
 
 UNINSTALL_UNITS=(vigia-backup.timer vigia-backup.service vigia-host-facts.timer vigia-host-facts.service
-  vigia-journal.socket vigia-journal@.service vigia-smart.timer vigia-smart.service vigia-tls-cert.timer vigia-tls-cert.service)
+  vigia-journal.socket vigia-journal@.service vigia-smart.timer vigia-smart.service vigia-tls-cert.timer vigia-tls-cert.service
+  vigia-backup-now.socket vigia-backup-now@.service vigia-images-in-use.socket vigia-images-in-use@.service)
 UNINSTALL_SBIN=(vigia-host-facts vigia-smart-run vigia-tls-cert-run)
+UNINSTALL_LIB=(backup-now.sh images-in-use.sh)
 
 # deep_enough PATH: at least two folders deep, so a mistake can never point at / or /usr.
 deep_enough() { [[ "$1" =~ ^/[^/]+/[^/]+ ]]; }
@@ -29,6 +31,7 @@ remove_host_units() {
     rm -f "${systemd:?}/${unit:?}"
   done
   for unit in "${UNINSTALL_SBIN[@]}"; do rm -f "${sbin:?}/${unit:?}"; done
+  for unit in "${UNINSTALL_LIB[@]}"; do rm -f "${VIGIA_HOST_LIB_DIR:-/usr/local/lib/vigia}/${unit:?}"; done
   systemctl daemon-reload || true
 }
 

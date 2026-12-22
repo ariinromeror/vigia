@@ -7,6 +7,8 @@ import type { RuleParams } from './rule-params.ts';
 export interface EventAlertSource {
   newProblems: ProblemRef[];
   reopened: ProblemRef[];
+  /** Reopened problems whose repair was being watched: they get `repair-back`, not `problem-new`. */
+  cameBack: ProblemRef[];
   sshLogins: { user: string; newDevice: boolean }[];
   sshFailedInWindow: number;
 }
@@ -25,9 +27,13 @@ const problemAlert = (p: ProblemRef): AlertInput => ({
  */
 export function eventAlerts(batch: EventAlertSource, rules: RuleParams): AlertInput[] {
   // Failed SSH logins stay a problem, but the notice is `ssh-failed` (5 in 10 minutes), not `problem-new`.
+  const cameBackIds = new Set(batch.cameBack.map((p) => p.id));
   const alerts = [...batch.newProblems, ...batch.reopened]
-    .filter((p) => p.kind !== 'ssh-failed')
+    .filter((p) => p.kind !== 'ssh-failed' && !cameBackIds.has(p.id))
     .map(problemAlert);
+  for (const p of batch.cameBack) {
+    alerts.push({ rule: 'repair-back', subject: p.id, app: p.app, vars: {}, url: '/repairs' });
+  }
   for (const login of batch.sshLogins) {
     alerts.push({ rule: 'ssh-login', subject: null, app: null, vars: { user: login.user }, url: '/timeline' });
     if (login.newDevice) {

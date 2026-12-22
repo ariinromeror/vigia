@@ -31,6 +31,13 @@ make_bundle() {
   echo "${BUNDLE_COMPOSE:-compose-v2}" >"$PKG/src/compose/docker-compose.yml"
   echo "caddy-v2" >"$PKG/src/compose/Caddyfile"
   echo "caddy-ts-v2" >"$PKG/src/compose/Caddyfile.tailscale"
+  if [[ -z "${BUNDLE_NO_HOST-}" ]]; then
+    local script
+    for script in facts/install-facts journal/install-journal smart/install-smart install-backup-timer ${BUNDLE_REPAIRS-repairs/install-repairs}; do
+      mkdir -p "$PKG/src/host/$(dirname "$script")"
+      printf '#!/usr/bin/env bash\necho "host:%s" >>"%s"\n[[ -z "${HOST_FAIL-}" ]] || exit 1\n' "$(basename "$script")" "$STUB_LOG" >"$PKG/src/host/$script.sh"
+    done
+  fi
   tar -czf "$PKG/vigia-bundle.tar.gz" -C "$PKG/src" .
   (cd "$PKG" && sha256sum vigia-bundle.tar.gz >SHA256SUMS)
 }

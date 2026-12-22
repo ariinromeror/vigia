@@ -24,6 +24,8 @@ export const ALERT_RULE_IDS = [
   'backup-failed',
   'backup-late',
   'restore-due',
+  'repair-back',
+  'repair-proposed',
 ] as const;
 export type AlertRuleId = (typeof ALERT_RULE_IDS)[number];
 
@@ -109,6 +111,9 @@ export const RULES: Record<AlertRuleId, RuleDef> = {
   'backup-failed': rule('system', 'warning', true, { silenceMin: 10080 }),
   'backup-late': rule('system', 'warning', true, { hours: 26, silenceMin: 1440 }),
   'restore-due': rule('system', 'info', true, { days: 35, silenceMin: 10080 }),
+  // No parameters: one notice per event, and the subject already tells them apart.
+  'repair-back': rule('apps', 'warning', true, {}),
+  'repair-proposed': rule('apps', 'info', true, {}),
 };
 
 export const AlertRuleIdSchema = z.enum(ALERT_RULE_IDS);

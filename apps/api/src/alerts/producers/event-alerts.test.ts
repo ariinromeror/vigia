@@ -5,6 +5,7 @@ import type { EventAlertSource } from './event-alerts.ts';
 const none: EventAlertSource = {
   newProblems: [],
   reopened: [],
+  cameBack: [],
   sshLogins: [],
   sshFailedInWindow: 0,
 };
@@ -59,4 +60,17 @@ it('a new ssh-failed problem does not send problem-new', () => {
     {},
   );
   expect(alerts).toEqual([]);
+});
+
+it('a problem that came back after its repair becomes repair-back and not problem-new', () => {
+  const back = { id: 'p3', title: 't', app: 'web', kind: 'app-error' };
+  const alerts = eventAlerts({ ...none, reopened: [back], cameBack: [back] }, {});
+  expect(alerts).toEqual([{ rule: 'repair-back', subject: 'p3', app: 'web', vars: {}, url: '/repairs' }]);
+});
+
+it('a reopened problem without a repair still becomes problem-new', () => {
+  const other = { id: 'p4', title: 't', app: null, kind: 'app-error' };
+  const back = { id: 'p3', title: 't', app: 'web', kind: 'app-error' };
+  const alerts = eventAlerts({ ...none, reopened: [back, other], cameBack: [back] }, {});
+  expect(alerts.map((a) => `${a.rule}:${a.subject ?? ''}`)).toEqual(['problem-new:p4', 'repair-back:p3']);
 });

@@ -33,4 +33,12 @@ describe('ops registry', () => {
       expect(parseOpBody(op, '{}').ok, op).toBe(false);
     }
   });
+
+  it('takes nothing from the caller in the system ops', () => {
+    for (const op of ['runBackupNow', 'planFreeSpace', 'freeSpace'] as const) {
+      expect(parseOpBody(op, '{}'), op).toEqual({ ok: true, body: {} });
+      expect(parseOpBody(op, '{"name":"api"}').ok, op).toBe(false);
+      expect(parseOpBody(op, '{"image":"x"}').ok, op).toBe(false);
+    }
+  });
 });

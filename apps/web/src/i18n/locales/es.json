@@ -20,6 +20,7 @@
       "server": "Servidor",
       "apps": "Apps",
       "problems": "Problemas",
+      "repairs": "Reparador",
       "timeline": "Línea de tiempo",
       "alerts": "Alertas y reglas",
       "backups": "Copias",
@@ -79,7 +80,11 @@
       "backupsLocal_one": "{{count}} copia solo en el servidor",
       "backupsLocal_other": "{{count}} copias solo en el servidor",
       "backupsFailed_one": "{{count}} copia fallida",
-      "backupsFailed_other": "{{count}} copias fallidas"
+      "backupsFailed_other": "{{count}} copias fallidas",
+      "repaired_one": "{{count}} reparada",
+      "repaired_other": "{{count}} reparadas",
+      "cameBack_one": "{{count}} volvió",
+      "cameBack_other": "{{count}} volvieron"
     }
   },
   "server": {
@@ -388,7 +393,13 @@
       "NOISE_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos.",
       "SECURITY_CODE_INVALID": "El código no es correcto. Mira el nuevo en tu app de códigos.",
       "SECURITY_CODE_USED": "Ese código ya se usó. Espera al siguiente.",
-      "SECURITY_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos."
+      "SECURITY_CODE_LOCKED": "Demasiados códigos malos. Prueba otra vez en 15 minutos.",
+      "REPAIR_PROPOSAL_TAKEN": "Ya se está haciendo. Mira la lista en un momento.",
+      "REPAIR_PROPOSAL_EXPIRED": "La propuesta caducó. Claude puede proponerla otra vez.",
+      "REPAIR_PROPOSAL_STALE": "La app cambió desde que Claude lo propuso, así que no se hizo nada. Claude puede proponerlo otra vez.",
+      "REPAIR_FAILED": "El servidor no pudo hacerlo y no se borró nada. Mira el estado de la app y prueba otra vez.",
+      "REPAIR_GATEKEEPER_UNAVAILABLE": "El servidor no responde ahora y no se ha cambiado nada. Prueba en un momento.",
+      "REPAIR_NOTHING_TO_FREE": "No hay imágenes viejas que borrar."
     }
   },
   "appDetail": {
@@ -829,6 +840,17 @@
       "test": "Viene de una app de prueba: no cuenta ni avisa.",
       "startup": "Solo se ha visto al arrancar: si se repite después, contará.",
       "mutedLink": "Ver las reglas en Ajustes"
+    },
+    "repair": {
+      "bar": "Reparar este problema",
+      "fix": "Reparar con Claude",
+      "leave": "Dejar para reparar",
+      "hint": "Claude lee el informe y te propone el arreglo. Nada cambia sin tu sí.",
+      "touchHint": "Desde el móvil no se abre Claude. Déjalo en la lista y repáralo desde el ordenador.",
+      "queued": "En Reparador: {{state}}",
+      "queuedLink": "Abrir Reparador",
+      "noRepo": "Esta app no tiene repositorio: Claude puede analizarla, pero no cambiar su código.",
+      "leaveFailed": "No se pudo dejar para reparar. Prueba otra vez en un momento."
     }
   },
   "settings": {
@@ -988,6 +1010,31 @@
       "approveText": "Lo que digan esas reglas dejará de contar y de avisar. Nunca se callan los fallos de disco, memoria, temperatura, accesos ni copias.",
       "failed": "No se ha podido hacer. Prueba otra vez en un momento.",
       "retry": "Reintentar"
+    },
+    "repairerKey": {
+      "title": "Llave del Reparador",
+      "intro": "La llave deja que Claude, en tu ordenador, lea los informes y proponga arreglos. No puede aprobar nada: aprobar siempre lo haces tú, con tu código. Solo hay una activa.",
+      "none": "Aún no hay llave",
+      "noneText": "Créala y cópiala al portapapeles de tu ordenador. Se enseña una sola vez.",
+      "create": "Crear llave",
+      "activeName": "Llave activa",
+      "detailUsed": "creada el {{created}} · usada {{ago}}",
+      "detailUnused": "creada el {{created}} · sin usar todavía",
+      "revoke": "Anular",
+      "loadFailed": "No se pudo leer la llave. Prueba otra vez en un momento.",
+      "createTitle": "Crear la llave",
+      "createText": "Si ya hay una llave, deja de valer en este momento. Escribe el código de 6 cifras de tu app.",
+      "madeTitle": "Tu llave nueva",
+      "madeText": "Cópiala ahora y pégala en el programa de tu ordenador.",
+      "copy": "Copiar",
+      "copied": "Copiada",
+      "madeWarn": "No se volverá a enseñar.",
+      "done": "Ya la he copiado",
+      "revokeTitle": "¿Anular la llave {{prefix}}?",
+      "revokeText": "Claude deja de poder leer informes al momento. Podrás crear otra cuando quieras.",
+      "revokeConfirm": "Anular llave",
+      "keep": "Mantener llave",
+      "revokeFailed": "No se pudo anular la llave. Prueba otra vez."
     }
   },
   "alerts": {
@@ -1113,6 +1160,14 @@
       "restore-due": {
         "title": "Probar restauración",
         "text": "Te recuerda probar que una copia se puede restaurar."
+      },
+      "repair-back": {
+        "title": "El fallo volvió",
+        "text": "Avisa si un problema reparado vuelve a fallar durante los 7 días de vigilancia."
+      },
+      "repair-proposed": {
+        "title": "Reparación propuesta",
+        "text": "Avisa cuando Claude propone una reparación y espera tu sí."
       }
     },
     "field": {
@@ -1166,7 +1221,8 @@
       "access": "Entradas",
       "action": "Acciones",
       "settings": "Cambios de ajustes",
-      "problem": "Problemas"
+      "problem": "Problemas",
+      "repair": "Reparaciones"
     },
     "range": {
       "today": "Hoy",
@@ -1242,7 +1298,11 @@
         "all": "En todo el registro"
       },
       "clear": "Quitar los filtros",
-      "week": "Ver los últimos 7 días"
+      "week": "Ver los últimos 7 días",
+      "repair": {
+        "title": "{{when}} no ha habido movimientos de reparaciones",
+        "text": "Las propuestas, los sí y los usos de la llave del Reparador salen aquí en cuanto ocurren."
+      }
     },
     "someApp": "una app",
     "someRule": "una regla",
@@ -1330,7 +1390,29 @@
       },
       "sessions": {
         "closed": "Cerró las demás sesiones ({{number}})"
+      },
+      "repair": {
+        "state": "La reparación pasó de {{from}} a {{to}}",
+        "proposed": "Claude propuso una reparación de {{app}}",
+        "approved": "Aprobó la reparación de {{app}}, con código",
+        "rejected": "Rechazó la reparación de {{app}}",
+        "done": "Se hizo la reparación de {{app}}",
+        "failed": "Falló la reparación de {{app}}"
+      },
+      "repairer": {
+        "key-created": "Creó la llave del Reparador",
+        "key-revoked": "Anuló la llave del Reparador",
+        "used": "Claude usó la llave del Reparador",
+        "denied": "Se rechazó un uso de la llave del Reparador"
       }
+    },
+    "repairState": {
+      "to-repair": "para reparar",
+      "in-progress": "en curso",
+      "waiting": "esperando tu sí",
+      "watching": "vigilando",
+      "repaired": "reparada",
+      "failed": "fallida"
     }
   },
   "backups": {
@@ -1435,6 +1517,113 @@
       "title": "No se han podido cargar las copias",
       "text": "Vigía no ha podido leer el estado de las copias. Prueba otra vez en un momento.",
       "retry": "Reintentar"
+    }
+  },
+  "repairs": {
+    "heading": "Reparador",
+    "subtitle": "Lo que Claude propone arreglar y lo que ya arregló. Nada cambia sin tu sí.",
+    "loading": "Cargando el Reparador…",
+    "error": {
+      "title": "No se pudo cargar el Reparador",
+      "text": "El panel no ha podido leer las reparaciones. No se ha cambiado nada en el servidor.",
+      "retry": "Reintentar"
+    },
+    "score": {
+      "title": "Últimos 30 días",
+      "found": "Encontrados",
+      "fixed": "Reparados",
+      "avg": "Tiempo medio",
+      "noneYet": "Aún no hay reparaciones",
+      "h": "h",
+      "min": "min"
+    },
+    "kind": {
+      "restart": "Reiniciar {{app}}",
+      "stop": "Parar {{app}}",
+      "start": "Arrancar {{app}}",
+      "backup": "Repetir la copia",
+      "free-space": "Liberar espacio"
+    },
+    "dialog": {
+      "title": "Aprobar «{{what}}»",
+      "restart": "{{app}} dejará de responder unos segundos mientras arranca de nuevo. No se borra nada. Después se vigila 7 días.",
+      "stop": "{{app}} se parará y no volverá a arrancar sola. No se borra nada. Después se vigila 7 días.",
+      "start": "{{app}} arrancará. No se borra nada. Después se vigila 7 días.",
+      "backup": "Se hará otra copia ahora, aunque ya haya una de esta noche. No se borra nada. Después se vigila 7 días.",
+      "free-space": "Se borrarán imágenes de Docker que ninguna app usa. Nunca copias ni datos, y se guarda la versión instalada y la anterior. Después se vigila 7 días."
+    },
+    "confirm": {
+      "restart": "Aprobar y reiniciar {{app}}",
+      "stop": "Aprobar y parar {{app}}",
+      "start": "Aprobar y arrancar {{app}}",
+      "backup": "Aprobar y repetir la copia",
+      "free-space": "Aprobar y liberar espacio"
+    },
+    "approve": "Aprobar",
+    "discard": "Descartar",
+    "more": "Ver más",
+    "less": "Ver menos",
+    "forProblem": "Para:",
+    "expires": {
+      "hours_one": "Caduca en {{count}} h",
+      "hours_other": "Caduca en {{count}} h",
+      "minutes_one": "Caduca en {{count}} min",
+      "minutes_other": "Caduca en {{count}} min"
+    },
+    "expired": "Caducó",
+    "expiredText": "Nadie la aprobó a tiempo. Claude puede proponerla otra vez.",
+    "estimate_one": "Liberaría hasta {{size}} GB ({{count}} imagen)",
+    "estimate_other": "Liberaría hasta {{size}} GB ({{count}} imágenes)",
+    "discardFailed": "No se pudo descartar. Prueba otra vez en un momento.",
+    "waiting": {
+      "title": "Esperando tu sí",
+      "none": "Nada espera tu sí",
+      "noneText": "Cuando Claude proponga un arreglo, lo verás aquí para aprobarlo."
+    },
+    "todo": {
+      "title": "Para reparar",
+      "none": "Nada para reparar",
+      "noneText": "Los problemas que dejes para reparar aparecen aquí.",
+      "todo": "Para reparar",
+      "doing": "En curso",
+      "sub": "{{where}} · desde {{since}}",
+      "note": "Claude: {{note}}"
+    },
+    "history": {
+      "title": "Historial",
+      "none": "Aún no hay reparaciones",
+      "noneText": "Cuando Claude arregle algo, lo verás aquí.",
+      "noMatch": "Nada coincide con la búsqueda",
+      "search": "Buscar",
+      "searchPh": "Problema o app",
+      "list": "Lista del historial",
+      "colWhat": "Qué falló",
+      "colDid": "Qué se hizo",
+      "colWhen": "Cuándo",
+      "colResult": "Resultado",
+      "noSummary": "Sin resumen",
+      "repaired": "Reparada",
+      "watching": "Vigilando",
+      "daysLeft_one": "Queda {{count}} día",
+      "daysLeft_other": "Quedan {{count}} días",
+      "back": "Volvió",
+      "failed": "Falló: {{reason}}",
+      "count_one": "{{count}} reparación",
+      "count_other": "{{count}} reparaciones",
+      "reason": {
+        "timeout": "tardó demasiado",
+        "not-manageable": "la app no se puede manejar",
+        "gatekeeper": "el servidor no respondió",
+        "backup-busy": "ya había una copia en marcha",
+        "free-space-unsafe": "no era seguro borrar",
+        "unknown": "no se pudo hacer"
+      }
+    },
+    "deep": "Revisión a fondo",
+    "command": {
+      "copy": "Copiar texto",
+      "copied": "Copiado",
+      "demo": "En la demo no se abre nada"
     }
   },
   "setup": {
@@ -1640,6 +1829,24 @@
           "4": "Pulsa «{{resolve}}»."
         },
         "example": "La app «blog» falló y volvió sola. Abres el problema, lees la explicación y lo marcas como resuelto."
+      },
+      "repairs": {
+        "what": "Aquí Claude te propone arreglos y tú decides. Ves cuántos problemas se han encontrado y cuántos se han reparado. Nada cambia en el servidor sin tu sí.",
+        "parts": {
+          "score": "«{{score}}»: cuántos problemas se encontraron, cuántos se repararon y cuánto se tardó de media.",
+          "waiting": "«{{waiting}}»: lo que Claude propone hacer y espera que apruebes. Cada propuesta caduca a las 24 horas.",
+          "approve": "«{{approve}}»: pide tu código de 6 cifras y hace el arreglo una sola vez. Después se vigila 7 días.",
+          "discard": "«{{discard}}»: cierra la propuesta sin hacer nada.",
+          "todo": "«{{todo}}»: los problemas que has dejado para que Claude los mire desde tu ordenador.",
+          "history": "«{{history}}»: lo que se arregló, lo que falló y lo que volvió a pasar."
+        },
+        "steps": {
+          "1": "Entra en «{{waiting}}» y lee qué propone Claude y por qué.",
+          "2": "Si te parece bien, pulsa «{{approve}}» y escribe el código de tu app de códigos.",
+          "3": "Si no, pulsa «{{discard}}» y no se hace nada.",
+          "4": "Mira «{{history}}» unos días después: si el problema volvió, aparece como «Volvió»."
+        },
+        "example": "Claude propone reiniciar «nube» porque lleva 3 horas con la memoria llena. Pulsas «Aprobar», escribes el código y la app arranca de nuevo."
       },
       "timeline": {
         "what": "Aquí ves qué ha pasado y cuándo, día por día: caídas, problemas, acciones y cortes de internet.",

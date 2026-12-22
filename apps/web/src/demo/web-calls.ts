@@ -10,6 +10,12 @@ const PROBLEM = DEMO_PROBLEM_IDS[0];
 export const WEB_CALLS: [method: string, path: string][] = [
   ['GET', '/api/session'],
   ['POST', '/api/visit'],
+  ['GET', '/api/repairs/scoreboard'],
+  ['GET', '/api/repairs?section=to-repair'],
+  ['GET', '/api/repairs?section=history'],
+  ['GET', '/api/repairs/proposals?status=waiting'],
+  ['POST', '/api/repairs/proposals/5a1e0c52-3d4b-4f60-9a71-b2c3d4e5f601/approve'],
+  ['POST', '/api/repairs/proposals/5a1e0c52-3d4b-4f60-9a71-b2c3d4e5f601/reject'],
   ['POST', '/api/auth/login'],
   ['POST', '/api/auth/logout'],
   ['GET', '/api/setup/state'],

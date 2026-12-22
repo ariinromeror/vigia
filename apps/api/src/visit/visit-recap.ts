@@ -1,7 +1,7 @@
 import type { Db } from '@vigia/db';
-import { problemScopeWhere, problems } from '@vigia/db';
+import { problemScopeWhere, problems, repairs } from '@vigia/db';
 import type { VisitRecap } from '@vigia/shared';
-import { and, count, gte, lt, or, sql } from 'drizzle-orm';
+import { and, count, eq, gte, lt, or, sql } from 'drizzle-orm';
 import type { VisitGap } from './record-visit.ts';
 
 interface CountRow extends Record<string, unknown> {
@@ -72,13 +72,29 @@ async function countBackups(
   return { backupsOk: by('ok'), backupsLocal: by('local_only'), backupsFailed: by('failed') };
 }
 
+/** Repairs that closed in the gap: the ones that got to `repaired` (unless a noise rule mutes the problem now) and the ones that failed because the problem came back. */
+async function countRepairs(db: Db, serverId: string, gap: VisitGap): Promise<Pick<VisitRecap, 'repaired' | 'cameBack'>> {
+  const closedInGap = and(gte(repairs.closedAt, gap.from), lt(repairs.closedAt, gap.to));
+  const [fixed] = await db
+    .select({ n: count() })
+    .from(repairs)
+    .innerJoin(problems, eq(problems.id, repairs.problemId))
+    .where(and(eq(repairs.serverId, serverId), eq(repairs.state, 'repaired'), closedInGap, problemScopeWhere('real')));
+  const [back] = await db
+    .select({ n: count() })
+    .from(repairs)
+    .where(and(eq(repairs.serverId, serverId), eq(repairs.state, 'failed'), eq(repairs.failReason, 'came-back'), closedInGap));
+  return { repaired: fixed?.n ?? 0, cameBack: back?.n ?? 0 };
+}
+
 /** What happened on the server while the person was away. Every range is `>= from` and `< to`. */
 export async function readRecap(db: Db, serverId: string, gap: VisitGap): Promise<VisitRecap> {
-  const [downs, outages, problemCount, backups] = await Promise.all([
+  const [downs, outages, problemCount, backups, repaired] = await Promise.all([
     countDowns(db, serverId, gap),
     countOutages(db, serverId, gap),
     countProblems(db, serverId, gap),
     countBackups(db, serverId, gap),
+    countRepairs(db, serverId, gap),
   ]);
   return {
     from: gap.from.toISOString(),
@@ -87,5 +103,6 @@ export async function readRecap(db: Db, serverId: string, gap: VisitGap): Promis
     outages,
     problems: problemCount,
     ...backups,
+    ...repaired,
   };
 }

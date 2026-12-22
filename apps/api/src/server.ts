@@ -55,6 +55,16 @@ import { registerLiveRoute } from './live/live-route.ts';
 import { registerTrafficLightRoute } from './status/traffic-light-route.ts';
 import { createTrafficLightService } from './status/traffic-light-service.ts';
 import { registerSetupRoutes } from './setup/setup-routes.ts';
+import { createSnapshotScheduler } from './repairs/report/log-snapshot.ts';
+import type { SnapshotScheduler } from './repairs/report/log-snapshot.ts';
+import { collectRoutes } from './repairs/route-list.ts';
+import { registerProblemRepairRoutes } from './repairs/problem-repair-routes.ts';
+import { registerProposalRoutes } from './repairs/proposals/proposal-routes.ts';
+import { createProposalDeps } from './repairs/proposals/proposal-wiring.ts';
+import { registerRepairerRoutes } from './repairs/register-repairer-routes.ts';
+import { registerRepairerKeyHook } from './repairs/key/key-hook.ts';
+import { registerRepairerKeyRoutes } from './repairs/key/key-routes.ts';
+import { privateNetworks } from './repairs/key/private-network.ts';
 import { registerWeb } from './web/serve-web.ts';
 
 export interface ServerOptions {
@@ -62,6 +72,10 @@ export interface ServerOptions {
   probe?: ConnectionProbe;
   /** Test hook: when the server booted and Vigía started. Default: measured once, now. */
   startupAnchors?: StartupAnchors;
+  /** Test hook: stands in for the log snapshot scheduler. */
+  snapshots?: SnapshotScheduler;
+  /** Test hook: where the log lines go, so a test can look for secrets in them. */
+  logStream?: { write: (line: string) => void };
 }
 
 export async function buildServer(
@@ -70,7 +84,9 @@ export async function buildServer(
   clock: () => number = Date.now,
   options: ServerOptions = {},
 ): Promise<FastifyInstance> {
-  const app = fastify({ logger: config.nodeEnv !== 'test', trustProxy: config.trustProxy });
+  const logger = options.logStream ? { level: 'info', stream: options.logStream } : config.nodeEnv !== 'test';
+  const app = fastify({ logger, trustProxy: config.trustProxy });
+  collectRoutes(app);
   await app.register(fastifyCookie);
   await app.register(fastifyRateLimit, {
     global: false,
@@ -96,6 +112,7 @@ export async function buildServer(
   registerSecurityHeaders(app);
   registerSessionHook(app, { db, cookieName: config.sessionCookieName, clock });
   registerCsrf(app, config);
+  registerRepairerKeyHook(app, { db, serverId, networks: privateNetworks(config.repairerExtraNetworks), clock });
   registerHealth(app, db);
   // One sign-in outcome for every way in, so they share the same alert window.
   const outcome = createLoginOutcome({ db, serverId, config, clock, log: app.log });
@@ -119,6 +136,11 @@ export async function buildServer(
   registerCloseSessionsRoute(app, { db, serverId, config, clock, lock, recheck });
   registerConnectionsRoutes(app, { db, serverId, config, clock, lock, probe: options.probe ?? httpProbe });
   registerHeartbeatUrlRoutes(app, { db, serverId, config, clock, lock });
+  registerRepairerKeyRoutes(app, { db, serverId, config, clock, lock });
+  const proposals = createProposalDeps({ db, serverId, config, clock, lock, gatekeeper, log: app.log });
+  registerProposalRoutes(app, proposals);
+  registerProblemRepairRoutes(app, { db, serverId, now: clock });
+  registerRepairerRoutes(app, { db, serverId, clock, proposals });
   const logRelay = createLogRelay({ stream: gatekeeper.streamLogs });
   // Open log streams to the gatekeeper end with the server.
   app.addHook('onClose', () => {
@@ -150,6 +172,9 @@ export async function buildServer(
       db,
       serverId,
       onChanged: hub.notify,
+      snapshots:
+        options.snapshots ??
+        createSnapshotScheduler({ db, serverId, readLogs: gatekeeper.readLogs, log: app.log, now: clock }),
       now: clock,
     });
     // Self-monitoring only makes sense when the gatekeeper is expected to report.

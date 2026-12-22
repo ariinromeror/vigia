@@ -7,7 +7,9 @@ export {
   GetHostStatusBody,
   ListAppsBody,
   OpName,
+  ReadLogsBody,
   StreamLogsBody,
+  SystemOpBody,
 } from './gatekeeper-ops.ts';
 export {
   APP_CARD_LABELS,
@@ -102,3 +104,4 @@ export type {
   UnlockBody,
 } from './setup/setup-schemas.ts';
 export { VISIT_GAP_MS, VisitRecap, VisitReply } from './visit.ts';
+export * from './repairs/index.ts';

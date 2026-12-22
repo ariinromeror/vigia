@@ -37,3 +37,17 @@ for (const theme of THEMES) {
       await page.screenshot({ path: `${SHOTS}/problem-detail-${theme}.png`, fullPage: true });
   });
 }
+
+for (const width of [375, 1280]) {
+  test(`Problem detail at ${String(width)} px shows the repair buttons in view`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await fakeHostApi(page);
+    await fakeProblemsApi(page);
+    await fakeAiApi(page);
+    await page.goto(`/problems/${ID}`);
+    await expect(page.getByRole('link', { name: 'Reparar con Claude' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copiar texto' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dejar para reparar' })).toBeVisible();
+    await noSidewaysScroll(page);
+  });
+}

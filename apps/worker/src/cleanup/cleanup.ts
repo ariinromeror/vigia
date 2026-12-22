@@ -6,8 +6,10 @@ import {
   hostMetricMinutes,
   internetOutages,
   problems,
+  repairs,
   timelineEvents,
 } from '@vigia/db';
+import { REPAIR_HISTORY_DAYS } from '@vigia/shared';
 import type { Db } from '@vigia/db';
 import { CheckError } from '../errors.ts';
 
@@ -32,6 +34,7 @@ export async function runCleanup({ db, now }: CleanupOptions): Promise<number> {
   const eventsCutoff = new Date(now().getTime() - ERROR_EVENTS_DAYS * DAY_MS);
   const problemsCutoff = new Date(now().getTime() - PROBLEMS_DAYS * DAY_MS);
   const timelineCutoff = new Date(now().getTime() - TIMELINE_DAYS * DAY_MS);
+  const repairsCutoff = new Date(now().getTime() - REPAIR_HISTORY_DAYS * DAY_MS);
   try {
     const host = await db
       .delete(hostMetricMinutes)
@@ -52,6 +55,8 @@ export async function runCleanup({ db, now }: CleanupOptions): Promise<number> {
     const events = await db.delete(errorEvents).where(lt(errorEvents.at, eventsCutoff)).returning();
     // Deleting a problem cascades to its events and its note.
     const oldProblems = await db.delete(problems).where(lt(problems.lastSeen, problemsCutoff)).returning();
+    // Deleting a repair cascades to its notes; an active one has no closed_at, so it stays.
+    const oldRepairs = await db.delete(repairs).where(lt(repairs.closedAt, repairsCutoff)).returning();
     const timeline = await db
       .delete(timelineEvents)
       .where(
@@ -61,7 +66,7 @@ export async function runCleanup({ db, now }: CleanupOptions): Promise<number> {
         ),
       )
       .returning();
-    return host.length + apps.length + outages.length + results.length + events.length + oldProblems.length + timeline.length;
+    return host.length + apps.length + outages.length + results.length + events.length + oldProblems.length + oldRepairs.length + timeline.length;
   } catch (cause) {
     throw new CheckError('check_store_failed', 'cleanup: could not delete old rows', { cause });
   }

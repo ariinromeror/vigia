@@ -76,3 +76,15 @@ test('adding a device with any 6 digits lists it, and removing it takes it away'
   await page.getByRole('alertdialog').getByRole('button', { name: text(language, 'settings.devices.remove'), exact: true }).click();
   await expect(section.getByRole('listitem')).toHaveCount(1);
 });
+
+test('approving a repair in the demo shows the dialog and answers as if it worked', async ({ page }, info) => {
+  test.skip(!['mobile-es', 'desktop-en'].includes(info.project.name), 'one phone and one desktop run is enough');
+  const language = languageOf(info);
+  await page.goto('/repairs');
+  await page.getByRole('button', { name: text(language, 'repairs.approve'), exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel(text(language, 'actions.codeLabel')).fill('123456');
+  await dialog.getByRole('button', { name: text(language, 'repairs.confirm.restart', { app: 'sample-app' }) }).click();
+  await expect(dialog).toHaveCount(0);
+});

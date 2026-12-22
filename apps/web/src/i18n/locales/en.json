@@ -20,6 +20,7 @@
       "server": "Server",
       "apps": "Apps",
       "problems": "Problems",
+      "repairs": "Repairer",
       "timeline": "Timeline",
       "alerts": "Alerts and rules",
       "backups": "Backups",
@@ -79,7 +80,11 @@
       "backupsLocal_one": "{{count}} backup only on the server",
       "backupsLocal_other": "{{count}} backups only on the server",
       "backupsFailed_one": "{{count}} failed backup",
-      "backupsFailed_other": "{{count}} failed backups"
+      "backupsFailed_other": "{{count}} failed backups",
+      "repaired_one": "{{count}} repaired",
+      "repaired_other": "{{count}} repaired",
+      "cameBack_one": "{{count}} came back",
+      "cameBack_other": "{{count}} came back"
     }
   },
   "server": {
@@ -388,7 +393,13 @@
       "NOISE_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
       "SECURITY_CODE_INVALID": "The code is not right. Check the new one in your authenticator app.",
       "SECURITY_CODE_USED": "That code was already used. Wait for the next one.",
-      "SECURITY_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes."
+      "SECURITY_CODE_LOCKED": "Too many wrong codes. Try again in 15 minutes.",
+      "REPAIR_PROPOSAL_TAKEN": "It is already being done. Check the list in a moment.",
+      "REPAIR_PROPOSAL_EXPIRED": "The proposal expired. Claude can suggest it again.",
+      "REPAIR_PROPOSAL_STALE": "The app changed since Claude suggested it, so nothing was done. Claude can suggest it again.",
+      "REPAIR_FAILED": "The server could not do it and nothing was deleted. Check the app’s state and try again.",
+      "REPAIR_GATEKEEPER_UNAVAILABLE": "The server is not answering right now and nothing was changed. Try again in a moment.",
+      "REPAIR_NOTHING_TO_FREE": "There are no old images to delete."
     }
   },
   "appDetail": {
@@ -829,6 +840,17 @@
       "test": "Comes from a test app: it does not count or alert.",
       "startup": "Only seen at startup: if it happens again later, it will count.",
       "mutedLink": "See the rules in Settings"
+    },
+    "repair": {
+      "bar": "Repair this problem",
+      "fix": "Repair with Claude",
+      "leave": "Leave for repair",
+      "hint": "Claude reads the report and suggests the fix. Nothing changes without your yes.",
+      "touchHint": "Claude does not open from a phone. Leave it on the list and repair it from your computer.",
+      "queued": "In Repairer: {{state}}",
+      "queuedLink": "Open Repairer",
+      "noRepo": "This app has no repository: Claude can analyse it, but not change its code.",
+      "leaveFailed": "Could not leave it for repair. Try again in a moment."
     }
   },
   "settings": {
@@ -988,6 +1010,31 @@
       "approveText": "What these rules match will stop counting and alerting. Disk, memory, temperature, login and backup failures are never muted.",
       "failed": "It could not be done. Try again in a moment.",
       "retry": "Retry"
+    },
+    "repairerKey": {
+      "title": "Repairer key",
+      "intro": "The key lets Claude, on your computer, read the reports and suggest fixes. It cannot approve anything: you always approve, with your code. Only one is active.",
+      "none": "No key yet",
+      "noneText": "Create it and copy it to your computer’s clipboard. It is shown only once.",
+      "create": "Create key",
+      "activeName": "Active key",
+      "detailUsed": "created {{created}} · used {{ago}}",
+      "detailUnused": "created {{created}} · not used yet",
+      "revoke": "Revoke",
+      "loadFailed": "Could not read the key. Try again in a moment.",
+      "createTitle": "Create the key",
+      "createText": "If there is already a key, it stops working right now. Type the 6-digit code from your app.",
+      "madeTitle": "Your new key",
+      "madeText": "Copy it now and paste it into the program on your computer.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "madeWarn": "It will not be shown again.",
+      "done": "I have copied it",
+      "revokeTitle": "Revoke the key {{prefix}}?",
+      "revokeText": "Claude can no longer read reports, at once. You can create another whenever you want.",
+      "revokeConfirm": "Revoke key",
+      "keep": "Keep key",
+      "revokeFailed": "Could not revoke the key. Try again."
     }
   },
   "alerts": {
@@ -1113,6 +1160,14 @@
       "restore-due": {
         "title": "Restore test due",
         "text": "Reminds you to test that a backup can be restored."
+      },
+      "repair-back": {
+        "title": "The failure came back",
+        "text": "Warns you if a repaired problem fails again during the 7 days of watching."
+      },
+      "repair-proposed": {
+        "title": "Repair proposed",
+        "text": "Warns you when Claude proposes a repair and waits for your yes."
       }
     },
     "field": {
@@ -1166,7 +1221,8 @@
       "access": "Sign-ins",
       "action": "Actions",
       "settings": "Settings changes",
-      "problem": "Problems"
+      "problem": "Problems",
+      "repair": "Repairs"
     },
     "range": {
       "today": "Today",
@@ -1242,7 +1298,11 @@
         "all": "In the whole log"
       },
       "clear": "Clear the filters",
-      "week": "See the last 7 days"
+      "week": "See the last 7 days",
+      "repair": {
+        "title": "{{when}} there has been no repair activity",
+        "text": "Proposals, approvals and uses of the Repairer key show up here as soon as they happen."
+      }
     },
     "someApp": "an app",
     "someRule": "a rule",
@@ -1330,7 +1390,29 @@
       },
       "sessions": {
         "closed": "Closed the other sessions ({{number}})"
+      },
+      "repair": {
+        "state": "The repair went from {{from}} to {{to}}",
+        "proposed": "Claude proposed a repair of {{app}}",
+        "approved": "Approved the repair of {{app}}, with a code",
+        "rejected": "Rejected the repair of {{app}}",
+        "done": "The repair of {{app}} was done",
+        "failed": "The repair of {{app}} failed"
+      },
+      "repairer": {
+        "key-created": "Created the Repairer key",
+        "key-revoked": "Revoked the Repairer key",
+        "used": "Claude used the Repairer key",
+        "denied": "A use of the Repairer key was refused"
       }
+    },
+    "repairState": {
+      "to-repair": "to repair",
+      "in-progress": "in progress",
+      "waiting": "waiting for your yes",
+      "watching": "watching",
+      "repaired": "repaired",
+      "failed": "failed"
     }
   },
   "backups": {
@@ -1435,6 +1517,113 @@
       "title": "Backups could not be loaded",
       "text": "Vigía could not read the backup status. Try again in a moment.",
       "retry": "Try again"
+    }
+  },
+  "repairs": {
+    "heading": "Repairer",
+    "subtitle": "What Claude suggests fixing and what it already fixed. Nothing changes without your yes.",
+    "loading": "Loading the Repairer…",
+    "error": {
+      "title": "Could not load the Repairer",
+      "text": "The panel could not read the repairs. Nothing was changed on the server.",
+      "retry": "Try again"
+    },
+    "score": {
+      "title": "Last 30 days",
+      "found": "Found",
+      "fixed": "Repaired",
+      "avg": "Average time",
+      "noneYet": "No repairs yet",
+      "h": "h",
+      "min": "min"
+    },
+    "kind": {
+      "restart": "Restart {{app}}",
+      "stop": "Stop {{app}}",
+      "start": "Start {{app}}",
+      "backup": "Repeat the backup",
+      "free-space": "Free up space"
+    },
+    "dialog": {
+      "title": "Approve “{{what}}”",
+      "restart": "{{app}} will stop answering for a few seconds while it starts again. Nothing is deleted. It is watched for 7 days after.",
+      "stop": "{{app}} will stop and will not start again by itself. Nothing is deleted. It is watched for 7 days after.",
+      "start": "{{app}} will start. Nothing is deleted. It is watched for 7 days after.",
+      "backup": "Another backup is made now, even if tonight’s is done. Nothing is deleted. It is watched for 7 days after.",
+      "free-space": "Docker images no app uses will be deleted. Never backups or data, and the installed version and the previous one are kept. It is watched for 7 days after."
+    },
+    "confirm": {
+      "restart": "Approve and restart {{app}}",
+      "stop": "Approve and stop {{app}}",
+      "start": "Approve and start {{app}}",
+      "backup": "Approve and repeat the backup",
+      "free-space": "Approve and free up space"
+    },
+    "approve": "Approve",
+    "discard": "Dismiss",
+    "more": "Show more",
+    "less": "Show less",
+    "forProblem": "For:",
+    "expires": {
+      "hours_one": "Expires in {{count}} h",
+      "hours_other": "Expires in {{count}} h",
+      "minutes_one": "Expires in {{count}} min",
+      "minutes_other": "Expires in {{count}} min"
+    },
+    "expired": "Expired",
+    "expiredText": "Nobody approved it in time. Claude can suggest it again.",
+    "estimate_one": "Would free up to {{size}} GB ({{count}} image)",
+    "estimate_other": "Would free up to {{size}} GB ({{count}} images)",
+    "discardFailed": "Could not dismiss it. Try again in a moment.",
+    "waiting": {
+      "title": "Waiting for your yes",
+      "none": "Nothing is waiting for your yes",
+      "noneText": "When Claude suggests a fix, you will see it here to approve it."
+    },
+    "todo": {
+      "title": "To repair",
+      "none": "Nothing to repair",
+      "noneText": "Problems you leave for repair show up here.",
+      "todo": "To repair",
+      "doing": "In progress",
+      "sub": "{{where}} · since {{since}}",
+      "note": "Claude: {{note}}"
+    },
+    "history": {
+      "title": "History",
+      "none": "No repairs yet",
+      "noneText": "When Claude fixes something, you will see it here.",
+      "noMatch": "Nothing matches the search",
+      "search": "Search",
+      "searchPh": "Problem or app",
+      "list": "History list",
+      "colWhat": "What failed",
+      "colDid": "What was done",
+      "colWhen": "When",
+      "colResult": "Result",
+      "noSummary": "No summary",
+      "repaired": "Repaired",
+      "watching": "Watching",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "back": "Came back",
+      "failed": "Failed: {{reason}}",
+      "count_one": "{{count}} repair",
+      "count_other": "{{count}} repairs",
+      "reason": {
+        "timeout": "it took too long",
+        "not-manageable": "the app cannot be managed",
+        "gatekeeper": "the server did not answer",
+        "backup-busy": "a backup was already running",
+        "free-space-unsafe": "it was not safe to delete",
+        "unknown": "it could not be done"
+      }
+    },
+    "deep": "Deep review",
+    "command": {
+      "copy": "Copy text",
+      "copied": "Copied",
+      "demo": "Nothing opens in the demo"
     }
   },
   "setup": {
@@ -1640,6 +1829,24 @@
           "4": "Tap “{{resolve}}”."
         },
         "example": "The “blog” app failed and came back by itself. You open the problem, read the explanation and mark it as solved."
+      },
+      "repairs": {
+        "what": "Here Claude suggests fixes and you decide. You see how many problems were found and how many were repaired. Nothing changes on the server without your yes.",
+        "parts": {
+          "score": "“{{score}}”: how many problems were found, how many were repaired and how long it took on average.",
+          "waiting": "“{{waiting}}”: what Claude suggests doing and waits for you to approve. Each suggestion expires after 24 hours.",
+          "approve": "“{{approve}}”: asks for your 6-digit code and does the fix once. It is watched for 7 days after.",
+          "discard": "“{{discard}}”: closes the suggestion and does nothing.",
+          "todo": "“{{todo}}”: the problems you left for Claude to look at from your computer.",
+          "history": "“{{history}}”: what was fixed, what failed and what happened again."
+        },
+        "steps": {
+          "1": "Open “{{waiting}}” and read what Claude suggests and why.",
+          "2": "If it looks right, press “{{approve}}” and type the code from your codes app.",
+          "3": "If not, press “{{discard}}” and nothing is done.",
+          "4": "Look at “{{history}}” a few days later: if the problem came back, it shows as “Came back”."
+        },
+        "example": "Claude suggests restarting “cloud” because its memory has been full for 3 hours. You press “Approve”, type the code and the app starts again."
       },
       "timeline": {
         "what": "Here you see what happened and when, day by day: outages, problems, actions and internet cuts.",

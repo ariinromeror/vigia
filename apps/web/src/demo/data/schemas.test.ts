@@ -18,6 +18,9 @@ import {
   ProblemOccurrence,
   ProblemSummary,
   PasskeyView,
+  ProposalView,
+  RepairView,
+  Scoreboard,
   TimelineEvent,
   TrafficLight,
   VisitRecap,
@@ -70,6 +73,16 @@ describe('every builder output parses with its shared schema', () => {
     for (const event of out.timeline) expect(parses(TimelineEvent, event)).toBe(true);
     for (const entry of out.audit) expect(auditEntryIsValid(entry)).toBe(true);
     for (const overview of out.backups) expect(parses(BackupsOverviewSchema, overview)).toBe(true);
+  });
+
+  it('the repairs pass their schemas, and the demo recap counts the one repaired in the gap', () => {
+    expect(parses(Scoreboard, out.repairs.scoreboard)).toBe(true);
+    for (const item of out.repairs.proposals) expect(parses(ProposalView, item)).toBe(true);
+    for (const item of [...out.repairs.todo, ...out.repairs.history]) expect(parses(RepairView, item)).toBe(true);
+    const from = Date.parse(out.visit.from);
+    const to = Date.parse(out.visit.to);
+    const inGap = out.repairs.history.filter((r) => r.state === 'repaired' && Date.parse(r.closedAt ?? '') >= from && Date.parse(r.closedAt ?? '') < to);
+    expect(out.visit.repaired).toBe(inGap.length);
   });
 
   it('the away recap passes its schema and adds up with the timeline', () => {

@@ -66,7 +66,7 @@ describe('gatekeeper http server streams', () => {
     });
     const sampler = { sample: () => Promise.resolve({} as never) };
     const usage = { tracker: createUsageTracker(180_000), now: Date.now };
-    h = await startHarness({ handlers: buildHandlers(sampler, fake.socket, usage) });
+    h = await startHarness({ handlers: buildHandlers(sampler, fake.socket, usage, { backupNowSocket: '/none', imagesInUseSocket: '/none' }) });
     const res = await open(true);
     const first = await new Promise<string>((resolve) => res.once('data', (c: Buffer) => {
         resolve(c.toString('utf8'));

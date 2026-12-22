@@ -24,6 +24,7 @@ export async function fakeProblemsApi(page: Page): Promise<void> {
     }
     const id = parts[3] ?? '';
     if (parts[4] === 'note') return route.fulfill(json(demoProblemNote(id, now)));
+    if (parts[4] === 'repair') return route.fulfill(json({ repair: null, repo: 'someone/my-shop' }));
     if (parts[4] === 'events') return route.fulfill(json(demoProblemEvents(id, now)));
     return route.fulfill(json(demoProblemDetail(id, now)));
   });

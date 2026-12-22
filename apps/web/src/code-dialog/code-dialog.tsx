@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type SubmitEven
 import { useTranslation } from 'react-i18next';
 import { ApiRequestError } from '../api/api-fetch.ts';
 import { Icon } from '../icons/icon.tsx';
+import { trapTab } from './trap-tab.ts';
 
 const CODE_LENGTH = 6;
 
@@ -39,7 +40,8 @@ export function CodeDialog({
     };
   }, []);
 
-  function handleKeyDown(event: KeyboardEvent) {
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    trapTab(event);
     if (event.key !== 'Escape') return;
     event.stopPropagation();
     onClose();

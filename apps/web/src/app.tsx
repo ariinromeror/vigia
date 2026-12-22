@@ -15,6 +15,7 @@ import { LiveProvider } from './live/live-provider.tsx';
 import { LoginPage } from './login/login-page.tsx';
 import { ProblemDetailPage } from './problem-detail/problem-detail-page.tsx';
 import { ProblemsPage } from './problems/problems-page.tsx';
+import { RepairsPage } from './repairs/repairs-page.tsx';
 import { RequireSession } from './session/require-session.tsx';
 import { ServerPage } from './server/server-page.tsx';
 import { RequireSetupDone } from './setup/require-setup-done.tsx';
@@ -44,6 +45,7 @@ export function App() {
                 <Route path="apps/:name" element={<AppDetailPage />} />
                 <Route path="problems" element={<ProblemsPage />} />
                 <Route path="problems/:id" element={<ProblemDetailPage />} />
+                <Route path="repairs" element={<RepairsPage />} />
                 <Route path="timeline" element={<TimelinePage />} />
                 <Route path="alerts" element={<AlertsPage />} />
                 <Route path="backups" element={<BackupsPage />} />

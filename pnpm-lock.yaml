@@ -231,6 +231,12 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  tools/reparar:
+    dependencies:
+      '@vigia/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+
   tools/traffic-sim: {}
 
 packages:

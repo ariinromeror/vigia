@@ -179,3 +179,23 @@ Design: ADR 0013.
 | Threat | What stops it | Where to check | What is left |
 | --- | --- | --- | --- |
 | A check is pointed at an internal address to look around (SSRF) | Creating one needs a session and leaves an audit line. Only `GET`, only http or https, at most 3 redirects. The page is never read: only status, time and error are kept. The home network is blocked by the firewall. | `apps/api/src/checks/checks-routes.ts`; `apps/worker/src/checks/run-check.ts`; `infra/blindaje/10-firewall.sh` | **The address is not validated and no code is asked.** A stolen session can learn which internal services answer, and send a `GET` to them. Noted in `docs/IDEAS.md`. |
+
+## Repairer key
+
+Design: ADR 0021. The key lets Claude, on the owner's computer, read reports and leave proposals. It cannot approve.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| A1 A program on the owner's computer reads the key | The file is `600`, outside the repos. The key only reads reports and leaves notes and proposals: it does not approve, restart or change settings. Revoking in Settings kills it at once. | `apps/api/src/repairs/key/key-store.test.ts` (`revoked key stops at once`); route sweep in step 6 | Until revoked, that program can read reports. |
+| A2 The key ends up in the repo, the chat or a log | It arrives through the clipboard and the program never prints it. The API does not log the `Authorization` header. The audit keeps only the prefix. `gitleaks` has a rule for `vgr_`. | `key-routes.test.ts`; `.gitleaks.toml` | A key pasted by hand into a place nobody scans. |
+| A3 Use from outside the private network | Caddy listens only on Tailscale and the API checks the client address (step 6). | step 6 tests | Nothing known. |
+| A4 Use from another container | Without Caddy the address is the container's, which is not in the private range, and containers cannot fake it (no `NET_RAW`). | step 6 tests | Nothing known. |
+| A5 Guessing the key | 256 random bits. 20 failures in 10 minutes block the address for 15 minutes (step 6). | `key-format.test.ts`; step 6 tests | Nothing known. |
+| A6 The key works where it should not, or the session works at the repairer door | The key is read only under `/api/repairer/`, and there the cookie is not read. A test walks all routes both ways. | step 6 sweep | Grows with every new route. |
+| A7 A trap line in a log (Claude obeys it) | Data goes between marks with a random number that the text cannot close. The skill forbids obeying data. The real defence: the key cannot approve, the list is closed, the server only changes with the owner's code. | steps 4, 11, 12 | The terminal opens in automatic mode; the skill never runs commands that come from a report, and nothing is applied without the owner's yes. |
+| A8 Approving twice, or something old | The proposal is taken with one statement; it expires after 24 hours; if the app changed, a new one is asked for. | step 7 tests | Nothing known. |
+| A9 Going outside the list | Closed enumeration in Zod and in the database. Panel containers never. The gatekeeper checks `vigia.manageable`. Freeing space never forces and deletes nothing if it does not know what to protect. | steps 7 and 8 tests | Nothing known. |
+| A10 System sockets as a way to root | They read nothing they are sent, do one fixed thing, and only the `docker` group opens them (it can already do everything in Docker). One connection at a time with a time limit. | step 8 tests | Nothing known. |
+| A11 Filling the database with notes or proposals | Size limits, 60 requests a minute, one waiting proposal per repair, 50 notes per repair. | steps 6 and 7 tests | Nothing known. |
+| A12 Secrets inside the report | All outside text goes through `redactSecrets`; a test uses known secrets. | step 4 tests | A secret with a shape nobody listed. |
+| A13 CSRF on the repairer door | The key travels in a header the browser does not add by itself. There are no CORS headers, so another site cannot read the answer. | step 6 tests | Nothing known. |

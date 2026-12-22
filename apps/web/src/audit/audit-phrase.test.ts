@@ -102,4 +102,18 @@ describe('auditPhrase', () => {
     expect(auditPhrase(wrong, en)).toBe('The 6-digit code was wrong when changing security');
     expect(auditPhrase(used, en)).toBe('The code had already been used when changing security');
   });
+
+  it('the repair events name the state change and the app', () => {
+    const es = i18n.getFixedT('es');
+    const en = i18n.getFixedT('en');
+    const move = auditEntry({ event: 'repair.state', detail: { from: 'watching', to: 'repaired' } });
+    expect(auditPhrase(move, es)).toBe('La reparación pasó de vigilando a reparada');
+    expect(auditPhrase(move, en)).toBe('The repair went from watching to repaired');
+    const done = auditEntry({ event: 'repair.done', detail: { app: 'web' } });
+    expect(auditPhrase(done, es)).toBe('Se hizo la reparación de web');
+    expect(auditPhrase(done, en)).toBe('The repair of web was done');
+    const key = auditEntry({ event: 'repairer.key-revoked' });
+    expect(auditPhrase(key, es)).toBe('Anuló la llave del Reparador');
+    expect(auditPhrase(key, en)).toBe('Revoked the Repairer key');
+  });
 });

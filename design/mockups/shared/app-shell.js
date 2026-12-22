@@ -4,14 +4,14 @@
 // Mockup include: puts this markup where its <script> tag sits (works from file://).
 (function () {
   var TEXTS = {
-    es: { home: 'Inicio', server: 'Servidor', apps: 'Apps', problems: 'Problemas', timeline: 'Línea de tiempo',
+    es: { home: 'Inicio', server: 'Servidor', apps: 'Apps', problems: 'Problemas', repairs: 'Reparador', timeline: 'Línea de tiempo',
       alerts: 'Alertas y reglas', backups: 'Copias', audit: 'Auditoría', settings: 'Ajustes', info: 'Info',
-      open: '1 abierto', menu: 'Menú principal', openMenu: 'Abrir menú', closeMenu: 'Cerrar menú',
+      open: '1 abierto', waiting: '1 pendiente', menu: 'Menú principal', openMenu: 'Abrir menú', closeMenu: 'Cerrar menú',
       help: 'Ayuda de esta pantalla', language: 'Idioma', theme: 'Tema', light: 'Claro', dark: 'Oscuro',
       logout: 'Salir', status: 'Atención' },
-    en: { home: 'Home', server: 'Server', apps: 'Apps', problems: 'Problems', timeline: 'Timeline',
+    en: { home: 'Home', server: 'Server', apps: 'Apps', problems: 'Problems', repairs: 'Repairer', timeline: 'Timeline',
       alerts: 'Alerts and rules', backups: 'Backups', audit: 'Audit', settings: 'Settings', info: 'Info',
-      open: '1 open', menu: 'Main menu', openMenu: 'Open menu', closeMenu: 'Close menu',
+      open: '1 open', waiting: '1 pending', menu: 'Main menu', openMenu: 'Open menu', closeMenu: 'Close menu',
       help: 'Help for this screen', language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark',
       logout: 'Sign out', status: 'Attention' }
   };
@@ -21,6 +21,7 @@
     ['server', 'server.html', 'i-server', ''],
     ['apps', 'apps.html', 'i-box', ''],
     ['problems', 'problems.html', 'i-warn', '<span class="nav-count">' + t.open + '</span>'],
+    ['repairs', 'repairs.html', 'i-wrench', '<span class="nav-count">' + t.waiting + '</span>'],
     ['timeline', 'timeline.html', 'i-clock', ''],
     ['alerts', 'alerts.html', 'i-bell', ''],
     ['backups', 'backups.html', 'i-archive', ''],

@@ -13,6 +13,8 @@ export interface GatekeeperConfig {
   factsFile: string;
   dockerSocket: string;
   journalSocket: string;
+  backupNowSocket: string;
+  imagesInUseSocket: string;
 }
 
 type Env = Record<string, string | undefined>;
@@ -64,5 +66,7 @@ export function loadConfig(env: Env): GatekeeperConfig {
     factsFile: optional(env, 'HOST_FACTS_FILE', '/host/vigia-run/host-facts.json'),
     dockerSocket: optional(env, 'DOCKER_SOCKET', '/var/run/docker.sock'),
     journalSocket: optional(env, 'JOURNAL_SOCKET', '/host/vigia-run/journal.sock'),
+    backupNowSocket: optional(env, 'BACKUP_NOW_SOCKET', '/host/vigia-run/backup-now.sock'),
+    imagesInUseSocket: optional(env, 'IMAGES_IN_USE_SOCKET', '/host/vigia-run/images-in-use.sock'),
   };
 }

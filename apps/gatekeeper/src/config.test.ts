@@ -32,13 +32,15 @@ describe('loadConfig', () => {
       factsFile: '/host/vigia-run/host-facts.json',
       dockerSocket: '/var/run/docker.sock',
       journalSocket: '/host/vigia-run/journal.sock',
+      backupNowSocket: '/host/vigia-run/backup-now.sock',
+      imagesInUseSocket: '/host/vigia-run/images-in-use.sock',
     });
     expect(cfg.secret.equals(Buffer.alloc(32, 9))).toBe(true);
   });
 
   it('reads overrides', () => {
-    const cfg = loadConfig({ ...valid, GATEKEEPER_PORT: '4100', HOST_PROC: '/proc', DOCKER_SOCKET: '/x.sock', JOURNAL_SOCKET: '/j.sock' });
-    expect(cfg).toMatchObject({ port: 4100, hostProc: '/proc', dockerSocket: '/x.sock', journalSocket: '/j.sock' });
+    const cfg = loadConfig({ ...valid, GATEKEEPER_PORT: '4100', HOST_PROC: '/proc', DOCKER_SOCKET: '/x.sock', JOURNAL_SOCKET: '/j.sock', BACKUP_NOW_SOCKET: '/b.sock', IMAGES_IN_USE_SOCKET: '/i.sock' });
+    expect(cfg).toMatchObject({ port: 4100, hostProc: '/proc', dockerSocket: '/x.sock', journalSocket: '/j.sock', backupNowSocket: '/b.sock', imagesInUseSocket: '/i.sock' });
   });
 
   it.each(['VIGIA_GATEKEEPER_SECRET', 'VIGIA_API_IP', 'VIGIA_API_URL'])('%s is required', (name) => {

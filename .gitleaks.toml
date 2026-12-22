@@ -1,0 +1,14 @@
+# Default gitleaks rules plus the repairer key of Vigía.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "vigia-repairer-key"
+description = "Vigía repairer key (vgr_ + 43 base64url characters)"
+regex = '''vgr_[A-Za-z0-9_-]{43}'''
+keywords = ["vgr_"]
+
+# The invented keys of the demo and of the mockups are not real.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''vgr_(demo|AbCd)''']

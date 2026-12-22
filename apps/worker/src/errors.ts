@@ -11,9 +11,9 @@ export class CheckError extends Error {
   }
 }
 
-export type ScheduledJobErrorCode = 'EXPIRY_CHECK_FAILED' | 'TRENDS_FAILED' | 'BACKUP_WATCH_FAILED';
+export type ScheduledJobErrorCode = 'EXPIRY_CHECK_FAILED' | 'TRENDS_FAILED' | 'BACKUP_WATCH_FAILED' | 'REPAIR_WATCH_FAILED' | 'PROPOSAL_EXPIRY_FAILED';
 
-/** A scheduled job (expiry, trends or backup watch) failed; code says which one. Logged by the job, never thrown out of it. */
+/** A scheduled job (expiry, trends, backup watch or repair watch) failed; code says which one. Logged by the job, never thrown out of it. */
 export class ScheduledJobError extends Error {
   override name = 'ScheduledJobError';
   readonly code: ScheduledJobErrorCode;

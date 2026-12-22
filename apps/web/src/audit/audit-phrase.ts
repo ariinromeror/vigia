@@ -135,6 +135,22 @@ export function auditPhrase(entry: AuditEntry, t: TFunction): string {
       return t(`audit.phrase.${entry.event}`, { label: text(detail.label) });
     case 'sessions.closed':
       return t('audit.phrase.sessions.closed', { number: Number(detail.count ?? 0) });
+    case 'repair.state':
+      return t('audit.phrase.repair.state', {
+        from: t(`audit.repairState.${text(detail.from)}`, { defaultValue: text(detail.from) }),
+        to: t(`audit.repairState.${text(detail.to)}`, { defaultValue: text(detail.to) }),
+      });
+    case 'repair.proposed':
+    case 'repair.approved':
+    case 'repair.rejected':
+    case 'repair.done':
+    case 'repair.failed':
+      return t(`audit.phrase.${entry.event}`, { app: text(detail.app) || t('audit.someApp') });
+    case 'repairer.key-created':
+    case 'repairer.key-revoked':
+    case 'repairer.used':
+    case 'repairer.denied':
+      return t(`audit.phrase.${entry.event}`);
     case 'problem.status':
       return t('audit.phrase.problem', {
         title: text(detail.title),

@@ -11,10 +11,10 @@ it('a new app with a card shows up with no code change', async () => {
   expect(link).toHaveTextContent('Guarda las fotos');
 });
 
-it('lists the nine screens, never Info itself', () => {
+it('lists the ten screens, never Info itself', () => {
   renderInfo('/info', [app('nube')]);
   const screens = within(index()).getByRole('list', { name: 'Pantallas' });
-  expect(within(screens).getAllByRole('link')).toHaveLength(9);
+  expect(within(screens).getAllByRole('link')).toHaveLength(10);
   expect(within(screens).queryByRole('link', { name: 'Info' })).not.toBeInTheDocument();
 });
 

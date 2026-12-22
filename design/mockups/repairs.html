@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light" data-state="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía · Reparador (boceto)</title>
+<script src="shared/mockup.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="styles/all.css">
+</head>
+<body data-nav="repairs">
+<script src="shared/icons.js"></script>
+<div class="app">
+  <script src="shared/app-shell.js"></script>
+  <main class="page" id="main">
+    <div class="page-head">
+      <div class="page-head-text">
+        <h1 data-t="title"></h1>
+        <p data-t="subtitle"></p>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span data-t="deep"></span></button>
+      </div>
+    </div>
+
+    <div class="repairs-body" id="repairs-body"></div>
+  </main>
+</div>
+
+<!-- Approve: asks for the 6-digit code, like the app actions. -->
+<div class="dialog-scrim" data-view="approving" aria-hidden="true"></div>
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-text" data-view="approving">
+  <h2 id="dlg-title" data-t="dlgTitle"></h2>
+  <p id="dlg-text" data-t="dlgText"></p>
+  <div class="field">
+    <label class="field-label" for="dlg-code" data-t="code"></label>
+    <input class="input input--code" id="dlg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <p class="field-hint" data-t="codeHint"></p>
+  </div>
+  <div class="dialog-actions">
+    <a class="btn btn-secondary" href="?" data-t="cancel"></a>
+    <button type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-t="dlgConfirm"></span></button>
+  </div>
+</div>
+
+<script src="repairs/repairs-texts.js"></script>
+<script src="repairs/repairs-data.js"></script>
+<script src="repairs/repairs-page.js"></script>
+</body>
+</html>

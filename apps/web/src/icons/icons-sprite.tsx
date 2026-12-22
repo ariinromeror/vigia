@@ -116,6 +116,10 @@ export function IconsSprite() {
         <symbol id="i-wrench" viewBox="0 0 24 24">
           <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z" />
         </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="14" height="14" rx="2" />
+          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+        </symbol>
         <symbol id="i-key" viewBox="0 0 24 24">
           <circle cx="7.5" cy="15.5" r="5.5" />
           <path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" />

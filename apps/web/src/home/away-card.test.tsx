@@ -15,6 +15,8 @@ const RECAP: VisitRecap = {
   backupsOk: 0,
   backupsLocal: 0,
   backupsFailed: 0,
+  repaired: 0,
+  cameBack: 0,
 };
 
 function renderCard(recap: VisitRecap | null) {
@@ -51,6 +53,24 @@ describe('AwayCard', () => {
     renderCard({ ...RECAP, backupsLocal: 2 });
     expect(screen.queryByText('Todo tranquilo')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '2 copias solo en el servidor' })).toBeInTheDocument();
+  });
+
+  it('a repaired problem goes with a calm night, like a backup done', () => {
+    renderCard({ ...RECAP, repaired: 1 });
+    expect(screen.getByText('Todo tranquilo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '1 reparada' })).toHaveAttribute('href', '/repairs');
+  });
+
+  it('a repair that came back is never a calm night', () => {
+    renderCard({ ...RECAP, repaired: 2, cameBack: 1 });
+    expect(screen.queryByText('Todo tranquilo')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '2 reparadas · 1 volvió' })).toBeInTheDocument();
+  });
+
+  it('the repair words read well in English too', async () => {
+    await i18n.changeLanguage('en');
+    renderCard({ ...RECAP, repaired: 1, cameBack: 2 });
+    expect(screen.getByRole('link', { name: '1 repaired · 2 came back' })).toBeInTheDocument();
   });
 
   it('zeros are left out and the parts are joined with a dot', () => {

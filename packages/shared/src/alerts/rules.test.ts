@@ -6,7 +6,8 @@ describe('alert rules', () => {
     for (const id of ALERT_RULE_IDS) {
       const rule = RULES[id];
       expect(rule.params.safeParse(rule.defaults).success, id).toBe(true);
-      expect(rule.defaults.silenceMin, id).toBeTypeOf('number');
+      // A rule with no parameters at all (the repair notices) has no silence either.
+      if (Object.keys(rule.defaults).length > 0) expect(rule.defaults.silenceMin, id).toBeTypeOf('number');
     }
   });
 
@@ -49,6 +50,13 @@ describe('alert rules', () => {
     expect(RULES['memory-high'].level).toBe('warning');
     expect(RULES['action-done'].defaultEnabled).toBe(true);
     expect(RULES['disk-high'].defaults).toEqual({ limitPct: 85, silenceMin: 360 });
+  });
+
+  it('the repair notices are enabled apps rules without parameters', () => {
+    expect(RULES['repair-back']).toMatchObject({ section: 'apps', level: 'warning', defaultEnabled: true, defaults: {} });
+    expect(RULES['repair-proposed']).toMatchObject({ section: 'apps', level: 'info', defaultEnabled: true, defaults: {} });
+    expect(RULES['repair-back'].params.safeParse({}).success).toBe(true);
+    expect(RULES['repair-back'].params.safeParse({ silenceMin: 5 }).success).toBe(false);
   });
 
   it('backup rules follow the plan', () => {

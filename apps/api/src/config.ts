@@ -18,6 +18,8 @@ export interface Config {
   sessionCookieName: string;
   trustProxy: string | false;
   vapidPublicKey?: string;
+  /** Extra networks (address/bits) that may use the repairer key, besides the private network. */
+  repairerExtraNetworks: string[];
 }
 
 const blankIsMissing = (v: unknown): unknown => (v === '' ? undefined : v);
@@ -78,6 +80,7 @@ const schema = z
     SESSION_COOKIE_NAME: z.preprocess(blankIsMissing, z.string().default('__Host-vigia_session')),
     TRUST_PROXY: z.preprocess(blankIsMissing, z.string().optional()),
     VAPID_PUBLIC_KEY: z.preprocess(blankIsMissing, z.string().optional()),
+    VIGIA_REPAIRER_EXTRA_NETWORKS: z.preprocess(blankIsMissing, z.string().optional()),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -105,6 +108,12 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     throw new ConfigError(`config: ${issues.join('; ')}`);
   }
   const e = result.data;
+  const extraNetworks = (e.VIGIA_REPAIRER_EXTRA_NETWORKS ?? '')
+    .split(',')
+    .map((n) => n.trim())
+    .filter((n) => n !== '');
+  // Loopback is how tests and local development reach the API; production never gets it.
+  if (e.NODE_ENV !== 'production') extraNetworks.push('127.0.0.1/32', '::1/128');
   return {
     nodeEnv: e.NODE_ENV,
     port: e.PORT,
@@ -117,6 +126,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     domain: e.VIGIA_DOMAIN,
     tlsMode: e.VIGIA_TLS_MODE,
     sessionCookieName: e.SESSION_COOKIE_NAME,
+    repairerExtraNetworks: extraNetworks,
     ...(e.VAPID_PUBLIC_KEY !== undefined && { vapidPublicKey: e.VAPID_PUBLIC_KEY }),
     trustProxy: e.TRUST_PROXY === undefined || e.TRUST_PROXY === 'false' ? false : e.TRUST_PROXY,
   };

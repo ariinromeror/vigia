@@ -34,6 +34,7 @@ export const NOTE = { body: 'Restarted nube', updatedAt: '2030-01-01T23:05:00.00
 export function renderDetail(routes: MockRoutes) {
   const fetchMock = mockApi({
     [`GET /api/problems/${ID}/events`]: () => ({ status: 200, body: OCCURRENCES }),
+    [`GET /api/problems/${ID}/repair`]: () => ({ status: 200, body: { repair: null, repo: 'someone/my-shop' } }),
     ...routes,
   });
   const client = fakeLiveClient();

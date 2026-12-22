@@ -12,6 +12,8 @@ const RECAP: VisitRecap = {
   backupsOk: 1,
   backupsLocal: 0,
   backupsFailed: 0,
+  repaired: 1,
+  cameBack: 1,
 };
 
 async function answerVisit(page: Page) {
@@ -25,8 +27,8 @@ async function answerVisit(page: Page) {
 }
 
 const LINES = {
-  es: ['2 caídas · 1 corte · 3 problemas', '1 copia hecha'],
-  en: ['2 crashes · 1 outage · 3 problems', '1 backup done'],
+  es: ['2 caídas · 1 corte · 3 problemas', '1 copia hecha', '1 reparada · 1 volvió'],
+  en: ['2 crashes · 1 outage · 3 problems', '1 backup done', '1 repaired · 1 came back'],
 } as const;
 
 for (const language of ['es', 'en'] as const) {

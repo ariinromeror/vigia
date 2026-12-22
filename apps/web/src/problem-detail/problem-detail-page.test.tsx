@@ -75,3 +75,20 @@ it('problems-changed reloads the detail', async () => {
   });
   expect(await screen.findByText('7', { selector: 'dd' })).toBeInTheDocument();
 });
+
+it('shows the repair buttons under the header of an open problem, and none on a resolved one', async () => {
+  renderDetail({
+    [`GET /api/problems/${ID}`]: () => ({ status: 200, body: detail() }),
+  });
+  expect(await screen.findByRole('link', { name: 'Reparar con Claude' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Dejar para reparar' })).toBeInTheDocument();
+});
+
+it('has no repair buttons when the problem is resolved', async () => {
+  renderDetail({
+    [`GET /api/problems/${ID}`]: () => ({ status: 200, body: detail({ status: 'resolved' }) }),
+  });
+  await screen.findByRole('button', { name: 'Volver a abrir' });
+  expect(screen.queryByRole('link', { name: 'Reparar con Claude' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Copiar texto' })).toBeNull();
+});

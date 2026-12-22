@@ -13,7 +13,7 @@
   var foot = '<p class="meta">Explicado por la IA a partir de los registros de nube de las últimas 2 horas. Confianza: media.</p>';
 
   document.currentScript.insertAdjacentHTML('beforebegin', `
-<section class="card explain" aria-labelledby="h-simple" data-view="default">
+<section class="card explain" aria-labelledby="h-simple" data-view="default touch queued norepo">
   ${head(true, 'h-simple')}
   <div class="explain-body">
     <p>nube está preparando vistas previas de muchas fotos nuevas a la vez. Cada vista previa ocupa memoria, como papeles que se amontonan en una mesa pequeña. Cuando termina, la memoria vuelve a bajar sola.</p>

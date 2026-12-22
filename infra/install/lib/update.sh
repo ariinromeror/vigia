@@ -27,6 +27,8 @@ save_previous() {
   rm -rf "${UPDATE_DIR:?}/previous"
   install -d -m 700 "$UPDATE_DIR/previous"
   cp "$VIGIA_DIR/docker-compose.yml" "$VIGIA_DIR/Caddyfile" "$UPDATE_DIR/previous/"
+  # Which images the way back needs: the host reads it (and only root can) before any space is freed.
+  printf '%s\n' "$PREV_VERSION" >"$UPDATE_DIR/previous/version"
 }
 
 # pull_release_images: the new compose file decides which images (tags in older releases, digests from
@@ -49,6 +51,16 @@ apply_release() {
   add_missing_env "$VIGIA_DIR/.env"
   env_put "$VIGIA_DIR/.env" VIGIA_VERSION "$IMAGE_TAG"
   env_put "$VIGIA_DIR/.env" VIGIA_RELEASE "$RELEASE"
+}
+
+# install_release_host_units: the host pieces of the new release (sockets for the repairs, timers).
+# The new version already runs, so a failure here only warns and says how to finish by hand.
+install_release_host_units() {
+  local src="$RELEASE_DIR/host" mode
+  [[ -d "$src" ]] || { warn "this release has no host pieces; the ones already installed stay as they are"; return 0; }
+  mode="$(env_get "$VIGIA_DIR/.env" VIGIA_TLS_MODE)"
+  (install_host_units "$src" "${mode:-cloudflare}") \
+    || warn "could not install the host pieces of $RELEASE; the new version works. Finish by hand with: sudo bash $src/repairs/install-repairs.sh"
 }
 
 run_update() {
@@ -80,6 +92,7 @@ run_update() {
   if vigia_compose up -d --wait --wait-timeout 180; then
     rm -f "${UPDATE_DUMP:?}"
     install_vigia_command "$RELEASE_DIR"
+    install_release_host_units
     info "Vigia is now on $RELEASE"
   else
     rollback_update

@@ -29,6 +29,22 @@ describe('renderAlert', () => {
     }
   });
 
+  it('repair-back and repair-proposed read well in both languages', () => {
+    const back = base('repair-back', { app: 'shop' });
+    expect(renderAlert(back, RULES['repair-back'], 'es', 0).body).toBe('El fallo de shop volvió tras repararlo.');
+    expect(renderAlert(back, RULES['repair-back'], 'en', 0).body).toBe('The shop failure came back after the repair.');
+    const none = base('repair-back');
+    expect(renderAlert(none, RULES['repair-back'], 'es', 0).body).toBe('El fallo de una app volvió tras repararlo.');
+    expect(renderAlert(none, RULES['repair-back'], 'en', 0).body).toBe('The app failure came back after the repair.');
+    const proposed = base('repair-proposed');
+    expect(renderAlert(proposed, RULES['repair-proposed'], 'es', 0).body).toBe(
+      'Claude propone una reparación. Entra para darle tu sí.',
+    );
+    expect(renderAlert(proposed, RULES['repair-proposed'], 'en', 0).body).toBe(
+      'Claude proposes a repair. Open Vigía to approve it.',
+    );
+  });
+
   it('tag is rule and subject, url is kept', () => {
     const p = renderAlert(
       base('app-down', { subject: 'web', app: 'web', url: '/apps/web' }),

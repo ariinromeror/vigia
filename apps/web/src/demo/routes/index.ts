@@ -11,6 +11,9 @@ import { PASSKEYS_ROUTES } from './passkeys-routes.ts';
 import { PROBLEM_NOTES_ROUTES } from './problem-notes-routes.ts';
 import { PROBLEMS_ROUTES } from './problems-routes.ts';
 import { PUSH_ROUTES } from './push-routes.ts';
+import { PROBLEM_REPAIR_ROUTES } from './problem-repair-routes.ts';
+import { REPAIRS_ROUTES } from './repairs-routes.ts';
+import { REPAIRER_KEY_ROUTES } from './repairer-key-routes.ts';
 import { SESSION_ROUTES } from './session-routes.ts';
 import { SETTINGS_ROUTES } from './settings-routes.ts';
 import { TIMELINE_ROUTES } from './timeline-routes.ts';
@@ -34,6 +37,9 @@ export const DEMO_ROUTES: DemoRoute[] = [
   ...NOISE_ROUTES,
   ...PUSH_ROUTES,
   ...PASSKEYS_ROUTES,
+  ...REPAIRER_KEY_ROUTES,
+  ...PROBLEM_REPAIR_ROUTES,
+  ...REPAIRS_ROUTES,
   ...ACTIONS_ROUTES,
   ...VISIT_ROUTES,
 ];

@@ -1,4 +1,4 @@
-import { AppActionBody, GetAppMetricsBody, GetHostStatusBody, ListAppsBody, OpName, StreamLogsBody } from '@vigia/shared';
+import { AppActionBody, GetAppMetricsBody, GetHostStatusBody, ListAppsBody, OpName, ReadLogsBody, StreamLogsBody, SystemOpBody } from '@vigia/shared';
 
 /** What an op needs from its Zod body schema. */
 export interface BodySchema {
@@ -18,6 +18,10 @@ const BODY_SCHEMAS: Partial<Record<OpName, BodySchema>> = {
   stopApp: AppActionBody,
   startApp: AppActionBody,
   streamLogs: StreamLogsBody,
+  readLogs: ReadLogsBody,
+  runBackupNow: SystemOpBody,
+  planFreeSpace: SystemOpBody,
+  freeSpace: SystemOpBody,
 };
 
 export function parseOpName(raw: string): OpName | null {

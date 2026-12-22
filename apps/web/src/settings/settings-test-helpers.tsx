@@ -55,6 +55,7 @@ export function renderSettings(routes: MockRoutes = {}) {
     'GET /api/apps': () => APPS,
     'GET /api/passkeys': () => ({ status: 200, body: { items: [] } }),
     'GET /api/noise-rules': () => ({ status: 200, body: { items: [] } }),
+    'GET /api/settings/repairer-keys': () => ({ status: 200, body: { items: [] } }),
     ...routes,
   });
   render(

@@ -20,6 +20,7 @@ export async function fakeSettingsApi(page: Page): Promise<void> {
   await page.route('**/api/passkeys', (route) =>
     route.fulfill(json({ items: demoPasskeys(Date.now()) })),
   );
+  await page.route('**/api/settings/repairer-keys', (route) => route.fulfill(json({ items: [] })));
   await page.route('**/api/maintenance', (route) => route.fulfill(json(demoMaintenance())));
   await page.route('**/api/noise-rules', (route) =>
     route.fulfill(json({ items: demoNoiseRules(Date.now()) })),

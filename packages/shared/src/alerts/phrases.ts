@@ -68,6 +68,14 @@ const PHRASES: Record<AlertRuleId, Record<AlertLang, string>> = {
     es: 'Hace más de {days} días que no pruebas restaurar una copia.',
     en: 'It has been more than {days} days since you tested a restore.',
   },
+  'repair-back': {
+    es: 'El fallo de {app} volvió tras repararlo.',
+    en: 'The {app} failure came back after the repair.',
+  },
+  'repair-proposed': {
+    es: 'Claude propone una reparación. Entra para darle tu sí.',
+    en: 'Claude proposes a repair. Open Vigía to approve it.',
+  },
 };
 
 const SUFFIX: Record<AlertLang, (n: number) => string> = {
@@ -75,6 +83,8 @@ const SUFFIX: Record<AlertLang, (n: number) => string> = {
   en: (n) => ` (and ${String(n)} more times)`,
 };
 const FALLBACK_APP: Record<AlertLang, string> = { es: 'el servidor', en: 'the server' };
+// These phrases name the app inside a sentence, so "the server" would read wrong.
+const REPAIR_FALLBACK_APP: Record<AlertLang, string> = { es: 'una app', en: 'app' };
 const DOT: Record<AlertLevel, string> = { critical: '🔴', warning: '🟡', info: '🔵' };
 
 function fill(template: string, vars: Vars): string {
@@ -88,7 +98,8 @@ export function renderAlert(
   lang: AlertLang,
   silencedCount: number,
 ): PushPayload {
-  const vars: Vars = { ...input.vars, app: input.app ?? FALLBACK_APP[lang] };
+  const fallback = input.rule === 'repair-back' ? REPAIR_FALLBACK_APP[lang] : FALLBACK_APP[lang];
+  const vars: Vars = { ...input.vars, app: input.app ?? fallback };
   let body = fill(PHRASES[input.rule][lang], vars);
   if (silencedCount > 0) body += SUFFIX[lang](silencedCount);
   return {

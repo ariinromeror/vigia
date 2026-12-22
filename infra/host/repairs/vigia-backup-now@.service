@@ -1,0 +1,14 @@
+[Unit]
+Description=Vigia: repeat the backup now (connection %i)
+
+[Service]
+ExecStart=/usr/bin/bash /usr/local/lib/vigia/backup-now.sh
+StandardInput=null
+StandardOutput=socket
+StandardError=journal
+User=root
+TimeoutStartSec=15
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectHome=yes
+MemoryMax=32M

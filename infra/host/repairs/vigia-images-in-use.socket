@@ -1,0 +1,14 @@
+[Unit]
+Description=Vigia: which-images-are-in-use socket (read only)
+
+[Socket]
+ListenStream=/run/vigia/images-in-use.sock
+Accept=yes
+SocketUser=root
+SocketGroup=docker
+SocketMode=0660
+DirectoryMode=0755
+MaxConnections=1
+
+[Install]
+WantedBy=sockets.target

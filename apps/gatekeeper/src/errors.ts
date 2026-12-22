@@ -15,6 +15,8 @@ export type GatekeeperErrorCode =
   | 'GK_JOURNAL_UNAVAILABLE'
   | 'GK_LOG_FOLLOW_FAILED'
   | 'GK_EVENTS_DROPPED'
+  | 'GK_BACKUP_NOW'
+  | 'GK_FREE_SPACE_UNSAFE'
   | 'GK_INTERNAL';
 
 /** Named error of the gatekeeper: `code` says what happened, `message` says which part failed. */

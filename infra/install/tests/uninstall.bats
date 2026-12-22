@@ -3,7 +3,7 @@ load helper
 setup() {
   common_setup
   export VIGIA_LIB_DIR="$LIB" VIGIA_BIN_DIR="$TMP/bin" VIGIA_SYSTEMD_DIR="$TMP/systemd" VIGIA_SBIN_DIR="$TMP/sbin"
-  export VIGIA_BACKUP_DIR="$TMP/backups"
+  export VIGIA_BACKUP_DIR="$TMP/backups" VIGIA_HOST_LIB_DIR="$TMP/lib-vigia"
   mkdir -p "$VIGIA_BIN_DIR" "$VIGIA_SYSTEMD_DIR" "$VIGIA_SBIN_DIR" "$VIGIA_BACKUP_DIR" "$VIGIA_DIR"/{lib,releases/v1,updates,certs}
   printf 'VIGIA_VERSION=abc1234\nVIGIA_RELEASE=v1\nVIGIA_MASTER_KEY=keepme\n' >"$VIGIA_DIR/.env"
   echo compose >"$VIGIA_DIR/docker-compose.yml"
@@ -12,6 +12,10 @@ setup() {
   echo unit >"$VIGIA_SYSTEMD_DIR/vigia-smart.service"
   echo unit >"$VIGIA_SYSTEMD_DIR/other-thing.service"
   echo run >"$VIGIA_SBIN_DIR/vigia-smart-run"
+  mkdir -p "$VIGIA_HOST_LIB_DIR"
+  for f in vigia-backup-now.socket vigia-backup-now@.service vigia-images-in-use.socket vigia-images-in-use@.service; do echo unit >"$VIGIA_SYSTEMD_DIR/$f"; done
+  echo run >"$VIGIA_HOST_LIB_DIR/backup-now.sh"
+  echo run >"$VIGIA_HOST_LIB_DIR/images-in-use.sh"
   echo dump >"$VIGIA_BACKUP_DIR/old.age"
   echo data >"$VIGIA_STATE_DIR/smart.json"
 }
@@ -38,6 +42,19 @@ teardown() { common_teardown; }
   [ ! -e "$VIGIA_DIR/docker-compose.yml" ]
   [ -f "$VIGIA_SYSTEMD_DIR/other-thing.service" ]
   grep -q "systemctl disable --now vigia-backup.timer" "$STUB_LOG"
+}
+
+@test "uninstall removes the repairs sockets, their services and their scripts" {
+  run bash "$INSTALL_DIR/vigia" uninstall </dev/null
+  [ "$status" -eq 0 ]
+  for f in vigia-backup-now.socket vigia-backup-now@.service vigia-images-in-use.socket vigia-images-in-use@.service; do
+    [ ! -e "$VIGIA_SYSTEMD_DIR/$f" ]
+  done
+  [ ! -e "$VIGIA_HOST_LIB_DIR/backup-now.sh" ]
+  [ ! -e "$VIGIA_HOST_LIB_DIR/images-in-use.sh" ]
+  grep -q "systemctl disable --now vigia-backup-now.socket" "$STUB_LOG"
+  grep -q "systemctl disable --now vigia-images-in-use.socket" "$STUB_LOG"
+  [ -f "$VIGIA_SYSTEMD_DIR/other-thing.service" ]
 }
 
 @test "uninstall never touches docker itself or tailscale" {

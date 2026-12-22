@@ -66,6 +66,17 @@ describe('CodeDialog', () => {
     expect(screen.getByRole('button', { name: 'Abrir' })).toHaveFocus();
   });
 
+  it('tab stays inside the dialog: from the last button to the first, and back with shift', async () => {
+    const user = await open();
+    await user.type(screen.getByLabelText('Código de 6 cifras'), '123456');
+    const confirm = screen.getByRole('button', { name: 'Reiniciar nube' });
+    confirm.focus();
+    await user.tab();
+    expect(screen.getByLabelText('Código de 6 cifras')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(confirm).toHaveFocus();
+  });
+
   it('dialog shows error and keeps the code field', async () => {
     const onConfirm = vi.fn(() => Promise.reject(new ApiRequestError(401, 'ACTION_CODE_INVALID')));
     const user = await open(onConfirm);

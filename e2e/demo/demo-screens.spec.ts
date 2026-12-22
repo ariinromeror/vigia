@@ -5,6 +5,7 @@ const SCREENS = [
   { name: 'home', path: '/' },
   { name: 'apps', path: '/apps' },
   { name: 'problems', path: '/problems' },
+  { name: 'repairs', path: '/repairs' },
   { name: 'settings', path: '/settings' },
   { name: 'info', path: '/info' },
   { name: 'info-screen', path: '/info/screen/apps' },

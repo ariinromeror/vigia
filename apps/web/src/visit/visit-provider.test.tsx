@@ -16,6 +16,8 @@ const RECAP: VisitRecap = {
   backupsOk: 1,
   backupsLocal: 0,
   backupsFailed: 0,
+  repaired: 0,
+  cameBack: 0,
 };
 
 function Probe() {

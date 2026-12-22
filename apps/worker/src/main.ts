@@ -3,6 +3,7 @@ import {
   DAILY_SUMMARY,
   EXPIRY_CHECK,
   EXPLAIN_SWEEP,
+  REPAIR_WATCH,
   RUN_CHECKS,
   TRENDS,
   startBoss,
@@ -17,6 +18,8 @@ import { runExpiryCheck } from './expiry/expiry-job.ts';
 import { createRunAi } from './ai/jobs/ai-runtime.ts';
 import { runDailySummary } from './ai/jobs/daily-summary-job.ts';
 import { sweepExplanations } from './ai/jobs/explain-sweep.ts';
+import { runProposalExpiry } from './repairs/proposal-expiry.ts';
+import { runRepairWatch } from './repairs/repair-watch.ts';
 import { runTrends } from './trends/trends-job.ts';
 import { startInternetCron } from './internet/internet-cron.ts';
 import { startHeartbeatCron } from './heartbeat/heartbeat-cron.ts';
@@ -63,6 +66,10 @@ async function main(): Promise<void> {
   } else {
     log('worker: VIGIA_DOMAIN is not set, the expiry check is skipped');
   }
+  await boss.work(REPAIR_WATCH, async () => {
+    await runRepairWatch({ db, serverId: server.id, now, log });
+    await runProposalExpiry({ db, serverId: server.id, now, log });
+  });
   await boss.work(TRENDS, async () => {
     await runTrends({ db, serverId: server.id, now: now(), log });
   });

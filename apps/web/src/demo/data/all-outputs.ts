@@ -8,6 +8,7 @@ import { DEMO_PROBLEM_IDS, demoProblemDetail, demoProblemEvents, demoProblemNote
 import { demoNoiseRules } from './noise-rules.ts';
 import { demoPasskeys } from './passkeys.ts';
 import { demoMaintenance, demoNotifySettings, demoPushDevices } from './settings.ts';
+import { demoProposals, demoRepairHistory, demoScoreboard, demoToRepair } from './repairs.ts';
 import { demoTimeline } from './timeline.ts';
 import { demoVisit } from './visit.ts';
 
@@ -44,5 +45,11 @@ export function allDemoOutputs(now: number) {
     noiseRules: demoNoiseRules(now),
     passkeys: demoPasskeys(now),
     visit: demoVisit(now),
+    repairs: {
+      scoreboard: demoScoreboard(),
+      proposals: demoProposals(now),
+      todo: demoToRepair(now),
+      history: demoRepairHistory(now),
+    },
   };
 }

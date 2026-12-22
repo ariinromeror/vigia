@@ -8,6 +8,10 @@ export const OpName = z.enum([
   'restartApp',
   'stopApp',
   'startApp',
+  'readLogs',
+  'runBackupNow',
+  'planFreeSpace',
+  'freeSpace',
 ]);
 export type OpName = z.infer<typeof OpName>;
 
@@ -31,3 +35,14 @@ export type StreamLogsBody = z.infer<typeof StreamLogsBody>;
 /** Body of restartApp, stopApp and startApp. */
 export const AppActionBody = z.strictObject({ name: AppNameSchema });
 export type AppActionBody = z.infer<typeof AppActionBody>;
+
+/** One-shot read of the last log lines (no follow). */
+export const ReadLogsBody = z.strictObject({
+  name: AppNameSchema,
+  tail: z.number().int().min(1).max(500).default(200),
+});
+export type ReadLogsBody = z.infer<typeof ReadLogsBody>;
+
+/** Body of runBackupNow, planFreeSpace and freeSpace: what they do is fixed, nothing comes from the caller. */
+export const SystemOpBody = z.strictObject({});
+export type SystemOpBody = z.infer<typeof SystemOpBody>;

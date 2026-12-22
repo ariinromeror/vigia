@@ -115,7 +115,12 @@ it('keeps every v1 row when the v2 migrations run', async () => {
   const applied = await db.$client.query('SELECT 1 FROM drizzle.__drizzle_migrations');
   expect((await db.$client.query('SELECT 1 FROM noise_rules')).rows).toHaveLength(0);
   expect((await db.$client.query('SELECT 1 FROM last_visits')).rows).toHaveLength(0);
-  expect(applied.rows).toHaveLength(15);
+  expect((await db.$client.query('SELECT 1 FROM repairs')).rows).toHaveLength(0);
+  expect((await db.$client.query('SELECT 1 FROM repair_notes')).rows).toHaveLength(0);
+  expect((await db.$client.query('SELECT 1 FROM problem_log_snapshots')).rows).toHaveLength(0);
+  expect((await db.$client.query('SELECT 1 FROM repairer_keys')).rows).toHaveLength(0);
+  expect((await db.$client.query('SELECT 1 FROM repair_proposals')).rows).toHaveLength(0);
+  expect(applied.rows).toHaveLength(19);
   const session = await db.$client.query('SELECT kind, passkey_id FROM sessions WHERE id_hash = $1', ['hash-v1']);
   expect(session.rows).toEqual([{ kind: 'password', passkey_id: null }]);
 });

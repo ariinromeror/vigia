@@ -12,3 +12,7 @@ export * from './app-cards.ts';
 export * from './noise-rules.ts';
 export * from './panel-devices.ts';
 export * from './visits.ts';
+export * from './repairs.ts';
+export * from './problem-log-snapshots.ts';
+export * from './repairer-keys.ts';
+export * from './repair-proposals.ts';

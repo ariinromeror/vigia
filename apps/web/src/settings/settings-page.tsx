@@ -3,6 +3,7 @@ import { AccessSection } from './access/access-section.tsx';
 import { ConnectionsSection } from './connections/connections-section.tsx';
 import { MaintenanceSection } from './maintenance-section.tsx';
 import { NoiseRulesSection } from './noise-rules/noise-rules-section.tsx';
+import { KeySection } from './repairer-key/key-section.tsx';
 import { NotificationsSection } from './notifications-section.tsx';
 
 /** The Ajustes screen: phone alerts, maintenance and noise rules. */
@@ -20,6 +21,7 @@ export function SettingsPage() {
         <NotificationsSection />
         <AccessSection />
         <ConnectionsSection />
+        <KeySection />
         <MaintenanceSection />
         <NoiseRulesSection />
       </div>

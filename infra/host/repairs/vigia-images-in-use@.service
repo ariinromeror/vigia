@@ -1,0 +1,17 @@
+[Unit]
+Description=Vigia: which images are in use (connection %i)
+
+[Service]
+ExecStart=/usr/bin/bash /usr/local/lib/vigia/images-in-use.sh
+StandardInput=null
+StandardOutput=socket
+StandardError=journal
+User=root
+TimeoutStartSec=15
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadOnlyPaths=/opt/vigia
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+MemoryMax=32M

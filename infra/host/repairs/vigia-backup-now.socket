@@ -1,0 +1,14 @@
+[Unit]
+Description=Vigia: repeat-the-backup socket
+
+[Socket]
+ListenStream=/run/vigia/backup-now.sock
+Accept=yes
+SocketUser=root
+SocketGroup=docker
+SocketMode=0660
+DirectoryMode=0755
+MaxConnections=1
+
+[Install]
+WantedBy=sockets.target

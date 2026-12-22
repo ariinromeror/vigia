@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Db } from '@vigia/db';
+import { isRepairerRequest } from '../repairs/key/is-repairer-request.ts';
 import { touchSession } from './sessions.ts';
 import type { SessionContext } from './sessions.ts';
 
@@ -20,6 +21,8 @@ export function registerSessionHook(
     if (!request.url.startsWith('/api/')) return;
     // Live data must not keep a session alive: /api/live only peeks at it.
     if (request.url.split('?')[0] === LIVE_PATH) return;
+    // The repairer door is opened by its own key, never by a browser session.
+    if (isRepairerRequest(request)) return;
     const token = request.cookies[deps.cookieName];
     if (token) request.session = await touchSession(deps.db, token, deps.clock());
   });

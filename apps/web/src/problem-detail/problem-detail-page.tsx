@@ -7,9 +7,10 @@ import { ProblemDetailHeader } from './problem-detail-header.tsx';
 import { ProblemFacts } from './problem-facts.tsx';
 import { ProblemNotFound } from './problem-not-found.tsx';
 import { ProblemScopeNote } from './problem-scope-note.tsx';
+import { RepairActions } from './repair-actions.tsx';
 import { useProblem } from './use-problem.ts';
 
-/** One problem: header, figures, occurrences and the private note. Only composes the parts. */
+/** One problem: header, repair buttons, figures, occurrences and the private note. Only composes the parts. */
 export function ProblemDetailPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
@@ -23,6 +24,7 @@ export function ProblemDetailPage() {
   return (
     <>
       <ProblemDetailHeader problem={problem} saveFailed={saveFailed} onStatus={changeStatus} />
+      <RepairActions problemId={id} status={problem.status} />
       <ProblemScopeNote problem={problem} />
       {noteFirst && note}
       <ProblemFacts problem={problem} />

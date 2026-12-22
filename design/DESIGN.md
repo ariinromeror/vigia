@@ -367,3 +367,46 @@ styles `mockups/styles/info.css` and `away.css`, texts in `mockups/info/`.
 | `away.cut` | {{count}} corte | {{count}} cut |
 | `away.problems` | {{count}} problemas | {{count}} problems |
 | `away.backup` | {{count}} copia hecha | {{count}} backup done |
+
+## 17. Repairer (v2, block 6)
+
+Pattern: **List / Index**, with a one-card summary on top (the plan asks for it; it is one card with three figures, not a row of tiles).
+Mockups: [`mockups/repairs.html`](mockups/repairs.html), the buttons in [`mockups/problem-detail.html`](mockups/problem-detail.html), the key in [`mockups/settings.html`](mockups/settings.html).
+Styles `mockups/styles/repairs.css`, texts and data in `mockups/repairs/`. Menu entry "Reparador" (`wrench` icon, after Problemas, count "1 pendiente").
+
+- **Page order:** heading and one sentence, "Revisión a fondo" (secondary) in the header; summary card "Últimos 30 días" (Encontrados, Reparados, Tiempo medio); "Esperando tu sí" first (it asks for action), then "Para reparar", then "Historial". From 1024 px the first two sit side by side; below, one column.
+- **Summary:** three figures in one card, 12 px labels under 560 px. No repairs yet: 0, 0 and a dash, plus "Aún no hay reparaciones".
+- **Waiting card:** one sentence of what Claude proposes ("Reiniciar nube"), "Caduca en 23 h" badge, "Para: <problem>" link, the reason (3 lines, "Ver más" opens the rest), for free-space the estimate ("Liberaría hasta 6,8 GB (41 imágenes)"), then "Aprobar" (primary) and "Descartar". "Aprobar" opens the code dialog like an app action: names the entity ("Aprobar «Reiniciar nube»"), the 6-digit field, "Cancelar" and "Aprobar y reiniciar nube". Dismissing needs no dialog (Claude can propose it again). Expired card: grey badge "Caducó hace 2 h", no "Aprobar".
+- **To repair:** one framed list, 56 px rows with hairlines and a chevron; problem name in the link colour, "app · desde cuándo", badge "Para reparar" or "En curso" and Claude's last note if there is one.
+- **History:** table in a framed card with search (visible "Buscar" label), pager always shown. Columns "Qué falló", "Qué se hizo", "Cuándo", "Resultado". Under 560 px the middle columns move under the name. Results: "Reparada" (ok), "Volvió" (warn), "Falló: <motivo>" (bad) and "Vigilando" (info, "Quedan 6 días": a repair in its 7-day watch must show somewhere). No Filters control yet: the history has one result column and a few rows.
+- **States** (`?state=`): `default`, `empty`, `error` (header stays, one card with "Reintentar"), `approving`, `expired`.
+- **Problem buttons:** a card under the header with "Reparar con Claude" (primary, `wrench`), "Copiar texto" and "Dejar para reparar", and one line of help. `touch` (phone): "Dejar para reparar" is primary and the help says Claude does not open from a phone. `queued`: "En Reparador: para reparar" with "Abrir Reparador". `norepo`: the buttons plus the notice "Esta app no tiene repositorio: Claude puede analizarla, pero no cambiar su código."
+- **Key (Ajustes → "Reparador", `plug` icon):** no key: one sentence and "Crear llave" (opens the code dialog, then the same flow shows the key once in a code box, "Copiar", "No se volverá a enseñar." and "Ya la he copiado"). With key: "Llave activa", `vgr_AbCd…`, "creada el … · usada hace 2 h" and "Anular" (danger). Revoking asks with a named dialog ("Anular la llave vgr_AbCd?"), "Mantener llave" has the focus. States `key`, `nokey`, `create`, `created`, `revoke`. The sample key in the mockup is made up.
+- **Checked** (Playwright, 320 to 1920 px, light and dark, es and en, all states): no sideways scroll, contrast 4.5 or more, 44 px targets in the new parts.
+
+| Key | es | en |
+|---|---|---|
+| `repairs.title` | Reparador | Repairer |
+| `repairs.subtitle` | Lo que Claude propone arreglar y lo que ya arregló. Nada cambia sin tu sí. | What Claude suggests fixing and what it already fixed. Nothing changes without your yes. |
+| `repairs.deep` | Revisión a fondo | Deep review |
+| `repairs.score` | Últimos 30 días | Last 30 days |
+| `repairs.found` / `fixed` / `avg` | Encontrados / Reparados / Tiempo medio | Found / Repaired / Average time |
+| `repairs.noneYet` | Aún no hay reparaciones | No repairs yet |
+| `repairs.waiting` / `todo` / `history` | Esperando tu sí / Para reparar / Historial | Waiting for your yes / To repair / History |
+| `repairs.approve` / `discard` | Aprobar / Descartar | Approve / Dismiss |
+| `repairs.more` / `less` | Ver más / Ver menos | Show more / Show less |
+| `repairs.expired` | Caducó hace 2 h | Expired 2 h ago |
+| `repairs.status.todo` / `doing` | Para reparar / En curso | To repair / In progress |
+| `repairs.result.fixed` / `back` / `failed` / `watching` | Reparada / Volvió / Falló / Vigilando | Repaired / Came back / Failed / Watching |
+| `repairs.dialog.title` | Aprobar «Reiniciar nube» | Approve “Restart cloud” |
+| `repairs.dialog.confirm` | Aprobar y reiniciar nube | Approve and restart cloud |
+| `repairs.error.title` / `retry` | No se pudo cargar el Reparador / Reintentar | Could not load the Repairer / Try again |
+| `problem.repair.fix` | Reparar con Claude | Repair with Claude |
+| `problem.repair.copy` | Copiar texto | Copy text |
+| `problem.repair.leave` | Dejar para reparar | Leave for repair |
+| `problem.repair.queued` | En Reparador: para reparar | In Repairer: to repair |
+| `problem.repair.noRepo` | Esta app no tiene repositorio: Claude puede analizarla, pero no cambiar su código. | This app has no repository: Claude can analyse it, but not change its code. |
+| `settings.repairer.title` | Llave del Reparador | Repairer key |
+| `settings.repairer.create` / `revoke` | Crear llave / Anular | Create key / Revoke |
+| `settings.repairer.shownOnce` | No se volverá a enseñar. | It will not be shown again. |
+| `settings.repairer.revokeTitle` | Anular la llave vgr_AbCd | Revoke the key vgr_AbCd |

@@ -123,3 +123,53 @@ teardown() { common_teardown; }
   [ "$status" -ne 0 ]
   ! grep -q '^VIGIA_API_DB_PASSWORD=' "$VIGIA_DIR/.env"
 }
+
+@test "update writes down the previous version, so the host can tell which images the way back needs" {
+  run_update
+  [ "$status" -eq 0 ]
+  [ "$(cat "$VIGIA_DIR/updates/previous/version")" = old1111 ]
+}
+
+@test "update installs the host pieces of the new release once the new version runs" {
+  run_update
+  [ "$status" -eq 0 ]
+  grep -q "^host:install-repairs$" "$STUB_LOG"
+  line_up="$(grep -n " up -d --wait" "$STUB_LOG" | head -1 | cut -d: -f1)"
+  line_host="$(grep -n "^host:install-repairs$" "$STUB_LOG" | head -1 | cut -d: -f1)"
+  [ "$line_up" -lt "$line_host" ]
+}
+
+@test "a server that only has the host pieces of v1.0.0 gets the repairs sockets with the update" {
+  run_update
+  [ "$(grep -c "^host:" "$STUB_LOG")" -eq 5 ]
+  [ "$(grep '^host:' "$STUB_LOG" | tail -1)" = host:install-repairs ]
+}
+
+@test "update does not install host pieces when the new version did not start" {
+  STUB_UP_FAIL=new2222 run_update
+  [ "$status" -eq 3 ]
+  ! grep -q "^host:" "$STUB_LOG"
+}
+
+@test "update to a release without host pieces still works and says so" {
+  BUNDLE_NO_HOST=1 make_bundle v1.0.0-rc.1 new2222
+  run_update
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"no host pieces"* ]]
+  [ "$(env_of VIGIA_VERSION)" = new2222 ]
+}
+
+@test "update to an older release without the repairs installer skips it quietly" {
+  BUNDLE_REPAIRS= make_bundle v1.0.0-rc.1 new2222
+  run_update
+  [ "$status" -eq 0 ]
+  ! grep -q "host:install-repairs" "$STUB_LOG"
+  [[ "$output" != *warning* ]]
+}
+
+@test "a host installer that fails only warns: the new version is already running" {
+  HOST_FAIL=1 run_update
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"warning"* ]]
+  [ "$(env_of VIGIA_VERSION)" = new2222 ]
+}

@@ -9,7 +9,7 @@ set -euo pipefail
 
 VIGIA_DIR="${VIGIA_DIR:-/opt/vigia}"
 lib_dir="${VIGIA_LIB_DIR:-$VIGIA_DIR/lib}"
-for lib in ui preflight hardening compose secrets start bundle update rollback uninstall; do
+for lib in ui preflight hardening compose secrets start host-units bundle update rollback uninstall; do
   # shellcheck disable=SC1090
   source "$lib_dir/$lib.sh"
 done

@@ -84,3 +84,15 @@ describe('streamLogs', () => {
     await expect(collect(streamLogs(fake.socket, 'vigia-api', 50, ctl.signal))).rejects.toBeDefined();
   });
 });
+
+describe('streamLogs without follow', () => {
+  it('asks Docker for follow=0 and ends by itself', async () => {
+    const path = 'GET /containers/vigia-api/logs?stdout=1&stderr=1&timestamps=1&tail=200&follow=0';
+    fake = await startFakeDocker({
+      'GET /containers/vigia-api/json': inspect(true),
+      [path]: { status: 200, raw: Buffer.from(`${AT} a\n`) },
+    });
+    const lines = (await collect(streamLogs(fake.socket, 'vigia-api', 200, undefined, undefined, false))) as { text: string }[];
+    expect(lines.map((l) => l.text)).toEqual(['a']);
+  });
+});

@@ -4,6 +4,8 @@ import type { Db } from '@vigia/db';
 import { loadEventContext } from '../problems/grouping/event-context.ts';
 import { recordEvents } from '../problems/grouping/record-events.ts';
 import type { StartupAnchors } from '../problems/grouping/startup-windows.ts';
+import { repairsCameBack } from '../repairs/came-back.ts';
+import type { SnapshotScheduler } from '../repairs/report/log-snapshot.ts';
 import { eventAlerts } from '../alerts/producers/event-alerts.ts';
 import { raiseAlerts } from '../alerts/producers/raise-alerts.ts';
 import { loadRuleParams, param } from '../alerts/producers/rule-params.ts';
@@ -21,6 +23,8 @@ export interface EventsRouteDeps {
   anchors: StartupAnchors;
   now: () => number;
   preHandler: preHandlerAsyncHookHandler;
+  /** Takes the log lines of an app 30 s after one of its problems opens. */
+  snapshots?: SnapshotScheduler | undefined;
   /** Called after a batch changed problems or the timeline (the change hub plugs in here). */
   onChanged?: ((topic: ChangedTopic) => void) | undefined;
 }
@@ -50,7 +54,16 @@ export function registerEventsRoute(scope: FastifyInstance, deps: EventsRouteDep
         param(rules, 'ssh-failed', 'windowMin'),
         context,
       );
-      await raiseAlerts(deps.db, deps.serverId, eventAlerts(result, rules), now, request.log);
+      const cameBack = await repairsCameBack(deps.db, deps.serverId, result.reopened, now).catch(
+        (err: unknown) => {
+          request.log.error({ err }, 'repairs: could not mark the repairs that came back');
+          return [];
+        },
+      );
+      deps.snapshots?.schedule(
+        [...result.newProblems, ...result.reopened].flatMap((p) => (p.app === null ? [] : [{ id: p.id, app: p.app }])),
+      );
+      await raiseAlerts(deps.db, deps.serverId, eventAlerts({ ...result, cameBack }, rules), now, request.log);
       if (result.changedProblemIds.length > 0) deps.onChanged?.('problems');
       if (result.timelineAdded > 0) deps.onChanged?.('timeline');
       return reply.code(204).send();

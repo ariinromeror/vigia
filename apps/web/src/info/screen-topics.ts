@@ -54,6 +54,18 @@ export const SCREEN_TOPICS: readonly ScreenTopicDef[] = [
     ],
   },
   {
+    id: 'repairs',
+    steps: 4,
+    parts: [
+      { id: 'score', label: 'repairs.score.title' },
+      { id: 'waiting', label: 'repairs.waiting.title' },
+      { id: 'approve', label: 'repairs.approve' },
+      { id: 'discard', label: 'repairs.discard' },
+      { id: 'todo', label: 'repairs.todo.title' },
+      { id: 'history', label: 'repairs.history.title' },
+    ],
+  },
+  {
     id: 'timeline',
     steps: 3,
     parts: [

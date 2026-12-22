@@ -30,6 +30,7 @@ export type IconName =
   | 'lock'
   | 'wifi-off'
   | 'wrench'
+  | 'copy'
   | 'key';
 
 /** Draws a symbol from IconsSprite. Decorative: the text next to it carries the meaning. */

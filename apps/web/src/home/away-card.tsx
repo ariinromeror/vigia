@@ -32,8 +32,15 @@ export function AwayCard() {
     ],
     t,
   );
+  const repairs = joinParts(
+    [
+      ['repaired', recap.repaired],
+      ['cameBack', recap.cameBack],
+    ],
+    t,
+  );
   const needsLook = recap.backupsLocal + recap.backupsFailed > 0;
-  const calm = incidents === '' && !needsLook;
+  const calm = incidents === '' && !needsLook && recap.cameBack === 0;
   return (
     <section className="card away" aria-labelledby="h-away">
       <h2 className="chart-title" id="h-away">
@@ -58,6 +65,15 @@ export function AwayCard() {
         >
           <Icon name={needsLook ? 'warn' : 'ok'} small />
           <span>{backups}</span>
+        </Link>
+      )}
+      {repairs !== '' && (
+        <Link
+          className={recap.cameBack > 0 ? 'away-line away-backup away-line--warn' : 'away-line away-backup'}
+          to="/repairs"
+        >
+          <Icon name={recap.cameBack > 0 ? 'warn' : 'ok'} small />
+          <span>{repairs}</span>
         </Link>
       )}
     </section>

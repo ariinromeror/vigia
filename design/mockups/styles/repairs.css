@@ -1,0 +1,97 @@
+/* Vigía mockups: Reparador screen (DESIGN.md §17): summary, "Esperando tu sí", "Para reparar", history.
+   Also the repair buttons on a problem and the repairer key in Ajustes. Values come from design/tokens.css. */
+
+/* Extra mockup states for Reparador, Detalle de problema and Ajustes (the others are in base.css). */
+html[data-state="approving"] [data-view]:not([data-view~="approving"]),
+html[data-state="touch"] [data-view]:not([data-view~="touch"]),
+html[data-state="queued"] [data-view]:not([data-view~="queued"]),
+html[data-state="norepo"] [data-view]:not([data-view~="norepo"]),
+html[data-state="nokey"] [data-view]:not([data-view~="nokey"]),
+html[data-state="key"] [data-view]:not([data-view~="key"]),
+html[data-state="create"] [data-view]:not([data-view~="create"]),
+html[data-state="created"] [data-view]:not([data-view~="created"]),
+html[data-state="revoke"] [data-view]:not([data-view~="revoke"]) { display: none !important; }
+
+/* ---------- Summary: three numbers for the last 30 days (one card, not tiles) ---------- */
+.score-card { display: grid; gap: var(--space-3); }
+.score-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.score-head h2 { font-size: var(--text-lg); }
+.score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.score > div { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.score dt { font-size: var(--text-xs); line-height: var(--leading-meta); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.score dd { font-size: var(--text-xl); line-height: var(--leading-tight); font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.score-unit { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.score-none { font-size: var(--text-sm); color: var(--color-text-muted); }
+@media (min-width: 560px) {
+  .score dt { font-size: var(--text-sm); }
+  .score dd { font-size: var(--text-2xl); }
+}
+
+/* ---------- Two parts side by side from 1024 px, one column below ---------- */
+.repairs-cols { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .repairs-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.repairs-part { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+.part-head { display: flex; align-items: center; gap: var(--space-2); }
+.part-head h2 { font-size: var(--text-xl); }
+.part-count {
+  min-width: 24px; padding: 0 var(--space-2); text-align: center;
+  font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: 24px;
+  border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-text) 8%, var(--color-surface)); color: var(--color-text-muted);
+}
+.part-count--warn { background: var(--color-warn-soft); color: var(--color-warn); }
+.part-list { display: grid; gap: var(--space-3); }
+
+/* ---------- A proposal waiting for the person's yes ---------- */
+.proposal { display: grid; gap: var(--space-3); border-color: color-mix(in srgb, var(--color-warn) 35%, var(--color-border)); }
+.proposal--expired { border-color: var(--color-border); }
+.proposal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.proposal-title { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-lg); }
+.proposal-title .icon { color: var(--color-text-muted); }
+.proposal-for { font-size: var(--text-sm); color: var(--color-text-muted); }
+.proposal-why { max-width: var(--prose-max); }
+.proposal-why.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.why-more { justify-self: start; min-height: var(--size-control); margin-block: calc(-1 * var(--space-2)); padding-inline: var(--space-2); }
+.proposal-estimate { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.proposal-estimate .icon { color: var(--color-text-muted); }
+.proposal-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 559px) { .proposal-actions .btn { flex: 1 1 auto; } }
+
+/* ---------- "Para reparar": rows inside one framed list ---------- */
+.rlist > li + li { border-top: 1px solid var(--color-border); }
+.rrow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-1) var(--space-3);
+  min-height: 56px; padding: var(--space-3) var(--space-4);
+  color: var(--color-text); text-decoration: none;
+}
+.rrow:hover { background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface)); color: var(--color-text); }
+.rrow:hover .rrow-name { text-decoration: underline; }
+.rrow:focus-visible { outline-offset: -2px; }
+.rrow-name { font-weight: var(--weight-medium); color: var(--color-accent); overflow-wrap: anywhere; }
+.rrow-sub { grid-column: 1; font-size: var(--text-sm); color: var(--color-text-muted); }
+.rrow > .badge { grid-column: 2; grid-row: 1 / span 2; }
+.rrow > .icon { grid-column: 3; grid-row: 1 / span 2; color: var(--color-text-muted); }
+.rrow-note { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--text-sm); }
+.rrow-note .icon { color: var(--color-text-muted); margin-top: 2px; }
+
+/* ---------- History ---------- */
+.history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.history-head .search { flex: 0 1 320px; }
+.result-reason { display: block; margin-top: 2px; }
+.badge--wrap { white-space: normal; align-items: flex-start; }
+.badge--wrap .icon { margin-top: 2px; }
+
+/* ---------- Repair buttons on a problem ---------- */
+.repair-bar { display: grid; gap: var(--space-3); }
+.repair-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.repair-bar-hint { font-size: var(--text-sm); color: var(--color-text-muted); max-width: var(--prose-max); }
+.repair-queued { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+
+/* ---------- Repairer key in Ajustes ---------- */
+.key-box {
+  display: block; padding: var(--space-3); overflow-wrap: anywhere;
+  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6;
+  background: color-mix(in srgb, var(--color-text) 4%, var(--color-surface));
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+}
+
+.repairs-body { display: grid; gap: var(--space-6); min-width: 0; }

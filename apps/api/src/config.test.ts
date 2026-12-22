@@ -109,3 +109,19 @@ describe('loadConfig', () => {
     expect(message).toContain('VIGIA_GATEKEEPER_URL');
   });
 });
+
+describe('repairer networks', () => {
+  it('is empty in production and adds loopback outside it', () => {
+    const prod = testEnv({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://x',
+    });
+    expect(loadConfig(prod).repairerExtraNetworks).toEqual([]);
+    expect(loadConfig(testEnv()).repairerExtraNetworks).toEqual(['127.0.0.1/32', '::1/128']);
+  });
+
+  it('reads VIGIA_REPAIRER_EXTRA_NETWORKS as a comma list', () => {
+    const env = testEnv({ NODE_ENV: 'production', DATABASE_URL: 'postgres://x', VIGIA_REPAIRER_EXTRA_NETWORKS: '10.9.0.0/16, 10.8.0.0/16' });
+    expect(loadConfig(env).repairerExtraNetworks).toEqual(['10.9.0.0/16', '10.8.0.0/16']);
+  });
+});

@@ -8,14 +8,14 @@ setup() {
   rm -rf "$VIGIA_DIR"
   export STUB_AGE_KEYGEN="$KEYGEN" VIGIA_DOCKER_GID=998
   export VIGIA_BIN_DIR="$TMP/bin" VIGIA_COMPOSE_SRC="$TMP/compose-src" VIGIA_HOST_SRC="$TMP/host-src"
-  mkdir -p "$VIGIA_BIN_DIR" "$VIGIA_COMPOSE_SRC" "$VIGIA_HOST_SRC"/{facts,journal,smart,tls}
+  mkdir -p "$VIGIA_BIN_DIR" "$VIGIA_COMPOSE_SRC" "$VIGIA_HOST_SRC"/{facts,journal,smart,tls,repairs}
   cp "$REAL_COMPOSE/docker-compose.yml" "$VIGIA_COMPOSE_SRC/"
   echo 'tailscale-mode' >"$VIGIA_COMPOSE_SRC/Caddyfile.tailscale"
   echo 'cloudflare-mode' >"$VIGIA_COMPOSE_SRC/Caddyfile"
   for s in gen-vapid gen-backup-db-password add-backup-secrets; do
     printf '#!/usr/bin/env bash\necho "%s" >>"%s"\n' "$s" "$STUB_LOG" >"$VIGIA_COMPOSE_SRC/$s.sh"
   done
-  for s in facts/install-facts journal/install-journal smart/install-smart install-backup-timer tls/install-tls; do
+  for s in facts/install-facts journal/install-journal smart/install-smart install-backup-timer repairs/install-repairs tls/install-tls; do
     printf '#!/usr/bin/env bash\necho "host:%s" >>"%s"\n' "$(basename "$s")" "$STUB_LOG" >"$VIGIA_HOST_SRC/$s.sh"
   done
 }
@@ -36,9 +36,16 @@ install_vigia() { run bash "$INSTALL_DIR/setup.sh" --release v9.9.9 --image-tag 
   grep -q "up -d --wait" "$STUB_LOG"
 }
 
-@test "setup runs the host installers in order, tls last in tailscale mode" {
+@test "setup runs the host installers in order, the repairs sockets before tls, tls last in tailscale mode" {
   VIGIA_TLS_MODE=tailscale install_vigia
-  [ "$(grep '^host:' "$STUB_LOG" | tr '\n' ' ')" = "host:install-facts host:install-journal host:install-smart host:install-backup-timer host:install-tls " ]
+  [ "$(grep '^host:' "$STUB_LOG" | tr '\n' ' ')" = "host:install-facts host:install-journal host:install-smart host:install-backup-timer host:install-repairs host:install-tls " ]
+}
+
+@test "setup still works with a bundle that has no repairs installer" {
+  rm -rf "$VIGIA_HOST_SRC/repairs"
+  VIGIA_TLS_MODE=tailscale install_vigia
+  [ "$status" -eq 0 ]
+  ! grep -q "host:install-repairs" "$STUB_LOG"
 }
 
 @test "setup in cloudflare mode uses the cloudflare Caddyfile and no tls timer" {

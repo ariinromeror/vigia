@@ -25,6 +25,8 @@ const DEFAULTS: [AlertRuleConfig['id'], Record<string, number>][] = [
   ['backup-failed', { silenceMin: 10080 }],
   ['backup-late', { hours: 26, silenceMin: 1440 }],
   ['restore-due', { days: 35, silenceMin: 10080 }],
+  ['repair-back', {}],
+  ['repair-proposed', {}],
 ];
 
 export const demoAlertRules = (): AlertRuleConfig[] =>

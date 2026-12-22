@@ -22,6 +22,7 @@ const ERROR_STATUS: Partial<Record<GatekeeperErrorCode, number>> = {
   GK_NOT_MANAGEABLE: 403,
   GK_BAD_BODY: 400,
   GK_APP_NOT_FOUND: 404,
+  GK_FREE_SPACE_UNSAFE: 403,
 };
 
 function reply(res: ServerResponse, status: number, payload: unknown): void {

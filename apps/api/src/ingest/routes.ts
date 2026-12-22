@@ -10,6 +10,7 @@ import { signedGuard } from './signed-guard.ts';
 import { registerEventsRoute } from './events-route.ts';
 import type { ChangedTopic } from './events-route.ts';
 import type { Db } from '@vigia/db';
+import type { SnapshotScheduler } from '../repairs/report/log-snapshot.ts';
 import type { StartupAnchors } from '../problems/grouping/startup-windows.ts';
 import { createAlertHooks } from '../alerts/producers/alert-hooks.ts';
 import { recordAppTransitions } from '../timeline/record-app-transitions.ts';
@@ -27,6 +28,7 @@ export interface IngestDeps {
   db: Db;
   serverId: string;
   onChanged?: ((topic: ChangedTopic) => void) | undefined;
+  snapshots?: SnapshotScheduler | undefined;
   now: () => number;
 }
 
@@ -82,6 +84,7 @@ export async function registerIngestRoutes(app: FastifyInstance, deps: IngestDep
       now: deps.now,
       preHandler,
       onChanged: deps.onChanged,
+      snapshots: deps.snapshots,
     });
     done();
   });

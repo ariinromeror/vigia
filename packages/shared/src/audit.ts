@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const AuditKind = z.enum(['access', 'action', 'settings', 'problem']);
+export const AuditKind = z.enum(['access', 'action', 'settings', 'problem', 'repair']);
 export type AuditKind = z.infer<typeof AuditKind>;
 
 export const AuditEvent = z.enum([
@@ -35,6 +35,16 @@ export const AuditEvent = z.enum([
   'passkey.added',
   'passkey.removed',
   'sessions.closed',
+  'repairer.key-created',
+  'repairer.key-revoked',
+  'repairer.used',
+  'repairer.denied',
+  'repair.state',
+  'repair.proposed',
+  'repair.approved',
+  'repair.rejected',
+  'repair.done',
+  'repair.failed',
 ]);
 export type AuditEvent = z.infer<typeof AuditEvent>;
 
@@ -71,6 +81,16 @@ export const AUDIT_KIND_OF: Record<AuditEvent, AuditKind> = {
   'passkey.added': 'settings',
   'passkey.removed': 'settings',
   'sessions.closed': 'access',
+  'repairer.key-created': 'repair',
+  'repairer.key-revoked': 'repair',
+  'repairer.used': 'repair',
+  'repairer.denied': 'repair',
+  'repair.state': 'repair',
+  'repair.proposed': 'repair',
+  'repair.approved': 'repair',
+  'repair.rejected': 'repair',
+  'repair.done': 'repair',
+  'repair.failed': 'repair',
 };
 
 export const AuditResult = z.enum(['ok', 'rejected', 'failed', 'pending']);

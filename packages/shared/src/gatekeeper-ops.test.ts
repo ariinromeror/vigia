@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as shared from './index.ts';
-import { AppActionBody, AppNameSchema, GetAppMetricsBody, GetHostStatusBody, ListAppsBody, OpName, StreamLogsBody } from './gatekeeper-ops.ts';
+import { AppActionBody, AppNameSchema, GetAppMetricsBody, GetHostStatusBody, ListAppsBody, OpName, ReadLogsBody, StreamLogsBody, SystemOpBody } from './gatekeeper-ops.ts';
 
 describe('OpName', () => {
-  it('lists the seven closed operations', () => {
+  it('lists the eleven closed operations', () => {
     expect(OpName.options).toEqual([
       'getHostStatus',
       'listApps',
@@ -12,6 +12,10 @@ describe('OpName', () => {
       'restartApp',
       'stopApp',
       'startApp',
+      'readLogs',
+      'runBackupNow',
+      'planFreeSpace',
+      'freeSpace',
     ]);
   });
 
@@ -66,5 +70,24 @@ describe('shared index', () => {
     expect(shared.GetHostStatusBody).toBeDefined();
     expect(Object.keys(shared)).not.toContain('verifyRequest');
     expect(Object.keys(shared)).not.toContain('createNonceStore');
+  });
+});
+
+describe('ReadLogsBody', () => {
+  it('defaults tail to 200 and caps it at 500', () => {
+    expect(ReadLogsBody.parse({ name: 'vigia-api' })).toEqual({ name: 'vigia-api', tail: 200 });
+    expect(ReadLogsBody.safeParse({ name: 'vigia-api', tail: 501 }).success).toBe(false);
+  });
+
+  it('rejects a bad name and extra keys', () => {
+    expect(ReadLogsBody.safeParse({ name: '../x' }).success).toBe(false);
+    expect(ReadLogsBody.safeParse({ name: 'a', follow: true }).success).toBe(false);
+  });
+});
+
+describe('SystemOpBody', () => {
+  it('is empty: the system operations take nothing from the caller', () => {
+    expect(SystemOpBody.safeParse({}).success).toBe(true);
+    expect(SystemOpBody.safeParse({ name: 'x' }).success).toBe(false);
   });
 });

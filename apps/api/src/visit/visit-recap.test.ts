@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { appCards, backupRuns, closeDb, noiseRules, problems, servers, timelineEvents } from '@vigia/db';
+import { appCards, backupRuns, closeDb, noiseRules, problems, repairs, servers, timelineEvents } from '@vigia/db';
 import type { Db } from '@vigia/db';
 import { createTestDb } from '../../test/db.ts';
 import { readRecap } from './visit-recap.ts';
@@ -114,6 +114,37 @@ describe('readRecap', () => {
     await backup('local_only', '13:00');
     await backup('failed', '14:00');
     expect(await read()).toMatchObject({ backupsOk: 2, backupsLocal: 1, backupsFailed: 1 });
+  });
+
+  const repairOf = async (state: string, closed: string | null, failReason: string | null = null, over: Partial<typeof problems.$inferInsert> = {}) => {
+    fp += 1;
+    const [row] = await db
+      .insert(problems)
+      .values({ serverId, fingerprint: `fp-${String(fp)}`, source: 'container', kind: 'app-error', title: 'Boom', sample: 's', count: 1, firstSeen: at('08:00'), lastSeen: at('08:00'), ...over })
+      .returning();
+    await db.insert(repairs).values({
+      serverId, problemId: row?.id ?? '', state, origin: 'repairer', problemOpenedAt: at('08:00'),
+      appliedAt: at('09:00'), closedAt: closed === null ? null : at(closed), failReason,
+    });
+  };
+
+  it('counts the repairs that got to repaired and the ones where the problem came back, inside the gap', async () => {
+    await repairOf('repaired', '12:00');
+    await repairOf('repaired', '13:00');
+    await repairOf('repaired', '09:00');
+    await repairOf('failed', '14:00', 'came-back');
+    await repairOf('failed', '15:00', 'timeout');
+    await repairOf('watching', null);
+    expect(await read()).toMatchObject({ repaired: 2, cameBack: 1 });
+  });
+
+  it('a repair of a problem a rule muted does not count as repaired', async () => {
+    const [rule] = await db
+      .insert(noiseRules)
+      .values({ serverId, source: 'container', subject: 'web', pattern: 'x', reason: 'noise', proposedBy: 'ana' })
+      .returning();
+    await repairOf('repaired', '12:00', null, { mutedBy: rule?.id ?? null });
+    expect((await read()).repaired).toBe(0);
   });
 
   it('another server is never counted', async () => {

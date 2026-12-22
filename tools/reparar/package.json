@@ -1,0 +1,13 @@
+{
+  "name": "@vigia/reparar",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "start": "node src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vigia/shared": "workspace:*"
+  }
+}

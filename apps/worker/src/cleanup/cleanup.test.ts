@@ -6,6 +6,8 @@ import {
   closeDb,
   errorEvents,
   problems,
+  repairNotes,
+  repairs,
   timelineEvents,
   createDb,
   hostMetricMinutes,
@@ -113,6 +115,35 @@ describe('runCleanup', () => {
     expect((await (db as Db).select().from(problems)).map((p) => p.id)).toEqual([freshId]);
     const notes = await (db as Db).execute(sql`select problem_id from problem_notes`);
     expect(notes.rows.map((n) => n.problem_id)).toEqual([freshId]);
+  });
+
+  it('closed repairs older than a year go with their notes, newer and active ones stay', async () => {
+    const serverId = await seed();
+    const mk = async (fp: string, state: string, closedDaysAgo: number | null) => {
+      const problemId = await addProblem(serverId, fp, daysAgo(1));
+      const [row] = await (db as Db)
+        .insert(repairs)
+        .values({
+          serverId,
+          problemId,
+          state,
+          origin: 'panel',
+          problemOpenedAt: daysAgo(400),
+          closedAt: closedDaysAgo === null ? null : daysAgo(closedDaysAgo),
+        })
+        .returning();
+      await (db as Db)
+        .insert(repairNotes)
+        .values({ serverId, repairId: row?.id ?? '', at: daysAgo(1), author: 'claude', body: fp });
+      return row?.id ?? '';
+    };
+    await mk('old', 'repaired', 366);
+    const recent = await mk('recent', 'failed', 364);
+    const active = await mk('active', 'watching', null);
+    const deleted = await runCleanup({ db: db as Db, now: () => now });
+    expect(deleted).toBe(1);
+    expect((await (db as Db).select().from(repairs)).map((r) => r.id).sort()).toEqual([recent, active].sort());
+    expect((await (db as Db).select().from(repairNotes)).map((n) => n.body).sort()).toEqual(['active', 'recent']);
   });
 
   it('open timeline events are never deleted', async () => {

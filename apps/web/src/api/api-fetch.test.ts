@@ -84,6 +84,14 @@ describe('apiFetch action codes', () => {
   });
 });
 
+describe('apiFetch repairs', () => {
+  it('a refused repair keeps its name', async () => {
+    mockApi({ 'POST /api/repairs/proposals/x/approve': () => ({ status: 409, body: { error: 'REPAIR_PROPOSAL_TAKEN' } }) });
+    const error = await apiFetch('/api/repairs/proposals/x/approve', { method: 'POST', body: '{}' }).catch((e: unknown) => e);
+    expect((error as ApiRequestError).code).toBe('REPAIR_PROPOSAL_TAKEN');
+  });
+});
+
 describe('apiFetch passkeys', () => {
   it('a wrong security code keeps its name and does not expire the session', async () => {
     setCsrfToken('tok');

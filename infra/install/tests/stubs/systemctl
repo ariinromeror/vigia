@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
-# Fake systemctl for tests: only logs.
+# Fake systemctl for tests: logs, and answers is-active from STUB_UNIT_STATE (inactive by default).
 echo "systemctl $*" >>"${STUB_LOG:-/dev/null}"
+if [[ "$1" == is-active ]]; then
+  echo "${STUB_UNIT_STATE-inactive}"
+  [[ "${STUB_UNIT_STATE-inactive}" == active || "${STUB_UNIT_STATE-}" == activating ]]
+  exit
+fi
+[[ "$1" != start || -z "${STUB_START_FAIL-}" ]] || exit 1
 exit 0

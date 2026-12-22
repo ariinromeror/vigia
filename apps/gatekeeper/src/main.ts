@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     // ceil, not floor: a request signed in the same second as the start is also refused.
     nonces: createNonceStore({ ttlMs: NONCE_TTL_MS, max: NONCE_MAX, startedAtS: Math.ceil(startMs / 1000) }),
     now: Date.now,
-    handlers: buildHandlers(sampler, config.dockerSocket, { tracker, now: Date.now }),
+    handlers: buildHandlers(sampler, config.dockerSocket, { tracker, now: Date.now }, config),
   });
   server.listen(config.port, () => {
     console.log(`gatekeeper: listening on port ${String(config.port)}`);
