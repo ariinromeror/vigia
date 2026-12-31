@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Fake nft: the loaded table is a copy of the file, kept in STUB_NFT_STATE (one more for the empty namespace).
+echo "nft $*" >>"${STUB_LOG:-/dev/null}"
+table="${STUB_NFT_STATE:?}/live"
+[[ -z "${STUB_NETNS-}" ]] || table="$STUB_NFT_STATE/netns"
+case "$1" in
+  -c) [[ -z "${STUB_NFT_REJECT-}" ]] ;;
+  -f) cp "$2" "$table" ;;
+  -s) # list table FAMILY NAME: only that table of the loaded file, or an error when it is not there
+    block="$(sed -n "/^table $4 $5 {\$/,/^}\$/p" "$table" 2>/dev/null)"
+    [[ -n "$block" ]] && printf '%s\n' "$block" ;;
+  delete) rm -f "$table" ;;
+esac

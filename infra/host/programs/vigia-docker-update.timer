@@ -1,0 +1,10 @@
+[Unit]
+Description=Vigia: nightly Docker update
+
+[Timer]
+# After the 04:00 backup and the 04:30 reboot of the automatic updates.
+OnCalendar=*-*-* 04:40:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

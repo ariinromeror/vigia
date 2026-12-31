@@ -8,6 +8,9 @@ install_host_units() {
   local scripts=(facts/install-facts.sh journal/install-journal.sh smart/install-smart.sh install-backup-timer.sh)
   [[ ! -f "$src/repairs/install-repairs.sh" ]] || scripts+=(repairs/install-repairs.sh)
   [[ "$mode" != tailscale ]] || scripts+=(tls/install-tls.sh)
+  # Only on a server somebody prepared for installing programs (prepare-programs.sh).
+  [[ ! -f "${VIGIA_CONF_DIR:-/etc/vigia}/programs.conf" || ! -f "$src/programs/install-programs.sh" ]] \
+    || scripts+=(programs/install-programs.sh)
   for script in "${scripts[@]}"; do
     [[ -f "$src/$script" ]] || die INSTALL_HOST_UNIT "$script is missing from the bundle"
     info "Installing $(basename "$script" .sh)"

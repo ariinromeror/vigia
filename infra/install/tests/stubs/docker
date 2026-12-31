@@ -1,9 +1,36 @@
 #!/usr/bin/env bash
 # Fake docker for tests: answers from STUB_* variables and logs every call.
 echo "docker $*" >>"${STUB_LOG:-/dev/null}"
+# Says in $STUB_LOG.lock whether the caller holds the lock of the folder STUB_LOCK_DIR.
+note_lock() {
+  [[ -n "${STUB_LOCK_DIR-}" ]] || return 0
+  if flock -n "$STUB_LOCK_DIR" true; then echo free; else echo held; fi >"$STUB_LOG.lock"
+}
+# Containers as "name restart-policy status health" lines; STUB_CONTAINERS_NEW applies after an upgrade.
+containers() {
+  if [[ -n "${STUB_CONTAINERS_NEW+x}" && "$(cat "${STUB_LOG:-/dev/null}.phase" 2>/dev/null)" == new ]]; then
+    printf '%s' "$STUB_CONTAINERS_NEW"
+  else printf '%s' "${STUB_CONTAINERS-}"; fi
+}
 case "$1" in
   version) [[ -n "${STUB_DOCKER_VERSION-27.3.1}" ]] || exit 1; echo "${STUB_DOCKER_VERSION-27.3.1}" ;;
   compose)
+    # The one-shot installer job: keeps what it was fed and the facts, answers STUB_INSTALLER_OUTPUT.
+    if [[ "$*" == *" --name vigia-installer installer" ]]; then
+      cat >"$STUB_LOG.request"
+      note_lock
+      env | grep '^VIGIA_HOST_' | sort >"$STUB_LOG.facts"
+      reply='{"ok":false,"error":"NOT_READY"}'$'\n'
+      printf '%s' "${STUB_INSTALLER_OUTPUT-$reply}"
+      if [[ -n "${STUB_INSTALLER_WAIT_FOR-}" ]]; then   # still working: was the caller let go meanwhile?
+        for _ in {1..50}; do
+          [[ ! -e "$STUB_INSTALLER_WAIT_FOR" ]] || { : >"$STUB_LOG.released"; break; }
+          sleep 0.1
+        done
+      fi
+      exit "${STUB_INSTALLER_EXIT-0}"
+    fi
+    if [[ "$*" == *" config --images "* ]]; then printf '%s' "${STUB_COMPOSE_IMAGES-vigia-installer:test}"; exit 0; fi
     # Version the stack would run: shell variable first, then the --env-file, like compose.
     stub_version="${VIGIA_VERSION:-}"
     if [[ -z "$stub_version" && "$*" =~ --env-file\ ([^ ]+) ]]; then
@@ -42,7 +69,10 @@ case "$1" in
     [[ -z "${STUB_SAVE_FAIL-}" ]] || exit 1
     # Like docker: the file it writes is only readable by its owner.
     [[ "$*" =~ -o\ ([^ ]+) ]] && (umask 077; echo IMAGES >"${BASH_REMATCH[1]}") ;;
-  ps) printf '%s' "${STUB_DOCKER_PS-}" ;;
-  run) printf '%s\n' "${STUB_AGE_KEYGEN-}" ;;
+  ps)
+    if [[ "${2-}" == -q && -n "${STUB_CONTAINERS+x}" ]]; then containers | awk '{print $1}'
+    else printf '%s' "${STUB_DOCKER_PS-}"; fi ;;
+  inspect) containers ;;
+  run) note_lock; printf '%s\n' "${STUB_AGE_KEYGEN-}" ;;
 esac
 exit 0

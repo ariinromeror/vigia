@@ -8,9 +8,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./signing": "./src/signing/index.ts",
-    "./crypto": "./src/crypto/index.ts"
+    "./crypto": "./src/crypto/index.ts",
+    "./totp": "./src/totp/index.ts"
   },
   "dependencies": {
+    "otpauth": "9.6.0",
     "zod": "4.6.7"
   }
 }

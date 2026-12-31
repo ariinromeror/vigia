@@ -1080,3 +1080,105 @@
 1. **¿Por qué poner topes y no subir el límite de la base?** Cada conexión gasta memoria y el servidor tiene poca. Con 30 posibles contra un límite de 20 el problema era no haber repartido; subir el número sin topes solo lo aplaza. Las consultas del panel duran milisegundos, así que con pocas conexiones basta.
 2. **¿Qué riesgo trae un tope bajo y cómo lo descartaste?** Que una operación, con una conexión ya cogida, pida otra: si todas hacen lo mismo, se quedan esperando para siempre. Revisé las operaciones en bloque y todas usan la misma conexión. Además las pruebas corren con una base de una sola conexión, donde eso ya se habría colgado.
 3. **¿Cómo pruebas un fallo que solo sale con carga?** Primero lo reproduje con una base igual a la real y muchas consultas a la vez, hasta ver el mismo mensaje. Para que no vuelva, una prueba suma los topes y la compara con el límite escrito en la configuración de la base: si alguien sube un tope o baja el límite, falla.
+
+## V2.0.1 — Publicar el arreglo
+**Qué y por qué:** el arreglo ya estaba probado aquí, pero el servidor seguía con el fallo. Se juntó en un commit, se publicó la versión 2.0.1, se sacó una copia y se actualizó el servidor. Después se comprobó allí y se cerraron los dos problemas antiguos.
+
+1. **¿Por qué el número pasa de 2.0.0 a 2.0.1?** El último número es para arreglos que no añaden funciones ni cambian cómo se usa. Quien lo ve sabe que puede actualizar sin aprender nada nuevo.
+2. **¿Por qué cerrar los problemas después de actualizar y no al arreglar el código?** Mientras el servidor corre la versión antigua, el fallo puede repetirse. Cerrarlo antes diría que está arreglado donde todavía no lo está. Si vuelve en los 7 días siguientes, se reabre solo.
+3. **¿Qué demuestran 600 peticiones de salud seguidas y qué no?** Que la versión nueva aguanta una ráfaga sin errores. No demuestran que el panel entero esté bien, porque la ruta de salud pide mucho menos que una pantalla con sesión. Por eso la carga grande se hizo antes, en local, y en el servidor se abrió además el panel a mano.
+
+## V3 — Diseño aprobado
+**Qué y por qué:** se decidió cómo instalar programas propios desde el panel con un botón. GitHub construye y firma el programa; el servidor solo lo baja, comprueba la firma y lo encierra. Se comparó con construir en el servidor y con usar una herramienta libre. Después se revisó dos veces: una buscando huecos para construirlo y otra pensando como un atacante. La segunda cambió cosas importantes.
+
+1. **¿Por qué el instalador comprueba su propio código si la API ya pide uno?** Porque la API es la pieza que habla con el navegador y la más expuesta. Si alguien la controla, también controla la comprobación que hace ella misma. Una segunda clave que la API nunca ve pone la decisión en otra pieza: hay que romper las dos.
+2. **¿Por qué GitHub construye y no el servidor?** Construir es lo que más memoria gasta y ejecuta código de muchas dependencias. Fuera, un fallo de construcción no toca lo que está funcionando y ese código no corre en casa sin encerrar. A cambio hay que demostrar que lo que se baja es lo que GitHub construyó: para eso están la firma y la huella exacta de cada imagen.
+3. **¿Por qué encerrar también el túnel, si es de Cloudflare?** Porque lo que el túnel puede alcanzar se decide en la cuenta de Cloudflare, no en el servidor. Con la cuenta robada, alguien podría pedirle que lleve a la red de casa. Si el cortafuegos solo le deja llegar a la puerta pública, da igual lo que diga la cuenta.
+
+## V3 · Paso 0 — El plan
+**Qué y por qué:** se partió la versión 3 en 7 bloques y 71 pasos, y se detalló solo el primero. Antes de escribir se probó en una máquina virtual lo que podía tumbar el diseño. Dos cosas no eran como se pensaba, y se cambiaron en el papel, que es donde sale barato.
+
+1. **¿Por qué una regla de cortafuegos bien escrita puede no hacer nada?** Porque importa el orden. Tailscale pone su regla de «dejar pasar» antes que el bloque donde Docker permite añadir las propias. El paquete ya estaba aceptado cuando llegaba a la nuestra. Se vio probándolo, no leyéndolo. La solución fue una tabla aparte que se mira antes que todas.
+2. **¿Por qué no basta con que la firma diga «rama principal»?** GitHub tiene un tipo de disparo que corre con la rama principal aunque lo provoque la propuesta de un extraño. La firma diría la verdad sobre la rama y aun así el contenido podría no ser de fiar. Por eso se mira también qué la disparó y solo se aceptan tres casos.
+3. **¿Por qué detallar solo el primer bloque y no los siete?** Porque lo que se aprenda en el primero cambia los demás. Si la firma no se puede comprobar en el servidor, los otros seis no valen. Un plan detallado sobre algo sin comprobar da seguridad falsa y hay que reescribirlo.
+
+## V3 · Bloque 1 · Paso 1 — La firma, desde el servidor
+**Qué y por qué:** antes de construir nada se comprobó lo que podía tumbar la versión 3: que el servidor, sin ninguna cuenta, pueda verificar quién construyó una imagen. Se probó con una imagen pública de otro proyecto, dentro de un contenedor muy recortado que se borra al terminar. La firma buena pasó, la manipulada no, y sin firma o sin red no se da nada por bueno.
+
+1. **¿Por qué hace falta probar también lo que debe fallar?** Porque un comprobador que siempre dice «correcto» pasa la prueba buena igual que uno de verdad. Solo al ver que rechaza una copia manipulada, una imagen sin firma y la falta de red se sabe que la comprobación hace algo.
+2. **¿Por qué no basta con la huella de la imagen?** La huella asegura que lo bajado es exactamente lo pedido, pero no dice quién lo construyó ni con qué. La firma une esa huella con el flujo de GitHub, la rama y el dueño que la generaron.
+3. **¿Por qué correr la prueba en un contenedor de solo lectura, sin permisos y sin usuario administrador?** Porque el comprobador lee datos que vienen de fuera. Si hubiera un fallo al leerlos, casi no tendría nada que tocar.
+
+## V3 · Bloque 1 · Paso 2 — gVisor con HorecaSO
+**Qué y por qué:** los contenedores comparten el núcleo de Linux con Vigía. gVisor pone un núcleo intermedio para lo público. Antes de decidir se midió con un programa real: mismas pruebas, velocidad en cinco rutas y memoria, con y sin él. Cumplió las tres condiciones fijadas de antemano y se quedó puesto.
+
+1. **¿Por qué no decidir con la primera medida, que daba 2,7 veces más lento?** Porque era una respuesta vacía: casi todo el tiempo era el coste de entrar y salir, que es justo lo que gVisor encarece. En rutas reales el tiempo se va en la base y en preparar la respuesta, y la diferencia quedó entre 1,5 y 1,75 veces. Se mide lo que va a usar la gente.
+2. **¿Por qué fijar el criterio antes de medir?** Para no acomodarlo al resultado. Con las tres condiciones escritas (pruebas, memoria, menos del doble) la cifra decide, y si no llega, decide la persona.
+3. **¿Por qué hubo que ensayar la vuelta atrás y no solo la instalación?** Porque la primera versión no funcionaba del todo: el archivo volvía a su sitio, pero Docker seguía recordando el añadido. Al recargar solo cambia lo que el archivo menciona; hubo que decirle «lista vacía». Sin provocar el fallo a propósito no se habría visto.
+
+## V3 · Bloque 1 · Paso 3 — Docker al día y solo
+**Qué y por qué:** Docker es lo que encierra a los programas, así que no puede quedarse atrás. Ahora se actualiza cada noche dentro de la misma versión grande, espera si hay una copia o un trabajo a medias, y si algún contenedor no vuelve sano regresa a la versión anterior y avisa. Se ensayó antes en una máquina virtual: actualización buena, vuelta atrás provocada y trabajo a medias.
+
+1. **¿Por qué una actualización automática necesita vuelta atrás?** Porque nadie está mirando a esa hora. Sin ella, un fallo deja el servidor caído hasta que alguien se entere. Con ella, se vuelve a lo que funcionaba y queda un aviso para revisarlo con calma.
+2. **¿Por qué un contenedor sin política de reinicio frena la actualización?** Porque actualizar Docker reinicia todo, y ese contenedor no volvería a arrancar. Suele ser un trabajo que se ejecuta una vez, como una copia, y cortarlo lo dejaría a medias.
+3. **¿Por qué las versiones grandes no se instalan solas?** Porque pueden cambiar cómo se comporta Docker de formas que comprobar «los contenedores arrancan» no detecta. Las pequeñas suelen traer arreglos; las grandes las decide una persona.
+
+## V3 · Bloque 1 · Paso 4 — Disco aparte
+**Qué y por qué:** las bases de los programas tienen ahora 40 GB propios. Si un extraño llena una demo, se llena ese trozo y Vigía sigue funcionando. Se ensayó antes en una máquina virtual: crear, reiniciar, llenar y arrancar sin el disco.
+
+1. **¿Por qué un volumen aparte y no una carpeta con un límite vigilado?** Porque vigilar llega tarde: entre dos miradas se puede llenar todo. Un volumen tiene un tamaño fijo y el propio sistema rechaza escribir más allá.
+2. **¿Para qué sirve `nofail` en la línea del arranque?** Sin él, si el disco falta, el servidor se queda parado al encender y nadie puede entrar a arreglarlo. Con él arranca igual, y es el instalador quien se niega a trabajar.
+3. **¿Cómo se evita formatear algo con datos?** Se mira dentro antes de dar formato, y solo se sigue si la respuesta es «no hay nada». Un error al mirar cuenta como «puede haber algo». Además, al fallar solo se deshace lo creado en esa misma ejecución.
+
+## V3 · Bloque 1 · Paso 5 — Las paredes de red
+**Qué y por qué:** antes de que exista ningún programa, el servidor ya tiene puestas sus paredes de red: no llegan a Vigía, al servidor, al router, a la casa ni a Tailscale, y solo salen a internet los que lo pidan. Van en unas tablas propias que se cargan antes que Docker, con una vuelta atrás de 10 minutos la primera vez. La tabla del plan tenía un fallo que salió en el ensayo: con un filtro que Docker suele activar, dos partes del mismo programa no podían hablarse. Se corrigió antes de tocar el servidor.
+
+1. **¿Por qué una tabla propia y no las reglas que Docker reserva para el usuario?** Porque Tailscale mira antes y da paso al tráfico hacia su red, así que ese sitio llega tarde. Una tabla propia que actúa antes que todas corta primero, y además no la borran las recargas del cortafuegos ni los reinicios de Docker.
+2. **¿Cómo pudo pasar una prueba y fallar en otra máquina?** Porque un ajuste del núcleo decide si el tráfico entre dos contenedores vecinos pasa también por las reglas de red. Con él apagado todo parecía bien. La lección es probar con los ajustes que cambian el camino de los paquetes, encendidos y apagados.
+3. **¿Cómo se sabe que lo que bloquea es la regla y no la casualidad?** Se prueba primero sin ella y se ve que el destino responde. Después, con ella puesta, se mira el contador de paquetes cortados: si sube, ha sido la regla.
+
+## V3 · Bloque 1 · Paso 6 — La petición y el código
+**Qué y por qué:** la primera mitad del instalador. Solo entiende siete trabajos, con campos fijos: no hay sitio donde meter una imagen, una orden ni un archivo de Docker. Y pide su propio código de 6 cifras, con una clave que la API no ve. Cada código vale una vez, cinco fallos bloquean 15 minutos y el bloqueo está guardado en disco. Todavía no instala nada: a una petición correcta contesta «aún no».
+
+1. **¿Por qué apuntar el fallo antes de comparar el código?** Porque si se apunta después, quien consiga cortar el proceso a mitad prueba códigos sin gastar intentos. Apuntado antes, cortar cuesta un intento igual, y si el código era bueno el fallo se borra.
+2. **¿Por qué un esquema cerrado, que rechaza cualquier campo de más?** Porque lo que se ignora hoy puede acabar usándose mañana sin que nadie lo revise. Rechazando lo desconocido, quien controle el panel solo puede pedir lo que está en la lista.
+3. **¿Qué pasaría con un archivo de clave vacío?** Los códigos saldrían de una clave que cualquiera conoce, y cualquiera podría calcularlos. Por eso una clave vacía o demasiado corta cuenta como «no hay clave» y no pasa nada. Ante la duda, se cierra.
+
+## V3 · Bloque 1 · Paso 7 — El dueño y la firma
+**Qué y por qué:** la segunda mitad de la puerta de entrada. Antes de instalar, el instalador lee del registro la firma que GitHub deja junto a la entrega, comprueba que las cuentas salen y mira quién firmó: el dueño por su número, su repositorio, el flujo de Vigía, desde `main`, en máquinas de GitHub y por un disparo permitido. Si algo falta, falla o tarda demasiado, contesta el nombre del fallo y no sigue. El flujo de Vigía todavía no existe, así que hoy ninguna firma real pasa entera.
+
+1. **¿Por qué separar «la firma es auténtica» de «quien firmó es bienvenido»?** Cualquiera puede firmar de verdad su propio programa. La primera parte dice quién firmó y la segunda si se le deja entrar. Separadas, las reglas se prueban una a una sin fabricar firmas, y no hace falta abrir ninguna puerta para las pruebas.
+2. **¿Por qué el registro redirige a otro sitio y por qué importa?** Los archivos se guardan en un almacén aparte. El permiso de lectura no debe viajar allí, y el destino se comprueba antes de ir: solo ese almacén y por conexión cifrada. Si se siguieran redirecciones a ciegas, quien controlara la respuesta elegiría a quién llama el servidor.
+3. **¿Cómo se prueba sin internet algo que habla con internet?** Con una firma real y las raíces de confianza guardadas como archivos, y un registro de mentira que contesta como el verdadero. Las pruebas se corrieron con la red cortada. La conexión de verdad se comprobó una vez a mano.
+
+**Dos cosas que salieron al revisar.** Contestar a tiempo no basta: si el registro va lento quedan peticiones que ya nadie espera y el programa seguiría encendido, así que se apaga en cuanto escribe la respuesta. Y la auditoría de dependencias dio dos avisos graves en `ws`, publicados ese día, que no venían de este paso: se actualizó y se guardó en un commit aparte para poder deshacerlo solo.
+
+## V3 · Bloque 1 · Paso 8 — El enchufe y el contenedor
+**Qué y por qué:** el instalador ya se puede llamar. Hay un enchufe en el servidor que, solo cuando alguien pregunta, mide cómo está la máquina, arranca un contenedor, contesta una línea y lo borra. Hace un trabajo cada vez, en una red aparte y sin acceso a Docker. En un servidor que no se ha preparado no aparece nada. Todavía no instala: a una petición correcta contesta «aún no».
+
+1. **¿Por qué el envoltorio del servidor solo mide y no decide?** Porque las decisiones van donde se pueden probar. El guion del servidor mira el cortafuegos, el disco y el espacio y pasa tres datos; el contenedor aplica las reglas, que tienen sus pruebas. Un dato que falta cuenta como malo, así que un fallo al medir cierra la puerta.
+2. **¿Por qué cerrar la conexión no bastaba para liberar a quien preguntaba?** Porque el sistema que abre el enchufe guarda su propia copia de la conexión mientras dura el trabajo. Cerrar la nuestra no avisa al otro lado; hay que decirle que no se va a enviar más. Las pruebas no lo veían porque no había nadie guardando esa copia: ahora la prueba hace de sistema.
+3. **¿Por qué falló la comprobación del disco solo dentro del servicio?** El servicio tiene el sistema en solo lectura, y la orden que lista los discos quería escribir un cerrojo. A mano funcionaba. En vez de dejarle escribir, se le pidió leer sin cerrojo. La lección: probar cada pieza con las mismas restricciones con las que va a correr.
+
+## V3 · Bloque 1 · Paso 9 — El alta de «Vigía instalar»
+**Qué y por qué:** el instalador ya tiene cómo recibir su propio código. El servidor crea la clave, la convierte en un dibujo (QR) y la manda a una ventana en el ordenador de Arin, de memoria a memoria. Se escanea, se escribe el código y el servidor lo comprueba. La clave nueva no abre nada hasta entonces, y cerrar la ventana la tira sin tocar la anterior. La misma ventana sirve para aprobar un trabajo mientras no haya pantallas.
+
+1. **¿Por qué la clave nueva se guarda aparte y no sustituye a la anterior desde el principio?** Porque si algo falla a mitad, como cerrar la ventana o perder la conexión, habría que quedarse sin ninguna. Aparte, la vieja sigue valiendo hasta que llega un código hecho con la nueva. Al cambiar, primero se escribe el estado y la clave al final: un corte en medio deja la anterior.
+2. **¿Dónde se podía quedar copiada la clave sin que nadie lo pidiera?** En los registros de Docker: guarda lo que un contenedor escribe en su salida, y aquí la salida es la clave. Se apagó ese registro para este contenedor y se buscó la clave después en los registros del servidor, sin encontrarla.
+3. **¿Cómo se prueba una ventana sin pulsar a mano?** La decisión está en un módulo sin ventana, que recibe las funciones para hablar con el servidor y se prueba con un servidor de mentira. La ventana solo dibuja. Luego se abrió la de verdad en una pantalla invisible contra la máquina de ensayo, se pulsaron los botones por programa y se miraron capturas con el dibujo tapado.
+
+## V3 · Bloque 1 · Paso 10 — El ataque
+**Qué y por qué:** antes de llevar el instalador al servidor se intentó romper en la máquina de ensayo, como lo haría alguien que ya manda en el panel. Códigos, peticiones raras, mil conexiones, firmas ajenas, paquetes con dirección falsa, paredes quitadas, disco lleno, red cortada y búsqueda de secretos. Casi todo aguantó. Salieron cuatro fallos, cada uno con su prueba en rojo antes de arreglarlo: un paquete con dirección prestada salía de una red cerrada, el alta del código y un trabajo se pisaban, la actualización de Docker decía «al día» sin haber podido mirar, y dejaba entrar sola una versión grande de Compose.
+
+1. **¿Por qué «Docker ya lo para» no era suficiente para dejar la red como estaba?** Porque esa pared la pone otro programa y puede cambiar con una actualización o con una opción olvidada al crear la red. La tabla propia tiene que cerrar por sí sola. La regla nueva mira que cada paquete lleve una dirección de la red de la que sale.
+2. **¿Qué tiene de malo que una orden acabe «bien» cuando no ha podido hacer su trabajo?** Que el fallo no se ve. `apt-get update` sin red avisa con una línea y termina como si nada, y el guion concluía que Docker estaba al día. Quien cortara la red dejaría el servidor sin arreglos de seguridad y sin aviso. Ahora se le pide que falle, y el fallo abre un problema.
+3. **¿Se puede impedir que alguien acapare un servicio que atiende de uno en uno?** No del todo: se puede acortar cada turno, pero quien vuelve a llamar sin parar gana. Lo honesto es medirlo, escribirlo como punto abierto y tener otra salida. Aquí, cerrar lo público también desde el servidor, sin pasar por ese enchufe.
+
+## V3 · Bloque 1 · Paso 11 — El ensayo en el servidor
+**Qué y por qué:** el bloque entero se puso en el servidor de verdad antes de publicar nada: versión de ensayo, regla nueva del cortafuegos a prueba y luego fija, alta del código, dos códigos de prueba, reinicio e ida y vuelta a la versión publicada. Antes, una revisión encontró fallos que se arreglaron con su prueba. El más importante: probar reglas nuevas sobre un cortafuegos ya puesto lo habría dejado sin paredes si no se confirmaban. Ahora vuelve a las reglas confirmadas.
+
+1. **¿Qué es una vuelta atrás bien hecha?** La que devuelve al estado de antes, no a un estado vacío. La primera vez no había nada antes y quitar las tablas era correcto; con las tablas ya puestas, quitarlas era dejar la puerta abierta. Por eso se guarda una copia de las reglas en uso antes de probar las nuevas.
+2. **¿Por qué una actualización no debe cambiar sola las reglas de red?** Porque una regla mala puede dejar fuera a quien administra el servidor, y en una actualización nadie está mirando. La actualización deja las reglas confirmadas, avisa de que hay otras y alguien las prueba con vuelta atrás.
+3. **¿Cómo se comprueba que un registro no contiene secretos sin engañarse con un cero?** Mirando primero que la búsqueda ha leído líneas. Una orden mal escrita también devuelve cero. Se contaron las líneas revisadas y las del propio instalador antes de dar el resultado por bueno.
+
+**Otra cosa que salió.** La actualización de Docker habría ido y vuelto cada noche si algún contenedor ya estaba enfermo antes de empezar: ahora solo se exige que vuelvan los que estaban bien.

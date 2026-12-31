@@ -7,6 +7,7 @@ nothing of Vigia. Nothing is written inside the repository: files live in `~/.ca
 ## What it makes
 
 - Disk of 20 GB on top of Canonical's cloud image (downloaded once, checked against its `SHA256SUMS` on every start).
+- With `VIGIA_VM_DATA_GB=60`, a second empty disk (serial `vigiadata`); `--fresh` deletes it too.
 - 2 GB of memory, 2 cores, KVM. The disk is virtual, so it has no SMART (this is on purpose: Vigia must stay green).
 - User `tester` with passwordless `sudo` and your public key (`~/.ssh/id_ed25519.pub`, or `VIGIA_VM_KEY`).
 - ssh on `127.0.0.1:2222`. The machine reaches the internet but nothing reaches it, except through
@@ -94,3 +95,13 @@ When done: `tools/vm/start-test-vm.sh stop`, `ssh-agent -k` and delete `$VIGIA_V
 | `VM_NO_SSH` | Read `~/.cache/vigia-vm/console.log`. |
 | `TS_STAND_IN_UNKNOWN` | The stand-in was asked for a command it does not answer. |
 | `TS_STAND_IN_NOT_ROOT` / `TS_STAND_IN_REAL_TAILSCALE` | Run `install` with `sudo`, on a machine without the real Tailscale. |
+
+## A machine that looks like the real server
+
+`server-like.sh` installs the official Docker one version behind, closes `ufw` except ssh, and adds
+Tailscale's forward chain with a stand-in `tailscale0`. With a second disk (`VIGIA_VM_DATA_GB=60`) it makes the
+group `ubuntu-vg` there; the root disk is not on LVM, so run `disk.sh` with `VIGIA_VG=ubuntu-vg`. It is idempotent and runs inside the machine:
+
+```bash
+tools/vm/start-test-vm.sh ssh 'sudo bash -s' < tools/vm/server-like.sh
+```

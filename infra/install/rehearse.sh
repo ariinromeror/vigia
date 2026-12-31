@@ -43,6 +43,7 @@ build_image vigia-gatekeeper "$src" "$src/apps/gatekeeper/Dockerfile"
 build_image vigia-backup "$src" "$src/apps/backup/Dockerfile"
 build_image vigia-sample "$src" "$src/apps/sample-app/Dockerfile"
 build_image vigia-caddy "$src/infra/compose/caddy"
+build_image vigia-installer "$src" "$src/apps/installer/Dockerfile"
 
 mkdir -p "$out"
 docker save -o "$out/images.tar" "${built[@]}" || die REHEARSE_SAVE_FAILED "could not save the images to $out/images.tar"

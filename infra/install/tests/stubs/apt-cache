@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Fake apt-cache for tests: `policy PKG` offers the version in STUB_CANDIDATES, else the installed one.
+echo "apt-cache $*" >>"${STUB_LOG:-/dev/null}"
+pkg="${*: -1}"
+for pair in ${STUB_CANDIDATES-} ${STUB_INSTALLED-}; do
+  [[ "${pair%%=*}" != "$pkg" ]] || { printf '%s:\n  Candidate: %s\n' "$pkg" "${pair#*=}"; exit 0; }
+done
+exit 0

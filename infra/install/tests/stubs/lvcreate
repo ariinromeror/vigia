@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "lvcreate $*" >>"${STUB_LOG:-/dev/null}"
+[[ -z "${STUB_LVCREATE_FAIL-}" ]] || exit 5
+: >"${STUB_STATE:?}/lv"

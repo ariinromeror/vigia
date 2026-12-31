@@ -60,7 +60,7 @@ install_release_host_units() {
   [[ -d "$src" ]] || { warn "this release has no host pieces; the ones already installed stay as they are"; return 0; }
   mode="$(env_get "$VIGIA_DIR/.env" VIGIA_TLS_MODE)"
   (install_host_units "$src" "${mode:-cloudflare}") \
-    || warn "could not install the host pieces of $RELEASE; the new version works. Finish by hand with: sudo bash $src/repairs/install-repairs.sh"
+    || warn "could not install the host pieces of $RELEASE; the new version works. Finish by hand with the command in the INSTALL_HOST_UNIT error above"
 }
 
 run_update() {

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "mount $*" >>"${STUB_LOG:-/dev/null}"
+[[ -z "${STUB_MOUNT_FAIL-}" ]] || exit 32
+: >"${STUB_STATE:?}/mounted"

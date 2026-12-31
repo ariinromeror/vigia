@@ -4,7 +4,8 @@
 #   start-test-vm.sh stop                shut it down
 #   start-test-vm.sh status              say if it runs
 #   start-test-vm.sh ssh [command...]    log in (port 2222 on this computer)
-# Settings: VIGIA_VM_DIR, VIGIA_VM_KEY (public key), VIGIA_VM_RELEASE (Ubuntu codename), VIGIA_VM_PORT.
+# Settings: VIGIA_VM_DIR, VIGIA_VM_KEY (public key), VIGIA_VM_RELEASE (Ubuntu codename), VIGIA_VM_PORT,
+# VIGIA_VM_DATA_GB (adds a second, empty disk of that size, serial "vigiadata").
 set -euo pipefail
 
 die() { printf '%s: %s\n' "$1" "$2" >&2; exit 1; }
@@ -16,6 +17,7 @@ port="${VIGIA_VM_PORT:-2222}"
 image_url="https://cloud-images.ubuntu.com/$codename/current"
 image_name="$codename-server-cloudimg-amd64.img"
 pidfile="$dir/qemu.pid"
+data_gb="${VIGIA_VM_DATA_GB:-}"
 
 is_running() { [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
 
@@ -99,12 +101,18 @@ cmd_start() {
   check_memory
   fetch_image
   if [[ -n "$fresh" || ! -f "$dir/disk.qcow2" ]]; then
-    rm -f "$dir/disk.qcow2" "$dir/seed.iso"
+    rm -f "$dir/disk.qcow2" "$dir/seed.iso" "$dir/data.qcow2"
     make_disk
+  fi
+  local data_disk=()
+  if [[ -n "$data_gb" ]]; then
+    [[ -f "$dir/data.qcow2" ]] || qemu-img create -q -f qcow2 "$dir/data.qcow2" "${data_gb}G"
+    data_disk=(-drive "file=$dir/data.qcow2,if=none,id=data,format=qcow2" -device "virtio-blk-pci,drive=data,serial=vigiadata,addr=0x10")   # a late slot, so the machine boots from the first disk
   fi
   qemu-system-x86_64 -machine q35,accel=kvm -cpu host -m 2048 -smp 2 \
     -drive "file=$dir/disk.qcow2,if=virtio,format=qcow2" \
     -drive "file=$dir/seed.iso,if=virtio,format=raw,readonly=on" \
+    "${data_disk[@]}" \
     -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$port-:22" -device virtio-net-pci,netdev=n0 \
     -display none -serial "file:$dir/console.log" -pidfile "$pidfile" -daemonize
   wait_for_ssh

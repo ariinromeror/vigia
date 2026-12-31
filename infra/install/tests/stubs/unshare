@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake unshare -n: runs the command against an empty fake namespace.
+echo "unshare $1 $2" >>"${STUB_LOG:-/dev/null}"
+[[ -z "${STUB_UNSHARE_FAIL-}" ]] || exit 1
+rm -f "${STUB_NFT_STATE:?}/netns"
+shift
+STUB_NETNS=1 exec "$@"

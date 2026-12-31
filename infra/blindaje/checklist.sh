@@ -160,8 +160,9 @@ if [[ -z "$PREFIX" || "$PREFIX" == D* ]]; then
     else fail D1 "docker version does not answer (server or client missing)"; fi
   fi
   if want D2; then
-    if id -nG "$ADMIN_USER" | tr ' ' '\n' | grep -qx docker; then fail D2 "$ADMIN_USER is in the docker group (= root)"
-    else pass D2 "admin user is not in the docker group"; fi
+    in_groups="$(id -nG "$ADMIN_USER" | tr ' ' '\n' | grep -xE 'docker|lxd' | xargs || true)"
+    if [[ -n "$in_groups" ]]; then fail D2 "$ADMIN_USER is in the group: $in_groups (= root)"
+    else pass D2 "admin user is not in the docker or lxd group"; fi
   fi
   if want D3; then
     dj=/etc/docker/daemon.json

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Fake dpkg-query for tests: only the packages in STUB_INSTALLED ("name=version ...") are installed.
+for pair in ${STUB_INSTALLED-}; do
+  [[ "${pair%%=*}" != "${*: -1}" ]] || { echo "installed ${pair#*=}"; exit 0; }
+done
+exit 1

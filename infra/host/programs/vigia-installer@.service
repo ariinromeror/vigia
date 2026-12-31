@@ -1,0 +1,14 @@
+[Unit]
+Description=Vigia: installer job (connection %i)
+
+[Service]
+ExecStart=/usr/bin/bash /usr/local/lib/vigia/installer-run.sh
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+User=root
+RuntimeMaxSec=30min
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+MemoryMax=192M

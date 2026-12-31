@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Fake lvs: the root volume always exists; vigia-programs exists while $STUB_STATE/lv does.
+echo "lvs $*" >>"${STUB_LOG:-/dev/null}"
+# STUB_LVS_NO_LOCKS: /run cannot be written, as inside the installer's service.
+[[ -z "${STUB_LVS_NO_LOCKS-}" || "$*" == *--nolocking* ]] || { echo "  File locking initialisation failed." >&2; exit 5; }
+case "${!#}" in
+  *ubuntu--lv) name=ubuntu-lv ;;
+  *vigia-programs | *vigia--programs)
+    [[ -e "${STUB_STATE:?}/lv" ]] || exit 5
+    name=vigia-programs ;;
+  *) exit 5 ;;
+esac
+if [[ "$*" == *vg_name,lv_name* ]]; then echo "  ubuntu-vg $name"; else echo "  ubuntu-vg"; fi

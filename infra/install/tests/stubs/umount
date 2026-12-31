@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "umount $*" >>"${STUB_LOG:-/dev/null}"
+rm -f "${STUB_STATE:?}/mounted"

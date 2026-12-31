@@ -24,11 +24,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check that the six images of this commit exist
+      - name: Check that the seven images of this commit exist
         run: |
           set -euo pipefail
           sha="${GITHUB_SHA::7}"
-          for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample; do
+          for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample vigia-installer; do
             docker manifest inspect "$REGISTRY/$image:$sha" >/dev/null \
               || { echo "::error::$REGISTRY/$image:$sha does not exist; tag a commit of main whose CI finished"; exit 1; }
           done
@@ -43,7 +43,7 @@ jobs:
           set -euo pipefail
           sha="${GITHUB_SHA::7}"
           : >digests.txt
-          for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample; do
+          for image in vigia-api vigia-gatekeeper vigia-worker vigia-backup vigia-caddy vigia-sample vigia-installer; do
             digest="$(docker buildx imagetools inspect "$REGISTRY/$image:$sha" --format '{{json .Manifest}}' | jq -r .digest || true)"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $REGISTRY/$image:$sha"; exit 1; }
             echo "$image $digest" >>digests.txt

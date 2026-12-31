@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 load helper
 
-IMAGES=(vigia-api vigia-worker vigia-gatekeeper vigia-backup vigia-caddy vigia-sample)
+IMAGES=(vigia-api vigia-worker vigia-gatekeeper vigia-backup vigia-caddy vigia-sample vigia-installer)
 
 setup() {
   common_setup
@@ -62,10 +62,10 @@ builds() { grep -c '^docker build ' "$STUB_LOG" || true; }
   [ "$(builds)" -eq 0 ]
 }
 
-@test "builds the six images with the short sha and saves them" {
+@test "builds the seven images with the short sha and saves them" {
   rehearse "$OUT"
   [ "$status" -eq 0 ]
-  [ "$(builds)" -eq 6 ]
+  [ "$(builds)" -eq 7 ]
   save_line="$(grep '^docker save ' "$STUB_LOG")"
   [ "$(wc -l <<<"$save_line")" -eq 1 ]
   for image in "${IMAGES[@]}"; do

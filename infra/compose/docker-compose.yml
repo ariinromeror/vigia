@@ -9,6 +9,7 @@
 # backup (profile backup) and restore-db (profile restore) are not started by `up -d`:
 # the nightly systemd timer runs `backup run`, and restore-test.sh starts restore-db
 # (an in-memory Postgres that lives seconds) for the restore test.
+# installer (profile installer) runs only when the host socket is asked, on a server prepared for it.
 name: vigia
 
 networks:
@@ -19,6 +20,14 @@ networks:
       config:
         - subnet: 172.30.0.0/24
           gateway: 172.30.0.1
+  # Only the installer: it needs the registry and Sigstore, and nothing of Vigia.
+  installer_net:
+    name: installer_net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.1.0/24
+          gateway: 172.30.1.1
 
 volumes:
   vigia_db:
@@ -389,3 +398,39 @@ services:
       start_period: 5s
     networks:
       - vigia_net
+
+  # One request, one container: started by vigia-installer@.service on the host (ADR 0024).
+  # No Docker socket yet: no job installs anything.
+  installer:
+    image: ghcr.io/ariinromeror/vigia-installer:${VIGIA_VERSION}
+    labels:
+      vigia.kind: panel
+      vigia.group: "Vigía"
+      vigia.name: "Vigía installer"
+      vigia.about.es: "Atiende una petición para instalar programas y se para. Apagado si el servidor no está preparado."
+      vigia.about.en: "Handles one request to install programs and stops. Off unless the server is prepared."
+      vigia.repo: ariinromeror/vigia
+    profiles: [installer]
+    restart: "no"
+    # Measured by the wrapper on the host; empty counts as bad.
+    environment:
+      VIGIA_HOST_FIREWALL: ${VIGIA_HOST_FIREWALL:-}
+      VIGIA_HOST_DISK: ${VIGIA_HOST_DISK:-}
+      VIGIA_HOST_FREE_GB: ${VIGIA_HOST_FREE_GB:-}
+    volumes:
+      - /etc/vigia:/etc/vigia:ro
+      - /var/lib/vigia/installer:/state
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      disable: true
+    networks:
+      - installer_net

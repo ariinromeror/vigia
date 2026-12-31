@@ -56,7 +56,7 @@ make() { run bash "$INSTALL_DIR/make-bundle.sh" "${1-abc1234}" "${2-v1.0.0-rc.1}
 
 # --- image digests (--digests) -------------------------------------------------------------
 
-IMAGES=(vigia-api vigia-worker vigia-gatekeeper vigia-backup vigia-caddy vigia-sample)
+IMAGES=(vigia-api vigia-worker vigia-gatekeeper vigia-backup vigia-caddy vigia-sample vigia-installer)
 
 # write_digests FILE: one valid line per own image; digest = image index in hex, padded to 64.
 write_digests() {

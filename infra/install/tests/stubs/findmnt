@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Fake findmnt: "/" is on the root volume; the programs folder is mounted while $STUB_STATE/mounted exists.
+echo "findmnt $*" >>"${STUB_LOG:-/dev/null}"
+if [[ "$*" == *--verify* ]]; then
+  [[ -z "${STUB_VERIFY_FAIL-}" ]]
+  exit
+fi
+[[ "${!#}" != / ]] || { echo /dev/mapper/ubuntu--vg-ubuntu--lv; exit 0; }
+[[ -e "${STUB_STATE:?}/mounted" ]] || exit 1
+case "$*" in
+  *SOURCE*) echo "${STUB_MOUNT_SOURCE-/dev/mapper/ubuntu--vg-vigia--programs}" ;;
+  *OPTIONS*) echo "${STUB_MOUNT_OPTIONS-rw,nosuid,nodev,noexec,relatime}" ;;
+  *SIZE*) echo "${STUB_MOUNT_SIZE-42000000000}" ;;
+esac

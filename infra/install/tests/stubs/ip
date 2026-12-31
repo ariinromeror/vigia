@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake ip: STUB_ROUTES are the routes inside the range asked about with "root".
+echo "ip $*" >>"${STUB_LOG:-/dev/null}"
+[[ "$*" != *" root "* || -z "${STUB_ROUTES-}" ]] || printf '%s\n' "$STUB_ROUTES"

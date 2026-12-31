@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Fake blkid: like the real one, 2 means "nothing found inside".
+echo "blkid $*" >>"${STUB_LOG:-/dev/null}"
+[[ -z "${STUB_BLKID_STATUS-}" ]] || exit "$STUB_BLKID_STATUS"
+[[ -e "${STUB_STATE:?}/fs" ]] || exit 2
+echo 'TYPE="ext4"'

@@ -7,6 +7,8 @@ Final version for v1, 2026-12-15 (block 10, step 6). Every row was checked again
 hardening log (`blindaje.md`) before it was written. Updated on 2026-12-16 (v2, block 1), when job-ops was removed
 from the server. Updated for v2.0.0 on 2026-12-22: the open points and the rows that v2 changed were checked against
 the code; what can only be seen on the server keeps its date. What was not done is said as it is.
+On 2026-12-31 (v3, block 1) the installer, the network of the programs, their disk and the automatic Docker update
+were attacked on the test machine: see [Installing programs](#installing-programs).
 
 **How to read "Where to check":** paths are from the repository root; "live" means it was looked at on the running
 server on 2026-12-15, unless the row gives another date.
@@ -33,6 +35,8 @@ These are the weak spots known today, worst first.
 | Phone alerts for panel logins, SSH logins and failed SSH attempts are turned off; since v2 only a login from a new device still sends one | Owner's choice: too many alerts | [Access](#access-and-sessions) |
 | A signed-in session can make the worker request internal addresses | Known since v1, not fixed | [Web checks](#web-checks) |
 | The off-site copies' 30-day rule and deletion lock were never confirmed | Block 8 | [Backups](#backups-and-data-loss) |
+| Whoever takes over the panel can keep the installer busy, so that nobody else gets an answer from it, not even to close what is public | v3 block 1, measured. Nothing is public yet | [Installing programs](#installing-programs) |
+| Whoever takes over the panel can guess the installer's code slowly: about 1 chance in 700 a day | v3 block 1, accepted for now | [Installing programs](#installing-programs) |
 
 ## Internet and network
 
@@ -88,8 +92,8 @@ The gatekeeper is the only part of Vigía that touches Docker and the host. Desi
 | --- | --- | --- | --- |
 | A container is broken into and tries to get out | Read-only files, no capabilities, no new privileges, non-root, memory and CPU limits. Audited live: all pass, with written exceptions. | `infra/compose/audit-containers.sh`, `audit-exceptions.txt` | Exceptions: the Postgres entrypoint starts as root and drops; Caddy lacks `no-new-privileges`. A kernel flaw breaks any container. |
 | One container attacks another | The database asks for a password. | Live `docker network inspect`; `docker-compose.yml` | Vigía's services and the sample app share one network, so any of them can knock on the database and the API. |
-| Old software with known flaws | Security updates install themselves, with a restart at 04:30 if needed; the panel shows pending ones. | `infra/blindaje/08-system.sh`; `infra/host/facts/` | Docker and Tailscale come from their own repositories and are **not** updated by themselves (both had a newer version waiting on 2026-12-15). Images are updated by hand with `vigia update`. |
-| The admin user becomes root without a password | The user is not in the `docker` group; `sudo` asks for a password. | `infra/blindaje/09-docker.sh`; live `id` | The user is still in the `lxd` group, which would equal root if LXD were installed. It is not, and its installer is off. |
+| Old software with known flaws | Security updates install themselves, with a restart at 04:30 if needed; the panel shows pending ones. | `infra/blindaje/08-system.sh`; `infra/host/facts/` | On a server prepared to install programs, Docker updates itself every night inside the same major version (Docker, containerd and Compose; a bigger jump waits for the owner) and goes back if a container does not return (`infra/host/programs/docker-update.sh`); Tailscale is **not** updated by itself. Images are updated by hand with `vigia update`. |
+| The admin user becomes root without a password | The user is not in the `docker` or `lxd` group; `sudo` asks for a password. | `infra/blindaje/09-docker.sh`; live `id` | The user is not in the `lxd` group either (it would equal root with LXD). |
 
 ## Accounts
 
@@ -129,6 +133,28 @@ Design: ADR 0012.
 | The installer leaves secrets in sight | They are generated on the machine, saved in a `600` file, and only their names are printed. | `infra/install/lib/secrets.sh` | Root can read the file. The backup key is shown once on screen, on purpose. |
 | The installer runs on a badly protected server | It warns about SSH passwords, root login, no firewall, no updates and open containers. | `infra/install/lib/hardening.sh` | It only warns. The hardening in `blindaje.md` is not part of the installer. |
 | A failed update breaks the panel | Images are downloaded first, the database is dumped, and it goes back by itself. | `infra/install/lib/{update,rollback}.sh` | During an update there is an unencrypted dump, readable by root only. Going back after a real database change was never rehearsed. |
+
+## Installing programs
+
+Design: ADR 0023 (network) and ADR 0024 (installer). Attacked on 2026-12-31 on the test machine, as somebody who already
+controls the API and can write anything in the installer's socket. No job installs anything yet: a request that passes
+everything is answered `NOT_READY`.
+
+| Threat | What stops it | Where to check | What is left |
+| --- | --- | --- | --- |
+| I1 Whoever takes over the API installs something | The installer has its own 6-digit code. Its key is in a root-only folder that neither the API nor the gatekeeper can read. A code works once; a try is counted before comparing, so killing the job gains nothing; 5 wrong ones lock it for 15 minutes, also after a restart or with the clock moved back. | `apps/installer/src/code/check-code.test.ts` | **The gatekeeper talks to Docker, so whoever runs code inside it is already root and needs no code.** This wall is for the API alone. If the owner types a code while the API is taken over, it can be spent on another job of the list. |
+| I2 The code is guessed by insisting | 5 tries every 15 minutes, and each lock opens a problem. | `check-code.test.ts`; `INSTALLER_CODE_LOCKED` in the journal | 480 tries a day with three codes valid at any moment: about 1 in 700 a day, 4 in 10 after a year. Whoever controls the API could hide the problem. |
+| I3 An odd request does something unforeseen | 16 KB at most, 10 seconds to send it, a closed schema with seven jobs. A repeated field counts as the last one; unknown fields, `__proto__`, line breaks and paths are refused. | `apps/installer/src/request/*.test.ts` | Nothing known. |
+| I4 The installer is kept busy | A silent caller is dropped after 10 seconds. A thousand connections at once do not bring the socket down, and it answered again 15 seconds later. | `infra/install/tests/programs-installer.bats` | **Whoever keeps connecting shuts everybody else out for as long as they like**, `close-public` included. The panel's own button goes through the API anyway, so with the API taken over the way to close is on the server, over SSH. |
+| I5 Somebody else's program, or an altered one, is installed | The owner is checked by number. The signature must come from that repository, Vigía's delivery workflow, `main`, a GitHub machine and an allowed trigger, for that exact digest. A pull request, a copy of Vigía or `pull_request_target` do not pass. An expired certificate only counts with the time of the public log. | `apps/installer/src/attestation/*.test.ts` | Whoever controls the owner's GitHub account can sign. Nothing is installed without the owner's code. |
+| I6 The registry lies, is slow or the network is cut | Everything is checked by digest and against Sigstore's roots. Without an answer it refuses by name in under a minute. Only the first 20 attestations are read. | `check-delivery.test.ts`, `registry-client.test.ts` | Nothing is installed while it lasts. |
+| I7 A program reaches Vigía, the server, the house, Tailscale or another program | A firewall table of its own, before all the others. Tried from inside: every address of the server, broadcast, IPv6, other networks and borrowed addresses. | `infra/host/programs/programs.nft`; `tools/vm/firewall-probe.sh` | Two containers of the same program see each other. A program allowed to use the internet can send its own data out. |
+| I8 A closed program gets data out by asking for names | On an `--internal` network Docker does not pass names on. | `firewall-probe.sh` (`dns-name`) | **Without `--internal`, or in an open network without its own name servers, Docker asks from the server itself and the table never sees it.** Block 3, which creates the networks, must set both. |
+| I9 A wall or the disk disappears | Before each job the loaded tables are compared with the file and the mount is checked. One rule more or less, or the disk mounted without `noexec`, and it refuses. | `programs-firewall.bats`, `programs-disk.bats` | Looked at only when there is a job, until the watch of block 4. |
+| I10 Programs fill the disk | Their databases have a 40 GB volume of their own. With 10 GB or less free on the main disk nothing is installed. | `infra/host/programs/disk.sh`; `run-job.test.ts` | Images and logs still go to the main disk. |
+| I11 The nightly Docker update breaks the server or stops without notice | A major version of Docker, containerd or Compose waits for the owner. Without network it says so. With a full disk it failed, went back and no container was restarted. | `programs-docker-update.bats` | While a major version waits, Docker gets no other update either: it warns every night. |
+| I12 The key or a code is left somewhere | The request travels through a pipe, never in arguments or files. The enrolment image is only in memory and Docker keeps no log of it. Searched in the journal, Docker's files and `inspect`, `ps`, process environments, `/var/lib/vigia`, `/var/log` and `/tmp`: 0 matches. | `programs-installer.bats`, `programs-code.bats` | Root can read the key. The owner's phone has it. |
+| I13 The enrolment and a job write the state of the code at once | One lock for both: whoever comes second waits. | `programs-code.bats`, `programs-installer.bats` | Nothing known. |
 
 ## Backups and data loss
 

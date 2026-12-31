@@ -36,7 +36,7 @@ Run on the server: `sudo bash ~/blindaje/checklist.sh [PREFIX]`. Output: `PASS i
 | Y6 | Wifi and Bluetooth blocked | `rfkill list` | all soft-blocked (done 2026-11-29, step 11) |
 | Y7 | Default route by cable | `ip route show default` | device `en*`/`eth*` (done 2026-11-29, step 11: `eno1` by DHCP, `/etc/netplan/60-vigia-cable.yaml`) |
 | D1 | Docker installed and answering | `docker version` | server and client versions |
-| D2 | Admin user not in `docker` group | `id -nG` | no `docker` |
+| D2 | Admin user not in `docker` or `lxd` group | `id -nG` | no `docker`, no `lxd` |
 | D3 | Docker defaults safe | `/etc/docker/daemon.json` | `"ip": "127.0.0.1"`, log `max-size`/`max-file` |
 | D4 | No port open to the whole network | `ss -tlnH` | only 127.x, ::1, Tailscale address |
 | D5 | Published port stays local | test container `-p 18080:80` | `127.0.0.1:18080` only |

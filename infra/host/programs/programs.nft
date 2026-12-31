@@ -1,0 +1,49 @@
+# The walls of the programs network, in a table of their own (ADR 0023).
+# 10.201.0.0/16 belongs to installed programs; every network is a /27 on an interface named vg...
+#   10.201.0.0/18    no internet
+#   10.201.64.0/18   internet: web and PostgreSQL ports, and DNS to two public resolvers
+#   10.201.128.0/18  the doors (later)
+# Whatever in the range has no rule is dropped. Each "table; delete table" pair makes loading replace it.
+#
+# Docker usually has br_netfilter on, so traffic between two containers of the same network also goes
+# through the IPv4 forward chain, where it looks like traffic towards the range. The bridge table marks
+# what a program bridge forwards by itself (never routed traffic) and the forward chain lets it through.
+table bridge vigia_programs
+delete table bridge vigia_programs
+table bridge vigia_programs {
+  chain forward {
+    type filter hook forward priority filter; policy accept;
+    meta ibrname "vg*" meta mark set meta mark or 0x01000000
+  }
+}
+table inet vigia_programs
+delete table inet vigia_programs
+table inet vigia_programs {
+  set private4 { type ipv4_addr; flags interval; elements = { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } }
+  set resolvers4 { type ipv4_addr; elements = { 1.1.1.1, 9.9.9.9 } }
+  chain forward {
+    type filter hook forward priority mangle; policy accept;
+    iifname "vg*" oifname "vg*" meta mark and 0x01000000 == 0x01000000 accept
+    # An address that does not belong to the network it comes from: without this, a closed network with a
+    # borrowed address of the open range would get packets out, even inside a connection of another program.
+    iifname "vg*" fib saddr . iif oif missing counter drop
+    ct state established,related accept
+    ip daddr 10.201.0.0/16 counter drop
+    ip saddr 10.201.64.0/18 goto internet
+    ip saddr 10.201.0.0/16 counter drop
+    iifname "vg*" counter drop
+  }
+  chain internet {
+    oifname "tailscale0" counter drop
+    ip daddr @private4 counter drop
+    tcp dport { 80, 443, 5432 } accept
+    ip daddr @resolvers4 meta l4proto { tcp, udp } th dport 53 accept
+    counter drop
+  }
+  chain input {
+    type filter hook input priority mangle; policy accept;
+    ct state established,related accept
+    ip saddr 10.201.0.0/16 counter drop
+    iifname "vg*" counter drop
+  }
+}

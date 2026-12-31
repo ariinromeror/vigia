@@ -109,6 +109,38 @@ check "the panel services are kind panel" \
    | select($all.services[.].labels["vigia.kind"] != "panel")' \
   "$all_services"
 
+# The installer: one throwaway job per request, away from everything else (ADR 0024).
+# Interpolated, so that sizes come out as bytes.
+with_installer="$(docker compose -f "$compose_file" --env-file "$env_file" --profile installer config --format json)" \
+  || die "docker compose config failed with the installer profile"
+installer='.services.installer'
+check "installer exists, behind its own profile" \
+  'if .services.installer.profiles == ["installer"] then empty else "installer" end' "$all_services"
+check "installer does not mount the docker socket" \
+  "$installer | select([.volumes[]? | select(.source == \"/var/run/docker.sock\")] | length > 0) | \"installer\"" "$all_services"
+check "installer is only on installer_net" \
+  "$installer | select((.networks // {} | keys) != [\"installer_net\"] or .network_mode != null) | \"installer\"" "$all_services"
+check "installer publishes no ports" \
+  "$installer | select(has(\"ports\")) | \"installer\"" "$all_services"
+check "installer drops ALL capabilities and adds none, without new privileges, read-only" \
+  "$installer | select(.cap_drop != [\"ALL\"] or .cap_add != null or .read_only != true
+     or ((.security_opt // []) | index(\"no-new-privileges:true\") | not)) | \"installer\"" "$all_services"
+check "installer is limited to 128m, swap included, and 64 processes" \
+  "$installer | select((.mem_limit | tostring) != \"134217728\" or (.memswap_limit | tostring) != \"134217728\"
+     or .pids_limit != 64) | \"installer\"" "$with_installer"
+check "installer never restarts and has no healthcheck" \
+  "$installer | select(.restart != \"no\" or .healthcheck.disable != true) | \"installer\"" "$all_services"
+check "installer gets only the three host facts" \
+  "$installer | .environment // {} | keys
+   | if . == [\"VIGIA_HOST_DISK\",\"VIGIA_HOST_FIREWALL\",\"VIGIA_HOST_FREE_GB\"] then empty else \"installer\" end" "$all_services"
+check "installer reads /etc/vigia read-only and writes only its state" \
+  "$installer | [.volumes[]? | [.source, .target, (.read_only // false)]] | sort
+   | if . == [[\"/etc/vigia\",\"/etc/vigia\",true],[\"/var/lib/vigia/installer\",\"/state\",false]] then empty else \"installer\" end" "$all_services"
+check "no other service mounts /etc/vigia" \
+  '.services | to_entries[] | select(.key != "installer")
+   | select([.value.volumes[]? | select(.source | tostring | test("^/etc(/vigia(/|$)|$)"))] | length > 0) | .key' \
+  "$all_services"
+
 if ((failures > 0)); then
   die "$failures rule(s) failed"
 fi

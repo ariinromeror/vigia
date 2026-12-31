@@ -8,7 +8,7 @@ set -euo pipefail
 
 die() { printf '%s: %s\n' "$1" "$2" >&2; exit 1; }
 
-OWN_IMAGES=(vigia-api vigia-worker vigia-gatekeeper vigia-backup vigia-caddy vigia-sample)
+OWN_IMAGES=(vigia-api vigia-worker vigia-gatekeeper vigia-backup vigia-caddy vigia-sample vigia-installer)
 REGISTRY=ghcr.io/ariinromeror
 
 positional=() digests_file=""

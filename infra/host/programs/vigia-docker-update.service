@@ -1,0 +1,10 @@
+[Unit]
+Description=Vigia: keep Docker up to date, and go back if containers do not return
+# No Requires=docker.service: the update restarts Docker and must survive it.
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/vigia/docker-update.sh
+TimeoutStartSec=90min

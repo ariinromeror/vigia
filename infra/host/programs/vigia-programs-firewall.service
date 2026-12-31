@@ -1,0 +1,14 @@
+[Unit]
+Description=Vigia: firewall table for the programs network
+# Before Docker, so that no program container ever runs without its walls.
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# No ExecStop: stopping the unit never takes the walls down.
+ExecStart=/usr/sbin/nft -f /usr/local/lib/vigia/programs.nft
+ExecStartPost=/usr/local/lib/vigia/firewall-check.sh
+
+[Install]
+WantedBy=multi-user.target

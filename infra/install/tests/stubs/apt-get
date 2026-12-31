@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Fake apt-get for tests: logs, and remembers which versions are "installed" now (see stubs/docker).
+echo "apt-get $*" >>"${STUB_LOG:-/dev/null}"
+if [[ "$*" == *" update"* || "$1" == update ]]; then
+  [[ -z "${STUB_APT_UPDATE_FAIL-}" ]] || exit 100
+  if [[ -n "${STUB_APT_OFFLINE-}" ]]; then   # like the real one: a warning and success, unless told otherwise
+    echo "W: Some index files failed to download. They have been ignored, or old ones used instead." >&2
+    [[ "$*" != *APT::Update::Error-Mode=any* ]] || exit 100
+  fi
+  exit 0
+fi
+if [[ "$*" == *install* ]]; then
+  if [[ "$*" == *--allow-downgrades* ]]; then echo old >"$STUB_LOG.phase"
+  else
+    echo new >"$STUB_LOG.phase"
+    [[ -z "${STUB_INSTALL_FAIL-}" ]] || exit 100
+  fi
+fi
+exit 0

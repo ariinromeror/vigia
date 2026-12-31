@@ -9,6 +9,7 @@ common_setup() {
   export PATH="$BATS_TEST_DIRNAME/stubs:$PATH"
   export VIGIA_DIR="$TMP/opt-vigia"
   export VIGIA_STATE_DIR="$TMP/var-lib-vigia"
+  export VIGIA_CONF_DIR="$TMP/etc-vigia"
   export VIGIA_EUID=0
   export VIGIA_OS_RELEASE="$TMP/os-release"
   export VIGIA_DOCKER_DIR="$TMP"

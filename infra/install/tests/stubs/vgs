@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake vgs: free bytes of the group (STUB_VG_FREE, 100 GiB by default).
+echo "vgs $*" >>"${STUB_LOG:-/dev/null}"
+printf '  %s\n' "${STUB_VG_FREE-107374182400}"

@@ -23,3 +23,6 @@ coverage/
 .data/
 playwright-report/
 test-results/
+
+# Python bytecode
+__pycache__/
